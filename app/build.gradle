@@ -1,0 +1,39 @@
+apply plugin: 'com.android.application'
+apply from: 'dependencies.gradle'
+
+android {
+    namespace 'com.rxh.ds'
+    compileSdk 34
+    buildToolsVersion '34.0.0'
+
+    defaultConfig {
+        applicationId 'com.rxh.ds'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0 (BETA)'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    packagingOptions {
+        pickFirst 'lib/**/libc++_shared.so'
+        exclude 'META-INF/DEPENDENCIES'
+        exclude 'META-INF/LICENSE*'
+        exclude 'META-INF/NOTICE*'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation fileTree(dir: 'libs', include: ['*.jar', '*.aar'])
+    addGeneratedAppDependencies(project)
+}
