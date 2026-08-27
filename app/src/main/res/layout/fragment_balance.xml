@@ -30,7 +30,7 @@
                 android:paddingLeft="10dp"
                 android:paddingRight="14dp"
                 android:clickable="true"
-                android:focusable="true"
+                android:focusable="false"
                 android:background="?android:attr/selectableItemBackground">
                 <ImageView
                     android:layout_width="18dp"
@@ -43,7 +43,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="6dp"
                     android:text="重载"
-                    android:textColor="#6750A4"
+                    android:textColor="@color/primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -58,7 +58,7 @@
                 android:padding="8dp"
                 android:src="@drawable/ic_settings"
                 android:clickable="true"
-                android:focusable="true"
+                android:focusable="false"
                 android:contentDescription="设置"
                 android:background="?android:attr/selectableItemBackgroundBorderless" />
         </LinearLayout>
@@ -74,11 +74,12 @@
             android:contentDescription="余额图标" />
 
         <TextView
+            android:id="@+id/tv_provider_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:text="DeepSeek 账户余额"
-            android:textColor="#1C1B1F"
+            android:textColor="@color/text_primary"
             android:textSize="20sp"
             android:textStyle="bold" />
 
@@ -98,7 +99,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="总可用余额"
-                android:textColor="#E8DEF8"
+                android:textColor="@color/banner_bg"
                 android:textSize="14sp"
                 android:letterSpacing="0.05" />
 
@@ -113,7 +114,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="¥"
-                    android:textColor="#FFFFFF"
+                    android:textColor="@color/text_on_primary"
                     android:textSize="24sp"
                     android:textStyle="bold" />
                 <TextView
@@ -122,7 +123,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="2dp"
                     android:text="0.00"
-                    android:textColor="#FFFFFF"
+                    android:textColor="@color/text_on_primary"
                     android:textSize="40sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -133,8 +134,58 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:text="CNY"
-                android:textColor="#CCC2DC"
+                android:textColor="@color/title_sub"
                 android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- 峰谷趣味卡片 -->
+        <LinearLayout
+            android:id="@+id/card_peak"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_card_balance"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:orientation="horizontal"
+            android:padding="16dp"
+            android:clickable="true"
+            android:focusable="false">
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+                <TextView
+                    android:id="@+id/tv_peak_name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="梁文峰"
+                    android:textColor="@color/text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/tv_peak_quip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text=""
+                    android:textColor="@color/text_hint"
+                    android:textSize="12sp" />
+            </LinearLayout>
+            <TextView
+                android:id="@+id/tv_peak_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="峰时"
+                android:textColor="@color/text_on_primary"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:paddingTop="6dp"
+                android:paddingBottom="6dp"
+                android:background="@drawable/bg_gradient_button" />
         </LinearLayout>
 
         <!-- 明细卡片 -->
@@ -168,7 +219,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:text="赠金余额"
-                    android:textColor="#49454F"
+                    android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
 
                 <TextView
@@ -206,7 +257,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:text="充值余额"
-                    android:textColor="#49454F"
+                    android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
 
                 <TextView
@@ -229,7 +280,7 @@
             android:layout_marginTop="12dp"
             android:gravity="center"
             android:background="@color/md_error_container"
-            android:textColor="#B3261E"
+            android:textColor="@color/error"
             android:textSize="13sp"
             android:padding="12dp"
             android:visibility="gone" />
@@ -247,7 +298,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="正在查询余额..."
-                android:textColor="#49454F"
+                android:textColor="@color/text_secondary"
                 android:textSize="14sp" />
         </LinearLayout>
 

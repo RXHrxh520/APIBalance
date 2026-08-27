@@ -1,0 +1,324 @@
+package asia.rxh.apibalance;
+
+/*
+ * Copyright (C) 2026 软小寒
+ * ... (AGPLv3, see MainActivity)
+ */
+
+import android.app.Fragment;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.animation.OvershootInterpolator;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+public class BalanceFragment extends Fragment {
+
+    private static final String ARG_API_KEY = "api_key";
+    private static final String ARG_PROVIDER = "provider_id";
+
+    private String apiKey;
+    private int providerId = ProviderConfig.PROVIDER_DEEPSEEK;
+
+    private TextView tvProviderTitle;
+    private TextView tvCurrencySymbol, tvTotalBalance, tvCurrency;
+    private TextView tvGrantedBalance, tvToppedUpBalance, tvRefreshLabel;
+    private TextView tvBalanceError;
+    private LinearLayout layoutLoading;
+    private LinearLayout cardTotal, cardGranted, cardTopped, btnRefresh;
+    private ImageView btnSettings, ivBalanceLogo;
+    private Handler handler;
+    private boolean isFirstLoad = true;
+    private String lastCurrency = "";
+    private double lastTotal = 0, lastGranted = 0, lastTopped = 0;
+
+    public static BalanceFragment newInstance(String apiKey, int providerId) {
+        BalanceFragment frag = new BalanceFragment();
+        Bundle args = new Bundle();
+        args.putString(ARG_API_KEY, apiKey);
+        args.putInt(ARG_PROVIDER, providerId);
+        frag.setArguments(args);
+        return frag;
+    }
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (getArguments() != null) {
+            apiKey = getArguments().getString(ARG_API_KEY);
+            providerId = getArguments().getInt(ARG_PROVIDER, ProviderConfig.PROVIDER_DEEPSEEK);
+        }
+        handler = new Handler(Looper.getMainLooper());
+    }
+
+    @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        View view = inflater.inflate(R.layout.fragment_balance, container, false);
+
+        tvProviderTitle = view.findViewById(R.id.tv_provider_title);
+        tvCurrencySymbol = view.findViewById(R.id.tv_currency_symbol);
+        tvTotalBalance = view.findViewById(R.id.tv_total_balance);
+        tvCurrency = view.findViewById(R.id.tv_currency);
+        tvGrantedBalance = view.findViewById(R.id.tv_granted_balance);
+        tvToppedUpBalance = view.findViewById(R.id.tv_topped_up_balance);
+        tvBalanceError = view.findViewById(R.id.tv_balance_error);
+        layoutLoading = view.findViewById(R.id.layout_loading);
+        cardTotal = view.findViewById(R.id.card_total);
+        cardGranted = view.findViewById(R.id.card_granted);
+        cardTopped = view.findViewById(R.id.card_topped);
+        btnRefresh = view.findViewById(R.id.btn_refresh);
+        tvRefreshLabel = view.findViewById(R.id.tv_refresh_label);
+        btnSettings = view.findViewById(R.id.btn_settings);
+        ivBalanceLogo = view.findViewById(R.id.iv_balance_logo);
+        View cardPeak = view.findViewById(R.id.card_peak);
+        TextView tvPeakName = view.findViewById(R.id.tv_peak_name);
+        TextView tvPeakQuip = view.findViewById(R.id.tv_peak_quip);
+        TextView tvPeakBadge = view.findViewById(R.id.tv_peak_badge);
+
+        // 标题显示当前服务商，点击快捷切换
+        tvProviderTitle.setText(ProviderConfig.get(providerId).name + " 账户余额");
+        tvProviderTitle.setTextColor(ThemePrefs.getColor(getActivity()));
+
+        // 峰谷卡片
+        if (tvPeakName != null) {
+            tvPeakName.setText(PeakOffpeak.name());
+            tvPeakBadge.setText(PeakOffpeak.iconText());
+            tvPeakQuip.setText(PeakOffpeak.quip());
+            int peakColor = PeakOffpeak.isPeak() ? 0xFFE65100 : 0xFF2E7D32;
+            tvPeakBadge.setBackgroundColor(peakColor);
+        }
+        tvProviderTitle.setClickable(true);
+        tvProviderTitle.setFocusable(true);
+        tvProviderTitle.setOnClickListener(v -> {
+            MainActivity act = (MainActivity) getActivity();
+            if (act == null) return;
+            UiDialog.showPicker(act, "切换服务商", ProviderConfig.names(), providerId, w -> {
+                if (w != providerId) act.switchProviderQuick(w);
+            });
+        });
+
+        btnRefresh.setOnClickListener(v -> {
+            if (tvRefreshLabel.getText().toString().equals("重载")) {
+                tvRefreshLabel.setText("重载中…");
+                btnRefresh.setAlpha(0.6f);
+                fetchBalanceData();
+            }
+        });
+
+        btnSettings.setOnClickListener(v -> {
+            MainActivity activity = (MainActivity) getActivity();
+            if (activity != null) {
+                activity.showSettingsFragment();
+            }
+        });
+
+        showLoading();
+        fetchBalanceData();
+
+        return view;
+    }
+
+    private void fetchBalanceData() {
+        MainActivity activity = (MainActivity) getActivity();
+        if (activity == null) return;
+
+        activity.fetchBalance(apiKey, providerId, new MainActivity.OnBalanceFetchListener() {
+            @Override
+            public void onSuccess(int pid, ProviderConfig.BalanceResult result) {
+                if (getActivity() == null) return;
+                // 记录历史
+                BalanceHistoryStore.add(getActivity().getApplicationContext(), pid, result);
+                BalanceWidgetProvider.updateAll(getActivity().getApplicationContext());
+                MainActivity act = (MainActivity) getActivity();
+                if (act != null && AppPrefs.isStickyNotify(act)) act.showStickyNotify();
+                // 余额提醒
+                if (AppPrefs.isAlertEnabled(getActivity())) {
+                    double threshold = AppPrefs.getAlertThreshold(getActivity());
+                    if (result.totalBalance < threshold) {
+                        Notifier.notifyBalance(getActivity(), "余额不足提醒",
+                                ProviderConfig.get(pid).name + " 余额仅剩 "
+                                        + String.format("%.2f %s", result.totalBalance, result.currency)
+                                        + "，低于阈值 " + String.format("%.2f", threshold));
+                    }
+                }
+                if (isFirstLoad) {
+                    updateUIFirst(result);
+                    isFirstLoad = false;
+                } else {
+                    updateUIQuiet(result);
+                }
+            }
+
+            @Override
+            public void onError(String errorMessage) {
+                if (getActivity() == null) return;
+                if (isFirstLoad) showError(errorMessage);
+            }
+        });
+    }
+
+    /** First load: full animations */
+    private void updateUIFirst(ProviderConfig.BalanceResult result) {
+        hideLoading();
+        double[] conv = convertBalance(result);
+        lastCurrency = currencyLabel(result.currency);
+        lastTotal = conv[0];
+        lastGranted = conv[1];
+        lastTopped = conv[2];
+
+        tvCurrency.setText(currencyLabel(result.currency));
+        String symbol = lastCurrency.contains("CNY") ? "¥" : "$";
+        tvCurrencySymbol.setText(symbol);
+
+        // Animate logo entrance
+        ivBalanceLogo.setAlpha(0f);
+        ivBalanceLogo.setScaleX(0f);
+        ivBalanceLogo.setScaleY(0f);
+        ivBalanceLogo.animate()
+                .alpha(1f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setDuration(500)
+                .setInterpolator(android.view.animation.AnimationUtils.loadInterpolator(getActivity(), R.interpolator.overshoot))
+                .start();
+
+        // Animate cards entrance
+        MainActivity activity = (MainActivity) getActivity();
+        if (activity != null) {
+            activity.animateCardEntrance(cardTotal, 100);
+            activity.animateCardEntrance(cardGranted, 250);
+            activity.animateCardEntrance(cardTopped, 350);
+            if (PrivacyPrefs.isHideBalance(getActivity())) {
+                tvTotalBalance.setText("****");
+            } else {
+                activity.animateNumberCount(tvTotalBalance, 0, lastTotal, "", "");
+            }
+        }
+        tvGrantedBalance.setText(formatBalance(lastGranted));
+        tvToppedUpBalance.setText(formatBalance(lastTopped));
+    }
+
+    /** Subsequent refresh: silent update, animate only changed numbers */
+    private void updateUIQuiet(ProviderConfig.BalanceResult result) {
+        hideLoading();
+        double[] conv = convertBalance(result);
+        tvCurrency.setText(currencyLabel(result.currency));
+        String symbol = currencyLabel(result.currency).contains("CNY") ? "¥" : "$";
+        tvCurrencySymbol.setText(symbol);
+
+        double newTotal = conv[0];
+        double newGranted = conv[1];
+        double newTopped = conv[2];
+
+        // 涨跌动效：总额变化时给标题上色 + 箭头
+        if (!isFirstLoad && Math.abs(newTotal - lastTotal) > 0.0001) {
+            boolean up = newTotal > lastTotal;
+            int color = up ? 0xFF2E7D32 : 0xFFC62828;
+            tvProviderTitle.setTextColor(color);
+            tvProviderTitle.setText(ProviderConfig.get(providerId).name + " 账户余额 " + (up ? "↑" : "↓"));
+            tvProviderTitle.postDelayed(() -> {
+                if (tvProviderTitle != null && getActivity() != null) {
+                    tvProviderTitle.setTextColor(ThemePrefs.getColor(getActivity()));
+                    tvProviderTitle.setText(ProviderConfig.get(providerId).name + " 账户余额");
+                }
+            }, 2500);
+        } else if (getActivity() != null) {
+            tvProviderTitle.setTextColor(ThemePrefs.getColor(getActivity()));
+            tvProviderTitle.setText(ProviderConfig.get(providerId).name + " 账户余额");
+        }
+
+        if (Math.abs(newTotal - lastTotal) > 0.001) {
+            MainActivity activity = (MainActivity) getActivity();
+            if (activity != null) activity.animateNumberCount(tvTotalBalance, lastTotal, newTotal, "", "");
+        } else {
+            tvTotalBalance.setText(formatBalance(newTotal));
+        }
+        lastTotal = newTotal;
+
+        tvGrantedBalance.setText(formatBalance(newGranted));
+        lastGranted = newGranted;
+        tvToppedUpBalance.setText(formatBalance(newTopped));
+        lastTopped = newTopped;
+
+        hideError();
+    }
+
+    private void hideError() {
+        if (tvBalanceError.getVisibility() == View.VISIBLE) {
+            tvBalanceError.animate().alpha(0f).setDuration(200)
+                    .withEndAction(() -> tvBalanceError.setVisibility(View.GONE)).start();
+        }
+    }
+
+    /** 按用户设置的币种显示换算：自动识别 / 强制 CNY / 强制 USD。近似汇率 1 USD = 7.2 CNY（离线参考）。 */
+    private String currencyLabel(String currency) {
+        int mode = AppPrefs.getDisplayCurrency(getActivity());
+        if (mode == 1) return "CNY";
+        if (mode == 2) return "USD";
+        return currency;
+    }
+
+    private double[] convertBalance(ProviderConfig.BalanceResult r) {
+        double total = r.totalBalance;
+        double granted = r.grantedBalance;
+        double topped = r.toppedUpBalance;
+        int mode = AppPrefs.getDisplayCurrency(getActivity());
+        if (mode == 1 && r.currency.equals("USD")) {
+            // 强制 CNY：USD -> CNY
+            total *= 7.2; granted *= 7.2; topped *= 7.2;
+        } else if (mode == 2 && r.currency.equals("CNY")) {
+            // 强制 USD：CNY -> USD
+            total /= 7.2; granted /= 7.2; topped /= 7.2;
+        }
+        return new double[]{total, granted, topped};
+    }
+
+    private String formatBalance(double d) {
+        if (PrivacyPrefs.isHideBalance(getActivity())) {
+            return "****";
+        }
+        return String.format("%.2f", d);
+    }
+
+    private void showLoading() {
+        layoutLoading.setVisibility(View.VISIBLE);
+        tvBalanceError.setVisibility(View.GONE);
+        cardTotal.setAlpha(0f);
+        cardGranted.setAlpha(0f);
+        cardTopped.setAlpha(0f);
+    }
+
+    private void hideLoading() {
+        layoutLoading.setVisibility(View.GONE);
+        cardTotal.setVisibility(View.VISIBLE);
+        cardTotal.setAlpha(1f);
+        cardTotal.setTranslationY(0f);
+        cardTotal.setScaleX(1f);
+        cardTotal.setScaleY(1f);
+        cardGranted.setVisibility(View.VISIBLE);
+        cardGranted.setAlpha(1f);
+        cardGranted.setTranslationY(0f);
+        cardGranted.setScaleX(1f);
+        cardGranted.setScaleY(1f);
+        cardTopped.setVisibility(View.VISIBLE);
+        cardTopped.setAlpha(1f);
+        cardTopped.setTranslationY(0f);
+        cardTopped.setScaleX(1f);
+        cardTopped.setScaleY(1f);
+        tvRefreshLabel.setText("重载");
+        btnRefresh.setAlpha(1f);
+    }
+
+    private void showError(String msg) {
+        hideLoading();
+        tvBalanceError.setText(msg);
+        tvBalanceError.setVisibility(View.VISIBLE);
+        tvBalanceError.setAlpha(0f);
+        tvBalanceError.animate().alpha(1f).setDuration(300).start();
+    }
+}

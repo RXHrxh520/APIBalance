@@ -1,3 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">DS余额查询</string>
+    <string name="app_name">APIBalance</string>
+
+    <!-- 通用 -->
+    <string name="loading_query">正在查询余额...</string>
+    <string name="reload">重载</string>
+    <string name="reloading">重载中…</string>
+
+    <!-- 登录页 -->
+    <string name="login_title">余额查询</string>
+    <string name="login_subtitle">请输入您的 API 密钥以查询余额</string>
+    <string name="select_provider">选择服务商</string>
+    <string name="api_key_label">API 密钥</string>
+    <string name="api_key_hint">sk-xxxxxxxxxxxxxxxxxxxxxxxx</string>
+    <string name="auto_login">自动登录</string>
+    <string name="auto_login_desc">下次打开直接使用此密钥</string>
+    <string name="query_balance">查询余额</string>
+    <string name="querying">正在查询...</string>
+    <string name="captcha_question">3 + 7 = ?</string>
+    <string name="login_footer">支持 DeepSeek / Kimi / 智谱GLM 余额查询，\n仅调用各家官方余额API，无任何私人服务器，\n密钥经系统级加密保存在您的设备本地。\n我们会尽最大努力保护您的安全！</string>
+
+    <!-- 错误提示 -->
+    <string name="err_empty_key">请输入 API 密钥</string>
+    <string name="err_bad_key">密钥格式不正确，请检查后重试</string>
+    <string name="err_empty_captcha">请回答人机验证问题</string>
+    <string name="err_bad_captcha">答案错误，请重试</string>
+    <string name="err_captcha_num">请输入数字</string>
+    <string name="err_key_invalid">API 密钥无效，请检查后重试</string>
+    <string name="err_too_frequent">请求过于频繁，请稍后重试</string>
+    <string name="err_timeout">网络连接超时，请检查网络后重试</string>
+    <string name="err_no_network">无法连接到服务器，请检查网络</string>
+    <string name="err_network">网络错误: %1$s</string>
+    <string name="err_parse">数据解析失败: %1$s</string>
+
+    <!-- 余额页 -->
+    <string name="total_balance">总可用余额</string>
+    <string name="granted_balance">赠金余额</string>
+    <string name="topped_balance">充值余额</string>
+    <string name="account_balance">账户余额</string>
+
+    <!-- 设置页 -->
+    <string name="settings_title">设置</string>
+    <string name="settings_general">通用</string>
+    <string name="about">关于</string>
+    <string name="about_desc">版本信息与联系方式</string>
+    <string name="change_key">更换 API 密钥</string>
+    <string name="change_key_desc">更换后需重新验证</string>
+    <string name="switch_provider">切换服务商</string>
+    <string name="current_provider">当前：%1$s</string>
+    <string name="balance_trend">余额趋势</string>
+    <string name="balance_trend_desc">查看历史余额与变化趋势</string>
+    <string name="debug">调试</string>
+    <string name="debug_desc">开发者工具</string>
+
+    <!-- 历史页 -->
+    <string name="history_title">余额趋势</string>
+    <string name="history_empty">暂无历史记录，查询余额后将自动记录</string>
+    <string name="history_clear">清空</string>
+    <string name="history_cleared">历史记录已清空</string>
+    <string name="history_list">历史记录</string>
+
+    <!-- 关于页 -->
+    <string name="app_full_name">DS 余额查询</string>
+    <string name="developer">开发人员</string>
+    <string name="qq_group">交流群</string>
+    <string name="repo">仓库地址</string>
+    <string name="debug_toast">调试模式已启用</string>
 </resources>

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">APIBalance</string>
+
+    <string name="loading_query">Querying balance...</string>
+    <string name="reload">Reload</string>
+    <string name="reloading">Reloading…</string>
+
+    <string name="login_title">Balance Query</string>
+    <string name="login_subtitle">Enter your API key to check balance</string>
+    <string name="select_provider">Provider</string>
+    <string name="api_key_label">API Key</string>
+    <string name="api_key_hint">sk-xxxxxxxxxxxxxxxxxxxxxxxx</string>
+    <string name="auto_login">Auto login</string>
+    <string name="auto_login_desc">Use this key next launch</string>
+    <string name="query_balance">Check Balance</string>
+    <string name="querying">Querying...</string>
+    <string name="captcha_question">3 + 7 = ?</string>
+    <string name="login_footer">Supports DeepSeek / Kimi / Zhipu GLM balance query.\nUses official balance APIs only, no private servers.\nAPI keys are encrypted and stored locally.</string>
+
+    <string name="err_empty_key">Please enter an API key</string>
+    <string name="err_bad_key">Invalid key format, please try again</string>
+    <string name="err_empty_captcha">Please answer the captcha</string>
+    <string name="err_bad_captcha">Wrong answer, try again</string>
+    <string name="err_captcha_num">Please enter a number</string>
+    <string name="err_key_invalid">Invalid API key, please check and retry</string>
+    <string name="err_too_frequent">Too many requests, try again later</string>
+    <string name="err_timeout">Connection timed out, check your network</string>
+    <string name="err_no_network">Cannot reach server, check your network</string>
+    <string name="err_network">Network error: %1$s</string>
+    <string name="err_parse">Parse failed: %1$s</string>
+
+    <string name="total_balance">Total Balance</string>
+    <string name="granted_balance">Granted</string>
+    <string name="topped_balance">Topped Up</string>
+    <string name="account_balance">Account Balance</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_general">General</string>
+    <string name="about">About</string>
+    <string name="about_desc">Version &amp; contact</string>
+    <string name="change_key">Change API Key</string>
+    <string name="change_key_desc">Re-verify after change</string>
+    <string name="switch_provider">Switch Provider</string>
+    <string name="current_provider">Current: %1$s</string>
+    <string name="balance_trend">Balance Trend</string>
+    <string name="balance_trend_desc">View history &amp; trend</string>
+    <string name="debug">Debug</string>
+    <string name="debug_desc">Developer tools</string>
+
+    <string name="history_title">Balance Trend</string>
+    <string name="history_empty">No history yet. Query balance to record.</string>
+    <string name="history_clear">Clear</string>
+    <string name="history_cleared">History cleared</string>
+    <string name="history_list">History</string>
+
+    <string name="app_full_name">APIBalance</string>
+    <string name="developer">Developer</string>
+    <string name="qq_group">QQ Group</string>
+    <string name="repo">Repository</string>
+    <string name="debug_toast">Debug mode enabled</string>
+</resources>

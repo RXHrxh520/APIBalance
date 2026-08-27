@@ -17,59 +17,117 @@
             android:layout_marginLeft="4dp"
             android:layout_marginBottom="8dp"
             android:text="调试工具"
-            android:textColor="#6750A4"
+            android:textColor="@color/primary"
             android:textSize="12sp"
             android:textStyle="bold"
             android:letterSpacing="0.1" />
 
-        <!-- Crash test -->
+        <!-- 崩溃测试 -->
         <TextView
             android:id="@+id/btn_crash_test"
             android:layout_width="match_parent"
             android:layout_height="52dp"
             android:gravity="center"
             android:text="崩溃测试"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/text_on_primary"
             android:textSize="15sp"
             android:textStyle="bold"
             android:background="@drawable/bg_gradient_button"
+            android:foreground="?android:attr/selectableItemBackground"
             android:clickable="true"
-            android:focusable="true" />
+            android:focusable="false" />
 
-        <!-- Switch provider -->
-        <LinearLayout
-            android:id="@+id/btn_switch_provider"
+        <!-- 网络测试 -->
+        <TextView
+            android:id="@+id/btn_network_test"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="52dp"
             android:layout_marginTop="16dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingLeft="16dp"
-            android:paddingRight="16dp"
+            android:gravity="center"
+            android:text="网络连通性测试"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold"
             android:background="@drawable/bg_card_balance"
-            android:alpha="0.5"
-            android:clickable="false"
-            android:focusable="false">
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="切换服务商"
-                    android:textColor="#1C1B1F"
-                    android:textSize="15sp" />
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="本功能暂未开发，如您需要使用该功能，请自行下载源码更改代码，并编译打包！"
-                    android:textColor="#B3261E"
-                    android:textSize="12sp" />
-            </LinearLayout>
-        </LinearLayout>
+                android:foreground="?android:attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="false" />
+
+        <!-- 服务商 API 测试 -->
+        <TextView
+            android:id="@+id/btn_api_test"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:text="服务商 API 探测"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:background="@drawable/bg_card_balance"
+                android:foreground="?android:attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="false" />
+
+        <!-- Key 检测 -->
+        <TextView
+            android:id="@+id/btn_key_test"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:text="API Key 有效性检测"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:background="@drawable/bg_card_balance"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="false" />
+
+        <!-- 清除缓存 -->
+        <TextView
+            android:id="@+id/btn_clear_cache"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:text="清除缓存与临时数据"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:background="@drawable/bg_card_balance"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="false" />
+
+        <!-- 查看设置 -->
+        <TextView
+            android:id="@+id/btn_show_settings"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:text="查看当前设置"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:background="@drawable/bg_card_balance"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="false" />
+
+        <!-- 测试结果 -->
+        <TextView
+            android:id="@+id/tv_test_result"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@color/card_bg"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp"
+            android:padding="14dp"
+            android:visibility="gone" />
 
     </LinearLayout>
 </ScrollView>

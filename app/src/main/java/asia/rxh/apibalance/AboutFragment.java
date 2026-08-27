@@ -1,4 +1,4 @@
-package com.rxh.ds;
+package asia.rxh.apibalance;
 
 /*
  * Copyright (C) 2026 软小寒
@@ -67,9 +67,20 @@ public class AboutFragment extends Fragment {
         tvRepo.setOnClickListener(v2 -> {
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW,
-                        Uri.parse("https://github.com/RXHrxh520/DeepseekBalance")));
+                        Uri.parse("https://github.com/RXHrxh520/APIBalance")));
             } catch (Exception e) { /* no browser */ }
         });
+
+
+        // 内容入场动画：淡入 + 上滑
+        view.setAlpha(0f);
+        view.setTranslationY(24f);
+        view.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(420)
+                .setInterpolator(android.view.animation.AnimationUtils.loadInterpolator(getActivity(), android.R.interpolator.decelerate_cubic))
+                .start();
 
         return view;
     }

@@ -1,4 +1,4 @@
-package com.rxh.ds;
+package asia.rxh.apibalance;
 
 /*
  * Copyright (C) 2026 软小寒
@@ -23,6 +23,7 @@ public class LoginFragment extends Fragment {
 
     private EditText etApiKey, etCaptcha;
     private Switch swAutoLogin;
+    private TextView[] btnProviders = new TextView[3];
     private TextView btnQuery;
     private TextView tvError;
     private ImageView ivLogo;
@@ -31,6 +32,7 @@ public class LoginFragment extends Fragment {
     private View cardLogin;
     private boolean isQuerying = false;
     private int captchaAnswer;
+    private int providerId = ProviderConfig.PROVIDER_DEEPSEEK;
     private Random random = new Random();
 
     @Override
@@ -39,6 +41,9 @@ public class LoginFragment extends Fragment {
 
         etApiKey = view.findViewById(R.id.et_api_key);
         etCaptcha = view.findViewById(R.id.et_captcha);
+        btnProviders[0] = view.findViewById(R.id.btn_provider_0);
+        btnProviders[1] = view.findViewById(R.id.btn_provider_1);
+        btnProviders[2] = view.findViewById(R.id.btn_provider_2);
         swAutoLogin = view.findViewById(R.id.sw_auto_login);
         btnQuery = view.findViewById(R.id.btn_query);
         tvError = view.findViewById(R.id.tv_error);
@@ -48,6 +53,19 @@ public class LoginFragment extends Fragment {
         tvCaptchaQuestion = view.findViewById(R.id.tv_captcha_question);
 
         swAutoLogin.setChecked(true);
+
+        // 服务商选择：自定义分段按钮
+        MainActivity activity0 = (MainActivity) getActivity();
+        if (activity0 != null) {
+            providerId = activity0.getCurrentProviderId();
+        }
+        for (int i = 0; i < btnProviders.length; i++) {
+            final int idx = i;
+            btnProviders[i].setOnClickListener(v -> {
+                selectProvider(idx);
+            });
+        }
+        selectProvider(providerId);
 
         // Entrance animations
         ivLogo.setAlpha(0f);
@@ -76,11 +94,11 @@ public class LoginFragment extends Fragment {
             if (isQuerying) return;
             String apiKey = etApiKey.getText().toString().trim();
             if (apiKey.isEmpty()) {
-                showError("请输入 API 密钥");
+                showError(getString(R.string.err_empty_key));
                 return;
             }
-            if (!apiKey.startsWith("sk-")) {
-                showError("API 密钥格式不正确，应以 sk- 开头");
+            if (!ProviderConfig.isValidKey(providerId, apiKey)) {
+                showError(getString(R.string.err_bad_key));
                 return;
             }
             // If captcha not shown yet → show it first
@@ -91,20 +109,20 @@ public class LoginFragment extends Fragment {
             // Verify captcha
             String answerStr = etCaptcha.getText().toString().trim();
             if (answerStr.isEmpty()) {
-                showError("请回答人机验证问题");
+                showError(getString(R.string.err_empty_captcha));
                 return;
             }
             try {
                 int answer = Integer.parseInt(answerStr);
                 if (answer != captchaAnswer) {
                     // Wrong answer → new question
-                    showError("答案错误，请重试");
+                    showError(getString(R.string.err_bad_captcha));
                     setRandomCaptcha();
                     etCaptcha.setText("");
                     return;
                 }
             } catch (NumberFormatException e) {
-                showError("请输入数字");
+                showError(getString(R.string.err_captcha_num));
                 return;
             }
             doQuery(apiKey);
@@ -136,26 +154,38 @@ public class LoginFragment extends Fragment {
     private void doQuery(String apiKey) {
         isQuerying = true;
         hideError();
-        btnQuery.setText("正在查询...");
+        btnQuery.setText(R.string.querying);
         btnQuery.setAlpha(0.7f);
         btnQuery.setClickable(false);
 
         MainActivity activity = (MainActivity) getActivity();
         if (activity == null) return;
 
-        activity.fetchBalance(apiKey, new MainActivity.OnBalanceFetchListener() {
+        activity.fetchBalance(apiKey, providerId, new MainActivity.OnBalanceFetchListener() {
             @Override
-            public void onSuccess(String jsonResponse) {
+            public void onSuccess(int pid, ProviderConfig.BalanceResult result) {
                 if (getActivity() == null) return;
                 boolean autoLogin = swAutoLogin.isChecked();
-                activity.onLoginSuccess(apiKey, autoLogin);
+                activity.onLoginSuccess(apiKey, pid, autoLogin);
+                // 询问是否保存为账户（多账户）
+                final int fpid = pid;
+                final String fkey = apiKey;
+                UiDialog.showInput(getActivity(), "保存为账户",
+                        "账户名称（如：工作号）", "",
+                        name -> {
+                            if (!name.isEmpty()) {
+                                AccountManager.saveAccount(getActivity().getApplicationContext(), fpid, name, fkey);
+                                android.widget.Toast.makeText(getActivity(),
+                                        "已保存账户：" + name, android.widget.Toast.LENGTH_SHORT).show();
+                            }
+                        });
             }
 
             @Override
             public void onError(String errorMessage) {
                 if (getActivity() == null) return;
                 isQuerying = false;
-                btnQuery.setText("查询余额");
+                btnQuery.setText(R.string.query_balance);
                 btnQuery.setAlpha(1f);
                 btnQuery.setClickable(true);
                 showError(errorMessage);
@@ -172,6 +202,21 @@ public class LoginFragment extends Fragment {
                         .start();
             }
         });
+    }
+
+    /** 切换选中的服务商按钮高亮。 */
+    private void selectProvider(int idx) {
+        providerId = idx;
+        for (int i = 0; i < btnProviders.length; i++) {
+            if (btnProviders[i] == null) continue;
+            if (i == idx) {
+                btnProviders[i].setBackgroundResource(R.drawable.bg_gradient_button);
+                btnProviders[i].setTextColor(getResources().getColor(R.color.text_on_primary));
+            } else {
+                btnProviders[i].setBackgroundResource(R.drawable.bg_input_field);
+                btnProviders[i].setTextColor(getResources().getColor(R.color.text_primary));
+            }
+        }
     }
 
     private void showError(String msg) {

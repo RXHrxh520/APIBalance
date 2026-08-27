@@ -1,4 +1,4 @@
-package com.rxh.ds;
+package asia.rxh.apibalance;
 
 /*
  * Copyright (C) 2026 软小寒

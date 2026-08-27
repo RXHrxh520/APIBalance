@@ -2,21 +2,34 @@ apply plugin: 'com.android.application'
 apply from: 'dependencies.gradle'
 
 android {
-    namespace 'com.rxh.ds'
+    namespace 'asia.rxh.apibalance'
     compileSdk 34
     buildToolsVersion '34.0.0'
 
     defaultConfig {
-        applicationId 'com.rxh.ds'
+        applicationId 'asia.rxh.apibalance'
         minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName '1.0 (BETA)'
+        versionCode 3
+        versionName '1.2'
+    }
+
+    signingConfigs {
+        release {
+            storeFile file('/rxh/RXH.keystore')
+            storePassword System.getenv('RXH_STORE_PASS')
+            keyAlias 'rxh'
+            keyPassword System.getenv('RXH_KEY_PASS')
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+        debug {
+            signingConfig signingConfigs.release
         }
     }
 

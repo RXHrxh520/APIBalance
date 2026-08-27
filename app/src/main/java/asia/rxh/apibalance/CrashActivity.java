@@ -1,4 +1,4 @@
-package com.rxh.ds;
+package asia.rxh.apibalance;
 
 /*
  * Copyright (C) 2026 软小寒
@@ -177,7 +177,7 @@ public class CrashActivity extends Activity {
         // 版本信息
         addSpace(root, dp(16));
         TextView tvVersion = new TextView(this);
-        tvVersion.setText("v1.0 (BETA) · 开发人员：软小寒 · 交流群：194337615");
+        tvVersion.setText("v1.1 · 开发人员：软小寒 · 交流群：235492286");
         tvVersion.setTextColor(0xFF79747E);
         tvVersion.setTextSize(11);
         tvVersion.setGravity(android.view.Gravity.CENTER);
