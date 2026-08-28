@@ -22,13 +22,17 @@ package asia.rxh.apibalance;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-/** 隐私/锁屏设置：指纹锁、隐藏余额、密码等。 */
+/**
+ * 隐私/锁屏设置：指纹锁、隐藏余额、密码等。
+ * 密码以「随机盐 + SHA-256 哈希」存储，不落明文。
+ */
 public final class PrivacyPrefs {
 
     private static final String PREFS = "ds_privacy";
     private static final String KEY_LOCK = "lock_enabled";
     private static final String KEY_HIDE_BALANCE = "hide_balance";
-    private static final String KEY_PASSWORD = "lock_password";
+    private static final String KEY_PASSWORD = "lock_password"; // 存 salt:hash
+    private static final String KEY_SALT = "lock_salt";
 
     private PrivacyPrefs() {
     }
@@ -53,11 +57,67 @@ public final class PrivacyPrefs {
         sp(c).edit().putBoolean(KEY_HIDE_BALANCE, b).apply();
     }
 
-    public static String getPassword(Context c) {
-        return sp(c).getString(KEY_PASSWORD, null);
+    /** 是否已设置锁屏密码。 */
+    public static boolean hasPassword(Context c) {
+        return sp(c).getString(KEY_PASSWORD, null) != null;
     }
 
+    /** 设置锁屏密码：生成随机盐，存 salt:sha256(salt+pw)。少于 4 位拒绝。 */
     public static void setPassword(Context c, String pw) {
-        sp(c).edit().putString(KEY_PASSWORD, pw).apply();
+        if (pw == null || pw.length() < 4) return;
+        try {
+            byte[] salt = new byte[16];
+            new java.security.SecureRandom().nextBytes(salt);
+            String saltHex = toHex(salt);
+            String hash = sha256(saltHex + pw);
+            if (hash == null) return;
+            sp(c).edit()
+                    .putString(KEY_SALT, saltHex)
+                    .putString(KEY_PASSWORD, hash)
+                    .apply();
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** 校验密码；不存在或错误返回 false。 */
+    public static boolean checkPassword(Context c, String pw) {
+        if (pw == null) return false;
+        String stored = sp(c).getString(KEY_PASSWORD, null);
+        String saltHex = sp(c).getString(KEY_SALT, null);
+        if (stored == null || saltHex == null) return false;
+        String hash = sha256(saltHex + pw);
+        return hash != null && constantTimeEquals(hash, stored);
+    }
+
+    /** 清除密码（与锁开关一起由清除数据/设置处理）。 */
+    public static void clearPassword(Context c) {
+        sp(c).edit().remove(KEY_PASSWORD).remove(KEY_SALT).apply();
+    }
+
+    private static String sha256(String input) {
+        try {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            return toHex(md.digest(input.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static String toHex(byte[] bytes) {
+        StringBuilder sb = new StringBuilder(bytes.length * 2);
+        for (byte b : bytes) {
+            sb.append(Character.forDigit((b >> 4) & 0xF, 16));
+            sb.append(Character.forDigit(b & 0xF, 16));
+        }
+        return sb.toString();
+    }
+
+    private static boolean constantTimeEquals(String a, String b) {
+        if (a == null || b == null || a.length() != b.length()) return false;
+        int diff = 0;
+        for (int i = 0; i < a.length(); i++) {
+            diff |= a.charAt(i) ^ b.charAt(i);
+        }
+        return diff == 0;
     }
 }

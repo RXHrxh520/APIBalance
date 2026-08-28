@@ -83,6 +83,16 @@ public final class ThemePrefs {
         sp(c).edit().putInt(KEY_COLOR, i).apply();
     }
 
+    /** 主题风格显示名（跟随语言）。 */
+    public static String[] styleNames(Context c) {
+        return c.getResources().getStringArray(R.array.theme_styles);
+    }
+
+    /** 强调色显示名（跟随语言）。 */
+    public static String[] colorNames(Context c) {
+        return c.getResources().getStringArray(R.array.theme_colors);
+    }
+
     /** 当前 accent 色：优先用自定义选色，否则用风格默认色。 */
     public static int getColor(Context c) {
         int style = getStyle(c);

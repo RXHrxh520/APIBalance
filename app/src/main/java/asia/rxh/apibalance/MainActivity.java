@@ -55,9 +55,23 @@ public class MainActivity extends Activity {
     private int currentProviderId = ProviderConfig.PROVIDER_DEEPSEEK;
     private String currentApiKey;
     private Handler mainHandler;
+    private long pausedAt = 0;
 
     @Override
     protected void attachBaseContext(Context base) {
+        // 应用用户选择的语言（0=跟随系统 1=中文 2=English）
+        int lang = AppPrefs.getLanguage(base);
+        if (lang >= 1 && lang <= 3) {
+            android.content.res.Configuration cfg = new android.content.res.Configuration(base.getResources().getConfiguration());
+            if (lang == 2) {
+                cfg.setLocale(new java.util.Locale("en"));
+            } else if (lang == 3) {
+                cfg.setLocale(java.util.Locale.TRADITIONAL_CHINESE); // zh-rTW
+            } else {
+                cfg.setLocale(new java.util.Locale("zh"));
+            }
+            base = base.createConfigurationContext(cfg);
+        }
         super.attachBaseContext(base);
     }
 
@@ -72,6 +86,9 @@ public class MainActivity extends Activity {
             nightFlag = Configuration.UI_MODE_NIGHT_YES;
         } else if (themeMode == 1) {
             nightFlag = Configuration.UI_MODE_NIGHT_NO;
+        } else if (AppPrefs.inAutoDarkHours(this)) {
+            // 定时自动深色：跟随系统模式下，到点强制深色
+            nightFlag = Configuration.UI_MODE_NIGHT_YES;
         } else {
             nightFlag = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
         }
@@ -102,19 +119,20 @@ public class MainActivity extends Activity {
             if (rootView != null) rootView.setBackgroundColor(themeBg);
         }
 
-        // 自定义背景
-        String bgPath = AppPrefs.getBgPath(this);
-        if (bgPath != null) {
-            try {
-                View root = findViewById(R.id.container);
-                if (root != null) {
-                    root.setBackground(android.graphics.drawable.Drawable.createFromStream(
-                            getContentResolver().openInputStream(android.net.Uri.parse(bgPath)), null));
-                }
-            } catch (Exception ignored) {
-            }
-        }
+        // 自定义背景（fragment 根背景已透明，背景在此层显示）
+        applyCustomBg();
         mainHandler = new Handler(Looper.getMainLooper());
+
+        // 底部导航点击
+        try {
+            findViewById(R.id.nav_balance).setOnClickListener(v -> switchTab(0));
+            findViewById(R.id.nav_trend).setOnClickListener(v -> switchTab(1));
+            findViewById(R.id.nav_settings).setOnClickListener(v -> switchTab(2));
+        } catch (Exception ignored) {
+        }
+
+        // 桌面快捷方式：一键查余额
+        registerQuickShortcut();
 
         // Install crash handler
         CrashHandler.install(getApplicationContext());
@@ -150,9 +168,29 @@ public class MainActivity extends Activity {
         // Startup open-source notice (show once)
         if (!prefs.getBoolean("oss_notice_shown", false)) {
             prefs.edit().putBoolean("oss_notice_shown", true).apply();
-            UiDialog.showConfirm(this, "开源声明",
-                    "本软件永远开源免费！\n\n如果您是付费购买的，请立即联系对应方退款。如拒不退款，请联系项目原作者协助（无法保证百分百）。\n\n该项目基于AGPLv3协议开源\n项目地址:\nhttps://github.com/RXHrxh520/APIBalance\n\n感谢您的支持！",
-                    "我知道了", null, null, null);
+            UiDialog.showConfirm(this, getString(R.string.j_136),
+                    getString(R.string.j_137),
+                    getString(R.string.j_138), null, null, null);
+        }
+
+        // 启动静默检查更新（24 小时节流，有新版才提示）
+        try {
+            long lastCheck = AppPrefs.getLastUpdateCheck(this);
+            if (System.currentTimeMillis() - lastCheck > 24L * 3600 * 1000) {
+                AppPrefs.setLastUpdateCheck(this, System.currentTimeMillis());
+                UpdateChecker.check(this, false);
+            }
+        } catch (Exception ignored) {
+        }
+
+        // 桌面快捷方式"一键查余额"：直接进入余额页（有 key 时）
+        if ("QUICK_QUERY".equals(getIntent() != null ? getIntent().getAction() : null)) {
+            String qk = CryptoManager.read(this, getProviderKeyName(ProviderConfig.PROVIDER_DEEPSEEK));
+            if (qk != null && !qk.isEmpty()) {
+                currentProviderId = ProviderConfig.PROVIDER_DEEPSEEK;
+                showBalanceFragment(qk, currentProviderId, false);
+                return;
+            }
         }
 
         currentProviderId = prefs.getInt(KEY_PROVIDER, ProviderConfig.PROVIDER_DEEPSEEK);
@@ -173,6 +211,45 @@ public class MainActivity extends Activity {
         }
     }
 
+    @Override
+    protected void onPause() {
+        super.onPause();
+        pausedAt = System.currentTimeMillis();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // 定时自动锁：离开超过设定分钟数后，回来需重新验证
+        int minutes = AppPrefs.getAutoLockMinutes(this);
+        if (minutes > 0 && PrivacyPrefs.isLockEnabled(this) && pausedAt > 0
+                && System.currentTimeMillis() - pausedAt > minutes * 60_000L) {
+            android.app.Fragment f = getFragmentManager().findFragmentById(R.id.container);
+            if (!(f instanceof LockFragment)) {
+                showLockFragment();
+            }
+        }
+    }
+
+    /** 注册动态快捷方式：长按图标 → 一键查余额。 */
+    private void registerQuickShortcut() {
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 25) {
+                android.content.pm.ShortcutManager sm = getSystemService(android.content.pm.ShortcutManager.class);
+                if (sm == null) return;
+                Intent quick = new Intent(this, MainActivity.class).setAction("QUICK_QUERY");
+                android.content.pm.ShortcutInfo info = new android.content.pm.ShortcutInfo.Builder(this, "quick_query")
+                        .setShortLabel("一键查余额")
+                        .setLongLabel("打开并查询余额")
+                        .setIcon(android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_wallet))
+                        .setIntent(quick)
+                        .build();
+                sm.setDynamicShortcuts(java.util.Collections.singletonList(info));
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
     public void showLockFragment() {
         LockFragment frag = new LockFragment();
         getFragmentManager().beginTransaction()
@@ -190,6 +267,7 @@ public class MainActivity extends Activity {
     }
 
     public void showLoginFragment(boolean animate) {
+        updateBottomNavVisibility();
         LoginFragment frag = new LoginFragment();
         FragmentTransaction ft = getFragmentManager().beginTransaction();
         if (animate) {
@@ -198,19 +276,81 @@ public class MainActivity extends Activity {
         ft.replace(R.id.container, frag).commit();
     }
 
+    /** 底部导航可见性：未登录时隐藏（防止未授权进入趋势/设置）。 */
+    public void updateBottomNavVisibility() {
+        View nav = findViewById(R.id.bottom_nav);
+        if (nav != null) {
+            boolean loggedIn = currentApiKey != null && !currentApiKey.isEmpty();
+            nav.setVisibility(loggedIn ? View.VISIBLE : View.GONE);
+        }
+    }
+
     public void showBalanceFragment(String apiKey, int providerId, boolean animate) {
         currentApiKey = apiKey;
         currentProviderId = providerId;
-        BalanceFragment frag = BalanceFragment.newInstance(apiKey, providerId);
-        FragmentTransaction ft = getFragmentManager().beginTransaction();
-        if (animate) {
-            ft.setCustomAnimations(R.animator.slide_in_right, R.animator.slide_out_left);
-        }
-        ft.replace(R.id.container, frag).commit();
+        switchTab(0);
     }
 
+    /** 底部导航：0=余额 1=趋势 2=设置 */
+    public void switchTab(int tab) {
+        android.widget.LinearLayout nav = (android.widget.LinearLayout) findViewById(R.id.bottom_nav);
+        if (nav == null) return;
+        // 安全：未登录时只允许余额 Tab（登录页），趋势/设置不可直接进入
+        boolean loggedIn = currentApiKey != null && !currentApiKey.isEmpty();
+        if (!loggedIn && tab != 0) {
+            tab = 0;
+        }
+        updateBottomNavVisibility();
+        currentTab = tab;
+        highlightTab(nav, tab);
+        android.app.Fragment f;
+        if (tab == 0) {
+            if (currentApiKey != null && !currentApiKey.isEmpty()) {
+                f = BalanceFragment.newInstance(currentApiKey, currentProviderId);
+            } else {
+                f = new LoginFragment();
+            }
+        } else if (tab == 1) {
+            f = new HistoryFragment();
+        } else {
+            f = new SettingsFragment();
+        }
+        getFragmentManager().beginTransaction().replace(R.id.container, f).commit();
+    }
+
+    private void highlightTab(android.widget.LinearLayout nav, int tab) {
+        if (nav == null) return;
+        TextView t0 = (TextView) findViewById(R.id.nav_balance_text);
+        TextView t1 = (TextView) findViewById(R.id.nav_trend_text);
+        TextView t2 = (TextView) findViewById(R.id.nav_settings_text);
+        TextView[] texts = {t0, t1, t2};
+        for (int i = 0; i < texts.length; i++) {
+            if (texts[i] == null) continue;
+            texts[i].setTextColor(i == tab
+                    ? ThemePrefs.getColor(this)
+                    : getResources().getColor(R.color.text_hint));
+            texts[i].setTypeface(null, i == tab ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+        }
+    }
+
+    private int currentTab = 0;
+
     public void showSettingsFragment() {
-        SettingsFragment frag = new SettingsFragment();
+        switchTab(2);
+    }
+
+    public void showDependenciesFragment() {
+        DependenciesFragment frag = new DependenciesFragment();
+        getFragmentManager()
+                .beginTransaction()
+                .setCustomAnimations(R.animator.slide_in_right, R.animator.slide_out_left)
+                .replace(R.id.container, frag)
+                .addToBackStack(null)
+                .commit();
+    }
+
+    public void showShareFragment() {
+        ShareFragment frag = new ShareFragment();
         getFragmentManager()
                 .beginTransaction()
                 .setCustomAnimations(R.animator.slide_in_right, R.animator.slide_out_left)
@@ -220,13 +360,7 @@ public class MainActivity extends Activity {
     }
 
     public void showHistoryFragment() {
-        HistoryFragment frag = new HistoryFragment();
-        getFragmentManager()
-                .beginTransaction()
-                .setCustomAnimations(R.animator.slide_in_right, R.animator.slide_out_left)
-                .replace(R.id.container, frag)
-                .addToBackStack(null)
-                .commit();
+        switchTab(1);
     }
 
     public void showAboutFragment() {
@@ -301,7 +435,7 @@ public class MainActivity extends Activity {
             Notifier.showSticky(this, ProviderConfig.get(last.providerId).name,
                     symbol + String.format("%.2f", last.total));
         } else {
-            Notifier.showSticky(this, "APIBalance", "暂无数据");
+            Notifier.showSticky(this, "APIBalance", getString(R.string.j_139));
         }
     }
 
@@ -319,6 +453,33 @@ public class MainActivity extends Activity {
             getWindow().getDecorView().setSystemUiVisibility(dark
                     ? View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                     : View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+        }
+    }
+
+    /** 应用自定义背景图（无则恢复主题背景）。供选图后即时刷新调用。 */
+    public void applyCustomBg() {
+        View root = findViewById(R.id.container);
+        if (root == null) return;
+        String bgPath = AppPrefs.getBgPath(this);
+        if (bgPath == null) {
+            // 无自定义背景：恢复主题背景色
+            root.setBackgroundColor(ThemePrefs.getBackground(this) != 0
+                    ? ThemePrefs.getBackground(this) : getResources().getColor(R.color.background));
+            return;
+        }
+        try {
+            android.net.Uri bgUri = android.net.Uri.parse(bgPath);
+            java.io.InputStream is;
+            if ("file".equals(bgUri.getScheme())) {
+                is = new java.io.FileInputStream(bgUri.getPath());
+            } else {
+                is = getContentResolver().openInputStream(bgUri);
+            }
+            if (is != null) {
+                root.setBackground(android.graphics.drawable.Drawable.createFromStream(is, null));
+                is.close();
+            }
+        } catch (Exception ignored) {
         }
     }
 
@@ -340,6 +501,7 @@ public class MainActivity extends Activity {
             CryptoManager.remove(this, getProviderKeyName(providerId));
         }
         editor.apply();
+        updateBottomNavVisibility();
         showBalanceFragment(apiKey, providerId, true);
     }
 
@@ -348,6 +510,13 @@ public class MainActivity extends Activity {
         prefs.edit().remove(KEY_AUTO_LOGIN).apply();
         CryptoManager.remove(this, getProviderKeyName(currentProviderId));
         currentApiKey = null;
+        // 退出登录：停止悬浮球、隐藏底部导航
+        try {
+            stopService(new Intent(this, FloatingWindowService.class));
+            AppPrefs.setFloatWin(this, false);
+        } catch (Exception ignored) {
+        }
+        updateBottomNavVisibility();
         showLoginFragment(true);
     }
 
@@ -396,6 +565,7 @@ public class MainActivity extends Activity {
     }
 
     public void animateNumberCount(TextView tv, double from, double to, String prefix, String suffix) {
+        // 动画过程用 float（视觉平滑），结束帧写回 double 精确值，避免大余额精度失真
         ValueAnimator anim = ValueAnimator.ofFloat((float) from, (float) to);
         anim.setDuration(1000);
         anim.setInterpolator(android.view.animation.AnimationUtils.loadInterpolator(this, R.interpolator.fast_out_slow_in));
@@ -403,131 +573,55 @@ public class MainActivity extends Activity {
             float val = (float) animation.getAnimatedValue();
             tv.setText(String.format("%s%.2f%s", prefix, val, suffix));
         });
+        anim.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(android.animation.Animator animation) {
+                tv.setText(String.format("%s%.2f%s", prefix, to, suffix));
+            }
+        });
         anim.start();
     }
 
     /**
      * 按服务商请求余额并解析为统一模型。
+     * 网络细节统一走 {@link NetworkClient}（代理/超时/重试/TLS 恒校验）。
      * 成功回调 {@link OnBalanceFetchListener#onSuccess(int, ProviderConfig.BalanceResult)}。
      */
     public void fetchBalance(final String apiKey, final int providerId, final OnBalanceFetchListener listener) {
-        final int timeoutSec = AppPrefs.getTimeoutSec(this);
-        final int retryCount = AppPrefs.getRetryCount(this);
         new Thread(() -> {
-            int attempt = 0;
-            while (true) {
-                HttpURLConnection conn = null;
-                try {
-                    ProviderConfig.Provider provider = ProviderConfig.get(providerId);
-                    URL url = new URL(provider.balanceUrl);
-                    conn = (HttpURLConnection) url.openConnection();
-                    if (AppPrefs.isProxyEnabled(MainActivity.this)) {
-                        java.net.Proxy proxy = new java.net.Proxy(
-                                java.net.Proxy.Type.HTTP,
-                                new java.net.InetSocketAddress(
-                                        AppPrefs.getProxyHost(MainActivity.this),
-                                        AppPrefs.getProxyPort(MainActivity.this)));
-                        conn = (HttpURLConnection) url.openConnection(proxy);
-                    }
-                    conn.setRequestMethod("GET");
-                    conn.setRequestProperty("Authorization", "Bearer " + apiKey);
-                    conn.setRequestProperty("Accept", "application/json");
-                    conn.setRequestProperty("User-Agent", AppPrefs.getUserAgent(MainActivity.this));
-                    if (!AppPrefs.isTlsVerify(MainActivity.this)) {
-                        disableTlsVerify(conn);
-                    }
-                    if (AppPrefs.isReqLog(MainActivity.this)) {
-                        android.util.Log.d("APIBalance", "REQ " + provider.balanceUrl + " timeout=" + timeoutSec + "s retry=" + retryCount);
-                    }
-                    conn.setConnectTimeout(timeoutSec * 1000);
-                    conn.setReadTimeout(timeoutSec * 1000);
-
-                    int responseCode = conn.getResponseCode();
-
-                    if (responseCode == 200) {
-                        BufferedReader reader = new BufferedReader(
-                                new InputStreamReader(conn.getInputStream(), "UTF-8"));
-                        StringBuilder sb = new StringBuilder();
-                        String line;
-                        while ((line = reader.readLine()) != null) {
-                            sb.append(line);
-                        }
-                        reader.close();
-                        String json = sb.toString();
-                        try {
-                            ProviderConfig.BalanceResult result = provider.parse(json);
-                            mainHandler.post(() -> listener.onSuccess(providerId, result));
-                        } catch (Exception parseEx) {
-                            mainHandler.post(() -> {
-                                listener.onError(getString(R.string.err_parse, parseEx.getMessage()));
-                                Notifier.notifyBalance(MainActivity.this, "解析失败", provider.name + " 返回数据无法解析");
-                            });
-                        }
-                        break;
-                    } else if (responseCode == 401) {
-                        mainHandler.post(() -> {
-                            listener.onError(getString(R.string.err_key_invalid));
-                            Notifier.notifyBalance(MainActivity.this, "Key 失效", provider.name + " 的 API 密钥无效，请检查");
-                        });
-                        break;
-                    } else if (responseCode == 429) {
-                        if (attempt < retryCount) { attempt++; sleepQuiet(1500); continue; }
-                        mainHandler.post(() -> listener.onError(getString(R.string.err_too_frequent)));
-                        break;
+            try {
+                ProviderConfig.BalanceResult result = NetworkClient.fetch(MainActivity.this, providerId, apiKey);
+                mainHandler.post(() -> listener.onSuccess(providerId, result));
+            } catch (NetworkClient.HttpException e) {
+                final ProviderConfig.Provider provider = ProviderConfig.get(providerId);
+                mainHandler.post(() -> {
+                    if (e.code == 401) {
+                        listener.onError(getString(R.string.err_key_invalid));
+                        Notifier.notifyBalance(MainActivity.this, getString(R.string.j_140), provider.name + getString(R.string.j_141));
+                    } else if (e.code == 429) {
+                        listener.onError(getString(R.string.err_too_frequent));
                     } else {
-                        BufferedReader errorReader = new BufferedReader(
-                                new InputStreamReader(conn.getErrorStream(), "UTF-8"));
-                        StringBuilder errSb = new StringBuilder();
-                        String errLine;
-                        while ((errLine = errorReader.readLine()) != null) {
-                            errSb.append(errLine);
+                        // 错误响应体不展示在 UI（防敏感信息回显），仅记日志
+                        if (AppPrefs.isReqLog(MainActivity.this)) {
+                            android.util.Log.d("APIBalance", "HTTP " + e.code + " body=" + e.body);
                         }
-                        errorReader.close();
-                        final String body = errSb.toString();
-                        if (attempt < retryCount) { attempt++; sleepQuiet(1000); continue; }
-                        mainHandler.post(() -> listener.onError(getString(R.string.err_network) + " (" + responseCode + "): " + body));
-                        break;
+                        listener.onError(getString(R.string.err_network) + " (" + e.code + ")");
                     }
-                } catch (java.net.SocketTimeoutException e) {
-                    if (attempt < retryCount) { attempt++; sleepQuiet(1000); continue; }
-                    mainHandler.post(() -> listener.onError(getString(R.string.err_timeout)));
-                    break;
-                } catch (java.net.UnknownHostException e) {
-                    mainHandler.post(() -> listener.onError(getString(R.string.err_no_network)));
-                    break;
-                } catch (Exception e) {
-                    if (attempt < retryCount) { attempt++; sleepQuiet(1000); continue; }
-                    mainHandler.post(() -> listener.onError(getString(R.string.err_network, e.getMessage())));
-                    break;
-                } finally {
-                    if (conn != null) conn.disconnect();
-                }
+                });
+            } catch (NetworkClient.ParseException e) {
+                final ProviderConfig.Provider provider = ProviderConfig.get(providerId);
+                mainHandler.post(() -> {
+                    listener.onError(getString(R.string.err_parse, e.getMessage()));
+                    Notifier.notifyBalance(MainActivity.this, getString(R.string.j_142), provider.name + getString(R.string.j_143));
+                });
+            } catch (java.net.SocketTimeoutException e) {
+                mainHandler.post(() -> listener.onError(getString(R.string.err_timeout)));
+            } catch (java.net.UnknownHostException e) {
+                mainHandler.post(() -> listener.onError(getString(R.string.err_no_network)));
+            } catch (Exception e) {
+                mainHandler.post(() -> listener.onError(getString(R.string.err_network, e.getMessage())));
             }
         }).start();
-    }
-
-    /** 关闭 TLS 证书校验（兼容自签证书，不推荐）。 */
-    private void disableTlsVerify(HttpURLConnection conn) {
-        try {
-            javax.net.ssl.TrustManager[] trustAll = new javax.net.ssl.TrustManager[]{
-                new javax.net.ssl.X509TrustManager() {
-                    @Override public void checkClientTrusted(java.security.cert.X509Certificate[] c, String a) {}
-                    @Override public void checkServerTrusted(java.security.cert.X509Certificate[] c, String a) {}
-                    @Override public java.security.cert.X509Certificate[] getAcceptedIssuers() { return new java.security.cert.X509Certificate[0]; }
-                }
-            };
-            javax.net.ssl.SSLContext sc = javax.net.ssl.SSLContext.getInstance("TLS");
-            sc.init(null, trustAll, new java.security.SecureRandom());
-            if (conn instanceof javax.net.ssl.HttpsURLConnection) {
-                ((javax.net.ssl.HttpsURLConnection) conn).setSSLSocketFactory(sc.getSocketFactory());
-                ((javax.net.ssl.HttpsURLConnection) conn).setHostnameVerifier((h, s) -> true);
-            }
-        } catch (Exception ignored) {
-        }
-    }
-
-    private static void sleepQuiet(long ms) {
-        try { Thread.sleep(ms); } catch (InterruptedException ignored) { }
     }
 
     public interface OnBalanceFetchListener {

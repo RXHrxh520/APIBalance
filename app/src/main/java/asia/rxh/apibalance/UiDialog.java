@@ -47,10 +47,21 @@ public final class UiDialog {
         void onConfirm();
     }
 
-    /** 单选列表弹窗。 */
+    /** 单选列表弹窗（无说明）。 */
     public static void showPicker(Context ctx, String title, String[] options, int selected, OnPickListener l) {
+        showPickerWithDesc(ctx, title, null, options, selected, l);
+    }
+
+    /** 单选列表弹窗（带使用说明：在标题下显示一行灰字）。 */
+    public static void showPickerWithDesc(Context ctx, String title, String description,
+                                          String[] options, int selected, OnPickListener l) {
         Dialog d = baseDialog(ctx);
         TextView titleView = d.findViewById(R.id.dialog_title);
+        TextView msg = d.findViewById(R.id.dialog_message);
+        if (description != null && !description.isEmpty()) {
+            msg.setText(description);
+            msg.setVisibility(View.VISIBLE);
+        }
         LinearLayout opts = d.findViewById(R.id.dialog_options);
         titleView.setText(title);
 
@@ -75,7 +86,8 @@ public final class UiDialog {
             tv.setLayoutParams(tvLp);
             row.addView(tv);
 
-            if (i == selected) {
+            // 不默认打勾：用户点击选项才生效（避免"还没选就显示✓"的困惑）
+            if (i == selected && selected >= 0) {
                 TextView dot = new TextView(ctx);
                 dot.setText("✓");
                 dot.setTextColor(ctx.getResources().getColor(R.color.primary));
@@ -128,8 +140,19 @@ public final class UiDialog {
     /** 文本输入弹窗（单输入框）。 */
     public static void showInput(Context ctx, String title, String hint, String initial,
                                  final OnInputListener l) {
+        showInputWithDesc(ctx, title, null, hint, initial, l);
+    }
+
+    /** 文本输入弹窗（带使用说明）。 */
+    public static void showInputWithDesc(Context ctx, String title, String description,
+                                         String hint, String initial, final OnInputListener l) {
         Dialog d = baseDialog(ctx);
         TextView titleView = d.findViewById(R.id.dialog_title);
+        TextView msg = d.findViewById(R.id.dialog_message);
+        if (description != null && !description.isEmpty()) {
+            msg.setText(description);
+            msg.setVisibility(View.VISIBLE);
+        }
         LinearLayout inputArea = d.findViewById(R.id.dialog_input_area);
         titleView.setText(title);
 
@@ -141,6 +164,11 @@ public final class UiDialog {
         et.setHintTextColor(ctx.getResources().getColor(R.color.text_hint));
         et.setTextSize(15);
         et.setPadding(dp(ctx, 14), dp(ctx, 10), dp(ctx, 14), dp(ctx, 10));
+        // 固定输入区高度：大量文本时内部滚动，对话框永不超过屏幕
+        et.setMaxLines(6);
+        et.setMaxHeight(dp(ctx, 180));
+        et.setInputType(et.getInputType() | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        et.setVerticalScrollBarEnabled(true);
         inputArea.addView(et);
         inputArea.setVisibility(View.VISIBLE);
 
@@ -166,6 +194,8 @@ public final class UiDialog {
             w.setLayout(dp(ctx, 320), ViewGroup.LayoutParams.WRAP_CONTENT);
             w.setGravity(Gravity.CENTER);
         }
+        // 深色主题（复古2000/CLI）下，弹窗也跟随主题配色
+        ThemeUtils.apply(d.getWindow() != null ? d.getWindow().getDecorView() : d.findViewById(R.id.dialog_root));
         return d;
     }
 

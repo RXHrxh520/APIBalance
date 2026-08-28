@@ -54,7 +54,7 @@ public class CrashActivity extends Activity {
         // 标题
         addSpace(root, dp(20));
         TextView title = new TextView(this);
-        title.setText("应用发生异常");
+        title.setText(getString(R.string.j_176));
         title.setTextColor(0xFF1C1B1F);
         title.setTextSize(22);
         title.setTypeface(null, android.graphics.Typeface.BOLD);
@@ -63,7 +63,7 @@ public class CrashActivity extends Activity {
 
         addSpace(root, dp(8));
         TextView subtitle = new TextView(this);
-        subtitle.setText("请长按下方内容复制，反馈给开发者");
+        subtitle.setText(getString(R.string.j_177));
         subtitle.setTextColor(0xFF49454F);
         subtitle.setTextSize(14);
         subtitle.setGravity(android.view.Gravity.CENTER);
@@ -87,7 +87,7 @@ public class CrashActivity extends Activity {
 
         // 错误信息
         TextView labelMsg = new TextView(this);
-        labelMsg.setText("错误信息");
+        labelMsg.setText(getString(R.string.j_178));
         labelMsg.setTextColor(0xFF6750A4);
         labelMsg.setTextSize(12);
         labelMsg.setTypeface(null, android.graphics.Typeface.BOLD);
@@ -105,7 +105,7 @@ public class CrashActivity extends Activity {
         }
 
         TextView tvErrorMsg = new TextView(this);
-        tvErrorMsg.setText(crashMsg != null ? crashMsg : "未知错误");
+        tvErrorMsg.setText(crashMsg != null ? crashMsg : getString(R.string.j_179));
         tvErrorMsg.setTextColor(0xFFB3261E);
         tvErrorMsg.setTextSize(15);
         tvErrorMsg.setTypeface(null, android.graphics.Typeface.BOLD);
@@ -122,7 +122,7 @@ public class CrashActivity extends Activity {
 
         // 堆栈追踪
         TextView labelStack = new TextView(this);
-        labelStack.setText("堆栈追踪");
+        labelStack.setText(getString(R.string.j_180));
         labelStack.setTextColor(0xFF6750A4);
         labelStack.setTextSize(12);
         labelStack.setTypeface(null, android.graphics.Typeface.BOLD);
@@ -131,7 +131,7 @@ public class CrashActivity extends Activity {
         addSpace(errorCard, dp(6));
 
         TextView tvStackTrace = new TextView(this);
-        tvStackTrace.setText(crashTrace != null ? crashTrace : "无堆栈信息");
+        tvStackTrace.setText(crashTrace != null ? crashTrace : getString(R.string.j_181));
         tvStackTrace.setTextColor(0xFF49454F);
         tvStackTrace.setTextSize(11);
         tvStackTrace.setTypeface(android.graphics.Typeface.MONOSPACE);
@@ -152,7 +152,7 @@ public class CrashActivity extends Activity {
         // 重启按钮
         addSpace(root, dp(28));
         TextView btnRestart = new TextView(this);
-        btnRestart.setText("重启应用");
+        btnRestart.setText(getString(R.string.j_182));
         btnRestart.setTextColor(0xFFFFFFFF);
         btnRestart.setTextSize(16);
         btnRestart.setTypeface(null, android.graphics.Typeface.BOLD);
@@ -177,7 +177,7 @@ public class CrashActivity extends Activity {
         // 版本信息
         addSpace(root, dp(16));
         TextView tvVersion = new TextView(this);
-        tvVersion.setText("v1.1 · 开发人员：软小寒 · 交流群：235492286");
+        tvVersion.setText("v" + BuildConfig.VERSION_NAME + getString(R.string.j_183));
         tvVersion.setTextColor(0xFF79747E);
         tvVersion.setTextSize(11);
         tvVersion.setGravity(android.view.Gravity.CENTER);

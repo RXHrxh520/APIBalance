@@ -23,12 +23,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.net.URL;
-
-/** 定时刷新：后台查询余额，低于阈值发通知。 */
+/** 定时刷新：后台查询余额，低于阈值发通知。统一走 {@link NetworkClient}。 */
 public class AutoRefreshReceiver extends BroadcastReceiver {
 
     @Override
@@ -41,34 +36,24 @@ public class AutoRefreshReceiver extends BroadcastReceiver {
         String key = CryptoManager.read(ctx, "provider_" + providerId + "_api_key");
         if (key == null || key.isEmpty()) return;
 
+        // goAsync() 让 onReceive 返回后线程仍可存活，避免后台刷新被中途终止（B7）
+        final PendingResult pendingResult = goAsync();
         new Thread(() -> {
             try {
                 ProviderConfig.Provider p = ProviderConfig.get(providerId);
-                HttpURLConnection conn = (HttpURLConnection) new URL(p.balanceUrl).openConnection();
-                conn.setRequestMethod("GET");
-                conn.setRequestProperty("Authorization", "Bearer " + key);
-                conn.setConnectTimeout(15000);
-                conn.setReadTimeout(15000);
-                int code = conn.getResponseCode();
-                if (code == 200) {
-                    BufferedReader rd = new BufferedReader(new InputStreamReader(conn.getInputStream(), "UTF-8"));
-                    StringBuilder sb = new StringBuilder();
-                    String line;
-                    while ((line = rd.readLine()) != null) sb.append(line);
-                    rd.close();
-                    ProviderConfig.BalanceResult result = p.parse(sb.toString());
-                    double threshold = AppPrefs.getAlertThreshold(ctx);
-                    if (AppPrefs.isAlertEnabled(ctx) && result.totalBalance < threshold) {
-                        Notifier.notifyBalance(ctx, "余额不足提醒",
-                                p.name + " 余额仅剩 " + String.format("%.2f %s", result.totalBalance, result.currency)
-                                        + "，低于阈值 " + String.format("%.2f", threshold));
-                    } else {
-                        Notifier.notifyBalance(ctx, "定时刷新",
-                                p.name + " 当前余额 " + String.format("%.2f %s", result.totalBalance, result.currency));
-                    }
+                ProviderConfig.BalanceResult result = NetworkClient.fetch(ctx, providerId, key);
+                double threshold = AppPrefs.getAlertThreshold(ctx);
+                if (AppPrefs.isAlertEnabled(ctx) && result.totalBalance < threshold) {
+                    Notifier.notifyBalance(ctx, ctx.getString(R.string.j_116),
+                            p.name + ctx.getString(R.string.j_117) + String.format("%.2f %s", result.totalBalance, result.currency)
+                                    + ctx.getString(R.string.j_118) + String.format("%.2f", threshold));
+                } else {
+                    Notifier.notifyBalance(ctx, ctx.getString(R.string.j_134),
+                            p.name + ctx.getString(R.string.j_135) + String.format("%.2f %s", result.totalBalance, result.currency));
                 }
-                conn.disconnect();
             } catch (Exception ignored) {
+            } finally {
+                if (pendingResult != null) pendingResult.finish();
             }
         }).start();
     }

@@ -81,7 +81,7 @@ public class BalanceFragment extends Fragment {
         TextView tvPeakBadge = view.findViewById(R.id.tv_peak_badge);
 
         // 标题显示当前服务商，点击快捷切换
-        tvProviderTitle.setText(ProviderConfig.get(providerId).name + " 账户余额");
+        tvProviderTitle.setText(ProviderConfig.get(providerId).name + getString(R.string.j_104));
         tvProviderTitle.setTextColor(ThemePrefs.getColor(getActivity()));
 
         // 峰谷卡片
@@ -97,14 +97,14 @@ public class BalanceFragment extends Fragment {
         tvProviderTitle.setOnClickListener(v -> {
             MainActivity act = (MainActivity) getActivity();
             if (act == null) return;
-            UiDialog.showPicker(act, "切换服务商", ProviderConfig.names(), providerId, w -> {
+            UiDialog.showPicker(act, getString(R.string.j_105), ProviderConfig.names(), providerId, w -> {
                 if (w != providerId) act.switchProviderQuick(w);
             });
         });
 
         btnRefresh.setOnClickListener(v -> {
-            if (tvRefreshLabel.getText().toString().equals("重载")) {
-                tvRefreshLabel.setText("重载中…");
+            if (tvRefreshLabel.getText().toString().equals(getString(R.string.j_106))) {
+                tvRefreshLabel.setText(getString(R.string.j_107));
                 btnRefresh.setAlpha(0.6f);
                 fetchBalanceData();
             }
@@ -117,9 +117,52 @@ public class BalanceFragment extends Fragment {
             }
         });
 
+        // 分享余额（品牌格式卡片图）
+        ImageView btnShare = view.findViewById(R.id.btn_share);
+        if (btnShare != null) {
+            btnShare.setOnClickListener(v -> {
+                MainActivity activity = (MainActivity) getActivity();
+                if (activity != null) {
+                    activity.showShareFragment();
+                }
+            });
+        }
+
+        // 峰谷趣味卡片：点击查看说明
+        View peakCard = view.findViewById(R.id.card_peak);
+        if (peakCard != null) {
+            peakCard.setOnClickListener(v -> {
+                MainActivity act = (MainActivity) getActivity();
+                if (act == null) return;
+                boolean peak = PeakOffpeak.isPeak();
+                UiDialog.showConfirm(act, peak ? getString(R.string.j_108) : getString(R.string.j_109),
+                        peak
+                                ? getString(R.string.j_110)
+                                : getString(R.string.j_111),
+                        getString(R.string.j_112), null, null, null);
+            });
+        }
+        // 总额/赠金/充值卡片：点击查看含义
+        View totalCard = view.findViewById(R.id.card_total);
+        if (totalCard != null) {
+            totalCard.setOnClickListener(v -> android.widget.Toast.makeText(getActivity(),
+                    getString(R.string.j_113), android.widget.Toast.LENGTH_SHORT).show());
+        }
+        View grantedCard = view.findViewById(R.id.card_granted);
+        if (grantedCard != null) {
+            grantedCard.setOnClickListener(v -> android.widget.Toast.makeText(getActivity(),
+                    getString(R.string.j_114), android.widget.Toast.LENGTH_SHORT).show());
+        }
+        View toppedCard = view.findViewById(R.id.card_topped);
+        if (toppedCard != null) {
+            toppedCard.setOnClickListener(v -> android.widget.Toast.makeText(getActivity(),
+                    getString(R.string.j_115), android.widget.Toast.LENGTH_SHORT).show());
+        }
+
         showLoading();
         fetchBalanceData();
 
+        ThemeUtils.apply(view);
         return view;
     }
 
@@ -140,10 +183,10 @@ public class BalanceFragment extends Fragment {
                 if (AppPrefs.isAlertEnabled(getActivity())) {
                     double threshold = AppPrefs.getAlertThreshold(getActivity());
                     if (result.totalBalance < threshold) {
-                        Notifier.notifyBalance(getActivity(), "余额不足提醒",
-                                ProviderConfig.get(pid).name + " 余额仅剩 "
+                        Notifier.notifyBalance(getActivity(), getString(R.string.j_116),
+                                ProviderConfig.get(pid).name + getString(R.string.j_117)
                                         + String.format("%.2f %s", result.totalBalance, result.currency)
-                                        + "，低于阈值 " + String.format("%.2f", threshold));
+                                        + getString(R.string.j_118) + String.format("%.2f", threshold));
                     }
                 }
                 if (isFirstLoad) {
@@ -157,7 +200,13 @@ public class BalanceFragment extends Fragment {
             @Override
             public void onError(String errorMessage) {
                 if (getActivity() == null) return;
-                if (isFirstLoad) showError(errorMessage);
+                if (isFirstLoad) {
+                    showError(errorMessage);
+                } else {
+                    // 后续刷新失败：Toast 提示，保留旧数据与界面（B3）
+                    hideLoading();
+                    android.widget.Toast.makeText(getActivity(), errorMessage, android.widget.Toast.LENGTH_SHORT).show();
+                }
             }
         });
     }
@@ -220,16 +269,16 @@ public class BalanceFragment extends Fragment {
             boolean up = newTotal > lastTotal;
             int color = up ? 0xFF2E7D32 : 0xFFC62828;
             tvProviderTitle.setTextColor(color);
-            tvProviderTitle.setText(ProviderConfig.get(providerId).name + " 账户余额 " + (up ? "↑" : "↓"));
+            tvProviderTitle.setText(ProviderConfig.get(providerId).name + getString(R.string.j_119) + (up ? "↑" : "↓"));
             tvProviderTitle.postDelayed(() -> {
                 if (tvProviderTitle != null && getActivity() != null) {
                     tvProviderTitle.setTextColor(ThemePrefs.getColor(getActivity()));
-                    tvProviderTitle.setText(ProviderConfig.get(providerId).name + " 账户余额");
+                    tvProviderTitle.setText(ProviderConfig.get(providerId).name + getString(R.string.j_104));
                 }
             }, 2500);
         } else if (getActivity() != null) {
             tvProviderTitle.setTextColor(ThemePrefs.getColor(getActivity()));
-            tvProviderTitle.setText(ProviderConfig.get(providerId).name + " 账户余额");
+            tvProviderTitle.setText(ProviderConfig.get(providerId).name + getString(R.string.j_104));
         }
 
         if (Math.abs(newTotal - lastTotal) > 0.001) {
@@ -268,12 +317,14 @@ public class BalanceFragment extends Fragment {
         double granted = r.grantedBalance;
         double topped = r.toppedUpBalance;
         int mode = AppPrefs.getDisplayCurrency(getActivity());
+        // 用户自定义汇率（JSON）优先，否则离线近似 7.2
+        final double rate = AppPrefs.getUsdCnyRate(getActivity());
         if (mode == 1 && r.currency.equals("USD")) {
             // 强制 CNY：USD -> CNY
-            total *= 7.2; granted *= 7.2; topped *= 7.2;
+            total *= rate; granted *= rate; topped *= rate;
         } else if (mode == 2 && r.currency.equals("CNY")) {
             // 强制 USD：CNY -> USD
-            total /= 7.2; granted /= 7.2; topped /= 7.2;
+            total /= rate; granted /= rate; topped /= rate;
         }
         return new double[]{total, granted, topped};
     }
@@ -310,7 +361,7 @@ public class BalanceFragment extends Fragment {
         cardTopped.setTranslationY(0f);
         cardTopped.setScaleX(1f);
         cardTopped.setScaleY(1f);
-        tvRefreshLabel.setText("重载");
+        tvRefreshLabel.setText(getString(R.string.j_106));
         btnRefresh.setAlpha(1f);
     }
 

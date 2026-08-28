@@ -30,7 +30,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:text="点击打开 APIBalance"
+        android:text="@string/str_118"
         android:textColor="@color/text_hint"
         android:textSize="11sp" />
 </LinearLayout>

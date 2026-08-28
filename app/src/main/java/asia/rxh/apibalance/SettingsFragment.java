@@ -64,9 +64,15 @@ public class SettingsFragment extends Fragment {
         View rowNoScreenshot = view.findViewById(R.id.row_no_screenshot);
         View rowNoNotify = view.findViewById(R.id.row_no_notify);
         TextView tvThemeMode = view.findViewById(R.id.tv_theme_mode);
-        View btnThemeColor = view.findViewById(R.id.btn_theme_color);
-        TextView tvThemeColor = view.findViewById(R.id.tv_theme_color);
+        View btnLang = view.findViewById(R.id.btn_lang);
+        TextView tvLangDesc = view.findViewById(R.id.tv_lang_desc);
+        View rowAutoDark = view.findViewById(R.id.row_auto_dark);
+        Switch swAutoDark = view.findViewById(R.id.sw_auto_dark);
+        TextView tvAutoDarkDesc = view.findViewById(R.id.tv_auto_dark_desc);
+        View rowAutoLock = view.findViewById(R.id.row_auto_lock);
+        TextView tvAutoLockDesc = view.findViewById(R.id.tv_auto_lock_desc);
         View btnAbout = view.findViewById(R.id.btn_about);
+        View btnDeps = view.findViewById(R.id.btn_deps);
         View btnUpdate = view.findViewById(R.id.btn_update);
         View btnDebug = view.findViewById(R.id.btn_debug);
         TextView tvCurrentProvider = view.findViewById(R.id.tv_current_provider);
@@ -77,21 +83,21 @@ public class SettingsFragment extends Fragment {
                 btnDebug.setVisibility(View.VISIBLE);
             }
             if (tvCurrentProvider != null) {
-                tvCurrentProvider.setText("当前：" + ProviderConfig.get(activity.getCurrentProviderId()).name);
+                tvCurrentProvider.setText(getString(R.string.j_001) + ProviderConfig.get(activity.getCurrentProviderId()).name);
             }
             if (tvTimeoutDesc != null) {
-                tvTimeoutDesc.setText("超时 " + AppPrefs.getTimeoutSec(getActivity()) + "s · 重试 " + AppPrefs.getRetryCount(getActivity()) + " 次");
+                tvTimeoutDesc.setText(getString(R.string.j_002) + AppPrefs.getTimeoutSec(getActivity()) + getString(R.string.j_003) + AppPrefs.getRetryCount(getActivity()) + getString(R.string.j_004));
             }
             if (tvCurrencyDesc != null) {
                 int cm = AppPrefs.getDisplayCurrency(getActivity());
-                tvCurrencyDesc.setText(cm == 1 ? "CNY" : cm == 2 ? "USD" : "自动识别");
+                tvCurrencyDesc.setText(cm == 1 ? "CNY" : cm == 2 ? "USD" : getString(R.string.j_005));
             }
         }
 
         btnBack.setOnClickListener(v -> {
-            if (getActivity() != null) {
-                getFragmentManager().popBackStack();
-            }
+            // 设置是底部 Tab：返回切回余额/登录页
+            MainActivity act = (MainActivity) getActivity();
+            if (act != null) act.switchTab(0);
         });
 
         // 提醒/刷新
@@ -108,9 +114,10 @@ public class SettingsFragment extends Fragment {
                     for (int i = 0; i < opts.length; i++) {
                         if ((int) cur == Integer.parseInt(opts[i])) { sel = i; break; }
                     }
-                    UiDialog.showPicker(act, "提醒阈值", opts, sel, w -> {
+                    UiDialog.showPickerWithDesc(act, getString(R.string.j_006),
+                            getString(R.string.j_007), opts, sel, w -> {
                         AppPrefs.setAlertThreshold(act, Integer.parseInt(opts[w]));
-                        if (tvAlertDesc != null) tvAlertDesc.setText("低于阈值时通知 · 阈值 " + opts[w]);
+                        if (tvAlertDesc != null) tvAlertDesc.setText(getString(R.string.j_008) + opts[w]);
                     });
                 });
             }
@@ -129,7 +136,7 @@ public class SettingsFragment extends Fragment {
             swQuiet.setChecked(AppPrefs.isQuietEnabled(getActivity()));
             if (tvQuietDesc != null) {
                 tvQuietDesc.setText(AppPrefs.getQuietStart(getActivity()) + ":00 - "
-                        + AppPrefs.getQuietEnd(getActivity()) + ":00 不响铃");
+                        + AppPrefs.getQuietEnd(getActivity()) + getString(R.string.j_009));
             }
             swQuiet.setOnCheckedChangeListener((b, isChecked) -> AppPrefs.setQuietEnabled(getActivity(), isChecked));
             if (rowQuiet != null) {
@@ -138,12 +145,14 @@ public class SettingsFragment extends Fragment {
                     if (act == null) return;
                     String[] hours = new String[24];
                     for (int i = 0; i < 24; i++) hours[i] = i + ":00";
-                    UiDialog.showPicker(act, "静音开始", hours, AppPrefs.getQuietStart(act), s -> {
+                    UiDialog.showPickerWithDesc(act, getString(R.string.j_010),
+                            getString(R.string.j_011), hours, AppPrefs.getQuietStart(act), s -> {
                         AppPrefs.setQuietStart(act, s);
-                        UiDialog.showPicker(act, "静音结束", hours, AppPrefs.getQuietEnd(act), e -> {
+                        UiDialog.showPickerWithDesc(act, getString(R.string.j_012),
+                                getString(R.string.j_011), hours, AppPrefs.getQuietEnd(act), e -> {
                             AppPrefs.setQuietEnd(act, e);
                             if (tvQuietDesc != null) {
-                                tvQuietDesc.setText(s + ":00 - " + e + ":00 不响铃");
+                                tvQuietDesc.setText(s + ":00 - " + e + getString(R.string.j_009));
                             }
                         });
                     });
@@ -170,9 +179,9 @@ public class SettingsFragment extends Fragment {
                 if (act == null) return;
                 if (isChecked) {
                     if (android.os.Build.VERSION.SDK_INT >= 23 && !android.provider.Settings.canDrawOverlays(act)) {
-                        UiDialog.showConfirm(act, "悬浮窗权限",
-                                "需要授予【显示在其他应用上层】权限才能开启悬浮球。",
-                                "去授权", "取消",
+                        UiDialog.showConfirm(act, getString(R.string.j_013),
+                                getString(R.string.j_014),
+                                getString(R.string.j_015), getString(R.string.j_016),
                                 () -> {
                                     try {
                                         act.startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
@@ -212,38 +221,98 @@ public class SettingsFragment extends Fragment {
             swNoNotify.setOnCheckedChangeListener((b, isChecked) -> AppPrefs.setNoNotify(getActivity(), isChecked));
         }
 
-        if (btnThemeColor != null && tvThemeColor != null) {
-            int style0 = ThemePrefs.getStyle(getActivity());
-            int col0 = ThemePrefs.getColorIndex(getActivity());
-            tvThemeColor.setText(ThemePrefs.STYLE_NAMES[style0 % ThemePrefs.STYLE_NAMES.length]
-                    + " · " + ThemePrefs.COLOR_NAMES[col0 % ThemePrefs.COLOR_NAMES.length]);
-            btnThemeColor.setOnClickListener(v -> {
+        // 语言切换
+        if (btnLang != null && tvLangDesc != null) {
+            int lang0 = AppPrefs.getLanguage(getActivity());
+            tvLangDesc.setText(lang0 == 1 ? getString(R.string.j_017) : lang0 == 2 ? "English"
+                    : lang0 == 3 ? "繁體中文" : getString(R.string.str_026));
+            btnLang.setOnClickListener(v -> {
                 MainActivity act = (MainActivity) getActivity();
                 if (act == null) return;
-                // 第一步：选主题风格
-                UiDialog.showPicker(act, "主题风格", ThemePrefs.STYLE_NAMES, ThemePrefs.getStyle(act), s -> {
-                    ThemePrefs.setStyle(act, s);
-                    // 第二步：随心选色
-                    UiDialog.showPicker(act, "随心选色", ThemePrefs.COLOR_NAMES, ThemePrefs.getColorIndex(act), w -> {
-                        ThemePrefs.setColorIndex(act, w);
-                        act.recreate();
+                String[] opts = {getString(R.string.j_018), getString(R.string.j_017), "English", "繁體中文"};
+                int sel = AppPrefs.getLanguage(act);
+                UiDialog.showPickerWithDesc(act, getString(R.string.j_019),
+                        getString(R.string.j_020), opts, sel == 0 ? 0 : sel, w -> {
+                    AppPrefs.setLanguage(act, w);
+                    act.recreate();
+                });
+            });
+        }
+
+        // 定时自动深色
+        if (rowAutoDark != null && swAutoDark != null) {
+            swAutoDark.setChecked(AppPrefs.isAutoDark(getActivity()));
+            if (tvAutoDarkDesc != null) {
+                tvAutoDarkDesc.setText(getString(R.string.auto_dark_desc));
+            }
+            swAutoDark.setOnCheckedChangeListener((b, isChecked) -> AppPrefs.setAutoDark(getActivity(), isChecked));
+            rowAutoDark.setOnClickListener(v -> {
+                MainActivity act = (MainActivity) getActivity();
+                if (act == null) return;
+                String[] hours = new String[24];
+                for (int i = 0; i < 24; i++) hours[i] = i + ":00";
+                UiDialog.showPickerWithDesc(act, getString(R.string.auto_dark_start),
+                        getString(R.string.auto_dark_desc), hours, AppPrefs.getAutoDarkStart(act), s -> {
+                    AppPrefs.setAutoDarkStart(act, s);
+                    UiDialog.showPickerWithDesc(act, getString(R.string.auto_dark_end),
+                            getString(R.string.auto_dark_desc), hours, AppPrefs.getAutoDarkEnd(act), e -> {
+                        AppPrefs.setAutoDarkEnd(act, e);
                     });
                 });
             });
         }
 
+        // 定时自动锁
+        if (rowAutoLock != null && tvAutoLockDesc != null) {
+            int cur = AppPrefs.getAutoLockMinutes(getActivity());
+            tvAutoLockDesc.setText(cur == 0 ? getString(R.string.auto_lock_off)
+                    : cur + getString(R.string.auto_lock_min));
+            rowAutoLock.setOnClickListener(v -> {
+                MainActivity act = (MainActivity) getActivity();
+                if (act == null) return;
+                String[] opts = {getString(R.string.auto_lock_off), "1" + getString(R.string.auto_lock_min),
+                        "5" + getString(R.string.auto_lock_min), "15" + getString(R.string.auto_lock_min)};
+                int sel = cur == 1 ? 1 : cur == 5 ? 2 : cur == 15 ? 3 : 0;
+                UiDialog.showPickerWithDesc(act, getString(R.string.auto_lock),
+                        getString(R.string.auto_lock_desc), opts, sel, w -> {
+                    int min = w == 1 ? 1 : w == 2 ? 5 : w == 3 ? 15 : 0;
+                    AppPrefs.setAutoLockMinutes(act, min);
+                    tvAutoLockDesc.setText(min == 0 ? getString(R.string.auto_lock_off)
+                            : min + getString(R.string.auto_lock_min));
+                });
+            });
+        }
+
+        // 主题中心：明暗模式 → 风格 → 强调色 三步合一
         if (btnTheme != null && tvThemeMode != null) {
-            final MainActivity act2 = (MainActivity) getActivity();
-            if (act2 != null) {
-                int tm = act2.getThemeMode();
-                tvThemeMode.setText(tm == 2 ? "深色" : tm == 1 ? "浅色" : "跟随系统");
+            final MainActivity act0 = (MainActivity) getActivity();
+            if (act0 != null) {
+                int tm0 = act0.getThemeMode();
+                int style0 = ThemePrefs.getStyle(act0);
+                int col0 = ThemePrefs.getColorIndex(act0);
+                String[] stn = ThemePrefs.styleNames(act0);
+                String[] cln = ThemePrefs.colorNames(act0);
+                tvThemeMode.setText(stn[style0 % stn.length]
+                        + " · " + cln[col0 % cln.length]
+                        + " · " + (tm0 == 2 ? getString(R.string.j_021) : tm0 == 1 ? getString(R.string.j_022) : getString(R.string.str_026)));
             }
             btnTheme.setOnClickListener(v -> {
-                MainActivity act3 = (MainActivity) getActivity();
-                if (act3 == null) return;
-                String[] modes = {"跟随系统", "浅色", "深色"};
-                UiDialog.showPicker(act3, "主题模式", modes, act3.getThemeMode(), which -> {
-                    act3.setThemeMode(which);
+                MainActivity act = (MainActivity) getActivity();
+                if (act == null) return;
+                String[] modes = {getString(R.string.j_018), getString(R.string.j_022), getString(R.string.j_021)};
+                UiDialog.showPickerWithDesc(act, getString(R.string.j_023),
+                        getString(R.string.j_024), modes, act.getThemeMode(), w1 -> {
+                    UiDialog.showPickerWithDesc(act, getString(R.string.j_025),
+                            getString(R.string.j_026),
+                            ThemePrefs.styleNames(act), ThemePrefs.getStyle(act), w2 -> {
+                        UiDialog.showPickerWithDesc(act, getString(R.string.j_027),
+                                getString(R.string.j_028),
+                                ThemePrefs.colorNames(act), ThemePrefs.getColorIndex(act), w3 -> {
+                            ThemePrefs.setStyle(act, w2);
+                            ThemePrefs.setColorIndex(act, w3);
+                            act.setThemeMode(w1); // 最后统一应用并重建界面
+                        });
+                    });
                 });
             });
         }
@@ -255,13 +324,14 @@ public class SettingsFragment extends Fragment {
                 if (act == null) return;
                 final int cur = AppPrefs.getTimeoutSec(act);
                 final int curRetry = AppPrefs.getRetryCount(act);
-                String[] timeouts = {"10 秒", "15 秒", "30 秒", "60 秒"};
+                String[] timeouts = {getString(R.string.j_029), getString(R.string.j_030), getString(R.string.j_031), getString(R.string.j_032)};
                 int sel = cur == 10 ? 0 : cur == 30 ? 2 : cur == 60 ? 3 : 1;
-                UiDialog.showPicker(act, "超时时间", timeouts, sel, w -> {
+                UiDialog.showPickerWithDesc(act, getString(R.string.j_033),
+                        getString(R.string.j_034), timeouts, sel, w -> {
                     int sec = w == 0 ? 10 : w == 2 ? 30 : w == 3 ? 60 : 15;
                     AppPrefs.setTimeoutSec(act, sec);
                     if (tvTimeoutDesc != null)
-                        tvTimeoutDesc.setText("超时 " + sec + "s · 重试 " + curRetry + " 次");
+                        tvTimeoutDesc.setText(getString(R.string.j_002) + sec + getString(R.string.j_003) + curRetry + getString(R.string.j_004));
                 });
             });
         }
@@ -271,11 +341,59 @@ public class SettingsFragment extends Fragment {
             btnCurrency.setOnClickListener(v -> {
                 MainActivity act = (MainActivity) getActivity();
                 if (act == null) return;
-                String[] modes = {"自动识别", "CNY", "USD"};
-                UiDialog.showPicker(act, "币种显示", modes, AppPrefs.getDisplayCurrency(act), w -> {
+                String[] modes = {getString(R.string.j_005), "CNY", "USD", getString(R.string.rate_custom), getString(R.string.rate_refresh)};
+                UiDialog.showPickerWithDesc(act, getString(R.string.j_035),
+                        getString(R.string.rate_desc), modes, AppPrefs.getDisplayCurrency(act), w -> {
+                    if (w == 3) {
+                        // 自定义汇率：用户填写「汇率 JSON 地址」，App 拉取该地址并解析 {"usd_cny": 7.2}
+                        UiDialog.showInputWithDesc(act, getString(R.string.rate_title),
+                                getString(R.string.rate_url_desc), getString(R.string.rate_url_hint), AppPrefs.getRateUrl(act), url -> {
+                            if (url == null || url.trim().isEmpty()) {
+                                AppPrefs.setRateUrl(act, null);
+                                android.widget.Toast.makeText(act, getString(R.string.rate_cleared), android.widget.Toast.LENGTH_SHORT).show();
+                                return;
+                            }
+                            AppPrefs.setRateUrl(act, url.trim());
+                            android.widget.Toast.makeText(act, getString(R.string.rate_fetching), android.widget.Toast.LENGTH_SHORT).show();
+                            new Thread(() -> {
+                                final double rate = FxRateFetcher.fetch(act);
+                                act.runOnUiThread(() -> {
+                                    if (rate > 0) {
+                                        android.widget.Toast.makeText(act,
+                                                getString(R.string.rate_saved) + rate, android.widget.Toast.LENGTH_SHORT).show();
+                                    } else {
+                                        android.widget.Toast.makeText(act,
+                                                getString(R.string.rate_invalid), android.widget.Toast.LENGTH_SHORT).show();
+                                    }
+                                });
+                            }).start();
+                        });
+                        return;
+                    }
+                    if (w == 4) {
+                        // 重新拉取已保存的汇率地址
+                        if (AppPrefs.getRateUrl(act) == null) {
+                            android.widget.Toast.makeText(act, getString(R.string.rate_no_url), android.widget.Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        android.widget.Toast.makeText(act, getString(R.string.rate_fetching), android.widget.Toast.LENGTH_SHORT).show();
+                        new Thread(() -> {
+                            final double rate = FxRateFetcher.fetch(act);
+                            act.runOnUiThread(() -> {
+                                if (rate > 0) {
+                                    android.widget.Toast.makeText(act,
+                                            getString(R.string.rate_saved) + rate, android.widget.Toast.LENGTH_SHORT).show();
+                                } else {
+                                    android.widget.Toast.makeText(act,
+                                            getString(R.string.rate_invalid), android.widget.Toast.LENGTH_SHORT).show();
+                                }
+                            });
+                        }).start();
+                        return;
+                    }
                     AppPrefs.setDisplayCurrency(act, w);
                     if (tvCurrencyDesc != null)
-                        tvCurrencyDesc.setText(w == 1 ? "CNY" : w == 2 ? "USD" : "自动识别");
+                        tvCurrencyDesc.setText(w == 1 ? "CNY" : w == 2 ? "USD" : getString(R.string.j_005));
                 });
             });
         }
@@ -284,25 +402,27 @@ public class SettingsFragment extends Fragment {
         if (btnProxy != null && swProxy != null) {
             swProxy.setChecked(AppPrefs.isProxyEnabled(getActivity()));
             if (tvProxyDesc != null) {
-                tvProxyDesc.setText((AppPrefs.isProxyEnabled(getActivity()) ? "开启" : "关闭")
+                tvProxyDesc.setText((AppPrefs.isProxyEnabled(getActivity()) ? getString(R.string.j_037) : getString(R.string.j_038))
                         + " · " + AppPrefs.getProxyHost(getActivity()) + ":" + AppPrefs.getProxyPort(getActivity()));
             }
             swProxy.setOnCheckedChangeListener((b, isChecked) -> {
                 AppPrefs.setProxyEnabled(getActivity(), isChecked);
                 if (tvProxyDesc != null) {
-                    tvProxyDesc.setText((isChecked ? "开启" : "关闭")
+                    tvProxyDesc.setText((isChecked ? getString(R.string.j_037) : getString(R.string.j_038))
                             + " · " + AppPrefs.getProxyHost(getActivity()) + ":" + AppPrefs.getProxyPort(getActivity()));
                 }
             });
             btnProxy.setOnClickListener(v -> {
                 MainActivity act = (MainActivity) getActivity();
                 if (act == null) return;
-                UiDialog.showInput(act, "代理主机", "如 127.0.0.1", AppPrefs.getProxyHost(act), host -> {
+                UiDialog.showInputWithDesc(act, getString(R.string.j_039),
+                        getString(R.string.j_040), getString(R.string.j_041), AppPrefs.getProxyHost(act), host -> {
                     AppPrefs.setProxyHost(act, host);
-                    UiDialog.showInput(act, "代理端口", "如 7890", String.valueOf(AppPrefs.getProxyPort(act)), portStr -> {
+                    UiDialog.showInputWithDesc(act, getString(R.string.j_042),
+                            getString(R.string.j_040), getString(R.string.j_043), String.valueOf(AppPrefs.getProxyPort(act)), portStr -> {
                         try { AppPrefs.setProxyPort(act, Integer.parseInt(portStr)); } catch (Exception ignored) {}
                         if (tvProxyDesc != null) {
-                            tvProxyDesc.setText((AppPrefs.isProxyEnabled(act) ? "开启" : "关闭")
+                            tvProxyDesc.setText((AppPrefs.isProxyEnabled(act) ? getString(R.string.j_037) : getString(R.string.j_038))
                                     + " · " + AppPrefs.getProxyHost(act) + ":" + AppPrefs.getProxyPort(act));
                         }
                     });
@@ -312,13 +432,13 @@ public class SettingsFragment extends Fragment {
 
         // 字体大小
         if (btnFontSize != null && tvFontSize != null) {
-            tvFontSize.setText(AppPrefs.getFontSize(getActivity()) == 0 ? "小"
-                    : AppPrefs.getFontSize(getActivity()) == 2 ? "大" : "标准");
+            tvFontSize.setText(AppPrefs.getFontSize(getActivity()) == 0 ? getString(R.string.j_044)
+                    : AppPrefs.getFontSize(getActivity()) == 2 ? getString(R.string.j_045) : getString(R.string.j_046));
             btnFontSize.setOnClickListener(v -> {
                 MainActivity act = (MainActivity) getActivity();
                 if (act == null) return;
-                String[] opts = {"小", "标准", "大"};
-                UiDialog.showPicker(act, "字体大小", opts, AppPrefs.getFontSize(act), w -> {
+                String[] opts = {getString(R.string.j_044), getString(R.string.j_046), getString(R.string.j_045)};
+                UiDialog.showPicker(act, getString(R.string.j_047), opts, AppPrefs.getFontSize(act), w -> {
                     AppPrefs.setFontSize(act, w);
                     act.recreate();
                 });
@@ -330,12 +450,16 @@ public class SettingsFragment extends Fragment {
             btnCustomBg.setOnClickListener(v -> {
                 MainActivity act = (MainActivity) getActivity();
                 if (act == null) return;
-                String[] opts = {"选择图片", "清除背景"};
-                UiDialog.showPicker(act, "自定义背景", opts, 0, w -> {
+                String[] opts = {getString(R.string.j_048), getString(R.string.j_049)};
+                UiDialog.showPickerWithDesc(act, getString(R.string.j_050),
+                        getString(R.string.j_051), opts, 0, w -> {
                     if (w == 0) {
                         Intent pick = new Intent(Intent.ACTION_GET_CONTENT);
                         pick.setType("image/*");
-                        startActivityForResult(pick, 1001);
+                        try {
+                            startActivityForResult(pick, 1001);
+                        } catch (Exception ignored) {
+                        }
                     } else {
                         AppPrefs.setBgPath(act, null);
                         act.recreate();
@@ -350,30 +474,27 @@ public class SettingsFragment extends Fragment {
                 MainActivity act = (MainActivity) getActivity();
                 if (act == null) return;
                 String[] opts = {
-                    "TLS 证书校验：" + (AppPrefs.isTlsVerify(act) ? "开启" : "关闭"),
-                    "User-Agent：修改",
-                    "请求日志：" + (AppPrefs.isReqLog(act) ? "开启" : "关闭"),
-                    "刷新间隔：手动设置"
+                    getString(R.string.j_052),
+                    getString(R.string.j_053) + (AppPrefs.isReqLog(act) ? getString(R.string.j_037) : getString(R.string.j_038)),
+                    getString(R.string.j_054)
                 };
-                UiDialog.showPicker(act, "高级网络设置", opts, 0, w -> {
+                UiDialog.showPicker(act, getString(R.string.j_055), opts, 0, w -> {
                     switch (w) {
                         case 0:
-                            AppPrefs.setTlsVerify(act, !AppPrefs.isTlsVerify(act));
-                            break;
-                        case 1:
-                            UiDialog.showInput(act, "User-Agent", "自定义 UA", AppPrefs.getUserAgent(act),
+                            UiDialog.showInput(act, "User-Agent", getString(R.string.j_056), AppPrefs.getUserAgent(act),
                                     ua -> AppPrefs.setUserAgent(act, ua));
                             break;
-                        case 2:
+                        case 1:
                             AppPrefs.setReqLog(act, !AppPrefs.isReqLog(act));
                             break;
-                        case 3:
-                            String[] intervals = {"手动刷新", "1 分钟", "5 分钟", "15 分钟", "30 分钟", "1 小时", "自定义(秒)"};
-                            UiDialog.showPicker(act, "刷新间隔", intervals, 0, i2 -> {
+                        case 2:
+                            String[] intervals = {getString(R.string.j_057), getString(R.string.j_058), getString(R.string.j_059), getString(R.string.j_060), getString(R.string.j_061), getString(R.string.j_062), getString(R.string.j_063)};
+                            UiDialog.showPickerWithDesc(act, getString(R.string.j_064),
+                                    getString(R.string.j_065), intervals, 0, i2 -> {
                                 MainActivity ma = (MainActivity) getActivity();
                                 if (i2 == 6) {
                                     // 自定义秒数
-                                    UiDialog.showInput(act, "自定义刷新间隔", "输入秒数，如 300",
+                                    UiDialog.showInput(act, getString(R.string.j_066), getString(R.string.j_067),
                                             String.valueOf(AppPrefs.getRefreshIntervalSec(act)), s -> {
                                         try {
                                             int sec = Integer.parseInt(s);
@@ -405,11 +526,14 @@ public class SettingsFragment extends Fragment {
             btnTokenEst.setOnClickListener(v -> {
                 MainActivity act = (MainActivity) getActivity();
                 if (act == null) return;
-                UiDialog.showInput(act, "Token 估算器", "粘贴文本，估算 token 数", "", input -> {
+                UiDialog.showInputWithDesc(act, getString(R.string.j_068),
+                        getString(R.string.j_069), getString(R.string.j_070), "", input -> {
                     int tokens = TokenEstimator.estimate(input);
-                    UiDialog.showConfirm(act, "估算结果",
-                            "文本长度：" + input.length() + " 字符\n\n约 " + tokens + " 个 token",
-                            "好", null, null, null);
+                    TokenUsageStore.add(act, tokens); // 记录用量（按天累计）
+                    UiDialog.showConfirm(act, getString(R.string.j_071),
+                            getString(R.string.j_072) + input.length() + getString(R.string.j_073) + tokens + getString(R.string.j_074)
+                                    + "\n" + getString(R.string.usage_today) + TokenUsageStore.today(act),
+                            getString(R.string.j_075), null, null, null);
                 });
             });
         }
@@ -419,14 +543,25 @@ public class SettingsFragment extends Fragment {
             btnClearData.setOnClickListener(v -> {
                 MainActivity act = (MainActivity) getActivity();
                 if (act == null) return;
-                UiDialog.showConfirm(act, "清除数据",
-                        "将清空历史记录、API 密钥与所有设置，确定继续？",
-                        "清除", "取消",
+                UiDialog.showConfirm(act, getString(R.string.j_076),
+                        getString(R.string.j_077),
+                        getString(R.string.j_078), getString(R.string.j_016),
                         () -> {
+                            // 历史 + 多账户（含其加密 key）+ 全部加密数据（含 Keystore 密钥）
                             BalanceHistoryStore.clear(act);
-                            CryptoManager.remove(act, act.getProviderKeyName(act.getCurrentProviderId()));
+                            AccountManager.clearAll(act);
+                            CryptoManager.clearAll(act);
+                            // 全部 prefs 文件
                             act.getSharedPreferences("ds_balance_prefs", 0).edit().clear().apply();
                             act.getSharedPreferences("ds_settings", 0).edit().clear().apply();
+                            act.getSharedPreferences("ds_privacy", 0).edit().clear().apply();
+                            act.getSharedPreferences("ds_theme", 0).edit().clear().apply();
+                            act.getSharedPreferences("ds_crash_prefs", 0).edit().clear().apply();
+                            act.getSharedPreferences("ds_debug_prefs", 0).edit().clear().apply();
+                            act.getSharedPreferences("ds_accounts", 0).edit().clear().apply();
+                            act.getSharedPreferences("ds_secure_prefs", 0).edit().clear().apply();
+                            // 移除当前加密 key（CryptoManager.clearAll 已清整个 prefs，此步兜底）
+                            CryptoManager.remove(act, act.getProviderKeyName(act.getCurrentProviderId()));
                             act.onChangeKey();
                         }, null);
             });
@@ -446,6 +581,13 @@ public class SettingsFragment extends Fragment {
             });
         }
 
+        if (btnDeps != null) {
+            btnDeps.setOnClickListener(v -> {
+                MainActivity act = (MainActivity) getActivity();
+                if (act != null) act.showDependenciesFragment();
+            });
+        }
+
         btnAbout.setOnClickListener(v -> {
             MainActivity act = (MainActivity) getActivity();
             if (act != null) act.showAboutFragment();
@@ -456,7 +598,7 @@ public class SettingsFragment extends Fragment {
             if (act != null) act.onChangeKey();
         });
 
-        // 账户管理
+        // 账户管理：选择账户后可切换 / 重命名 / 删除
         if (btnAccounts != null) {
             btnAccounts.setOnClickListener(v -> {
                 MainActivity act = (MainActivity) getActivity();
@@ -465,18 +607,51 @@ public class SettingsFragment extends Fragment {
                 final java.util.List<AccountManager.Account> accounts =
                         AccountManager.getAccounts(act, pid);
                 if (accounts.isEmpty()) {
-                    UiDialog.showConfirm(act, "账户管理",
-                            "当前服务商暂无已保存账户。\n\n登录成功时会询问是否保存为账户。",
-                            "好", null, null, null);
+                    UiDialog.showConfirm(act, getString(R.string.j_079),
+                            getString(R.string.j_080),
+                            getString(R.string.j_075), null, null, null);
                     return;
                 }
                 String[] names = new String[accounts.size()];
                 for (int i = 0; i < accounts.size(); i++) names[i] = accounts.get(i).name;
-                UiDialog.showPicker(act, "选择账户（" + ProviderConfig.get(pid).name + "）",
-                        names, 0, w -> {
-                            AccountManager.Account acc = accounts.get(w);
-                            // 切换到该账户
-                            act.onLoginSuccess(acc.key, pid, true);
+                UiDialog.showPicker(act, getString(R.string.j_081) + ProviderConfig.get(pid).name + "）",
+                        names, -1, w -> {
+                            final AccountManager.Account acc = accounts.get(w);
+                            String[] ops = {getString(R.string.j_082), getString(R.string.j_083), getString(R.string.j_084)};
+                            UiDialog.showPickerWithDesc(act, getString(R.string.j_085) + acc.name + getString(R.string.j_086),
+                                    getString(R.string.j_087),
+                                    ops, -1, op -> {
+                                        if (op == 0) {
+                                            act.onLoginSuccess(acc.key, pid, true);
+                                        } else if (op == 1) {
+                                            UiDialog.showInput(act, getString(R.string.j_088), getString(R.string.j_089), acc.name, newName -> {
+                                                if (newName == null || newName.trim().isEmpty()) {
+                                                    android.widget.Toast.makeText(act, getString(R.string.j_090),
+                                                            android.widget.Toast.LENGTH_SHORT).show();
+                                                    return;
+                                                }
+                                                AccountManager.removeAccount(act, pid, acc.name);
+                                                if (AccountManager.saveAccount(act, pid, newName.trim(), acc.key)) {
+                                                    android.widget.Toast.makeText(act, getString(R.string.j_091) + newName.trim(),
+                                                            android.widget.Toast.LENGTH_SHORT).show();
+                                                } else {
+                                                    // 失败回滚，恢复原账户
+                                                    AccountManager.saveAccount(act, pid, acc.name, acc.key);
+                                                    android.widget.Toast.makeText(act, getString(R.string.j_092),
+                                                            android.widget.Toast.LENGTH_SHORT).show();
+                                                }
+                                            });
+                                        } else if (op == 2) {
+                                            UiDialog.showConfirm(act, getString(R.string.j_093),
+                                                    getString(R.string.j_094) + acc.name + getString(R.string.j_095),
+                                                    getString(R.string.j_084), getString(R.string.j_016),
+                                                    () -> {
+                                                        AccountManager.removeAccount(act, pid, acc.name);
+                                                        android.widget.Toast.makeText(act, getString(R.string.j_096) + acc.name,
+                                                                android.widget.Toast.LENGTH_SHORT).show();
+                                                    }, null);
+                                        }
+                                    });
                         });
             });
         }
@@ -530,6 +705,55 @@ public class SettingsFragment extends Fragment {
                 .setInterpolator(android.view.animation.AnimationUtils.loadInterpolator(getActivity(), android.R.interpolator.decelerate_cubic))
                 .start();
 
+        ThemeUtils.apply(view);
+        // q9: 设置项图标统一跟随主题强调色
+        applyIconAccent(view, ThemePrefs.getColor(getActivity()));
         return view;
+    }
+
+    /** 递归给设置项图标着色（跟随主题强调色）。 */
+    private void applyIconAccent(View root, int accent) {
+        if (root instanceof android.widget.ImageView) {
+            ((android.widget.ImageView) root).setColorFilter(accent);
+        }
+        if (root instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) root;
+            for (int i = 0; i < vg.getChildCount(); i++) {
+                applyIconAccent(vg.getChildAt(i), accent);
+            }
+        }
+    }
+
+    /** 自定义背景选图结果：复制到应用私有目录后应用（B2 修复）。 */
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != 1001 || resultCode != android.app.Activity.RESULT_OK
+                || data == null || data.getData() == null) {
+            return;
+        }
+        MainActivity act = (MainActivity) getActivity();
+        if (act == null) return;
+        try {
+            java.io.InputStream in = act.getContentResolver().openInputStream(data.getData());
+            if (in == null) {
+                android.widget.Toast.makeText(act, getString(R.string.j_097), android.widget.Toast.LENGTH_SHORT).show();
+                return;
+            }
+            java.io.File outFile = new java.io.File(act.getFilesDir(), "custom_bg.png");
+            java.io.FileOutputStream fos = new java.io.FileOutputStream(outFile);
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) != -1) fos.write(buf, 0, n);
+            fos.close();
+            in.close();
+            // 存私有文件 uri，App 重启后仍可读（GET_CONTENT 的临时授权可能失效）
+            AppPrefs.setBgPath(act, android.net.Uri.fromFile(outFile).toString());
+            // 即时应用背景，停留在当前页面（不再 recreate 返回主界面）
+            act.applyCustomBg();
+            android.widget.Toast.makeText(act, getString(R.string.j_098), android.widget.Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            android.widget.Toast.makeText(act, getString(R.string.j_097), android.widget.Toast.LENGTH_SHORT).show();
+        }
     }
 }

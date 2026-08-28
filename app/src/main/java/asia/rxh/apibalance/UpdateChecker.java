@@ -78,32 +78,120 @@ public final class UpdateChecker {
             if (ctx instanceof android.app.Activity) {
                 android.app.Activity act = (android.app.Activity) ctx;
                 act.runOnUiThread(() -> {
-                    if (!manual) return;
-                    if (rc == 1) {
-                        UiDialog.showConfirm(act, "检查更新",
-                                "仓库暂无发布版本。\n\n可以前往仓库查看最新动态。",
-                                "打开仓库", "取消",
-                                () -> openRepo(act), null);
-                    } else if (rc == 0) {
-                        UiDialog.showConfirm(act, "检查更新",
-                                "无法连接更新服务器，请检查网络后重试。",
-                                "重试", "取消",
-                                () -> check(ctx, true), null);
-                    } else {
-                        if (fv.equalsIgnoreCase(current) || fv.replace("v", "").equals(BuildConfig.VERSION_NAME)) {
-                            UiDialog.showConfirm(act, "检查更新",
-                                    "当前已是最新版本 (" + current + ")",
-                                    "好", null, null, null);
+                    if (rc == 2) {
+                        // 数字比较：只有 GitHub 版本号真正大于当前版本才提示（避免 1.2 > 1.3 反向升级）
+                        boolean isNew = fv != null && compareVersions(fv, current) > 0;
+                        if (isNew) {
+                            // 有新版：手动和静默检查都提示（支持应用内下载安装）
+                            UiDialog.showConfirm(act, act.getString(R.string.j_120),
+                                    act.getString(R.string.j_121) + fv + act.getString(R.string.j_122) + current
+                                            + "\n\n" + act.getString(R.string.update_install_hint),
+                                    act.getString(R.string.update_download_install), act.getString(R.string.j_124),
+                                    () -> downloadAndInstall(act, fu), null);
+                        } else if (manual) {
+                            UiDialog.showConfirm(act, act.getString(R.string.j_125),
+                                    act.getString(R.string.j_126) + current + ")",
+                                    act.getString(R.string.j_075), null, null, null);
+                        }
+                    } else if (manual) {
+                        if (rc == 1) {
+                            UiDialog.showConfirm(act, act.getString(R.string.j_125),
+                                    act.getString(R.string.j_127),
+                                    act.getString(R.string.j_128), act.getString(R.string.j_016),
+                                    () -> openRepo(act), null);
                         } else {
-                            UiDialog.showConfirm(act, "发现新版本",
-                                    "最新版本：" + fv + "\n当前版本：" + current,
-                                    "前往下载", "稍后",
-                                    () -> openRepo(act, fu), null);
+                            UiDialog.showConfirm(act, act.getString(R.string.j_125),
+                                    act.getString(R.string.j_129),
+                                    act.getString(R.string.j_130), act.getString(R.string.j_016),
+                                    () -> check(ctx, true), null);
                         }
                     }
+                    // 静默检查（manual=false）：无新版/失败均不打扰用户
                 });
             }
         }).start();
+    }
+
+    /** 下载 APK（Android 10+ 存 MediaStore）并触发安装；低版本提示保存位置。 */
+    private static void downloadAndInstall(final android.app.Activity act, final String url) {
+        if (url == null) return;
+        android.widget.Toast.makeText(act, act.getString(R.string.update_downloading), android.widget.Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            try {
+                java.net.HttpURLConnection conn = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+                conn.setConnectTimeout(20000);
+                conn.setReadTimeout(20000);
+                conn.setInstanceFollowRedirects(true);
+                conn.connect();
+                int responseCode = conn.getResponseCode();
+                if (responseCode != 200) {
+                    final int code = responseCode;
+                    act.runOnUiThread(() -> android.widget.Toast.makeText(act,
+                            act.getString(R.string.update_fail) + " (HTTP " + code + ")",
+                            android.widget.Toast.LENGTH_SHORT).show());
+                    return;
+                }
+                java.io.InputStream in = conn.getInputStream();
+                byte[] buf = new byte[8192];
+                Uri uri = null;
+                if (android.os.Build.VERSION.SDK_INT >= 29) {
+                    android.content.ContentValues cv = new android.content.ContentValues();
+                    cv.put(android.provider.MediaStore.Downloads.DISPLAY_NAME, "APIBalance.apk");
+                    cv.put(android.provider.MediaStore.Downloads.MIME_TYPE, "application/vnd.android.package-archive");
+                    cv.put(android.provider.MediaStore.Downloads.RELATIVE_PATH, "Download/APIBalance");
+                    uri = act.getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                    java.io.OutputStream os = act.getContentResolver().openOutputStream(uri);
+                    int n;
+                    while ((n = in.read(buf)) != -1) os.write(buf, 0, n);
+                    os.close();
+                } else {
+                    // Android 9-：存应用外部目录，提示用文件管理器安装
+                    java.io.File f = new java.io.File(act.getExternalFilesDir(null), "APIBalance.apk");
+                    java.io.FileOutputStream fos = new java.io.FileOutputStream(f);
+                    int n;
+                    while ((n = in.read(buf)) != -1) fos.write(buf, 0, n);
+                    fos.close();
+                    final String path = f.getAbsolutePath();
+                    act.runOnUiThread(() -> android.widget.Toast.makeText(act,
+                            act.getString(R.string.update_saved_to) + path,
+                            android.widget.Toast.LENGTH_LONG).show());
+                    return;
+                }
+                in.close();
+                final Uri apkUri = uri;
+                act.runOnUiThread(() -> {
+                    try {
+                        Intent install = new Intent(Intent.ACTION_VIEW);
+                        install.setDataAndType(apkUri, "application/vnd.android.package-archive");
+                        install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        act.startActivity(install);
+                    } catch (Exception e) {
+                        android.widget.Toast.makeText(act, act.getString(R.string.update_manual_install),
+                                android.widget.Toast.LENGTH_SHORT).show();
+                    }
+                });
+            } catch (Exception e) {
+                act.runOnUiThread(() -> android.widget.Toast.makeText(act,
+                        act.getString(R.string.update_fail) + " " + e.getClass().getSimpleName(),
+                        android.widget.Toast.LENGTH_SHORT).show());
+            }
+        }).start();
+    }
+
+    /** 语义化版本号数字比较：a > b 返回 1，a == b 返回 0，a < b 返回 -1。 */
+    private static int compareVersions(String a, String b) {
+        if (a == null || b == null) return 0;
+        String va = a.replaceAll("[^0-9.]", "");
+        String vb = b.replaceAll("[^0-9.]", "");
+        String[] pa = va.split("\\.");
+        String[] pb = vb.split("\\.");
+        int len = Math.max(pa.length, pb.length);
+        for (int i = 0; i < len; i++) {
+            int na = (i < pa.length && !pa[i].isEmpty()) ? Integer.parseInt(pa[i]) : 0;
+            int nb = (i < pb.length && !pb[i].isEmpty()) ? Integer.parseInt(pb[i]) : 0;
+            if (na != nb) return na > nb ? 1 : -1;
+        }
+        return 0;
     }
 
     private static void openRepo(android.app.Activity act) {

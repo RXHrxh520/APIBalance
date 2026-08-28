@@ -59,12 +59,12 @@ public final class CryptoManager {
             byte[] enc = cipher.doFinal(value.getBytes(StandardCharsets.UTF_8));
             byte[] iv = cipher.getIV();
 
-            ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            // 用 commit() 同步落盘，避免 apply() 异步窗口导致保存后立刻读取失败
+            return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit()
                 .putString(providerKey + "_" + KEY_CIPHER, Base64.encodeToString(enc, Base64.NO_WRAP))
                 .putString(providerKey + "_" + KEY_IV, Base64.encodeToString(iv, Base64.NO_WRAP))
-                .apply();
-            return true;
+                .commit();
         } catch (Exception e) {
             return false;
         }
@@ -96,7 +96,20 @@ public final class CryptoManager {
             .edit()
             .remove(providerKey + "_" + KEY_CIPHER)
             .remove(providerKey + "_" + KEY_IV)
-            .apply();
+            .commit();
+    }
+
+    /** 清空全部加密数据，并删除 Keystore 密钥（下次保存时自动重建）。 */
+    public static void clearAll(Context ctx) {
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().commit();
+        try {
+            KeyStore ks = KeyStore.getInstance(ANDROID_KEYSTORE);
+            ks.load(null);
+            if (ks.containsAlias(KEY_ALIAS)) {
+                ks.deleteEntry(KEY_ALIAS);
+            }
+        } catch (Exception ignored) {
+        }
     }
 
     private static SecretKey getOrCreateKey() throws Exception {

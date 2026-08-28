@@ -78,15 +78,17 @@ public class FloatingWindowService extends Service {
         ballParams.y = dp(200);
 
         TextView ball = new TextView(this);
-        ball.setText("¥");
+        // 悬浮球直接显示余额数字（紧凑），点击即刷新
+        ball.setText(compactBalance());
         ball.setTextColor(0xFFFFFFFF);
-        ball.setTextSize(18);
+        ball.setTextSize(13);
         ball.setGravity(Gravity.CENTER);
+        ball.setPadding(dp(8), 0, dp(8), 0);
         ball.setBackgroundResource(R.drawable.bg_gradient_button);
         ball.setAlpha(0.9f);
         floatBall = ball;
         wm.addView(floatBall, ballParams);
-        floatBall.setOnClickListener(v -> togglePanel());
+        floatBall.setOnClickListener(v -> refreshAndUpdate());
         floatBall.setOnTouchListener(new View.OnTouchListener() {
             private int downX, downY;
             private long downTime;
@@ -108,6 +110,12 @@ public class FloatingWindowService extends Service {
                             ballParams.x = startX + (int) (e.getRawX() - downX);
                             ballParams.y = startY + (int) (e.getRawY() - downY);
                             wm.updateViewLayout(floatBall, ballParams);
+                            // 展开的面板跟随小球一起移动
+                            if (floatPanel != null && panelParams != null) {
+                                panelParams.x = Math.max(8, ballParams.x - dp(30));
+                                panelParams.y = ballParams.y + dp(56);
+                                wm.updateViewLayout(floatPanel, panelParams);
+                            }
                         }
                         return true;
                     case MotionEvent.ACTION_UP:
@@ -121,6 +129,46 @@ public class FloatingWindowService extends Service {
         });
     }
 
+    /** 从最近历史取余额，紧凑显示（如 ¥12.34）。 */
+    private String compactBalance() {
+        List<BalanceHistoryStore.HistoryItem> items = BalanceHistoryStore.getAll(this);
+        if (items.isEmpty()) return "¥?";
+        BalanceHistoryStore.HistoryItem last = items.get(items.size() - 1);
+        String symbol = "CNY".equals(last.currency) ? "¥" : "$";
+        return symbol + String.format("%.2f", last.total);
+    }
+
+    /** 点击悬浮球：后台刷新余额并更新悬浮球文本（无需打开 App）。 */
+    private void refreshAndUpdate() {
+        final android.widget.TextView ball = (android.widget.TextView) floatBall;
+        if (ball != null) ball.setText("…");
+        final int pid = getSharedPreferences("ds_balance_prefs", 0)
+                .getInt("provider_id", ProviderConfig.PROVIDER_DEEPSEEK);
+        final String key = CryptoManager.read(this, "provider_" + pid + "_api_key");
+        if (key == null || key.isEmpty()) {
+            if (ball != null) ball.setText(compactBalance());
+            return;
+        }
+        new Thread(() -> {
+            try {
+                ProviderConfig.BalanceResult result = NetworkClient.fetch(this, pid, key);
+                BalanceHistoryStore.add(this, pid, result);
+                BalanceWidgetProvider.updateAll(this);
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                    if (floatBall != null) {
+                        ((TextView) floatBall).setText(compactBalance());
+                    }
+                });
+            } catch (Exception ignored) {
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                    if (floatBall != null) {
+                        ((TextView) floatBall).setText(compactBalance());
+                    }
+                });
+            }
+        }).start();
+    }
+
     private void togglePanel() {
         if (floatPanel != null) {
             hidePanel();
@@ -131,7 +179,7 @@ public class FloatingWindowService extends Service {
 
     private void showPanel() {
         panelParams = new WindowManager.LayoutParams(
-                dp(240), WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
                 Build.VERSION.SDK_INT >= 26
                         ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                         : WindowManager.LayoutParams.TYPE_PHONE,
@@ -152,8 +200,8 @@ public class FloatingWindowService extends Service {
             tvBalance.setText(symbol + String.format("%.2f", last.total));
             tvProvider.setText(ProviderConfig.get(last.providerId).name);
         } else {
-            tvBalance.setText("暂无数据");
-            tvProvider.setText("查询余额后显示");
+            tvBalance.setText(getString(R.string.j_139));
+            tvProvider.setText(getString(R.string.j_184));
         }
 
         floatPanel.setOnClickListener(v -> {

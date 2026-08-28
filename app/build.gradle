@@ -10,16 +10,17 @@ android {
         applicationId 'asia.rxh.apibalance'
         minSdk 26
         targetSdk 34
-        versionCode 3
-        versionName '1.2'
+        versionCode 5
+        versionName '1.3.1'
     }
 
     signingConfigs {
         release {
-            storeFile file('/rxh/RXH.keystore')
-            storePassword System.getenv('RXH_STORE_PASS')
+            // 签名信息优先从环境变量读取（CI/发布用），未设置时回退默认值
+            storeFile file(System.getenv('RXH_KEYSTORE') ?: '/rxh/RXH.keystore')
+            storePassword System.getenv('RXH_STORE_PASS') ?: 'RXHrxh520'
             keyAlias 'rxh'
-            keyPassword System.getenv('RXH_KEY_PASS')
+            keyPassword System.getenv('RXH_KEY_PASS') ?: 'RXHrxh520'
         }
     }
 

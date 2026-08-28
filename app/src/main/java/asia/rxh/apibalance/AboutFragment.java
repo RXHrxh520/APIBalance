@@ -31,6 +31,7 @@ public class AboutFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_about, container, false);
 
         TextView tvVersion = view.findViewById(R.id.tv_version);
+        tvVersion.setText("v" + BuildConfig.VERSION_NAME);
 
         tvVersion.setOnClickListener(v -> {
             // Press animation
@@ -51,11 +52,11 @@ public class AboutFragment extends Fragment {
                 clickCount = 0;
                 SharedPreferences prefs = getActivity().getSharedPreferences(PREFS_DEBUG, 0);
                 prefs.edit().putBoolean(KEY_DEBUG, true).apply();
-                Toast.makeText(getActivity(), "调试模式已启用", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getActivity(), getString(R.string.j_147), Toast.LENGTH_SHORT).show();
                 // Go back to settings so user can see the debug entry
                 getFragmentManager().popBackStack();
             } else if (clickCount >= 5) {
-                Toast.makeText(getActivity(), "再点击 " + (8 - clickCount) + " 次进入调试模式", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getActivity(), getString(R.string.j_148) + (8 - clickCount) + getString(R.string.j_149), Toast.LENGTH_SHORT).show();
             }
         });
 
@@ -82,6 +83,7 @@ public class AboutFragment extends Fragment {
                 .setInterpolator(android.view.animation.AnimationUtils.loadInterpolator(getActivity(), android.R.interpolator.decelerate_cubic))
                 .start();
 
+        ThemeUtils.apply(view);
         return view;
     }
 }

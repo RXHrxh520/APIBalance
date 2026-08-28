@@ -37,6 +37,8 @@ public final class ProviderConfig {
     public static final int PROVIDER_DEEPSEEK = 0;
     public static final int PROVIDER_KIMI = 1;
     public static final int PROVIDER_GLM = 2;
+    public static final int PROVIDER_OPENAI = 3;
+    public static final int PROVIDER_ANTHROPIC = 4;
 
     private static final Provider[] PROVIDERS = {
         new Provider(
@@ -56,6 +58,18 @@ public final class ProviderConfig {
             "智谱GLM",
             new String[]{"sk-", "id."},
             "https://open.bigmodel.cn/api/paas/v4/balance"
+        ),
+        new Provider(
+            PROVIDER_OPENAI,
+            "OpenAI",
+            new String[]{"sk-"},
+            "https://api.openai.com/v1/dashboard/billing/credit_grants"
+        ),
+        new Provider(
+            PROVIDER_ANTHROPIC,
+            "Anthropic",
+            new String[]{"sk-ant-"},
+            "https://api.anthropic.com/v1/organizations/cost_report"
         )
     };
 
@@ -117,6 +131,10 @@ public final class ProviderConfig {
                     return parseDeepSeekLike(root, "CNY");
                 case PROVIDER_KIMI:
                     return parseKimi(root);
+                case PROVIDER_OPENAI:
+                    return parseOpenAI(root);
+                case PROVIDER_ANTHROPIC:
+                    return parseAnthropic(root);
                 default:
                     throw new IllegalStateException("unknown provider " + id);
             }
@@ -134,6 +152,27 @@ public final class ProviderConfig {
             double granted = info.optDouble("granted_balance", 0);
             double topped = info.optDouble("topped_up_balance", 0);
             return new BalanceResult(currency, total, granted, topped);
+        }
+
+        /**
+         * OpenAI：/dashboard/billing/credit_grants
+         * {total_granted, total_used, total_available, hard_limit_usd}，单位 USD。
+         * 余额=可用额度；充值=已用额度。
+         */
+        private BalanceResult parseOpenAI(JSONObject root) throws Exception {
+            double granted = root.optDouble("total_granted", 0);
+            double used = root.optDouble("total_used", 0);
+            double available = root.optDouble("total_available", 0);
+            return new BalanceResult("USD", available, granted, used);
+        }
+
+        /**
+         * Anthropic：/organizations/cost_report（组织用量报告）
+         * Anthropic 无"余额"概念（后付费），此处展示本月用量。
+         */
+        private BalanceResult parseAnthropic(JSONObject root) throws Exception {
+            double monthly = root.optDouble("monthly_cost", root.optDouble("total_cost", 0));
+            return new BalanceResult("USD", monthly, 0, 0);
         }
 
         /** Kimi：data{available_balance,voucher_balance,cash_balance}，单位 USD。 */

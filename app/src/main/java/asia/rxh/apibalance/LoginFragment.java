@@ -23,7 +23,7 @@ public class LoginFragment extends Fragment {
 
     private EditText etApiKey, etCaptcha;
     private Switch swAutoLogin;
-    private TextView[] btnProviders = new TextView[3];
+    private TextView[] btnProviders = new TextView[5];
     private TextView btnQuery;
     private TextView tvError;
     private ImageView ivLogo;
@@ -44,6 +44,8 @@ public class LoginFragment extends Fragment {
         btnProviders[0] = view.findViewById(R.id.btn_provider_0);
         btnProviders[1] = view.findViewById(R.id.btn_provider_1);
         btnProviders[2] = view.findViewById(R.id.btn_provider_2);
+        btnProviders[3] = view.findViewById(R.id.btn_provider_3);
+        btnProviders[4] = view.findViewById(R.id.btn_provider_4);
         swAutoLogin = view.findViewById(R.id.sw_auto_login);
         btnQuery = view.findViewById(R.id.btn_query);
         tvError = view.findViewById(R.id.tv_error);
@@ -128,6 +130,7 @@ public class LoginFragment extends Fragment {
             doQuery(apiKey);
         });
 
+        ThemeUtils.apply(view);
         return view;
     }
 
@@ -161,22 +164,32 @@ public class LoginFragment extends Fragment {
         MainActivity activity = (MainActivity) getActivity();
         if (activity == null) return;
 
+        final MainActivity act = activity; // 捕获引用：登录成功后本 Fragment 会被替换，getActivity() 会变 null
         activity.fetchBalance(apiKey, providerId, new MainActivity.OnBalanceFetchListener() {
             @Override
             public void onSuccess(int pid, ProviderConfig.BalanceResult result) {
-                if (getActivity() == null) return;
+                if (act == null) return;
                 boolean autoLogin = swAutoLogin.isChecked();
-                activity.onLoginSuccess(apiKey, pid, autoLogin);
-                // 询问是否保存为账户（多账户）
+                act.onLoginSuccess(apiKey, pid, autoLogin);
+                // 询问是否保存为账户（多账户）；用捕获的 act 而非 getActivity()，避免 NPE
                 final int fpid = pid;
                 final String fkey = apiKey;
-                UiDialog.showInput(getActivity(), "保存为账户",
-                        "账户名称（如：工作号）", "",
+                // 关键：这里全部用 act.getString（捕获的 Activity 引用），
+                // 不能用 getString()——Fragment 在登录成功后已被替换（detach），会抛 IllegalStateException
+                UiDialog.showInput(act, act.getString(R.string.j_099),
+                        act.getString(R.string.j_100), "",
                         name -> {
-                            if (!name.isEmpty()) {
-                                AccountManager.saveAccount(getActivity().getApplicationContext(), fpid, name, fkey);
-                                android.widget.Toast.makeText(getActivity(),
-                                        "已保存账户：" + name, android.widget.Toast.LENGTH_SHORT).show();
+                            if (name == null || name.trim().isEmpty()) {
+                                android.widget.Toast.makeText(act,
+                                        act.getString(R.string.j_101), android.widget.Toast.LENGTH_SHORT).show();
+                                return;
+                            }
+                            if (AccountManager.saveAccount(act.getApplicationContext(), fpid, name.trim(), fkey)) {
+                                android.widget.Toast.makeText(act,
+                                        act.getString(R.string.j_102) + name.trim(), android.widget.Toast.LENGTH_SHORT).show();
+                            } else {
+                                android.widget.Toast.makeText(act,
+                                        act.getString(R.string.j_103), android.widget.Toast.LENGTH_SHORT).show();
                             }
                         });
             }

@@ -30,7 +30,6 @@ import android.content.Intent;
 public final class Notifier {
 
     private static final String CHANNEL_ID = "balance_alerts";
-    private static final String CHANNEL_NAME = "余额提醒";
 
     private Notifier() {
     }
@@ -39,7 +38,7 @@ public final class Notifier {
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
             NotificationManager nm = c.getSystemService(NotificationManager.class);
             NotificationChannel ch = new NotificationChannel(
-                    CHANNEL_ID, CHANNEL_NAME, NotificationManager.IMPORTANCE_HIGH);
+                    CHANNEL_ID, c.getString(R.string.channel_alerts), NotificationManager.IMPORTANCE_HIGH);
             nm.createNotificationChannel(ch);
         }
     }
@@ -66,14 +65,17 @@ public final class Notifier {
         Notification.Builder b = android.os.Build.VERSION.SDK_INT >= 26
                 ? new Notification.Builder(c, channel)
                 : new Notification.Builder(c);
-        Notification n = b.setSmallIcon(R.drawable.ic_wallet)
+        Notification.Builder nb = b.setSmallIcon(R.drawable.ic_wallet)
                 .setContentTitle(title)
                 .setContentText(text)
                 .setContentIntent(pi)
                 .setAutoCancel(true)
-                .setOngoing(id == 1002)
-                .addAction(R.drawable.ic_refresh, "refresh", refreshPendingIntent(c)) // 常驻通知
-                .build();
+                .setOngoing(id == 1002);
+        // 仅常驻通知(id==1002)带刷新按钮，普通提醒保持简洁
+        if (id == 1002) {
+            nb.addAction(R.drawable.ic_refresh, c.getString(R.string.j_131), refreshPendingIntent(c));
+        }
+        Notification n = nb.build();
         nm.notify(id, n);
     }
 
@@ -82,7 +84,7 @@ public final class Notifier {
         if (android.os.Build.VERSION.SDK_INT >= 26) {
             NotificationManager nm = c.getSystemService(NotificationManager.class);
             NotificationChannel ch = new NotificationChannel(
-                    CHANNEL_QUIET, "余额提醒(静音)", NotificationManager.IMPORTANCE_LOW);
+                    CHANNEL_QUIET, c.getString(R.string.j_132), NotificationManager.IMPORTANCE_LOW);
             ch.setSound(null, null);
             nm.createNotificationChannel(ch);
         }
@@ -91,7 +93,7 @@ public final class Notifier {
     /** 常驻余额通知（更新余额内容）。 */
     public static void showSticky(Context c, String provider, String balanceText) {
         if (!AppPrefs.isStickyNotify(c)) return;
-        notifyBalance(c, "APIBalance", provider + " · 余额 " + balanceText, 1002);
+        notifyBalance(c, "APIBalance", provider + c.getString(R.string.j_133) + balanceText, 1002);
     }
 
     public static void cancelSticky(Context c) {

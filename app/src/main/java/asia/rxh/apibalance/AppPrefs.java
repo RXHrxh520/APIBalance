@@ -46,7 +46,6 @@ public final class AppPrefs {
     private static final String KEY_QUIET_END = "quiet_end";
     private static final String KEY_QUIET_ENABLED = "quiet_enabled";
     private static final String KEY_STICKY_NOTIFY = "sticky_notify";
-    private static final String KEY_TLS_VERIFY = "tls_verify";
     private static final String KEY_USER_AGENT = "user_agent";
     private static final String KEY_REQ_LOG = "req_log";
     private static final String KEY_FONT_SIZE = "font_size"; // 0=小 1=中 2=大
@@ -58,7 +57,8 @@ public final class AppPrefs {
     }
 
     private static SharedPreferences sp(Context c) {
-        return c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        // 直接使用传入 Context（attachBaseContext 阶段 applicationContext 可能不可靠）
+        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
     // ---- 超时/重试 ----
@@ -210,14 +210,8 @@ public final class AppPrefs {
         sp(c).edit().putBoolean(KEY_STICKY_NOTIFY, b).apply();
     }
 
-    // ---- TLS / UA / 日志 ----
-    public static boolean isTlsVerify(Context c) {
-        return sp(c).getBoolean(KEY_TLS_VERIFY, true);
-    }
-
-    public static void setTlsVerify(Context c, boolean b) {
-        sp(c).edit().putBoolean(KEY_TLS_VERIFY, b).apply();
-    }
+    // ---- UA / 日志 ----
+    // TLS 证书校验恒开启（安全要求），不再提供关闭开关
 
     public static String getUserAgent(Context c) {
         return sp(c).getString(KEY_USER_AGENT, "APIBalance/" + BuildConfig.VERSION_NAME);
@@ -275,5 +269,113 @@ public final class AppPrefs {
 
     public static void setRefreshIntervalSec(Context c, int sec) {
         sp(c).edit().putInt(KEY_REFRESH_INTERVAL, sec).apply();
+    }
+
+    // ---- 语言：0=跟随系统 1=中文 2=English ----
+    private static final String KEY_LANG = "language";
+    private static final String KEY_LAST_UPDATE_CHECK = "last_update_check";
+
+    public static int getLanguage(Context c) {
+        return sp(c).getInt(KEY_LANG, 0);
+    }
+
+    public static void setLanguage(Context c, int lang) {
+        sp(c).edit().putInt(KEY_LANG, lang).apply();
+    }
+
+    public static long getLastUpdateCheck(Context c) {
+        return sp(c).getLong(KEY_LAST_UPDATE_CHECK, 0);
+    }
+
+    public static void setLastUpdateCheck(Context c, long t) {
+        sp(c).edit().putLong(KEY_LAST_UPDATE_CHECK, t).apply();
+    }
+
+    // ---- 自定义汇率（URL + 约定 JSON，用户提供地址）----
+    private static final String KEY_RATE_JSON = "rate_json";
+    private static final String KEY_RATE_URL = "rate_url";
+
+    /** 用户自定义汇率 JSON（从用户提供的 URL 拉取缓存），如 {"usd_cny": 7.20}。 */
+    public static String getRateJson(Context c) {
+        return sp(c).getString(KEY_RATE_JSON, null);
+    }
+
+    public static void setRateJson(Context c, String json) {
+        sp(c).edit().putString(KEY_RATE_JSON, json).apply();
+    }
+
+    /** 用户提供的汇率 JSON 地址（约定的 JSON 格式：{"usd_cny": 7.20}）。 */
+    public static String getRateUrl(Context c) {
+        return sp(c).getString(KEY_RATE_URL, null);
+    }
+
+    public static void setRateUrl(Context c, String url) {
+        sp(c).edit().putString(KEY_RATE_URL, url).apply();
+    }
+
+    /** 解析用户汇率（USD→CNY）。JSON 无效或缺失时返回默认 7.2。 */
+    public static double getUsdCnyRate(Context c) {
+        String json = getRateJson(c);
+        if (json != null) {
+            try {
+                org.json.JSONObject o = new org.json.JSONObject(json);
+                double rate = o.optDouble("usd_cny", 7.2);
+                if (rate > 0.1 && rate < 100) return rate;
+            } catch (Exception ignored) {
+            }
+        }
+        return 7.2;
+    }
+
+    // ---- 定时自动深色 ----
+    private static final String KEY_AUTO_DARK = "auto_dark";
+    private static final String KEY_AUTO_DARK_START = "auto_dark_start";
+    private static final String KEY_AUTO_DARK_END = "auto_dark_end";
+
+    public static boolean isAutoDark(Context c) {
+        return sp(c).getBoolean(KEY_AUTO_DARK, false);
+    }
+
+    public static void setAutoDark(Context c, boolean b) {
+        sp(c).edit().putBoolean(KEY_AUTO_DARK, b).apply();
+    }
+
+    public static int getAutoDarkStart(Context c) {
+        return sp(c).getInt(KEY_AUTO_DARK_START, 22);
+    }
+
+    public static int getAutoDarkEnd(Context c) {
+        return sp(c).getInt(KEY_AUTO_DARK_END, 7);
+    }
+
+    public static void setAutoDarkStart(Context c, int h) {
+        sp(c).edit().putInt(KEY_AUTO_DARK_START, h).apply();
+    }
+
+    public static void setAutoDarkEnd(Context c, int h) {
+        sp(c).edit().putInt(KEY_AUTO_DARK_END, h).apply();
+    }
+
+    /** 当前是否处于定时深色时段。 */
+    public static boolean inAutoDarkHours(Context c) {
+        if (!isAutoDark(c)) return false;
+        int now = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
+        int start = getAutoDarkStart(c);
+        int end = getAutoDarkEnd(c);
+        if (start <= end) {
+            return now >= start && now < end;
+        }
+        return now >= start || now < end; // 跨午夜
+    }
+
+    // ---- 定时自动锁（0=关闭 1/5/15 分钟）----
+    private static final String KEY_AUTO_LOCK_MIN = "auto_lock_minutes";
+
+    public static int getAutoLockMinutes(Context c) {
+        return sp(c).getInt(KEY_AUTO_LOCK_MIN, 0);
+    }
+
+    public static void setAutoLockMinutes(Context c, int minutes) {
+        sp(c).edit().putInt(KEY_AUTO_LOCK_MIN, minutes).apply();
     }
 }

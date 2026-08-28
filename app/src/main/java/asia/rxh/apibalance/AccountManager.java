@@ -30,7 +30,8 @@ import java.util.List;
 
 /**
  * 多账户管理：每个服务商下可保存多个命名 Key。
- * 数据结构：{provider: [{name, key}, ...]}
+ * 数据结构：{provider: [{name, ...}, ...]}，key 本身经 {@link CryptoManager}
+ * 加密后存入 ds_secure_prefs（键 "account_<providerId>_<name>"），此处不落明文。
  */
 public final class AccountManager {
 
@@ -59,7 +60,9 @@ public final class AccountManager {
                 if (o.optInt("provider", -1) == providerId) {
                     Account a = new Account();
                     a.name = o.optString("name", "未命名");
-                    a.key = o.optString("key", "");
+                    // key 加密存储于 ds_secure_prefs，读回时解密；解密失败视为空
+                    a.key = CryptoManager.read(c, keyId(providerId, a.name));
+                    if (a.key == null) a.key = "";
                     list.add(a);
                 }
             }
@@ -68,9 +71,15 @@ public final class AccountManager {
         return list;
     }
 
-    /** 添加/更新账户（同名覆盖）。 */
-    public static void saveAccount(Context c, int providerId, String name, String key) {
+    /** 添加/更新账户（同名覆盖）。key 加密存储，不落明文。成功返回 true。 */
+    public static boolean saveAccount(Context c, int providerId, String name, String key) {
+        if (name == null || name.trim().isEmpty()) return false;
+        if (key == null || key.trim().isEmpty()) return false;
+        name = name.trim();
         try {
+            // 先加密 key，失败则不落任何数据
+            if (!CryptoManager.save(c, keyId(providerId, name), key)) return false;
+
             JSONArray arr = new JSONArray(sp(c).getString(KEY_DATA, "[]"));
             // 删除同名旧账户
             JSONArray cleaned = new JSONArray();
@@ -82,20 +91,26 @@ public final class AccountManager {
             JSONObject n = new JSONObject();
             n.put("provider", providerId);
             n.put("name", name);
-            n.put("key", key);
+            n.put("key", ""); // 占位：真实 key 在 CryptoManager 的 ds_secure_prefs
             cleaned.put(n);
             sp(c).edit().putString(KEY_DATA, cleaned.toString()).apply();
-        } catch (Exception ignored) {
+            return true;
+        } catch (Exception e) {
+            return false;
         }
     }
 
     public static void removeAccount(Context c, int providerId, String name) {
+        if (name == null) return;
         try {
             JSONArray arr = new JSONArray(sp(c).getString(KEY_DATA, "[]"));
             JSONArray cleaned = new JSONArray();
             for (int i = 0; i < arr.length(); i++) {
                 JSONObject o = arr.getJSONObject(i);
-                if (o.optInt("provider", -1) == providerId && name.equals(o.optString("name"))) continue;
+                if (o.optInt("provider", -1) == providerId && name.equals(o.optString("name"))) {
+                    CryptoManager.remove(c, keyId(providerId, name));
+                    continue;
+                }
                 cleaned.put(o);
             }
             sp(c).edit().putString(KEY_DATA, cleaned.toString()).apply();
@@ -104,6 +119,20 @@ public final class AccountManager {
     }
 
     public static void clearAll(Context c) {
+        try {
+            // 逐个删除加密 key，避免残留
+            JSONArray arr = new JSONArray(sp(c).getString(KEY_DATA, "[]"));
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.getJSONObject(i);
+                CryptoManager.remove(c, keyId(o.optInt("provider", -1), o.optString("name", "")));
+            }
+        } catch (Exception ignored) {
+        }
         sp(c).edit().remove(KEY_DATA).apply();
+    }
+
+    /** CryptoManager 中某账户 key 的存储前缀。 */
+    private static String keyId(int providerId, String name) {
+        return "account_" + providerId + "_" + name;
     }
 }

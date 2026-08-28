@@ -6,7 +6,6 @@ package asia.rxh.apibalance;
  */
 
 import android.app.Fragment;
-import android.hardware.biometrics.BiometricPrompt;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -35,51 +34,55 @@ public class LockFragment extends Fragment {
 
         tvUnlock.setOnClickListener(v -> {
             String pw = etPassword.getText().toString().trim();
-            String saved = PrivacyPrefs.getPassword(getActivity());
-            if (saved == null) {
+            if (!PrivacyPrefs.hasPassword(getActivity())) {
                 // 首次设置密码
                 if (pw.length() < 4) {
-                    Toast.makeText(getActivity(), "请设置至少 4 位密码", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getActivity(), getString(R.string.j_144), Toast.LENGTH_SHORT).show();
                     return;
                 }
                 PrivacyPrefs.setPassword(getActivity(), pw);
-                Toast.makeText(getActivity(), "密码已设置", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getActivity(), getString(R.string.j_145), Toast.LENGTH_SHORT).show();
                 unlock();
             } else {
-                if (saved.equals(pw)) {
+                if (PrivacyPrefs.checkPassword(getActivity(), pw)) {
                     unlock();
                 } else {
-                    Toast.makeText(getActivity(), "密码错误", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getActivity(), getString(R.string.j_146), Toast.LENGTH_SHORT).show();
                     etPassword.setText("");
                 }
             }
         });
 
+        ThemeUtils.apply(view);
         return view;
     }
 
     private void tryBiometric() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return;
         final android.app.Activity act = getActivity();
         if (act == null) return;
-        android.hardware.fingerprint.FingerprintManager fm =
-                act.getSystemService(android.hardware.fingerprint.FingerprintManager.class);
-        if (fm == null || !fm.isHardwareDetected() || !fm.hasEnrolledFingerprints()) {
-            // 无指纹硬件/未录入指纹，提示用密码
-            Toast.makeText(act, "未检测到指纹，请使用密码解锁", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        if (!fm.isHardwareDetected()) return;
-        android.hardware.fingerprint.FingerprintManager.AuthenticationCallback cb =
-                new android.hardware.fingerprint.FingerprintManager.AuthenticationCallback() {
-                    @Override
-                    public void onAuthenticationSucceeded(android.hardware.fingerprint.FingerprintManager.AuthenticationResult result) {
-                        if (getActivity() != null) {
-                            getActivity().runOnUiThread(() -> unlock());
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return;
+        try {
+            // FingerprintManager（minSdk 26 可用）。BiometricPrompt 在本工具链
+            // 的 stub android.jar 中无公开构造器，故不采用。
+            android.hardware.fingerprint.FingerprintManager fm =
+                    act.getSystemService(android.hardware.fingerprint.FingerprintManager.class);
+            if (fm == null || !fm.isHardwareDetected() || !fm.hasEnrolledFingerprints()) {
+                return; // 无指纹硬件/未录入：静默等密码
+            }
+            android.hardware.fingerprint.FingerprintManager.AuthenticationCallback cb =
+                    new android.hardware.fingerprint.FingerprintManager.AuthenticationCallback() {
+                        @Override
+                        public void onAuthenticationSucceeded(android.hardware.fingerprint.FingerprintManager.AuthenticationResult result) {
+                            if (getActivity() != null) {
+                                getActivity().runOnUiThread(() -> unlock());
+                            }
                         }
-                    }
-                };
-        fm.authenticate(null, null, 0, cb, null);
+                    };
+            fm.authenticate(null, null, 0, cb, null);
+        } catch (SecurityException ignored) {
+            // 无锁屏/厂商限制时抛 SecurityException，静默降级为密码解锁
+        } catch (Exception ignored) {
+        }
     }
 
     private void unlock() {

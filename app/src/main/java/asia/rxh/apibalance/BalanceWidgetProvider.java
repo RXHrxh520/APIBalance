@@ -62,11 +62,29 @@ public class BalanceWidgetProvider extends AppWidgetProvider {
         rv.setTextViewText(R.id.widget_title, "APIBalance");
         rv.setTextViewText(R.id.widget_provider, providerName);
         rv.setTextViewText(R.id.widget_balance, balance);
+        // 明细：赠金 / 充值
+        String grantedText = "";
+        String toppedText = "";
+        if (!items.isEmpty()) {
+            BalanceHistoryStore.HistoryItem last = items.get(items.size() - 1);
+            String sym = "CNY".equals(last.currency) ? "¥" : "$";
+            grantedText = "赠 " + sym + String.format("%.2f", last.granted);
+            toppedText = "充 " + sym + String.format("%.2f", last.topped);
+        }
+        rv.setTextViewText(R.id.widget_granted, grantedText);
+        rv.setTextViewText(R.id.widget_topped, toppedText);
 
         Intent open = new Intent(context, MainActivity.class);
         PendingIntent pi = PendingIntent.getActivity(context, 0, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         rv.setOnClickPendingIntent(R.id.widget_balance, pi);
+
+        // 刷新按钮：触发 AutoRefreshReceiver（action REFRESH）
+        Intent refresh = new Intent(context, AutoRefreshReceiver.class);
+        refresh.setAction("REFRESH");
+        PendingIntent rpi = PendingIntent.getBroadcast(context, 1, refresh,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        rv.setOnClickPendingIntent(R.id.widget_refresh, rpi);
 
         am.updateAppWidget(widgetId, rv);
     }

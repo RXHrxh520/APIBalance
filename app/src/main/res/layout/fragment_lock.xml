@@ -4,7 +4,6 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center_horizontal"
-    android:background="@color/background"
     android:padding="32dp">
 
     <ImageView
@@ -18,7 +17,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
-        android:text="APIBalance 已锁定"
+        android:text="@string/str_112"
         android:textColor="@color/text_primary"
         android:textSize="22sp"
         android:textStyle="bold" />
@@ -27,7 +26,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:text="请验证身份以继续"
+        android:text="@string/str_113"
         android:textColor="@color/text_hint"
         android:textSize="14sp" />
 
@@ -52,7 +51,7 @@
         android:layout_height="52dp"
         android:layout_marginTop="16dp"
         android:gravity="center"
-        android:text="解锁"
+        android:text="@string/str_114"
         android:textColor="@color/text_on_primary"
         android:textSize="16sp"
         android:textStyle="bold"
