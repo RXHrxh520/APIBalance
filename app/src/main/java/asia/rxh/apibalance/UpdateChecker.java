@@ -115,23 +115,66 @@ public final class UpdateChecker {
     /** 下载 APK（Android 10+ 存 MediaStore）并触发安装；低版本提示保存位置。 */
     private static void downloadAndInstall(final android.app.Activity act, final String url) {
         if (url == null) return;
-        android.widget.Toast.makeText(act, act.getString(R.string.update_downloading), android.widget.Toast.LENGTH_SHORT).show();
+        final float density = act.getResources().getDisplayMetrics().density;
+        final android.app.Dialog dlg = new android.app.Dialog(act);
+        android.widget.LinearLayout col = new android.widget.LinearLayout(act);
+        col.setOrientation(android.widget.LinearLayout.VERTICAL);
+        col.setPadding((int) (22 * density), (int) (20 * density), (int) (22 * density), (int) (18 * density));
+        col.setBackgroundColor(ThemeUtils.cardBg(act));
+
+        android.widget.TextView title = new android.widget.TextView(act);
+        title.setText(act.getString(R.string.update_downloading));
+        title.setTextColor(ThemeUtils.textPrimary(act));
+        title.setTextSize(16);
+        col.addView(title);
+
+        final android.widget.ProgressBar bar = new android.widget.ProgressBar(
+                act, null, android.R.attr.progressBarStyleHorizontal);
+        bar.setMax(100);
+        bar.setProgress(0);
+        android.widget.LinearLayout.LayoutParams blp = new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, (int) (7 * density));
+        blp.topMargin = (int) (16 * density);
+        col.addView(bar, blp);
+
+        final android.widget.TextView tvPct = new android.widget.TextView(act);
+        tvPct.setText("0%");
+        tvPct.setTextColor(ThemeUtils.textSecondary(act));
+        tvPct.setTextSize(12);
+        android.widget.LinearLayout.LayoutParams tlp = new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        tlp.topMargin = (int) (8 * density);
+        col.addView(tvPct, tlp);
+
+        dlg.setContentView(col);
+        dlg.setCancelable(false);
+        try {
+            dlg.show();
+        } catch (Throwable ignored) {
+        }
+
         new Thread(() -> {
+            java.io.InputStream in = null;
+            java.io.OutputStream os = null;
             try {
                 java.net.HttpURLConnection conn = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
                 conn.setConnectTimeout(20000);
                 conn.setReadTimeout(20000);
                 conn.setInstanceFollowRedirects(true);
                 conn.connect();
-                int responseCode = conn.getResponseCode();
+                final int responseCode = conn.getResponseCode();
                 if (responseCode != 200) {
-                    final int code = responseCode;
-                    act.runOnUiThread(() -> android.widget.Toast.makeText(act,
-                            act.getString(R.string.update_fail) + " (HTTP " + code + ")",
-                            android.widget.Toast.LENGTH_SHORT).show());
+                    act.runOnUiThread(() -> {
+                        try { dlg.dismiss(); } catch (Throwable ignored) { }
+                        android.widget.Toast.makeText(act,
+                                act.getString(R.string.update_fail) + " (HTTP " + responseCode + ")",
+                                android.widget.Toast.LENGTH_SHORT).show();
+                    });
                     return;
                 }
-                java.io.InputStream in = conn.getInputStream();
+                final int total = conn.getContentLength();
+                in = conn.getInputStream();
                 byte[] buf = new byte[8192];
                 Uri uri = null;
                 if (android.os.Build.VERSION.SDK_INT >= 29) {
@@ -139,41 +182,66 @@ public final class UpdateChecker {
                     cv.put(android.provider.MediaStore.Downloads.DISPLAY_NAME, "APIBalance.apk");
                     cv.put(android.provider.MediaStore.Downloads.MIME_TYPE, "application/vnd.android.package-archive");
                     cv.put(android.provider.MediaStore.Downloads.RELATIVE_PATH, "Download/APIBalance");
-                    uri = act.getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
-                    java.io.OutputStream os = act.getContentResolver().openOutputStream(uri);
-                    int n;
-                    while ((n = in.read(buf)) != -1) os.write(buf, 0, n);
-                    os.close();
+                    uri = act.getContentResolver().insert(
+                            android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                    os = act.getContentResolver().openOutputStream(uri);
                 } else {
-                    // Android 9-：存应用外部目录，提示用文件管理器安装
                     java.io.File f = new java.io.File(act.getExternalFilesDir(null), "APIBalance.apk");
-                    java.io.FileOutputStream fos = new java.io.FileOutputStream(f);
-                    int n;
-                    while ((n = in.read(buf)) != -1) fos.write(buf, 0, n);
-                    fos.close();
-                    final String path = f.getAbsolutePath();
-                    act.runOnUiThread(() -> android.widget.Toast.makeText(act,
-                            act.getString(R.string.update_saved_to) + path,
-                            android.widget.Toast.LENGTH_LONG).show());
-                    return;
+                    os = new java.io.FileOutputStream(f);
                 }
+                int n;
+                long done = 0;
+                int lastPct = -1;
+                while ((n = in.read(buf)) != -1) {
+                    os.write(buf, 0, n);
+                    done += n;
+                    if (total > 0) {
+                        final int pct = (int) (done * 100 / total);
+                        if (pct != lastPct) {
+                            lastPct = pct;
+                            act.runOnUiThread(() -> {
+                                bar.setProgress(pct);
+                                tvPct.setText(pct + "%");
+                            });
+                        }
+                    }
+                }
+                os.flush();
+                os.close();
                 in.close();
                 final Uri apkUri = uri;
                 act.runOnUiThread(() -> {
                     try {
+                        dlg.dismiss();
+                    } catch (Throwable ignored) {
+                    }
+                    if (apkUri == null) {
+                        android.widget.Toast.makeText(act, act.getString(R.string.update_manual_install),
+                                android.widget.Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    try {
                         Intent install = new Intent(Intent.ACTION_VIEW);
                         install.setDataAndType(apkUri, "application/vnd.android.package-archive");
-                        install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                | Intent.FLAG_ACTIVITY_NEW_TASK);
                         act.startActivity(install);
                     } catch (Exception e) {
                         android.widget.Toast.makeText(act, act.getString(R.string.update_manual_install),
-                                android.widget.Toast.LENGTH_SHORT).show();
+                                android.widget.Toast.LENGTH_LONG).show();
                     }
                 });
-            } catch (Exception e) {
-                act.runOnUiThread(() -> android.widget.Toast.makeText(act,
-                        act.getString(R.string.update_fail) + " " + e.getClass().getSimpleName(),
-                        android.widget.Toast.LENGTH_SHORT).show());
+            } catch (Throwable t) {
+                try {
+                    if (os != null) os.close();
+                    if (in != null) in.close();
+                } catch (Throwable ignored) {
+                }
+                act.runOnUiThread(() -> {
+                    try { dlg.dismiss(); } catch (Throwable ignored) { }
+                    android.widget.Toast.makeText(act, act.getString(R.string.update_fail),
+                            android.widget.Toast.LENGTH_SHORT).show();
+                });
             }
         }).start();
     }
@@ -187,11 +255,21 @@ public final class UpdateChecker {
         String[] pb = vb.split("\\.");
         int len = Math.max(pa.length, pb.length);
         for (int i = 0; i < len; i++) {
-            int na = (i < pa.length && !pa[i].isEmpty()) ? Integer.parseInt(pa[i]) : 0;
-            int nb = (i < pb.length && !pb[i].isEmpty()) ? Integer.parseInt(pb[i]) : 0;
+            long na = parseSeg(i < pa.length ? pa[i] : "");
+            long nb = parseSeg(i < pb.length ? pb[i] : "");
             if (na != nb) return na > nb ? 1 : -1;
         }
         return 0;
+    }
+
+    /** 解析版本号节段，超大/异常值按 0 处理，避免 Integer.parseInt 溢出。 */
+    private static long parseSeg(String s) {
+        if (s == null || s.isEmpty()) return 0;
+        try {
+            return Long.parseLong(s);
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 
     private static void openRepo(android.app.Activity act) {

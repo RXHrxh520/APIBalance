@@ -3,12 +3,24 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true">
+        
+
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="16dp">
+        <LinearLayout android:id="@+id/btn_debug_close"
+            android:layout_width="wrap_content" android:layout_height="40dp"
+            android:layout_marginTop="8dp" android:background="@drawable/bg_card_balance"
+            android:gravity="center" android:orientation="horizontal"
+            android:paddingLeft="16dp" android:paddingRight="16dp"
+            android:clickable="true" android:focusable="false">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/debug_close" android:textColor="@color/primary"
+                android:textSize="14sp" />
+        </LinearLayout>
 
         <TextView
             android:layout_width="wrap_content"
@@ -247,6 +259,19 @@
             android:foreground="@drawable/bg_ripple_24"
             android:clickable="true"
             android:focusable="false" />
+            <TextView
+            android:id="@+id/btn_egg_reset"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:gravity="center"
+            android:text="@string/egg_reset_btn"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:background="@drawable/bg_card_balance"
+            android:foreground="@drawable/bg_ripple_24"
+            android:clickable="true"
+            android:focusable="false" />
 
         <TextView
             android:id="@+id/btn_show_settings"
@@ -279,5 +304,107 @@
             android:layout_width="match_parent"
             android:layout_height="32dp" />
 
+    
+        <TextView
+            android:id="@+id/btn_device_info"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:text="@string/dbg_device"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            android:background="@drawable/bg_card_balance"
+            android:foreground="@drawable/bg_ripple_20"
+            android:clickable="true"
+            android:focusable="false" />
+
+        <TextView
+            android:id="@+id/btn_mem_info"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:text="@string/dbg_mem"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            android:background="@drawable/bg_card_balance"
+            android:foreground="@drawable/bg_ripple_20"
+            android:clickable="true"
+            android:focusable="false" />
+
+        <TextView
+            android:id="@+id/btn_time_info"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:text="@string/dbg_time"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            android:background="@drawable/bg_card_balance"
+            android:foreground="@drawable/bg_ripple_20"
+            android:clickable="true"
+            android:focusable="false" />
+
+        <TextView
+            android:id="@+id/btn_dns_check"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:text="@string/dbg_dns"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            android:background="@drawable/bg_card_balance"
+            android:foreground="@drawable/bg_ripple_20"
+            android:clickable="true"
+            android:focusable="false" />
+
+        <TextView
+            android:id="@+id/btn_privacy_info"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:text="@string/dbg_privacy"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            android:background="@drawable/bg_card_balance"
+            android:foreground="@drawable/bg_ripple_20"
+            android:clickable="true"
+            android:focusable="false" />
+
+        <TextView
+            android:id="@+id/btn_provider_info"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:text="@string/dbg_provider"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            android:background="@drawable/bg_card_balance"
+            android:foreground="@drawable/bg_ripple_20"
+            android:clickable="true"
+            android:focusable="false" />
+
+        <TextView
+            android:id="@+id/btn_export_diag"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:text="@string/dbg_export"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            android:background="@drawable/bg_card_balance"
+            android:foreground="@drawable/bg_ripple_20"
+            android:clickable="true"
+            android:focusable="false" />
+    
+        
+    
+        
     </LinearLayout>
 </ScrollView>

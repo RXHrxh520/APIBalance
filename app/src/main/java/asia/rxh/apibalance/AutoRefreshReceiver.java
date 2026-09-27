@@ -40,16 +40,16 @@ public class AutoRefreshReceiver extends BroadcastReceiver {
         final PendingResult pendingResult = goAsync();
         new Thread(() -> {
             try {
-                ProviderConfig.Provider p = ProviderConfig.get(providerId);
+                ProviderConfig.Provider p = ProviderConfig.get(ctx, providerId);
                 ProviderConfig.BalanceResult result = NetworkClient.fetch(ctx, providerId, key);
                 double threshold = AppPrefs.getAlertThreshold(ctx);
                 if (AppPrefs.isAlertEnabled(ctx) && result.totalBalance < threshold) {
                     Notifier.notifyBalance(ctx, ctx.getString(R.string.j_116),
-                            p.name + ctx.getString(R.string.j_117) + String.format("%.2f %s", result.totalBalance, result.currency)
-                                    + ctx.getString(R.string.j_118) + String.format("%.2f", threshold));
+                            p.name + ctx.getString(R.string.j_117) + PrivacyPrefs.maskBalance(ctx, String.format("%.2f %s", result.totalBalance, result.currency))
+                                    + ctx.getString(R.string.j_118) + PrivacyPrefs.maskBalance(ctx, String.format("%.2f", threshold)));
                 } else {
                     Notifier.notifyBalance(ctx, ctx.getString(R.string.j_134),
-                            p.name + ctx.getString(R.string.j_135) + String.format("%.2f %s", result.totalBalance, result.currency));
+                            p.name + ctx.getString(R.string.j_135) + PrivacyPrefs.maskBalance(ctx, String.format("%.2f %s", result.totalBalance, result.currency)));
                 }
             } catch (Exception ignored) {
             } finally {

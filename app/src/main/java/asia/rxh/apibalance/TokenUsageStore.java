@@ -9,6 +9,14 @@ package asia.rxh.apibalance;
  * it under the terms of the GNU Affero General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
+ *
+ * APIBalance is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 import android.content.Context;
@@ -83,10 +91,16 @@ public final class TokenUsageStore {
         return 0;
     }
 
-    /** 近 N 天累计 token 数。 */
+    /** 近 N 天累计 token 数（按自然日，含今天）。 */
     public static long lastDays(Context c, int days) {
         try {
-            long limit = System.currentTimeMillis() - (long) days * 24 * 3600 * 1000;
+            // 对齐到今天 00:00 再往前推 (days-1) 天，避免用当前时刻导致跨天 off-by-one
+            java.util.Calendar cal = java.util.Calendar.getInstance();
+            cal.set(java.util.Calendar.HOUR_OF_DAY, 0);
+            cal.set(java.util.Calendar.MINUTE, 0);
+            cal.set(java.util.Calendar.SECOND, 0);
+            cal.set(java.util.Calendar.MILLISECOND, 0);
+            long limit = cal.getTimeInMillis() - (long) (days - 1) * 24L * 3600 * 1000;
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
             JSONArray arr = new JSONArray(sp(c).getString(KEY_DATA, "[]"));
             long total = 0;

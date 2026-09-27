@@ -36,6 +36,18 @@ import android.widget.TextView;
  */
 public final class UiDialog {
 
+    /** 全局唯一弹窗：新弹窗出现前先关掉旧的，避免层层堆叠导致界面点不动。 */
+    private static android.app.Dialog activeDialog;
+
+    private static void dismissActive() {
+        try {
+            if (activeDialog != null && activeDialog.isShowing()) activeDialog.dismiss();
+        } catch (Throwable ignored) {
+        }
+        activeDialog = null;
+    }
+
+
     private UiDialog() {
     }
 
@@ -86,14 +98,15 @@ public final class UiDialog {
             tv.setLayoutParams(tvLp);
             row.addView(tv);
 
-            // 不默认打勾：用户点击选项才生效（避免"还没选就显示✓"的困惑）
+            // 选中态用整行高亮 + 主色文字表达，不再在行尾挂一个小勾号
             if (i == selected && selected >= 0) {
-                TextView dot = new TextView(ctx);
-                dot.setText("✓");
-                dot.setTextColor(ctx.getResources().getColor(R.color.primary));
-                dot.setTextSize(16);
-                dot.setTypeface(null, android.graphics.Typeface.BOLD);
-                row.addView(dot);
+                tv.setTextColor(ctx.getResources().getColor(R.color.primary));
+                tv.setTypeface(null, android.graphics.Typeface.BOLD);
+                android.graphics.drawable.GradientDrawable sel =
+                        new android.graphics.drawable.GradientDrawable();
+                sel.setColor(ctx.getResources().getColor(R.color.input_bg));
+                sel.setCornerRadius(10 * ctx.getResources().getDisplayMetrics().density);
+                row.setBackground(sel);
             }
 
             final Dialog fd = d;
@@ -107,13 +120,17 @@ public final class UiDialog {
         TextView neg = d.findViewById(R.id.dialog_negative);
         neg.setVisibility(View.GONE);
         d.findViewById(R.id.dialog_positive).setVisibility(View.GONE);
-        d.show();
+        showSafely(d);
     }
 
     /** 双按钮确认弹窗（可带 message）。 */
     public static void showConfirm(Context ctx, String title, String message,
                                    String posText, String negText,
                                    OnConfirmListener pos, OnConfirmListener neg) {
+        // 没传取消文案的，一律补一个「取消」，避免弹窗只能点确定
+        if (negText == null || negText.trim().isEmpty()) {
+            negText = ctx.getString(R.string.dlg_cancel);
+        }
         Dialog d = baseDialog(ctx);
         TextView titleView = d.findViewById(R.id.dialog_title);
         TextView msg = d.findViewById(R.id.dialog_message);
@@ -134,7 +151,7 @@ public final class UiDialog {
             if (neg != null) neg.onConfirm();
             d.dismiss();
         });
-        d.show();
+        showSafely(d);
     }
 
     /** 文本输入弹窗（单输入框）。 */
@@ -177,11 +194,27 @@ public final class UiDialog {
             if (l != null) l.onInput(et.getText().toString().trim());
             d.dismiss();
         });
-        d.show();
+        showSafely(d);
     }
 
     public interface OnInputListener {
         void onInput(String text);
+    }
+
+    /** 弹窗安全显示：异步回调时 Activity 可能已销毁，捕获 BadTokenException。 */
+    private static void remember(android.app.Dialog d) {
+        activeDialog = d;
+    }
+
+    private static void showSafely(Dialog d) {
+        dismissActive();
+        if (d == null) return;
+        try {
+            remember(d);
+        d.show();
+        } catch (android.view.WindowManager.BadTokenException ignored) {
+        } catch (Exception ignored) {
+        }
     }
 
     private static Dialog baseDialog(Context ctx) {

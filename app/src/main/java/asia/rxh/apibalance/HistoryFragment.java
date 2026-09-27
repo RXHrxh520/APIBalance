@@ -2,7 +2,21 @@ package asia.rxh.apibalance;
 
 /*
  * Copyright (C) 2026 软小寒
- * ... (AGPLv3, see MainActivity)
+ *
+ * This file is part of APIBalance.
+ *
+ * APIBalance is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * APIBalance is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 import android.app.Fragment;
@@ -28,6 +42,8 @@ public class HistoryFragment extends Fragment {
     private static final int FILTER_7D = 1;
     private static final int FILTER_30D = 2;
     private static final int FILTER_90D = 3;
+
+    private static final int MAX_MONTHS = 6;
 
     private int filterProvider = FILTER_ALL_PROVIDER;
     private int filterTime = FILTER_ALL_TIME;
@@ -55,10 +71,24 @@ public class HistoryFragment extends Fragment {
         tvStats = view.findViewById(R.id.tv_stats);
 
         btnBack.setOnClickListener(v -> {
-            // 趋势是底部 Tab：返回切回余额/登录页
+            if (getActivity() != null && getFragmentManager().getBackStackEntryCount() > 0) {
+                getFragmentManager().popBackStack();
+                return;
+            }
             MainActivity act = (MainActivity) getActivity();
             if (act != null) act.switchTab(0);
         });
+
+        View btnDedupe = view.findViewById(R.id.btn_dedupe);
+        if (btnDedupe != null) {
+            btnDedupe.setOnClickListener(v -> {
+                int n = BalanceHistoryStore.dedupe(getActivity());
+                android.widget.Toast.makeText(getActivity(),
+                        getString(R.string.hist_dedupe_done) + " " + n,
+                        android.widget.Toast.LENGTH_SHORT).show();
+                refresh();
+            });
+        }
 
         btnClear.setOnClickListener(v -> {
             BalanceHistoryStore.clear(getActivity().getApplicationContext());
@@ -66,13 +96,11 @@ public class HistoryFragment extends Fragment {
             Toast.makeText(getActivity(), getString(R.string.j_150), Toast.LENGTH_SHORT).show();
         });
 
-        // 导出历史 CSV/JSON
         TextView btnExport = view.findViewById(R.id.btn_export);
         if (btnExport != null) {
             btnExport.setOnClickListener(v -> exportHistory());
         }
 
-        // 服务商筛选
         btnFilterProvider.setOnClickListener(v -> {
             String[] options = new String[ProviderConfig.count() + 1];
             options[0] = getString(R.string.j_151);
@@ -86,7 +114,6 @@ public class HistoryFragment extends Fragment {
             });
         });
 
-        // 时间筛选
         btnFilterTime.setOnClickListener(v -> {
             String[] options = {getString(R.string.j_153), getString(R.string.j_154), getString(R.string.j_155), getString(R.string.j_156)};
             UiDialog.showPicker(getActivity(), getString(R.string.j_157), options, filterTime, w -> {
@@ -97,7 +124,6 @@ public class HistoryFragment extends Fragment {
 
         refresh();
 
-        // 内容入场动画
         view.setAlpha(0f);
         view.setTranslationY(24f);
         view.animate()
@@ -111,25 +137,25 @@ public class HistoryFragment extends Fragment {
         return view;
     }
 
-    /** 导出历史为 CSV 或 JSON，通过系统分享发出。 */
     private void exportHistory() {
         MainActivity act = (MainActivity) getActivity();
         if (act == null) return;
         List<BalanceHistoryStore.HistoryItem> all = BalanceHistoryStore.getAll(act);
         if (all.isEmpty()) {
-            Toast.makeText(act, "暂无历史记录可导出", Toast.LENGTH_SHORT).show();
+            Toast.makeText(act, getString(R.string.h_046), Toast.LENGTH_SHORT).show();
             return;
         }
         String[] formats = {"CSV", "JSON"};
-        UiDialog.showPicker(act, "导出格式", formats, -1, w -> {
+        UiDialog.showPicker(act, getString(R.string.h_047), formats, -1, w -> {
             StringBuilder sb = new StringBuilder();
-            java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault());
+            java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat(
+                    "yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault());
             if (w == 0) {
-                sb.append("时间,服务商,币种,总额,赠金,充值\n");
+                sb.append(getString(R.string.x_001));
                 for (BalanceHistoryStore.HistoryItem it : all) {
                     sb.append(sdf.format(new java.util.Date(it.ts))).append(',')
-                      .append(ProviderConfig.get(it.providerId).name).append(',')
-                      .append(it.currency).append(',')
+                      .append(csvEscape(ProviderConfig.get(it.providerId).name)).append(',')
+                      .append(csvEscape(it.currency)).append(',')
                       .append(it.total).append(',')
                       .append(it.granted).append(',')
                       .append(it.topped).append('\n');
@@ -141,22 +167,63 @@ public class HistoryFragment extends Fragment {
                     if (i > 0) sb.append(',');
                     sb.append("{\"ts\":").append(it.ts)
                       .append(",\"provider\":").append(it.providerId)
-                      .append(",\"currency\":\"").append(it.currency)
+                      .append(",\"currency\":\"").append(jsonEscape(it.currency))
                       .append("\",\"total\":").append(it.total)
                       .append(",\"granted\":").append(it.granted)
                       .append(",\"topped\":").append(it.topped).append('}');
                 }
                 sb.append("]}");
             }
-            android.content.Intent send = new android.content.Intent(android.content.Intent.ACTION_SEND);
-            send.setType(w == 0 ? "text/csv" : "application/json");
-            send.putExtra(android.content.Intent.EXTRA_SUBJECT, "APIBalance 历史导出");
-            send.putExtra(android.content.Intent.EXTRA_TEXT, sb.toString());
+            // 直接落盘到「下载」，并明确告诉用户存哪了。
+            // 原来用 ACTION_SEND 发文本，很多机型选不出目标，也没有任何反馈。
+            String name = "APIBalance_history_" + System.currentTimeMillis()
+                    + (w == 0 ? ".csv" : ".json");
+            String mime = w == 0 ? "text/csv" : "application/json";
+            String where = null;
             try {
-                startActivity(android.content.Intent.createChooser(send, "导出历史"));
-            } catch (Exception ignored) {
+                where = Exporter.saveText(act, sb.toString(), name, mime);
+            } catch (Throwable t) {
+                where = null;
             }
+            Toast.makeText(act, where == null
+                            ? getString(R.string.export_failed)
+                            : getString(R.string.export_saved) + "\n" + where,
+                    Toast.LENGTH_LONG).show();
         });
+    }
+
+    private static String csvEscape(String s) {
+        if (s == null) return "";
+        if (s.contains(",") || s.contains("\"") || s.contains("\n") || s.contains("\r")) {
+            return "\"" + s.replace("\"", "\"\"") + "\"";
+        }
+        return s;
+    }
+
+    private static String jsonEscape(String s) {
+        if (s == null) return "";
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            switch (c) {
+                case '"': b.append("\\\""); break;
+                case '\\': b.append("\\\\"); break;
+                case '\n': b.append("\\n"); break;
+                case '\r': b.append("\\r"); break;
+                case '\t': b.append("\\t"); break;
+                default: b.append(c);
+            }
+        }
+        return b.toString();
+    }
+
+    private double toDisplayTotal(BalanceHistoryStore.HistoryItem it) {
+        int mode = AppPrefs.getDisplayCurrency(getActivity());
+        double rate = AppPrefs.getUsdCnyRate(getActivity());
+        double v = it.total;
+        if (mode == 1 && "USD".equals(it.currency)) v *= rate;
+        else if (mode == 2 && "CNY".equals(it.currency)) v /= rate;
+        return v;
     }
 
     private void refresh() {
@@ -176,15 +243,13 @@ public class HistoryFragment extends Fragment {
                 items.add(it);
             }
 
-            // 筛选按钮样式
             btnFilterProvider.setText(filterProvider == FILTER_ALL_PROVIDER ? getString(R.string.j_151)
                     : ProviderConfig.get(filterProvider).name);
             btnFilterTime.setText(filterTime == FILTER_ALL_TIME ? getString(R.string.j_153)
                     : filterTime == FILTER_7D ? getString(R.string.j_154) : filterTime == FILTER_30D ? getString(R.string.j_155) : getString(R.string.j_156));
 
-            // 趋势图
             List<Double> totals = new ArrayList<>();
-            for (BalanceHistoryStore.HistoryItem it : items) totals.add(it.total);
+            for (BalanceHistoryStore.HistoryItem it : items) totals.add(toDisplayTotal(it));
             if (totals.size() >= 2) {
                 chart.setValues(totals);
                 chart.setVisibility(View.VISIBLE);
@@ -194,44 +259,50 @@ public class HistoryFragment extends Fragment {
                 tvEmpty.setVisibility(View.VISIBLE);
             }
 
-            // 月度柱状图（最近 6 个月）
             if (barChart != null) {
-                java.util.LinkedHashMap<String, java.util.List<Double>> byMonth2 = new java.util.LinkedHashMap<>();
+                java.util.LinkedHashMap<String, List<Double>> byMonth2 = new java.util.LinkedHashMap<>();
                 SimpleDateFormat mf = new SimpleDateFormat("yy-MM", Locale.getDefault());
                 for (BalanceHistoryStore.HistoryItem it : items) {
                     String mk = mf.format(new Date(it.ts));
-                    java.util.List<Double> lst = byMonth2.get(mk);
+                    List<Double> lst = byMonth2.get(mk);
                     if (lst == null) { lst = new ArrayList<>(); byMonth2.put(mk, lst); }
-                    lst.add(it.total);
+                    lst.add(toDisplayTotal(it));
+                }
+                while (byMonth2.size() > MAX_MONTHS) {
+                    String first = byMonth2.keySet().iterator().next();
+                    byMonth2.remove(first);
                 }
                 if (byMonth2.size() >= 2) {
-                    List<Double> monthlyTotals = new ArrayList<>();
+                    List<Double> monthlyValues = new ArrayList<>();
                     List<String> monthLabels = new ArrayList<>();
-                    for (java.util.Map.Entry<String, java.util.List<Double>> e : byMonth2.entrySet()) {
+                    for (java.util.Map.Entry<String, List<Double>> e : byMonth2.entrySet()) {
                         monthLabels.add(e.getKey());
-                        monthlyTotals.add(e.getValue().get(e.getValue().size() - 1));
+                        List<Double> vals = e.getValue();
+                        monthlyValues.add(vals.get(vals.size() - 1));
                     }
-                    barChart.setData(monthlyTotals, monthLabels);
+                    barChart.setData(monthlyValues, monthLabels);
                     barChart.setVisibility(View.VISIBLE);
                 } else {
                     barChart.setVisibility(View.GONE);
                 }
             }
 
-            // 月度统计
             if (!items.isEmpty()) {
-                // Monthly stats
-                java.util.LinkedHashMap<String, java.util.List<Double>> byMonth = new java.util.LinkedHashMap<>();
+                java.util.LinkedHashMap<String, List<Double>> byMonth = new java.util.LinkedHashMap<>();
                 SimpleDateFormat monthFmt = new SimpleDateFormat("yyyy-MM", Locale.getDefault());
                 for (BalanceHistoryStore.HistoryItem it : items) {
                     String mk = monthFmt.format(new Date(it.ts));
-                    java.util.List<Double> lst = byMonth.get(mk);
+                    List<Double> lst = byMonth.get(mk);
                     if (lst == null) { lst = new ArrayList<>(); byMonth.put(mk, lst); }
-                    lst.add(it.total);
+                    lst.add(toDisplayTotal(it));
+                }
+                while (byMonth.size() > MAX_MONTHS) {
+                    String first = byMonth.keySet().iterator().next();
+                    byMonth.remove(first);
                 }
                 StringBuilder stats = new StringBuilder();
-                for (java.util.Map.Entry<String, java.util.List<Double>> e : byMonth.entrySet()) {
-                    java.util.List<Double> vals = e.getValue();
+                for (java.util.Map.Entry<String, List<Double>> e : byMonth.entrySet()) {
+                    List<Double> vals = e.getValue();
                     double last = vals.get(vals.size() - 1);
                     stats.append(e.getKey()).append(" x").append(vals.size())
                          .append(" end ").append(String.format(Locale.getDefault(), "%.2f", last)).append(" | ");
@@ -243,9 +314,9 @@ public class HistoryFragment extends Fragment {
                 tvStats.setVisibility(View.GONE);
             }
 
-            // 列表（倒序）
             historyContainer.removeAllViews();
             SimpleDateFormat sdf = new SimpleDateFormat("MM-dd HH:mm", Locale.getDefault());
+            boolean dark = ThemeUtils.isDarkTheme(getActivity());
             for (int i = items.size() - 1; i >= 0; i--) {
                 BalanceHistoryStore.HistoryItem it = items.get(i);
                 LinearLayout row = new LinearLayout(getActivity());
@@ -260,7 +331,7 @@ public class HistoryFragment extends Fragment {
 
                 TextView tvProvider = new TextView(getActivity());
                 tvProvider.setText(ProviderConfig.get(it.providerId).name + "  ·  " + sdf.format(new Date(it.ts)));
-                tvProvider.setTextColor(0xFF6750A4);
+                tvProvider.setTextColor(ThemePrefs.getColor(getActivity()));
                 tvProvider.setTextSize(12);
                 tvProvider.setTypeface(null, android.graphics.Typeface.BOLD);
                 row.addView(tvProvider);
@@ -269,7 +340,7 @@ public class HistoryFragment extends Fragment {
                 tvBalance.setText(String.format(Locale.getDefault(),
                         getString(R.string.j_158),
                         it.total, it.currency, it.granted, it.topped));
-                tvBalance.setTextColor(0xFF1C1B1F);
+                tvBalance.setTextColor(dark ? 0xFFE8E6F0 : 0xFF1C1B1F);
                 tvBalance.setTextSize(14);
                 tvBalance.setPadding(0, dp(4), 0, 0);
                 row.addView(tvBalance);
@@ -277,7 +348,7 @@ public class HistoryFragment extends Fragment {
                 historyContainer.addView(row);
             }
         } catch (Exception e) {
-            tvEmpty.setText(getString(R.string.j_159) + e.getMessage());
+            tvEmpty.setText(getString(R.string.j_159) + (e.getMessage() == null ? "" : e.getMessage()));
             tvEmpty.setVisibility(View.VISIBLE);
         }
     }

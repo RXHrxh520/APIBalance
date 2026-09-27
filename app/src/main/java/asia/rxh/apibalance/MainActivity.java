@@ -57,16 +57,22 @@ public class MainActivity extends Activity {
     private Handler mainHandler;
     private long pausedAt = 0;
 
+    /** 记录当前已生效的语言，用于检测设置变化后自动重建。 */
+    private int appliedLang = -1;
+
     @Override
     protected void attachBaseContext(Context base) {
-        // 应用用户选择的语言（0=跟随系统 1=中文 2=English）
+        // 应用用户选择的语言（0=跟随 1=中文 2=English 3=繁體 4=萌语）
         int lang = AppPrefs.getLanguage(base);
-        if (lang >= 1 && lang <= 3) {
+        appliedLang = lang;
+        if (lang >= 1 && lang <= 4) {
             android.content.res.Configuration cfg = new android.content.res.Configuration(base.getResources().getConfiguration());
             if (lang == 2) {
                 cfg.setLocale(new java.util.Locale("en"));
             } else if (lang == 3) {
                 cfg.setLocale(java.util.Locale.TRADITIONAL_CHINESE); // zh-rTW
+            } else if (lang == 4) {
+                cfg.setLocale(new java.util.Locale("eo")); // 萌语（借用 eo 语言位，萌系简中）
             } else {
                 cfg.setLocale(new java.util.Locale("zh"));
             }
@@ -95,11 +101,19 @@ public class MainActivity extends Activity {
         Configuration cfg = new Configuration(getResources().getConfiguration());
         cfg.uiMode = (cfg.uiMode & ~Configuration.UI_MODE_NIGHT_MASK) | nightFlag;
         getResources().updateConfiguration(cfg, getResources().getDisplayMetrics());
-        setTheme(nightFlag == Configuration.UI_MODE_NIGHT_YES
-                ? R.style.RxHTheme_Dark
-                : R.style.RxHTheme_FollowSystem);
+        int androidTheme = AndroidThemeManager.get(this);
+        if (androidTheme != AndroidThemeManager.THEME_MATERIAL_YOU) {
+            // 选了经典安卓主题：用系统内建主题（Holo / Material 深 / Material 浅），控件呈现当年系统样式
+            setTheme(AndroidThemeManager.themeRes(androidTheme));
+        } else {
+            // 默认 Material You：按明暗模式走
+            setTheme(nightFlag == Configuration.UI_MODE_NIGHT_YES
+                    ? R.style.RxHTheme_Dark
+                    : R.style.RxHTheme_FollowSystem);
+        }
 
         super.onCreate(savedInstanceState);
+        unlocked = sessionUnlocked || !PrivacyPrefs.isLockEnabled(this);
 
         // 字体大小
         float scale = AppPrefs.getFontScale(this);
@@ -112,15 +126,19 @@ public class MainActivity extends Activity {
         setContentView(R.layout.activity_main);
         applyThemeBars();
 
-        // 主题背景（Code CLI / 复古2000 深色）
+        // 主题背景（Code CLI / 复古2000 深色），否则应用安卓主题窗口背景
         int themeBg = ThemePrefs.getBackground(this);
         if (themeBg != 0) {
             View rootView = findViewById(R.id.container);
             if (rootView != null) rootView.setBackgroundColor(themeBg);
+        } else {
+            View rootView = findViewById(R.id.container);
+            if (rootView != null) rootView.setBackgroundColor(AndroidThemeManager.windowBg(this));
         }
 
         // 自定义背景（fragment 根背景已透明，背景在此层显示）
         applyCustomBg();
+        applyBottomNavTheme();
         mainHandler = new Handler(Looper.getMainLooper());
 
         // 底部导航点击
@@ -133,6 +151,15 @@ public class MainActivity extends Activity {
 
         // 桌面快捷方式：一键查余额
         registerQuickShortcut();
+        if (AppPrefs.isPendingProQuiz(this)) {
+            AppPrefs.setPendingProQuiz(this, false);
+            // 等界面真正布局完再弹，onCreate 里直接弹会被吞掉
+            final View quizRoot = findViewById(android.R.id.content);
+            if (quizRoot != null) {
+                quizRoot.post(() -> ProQuiz.start(MainActivity.this,
+                        () -> AppPrefs.setProMode(MainActivity.this, true)));
+            }
+        }
 
         // Install crash handler
         CrashHandler.install(getApplicationContext());
@@ -183,12 +210,40 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) {
         }
 
+        // 运行时完整性 + 环境风险检测（只在本地进行，不采集任何信息）
+        try {
+            // 不再每次启动都弹，检测结果统一放到「安全中心」里看
+            EnvChecker.markChecked(this);
+            checkDowngrade();
+        } catch (Throwable ignored) {
+        }
+
+        // 夜深了提醒（每天最多一次）
+        maybeNightGreeting();
+
+        // 从主题中心跳回来时直接打开对应分类
+        handleOpenGroup();
+
+        // 长按桌面图标「卸载软件」
+        String startAction = getIntent() != null ? getIntent().getAction() : null;
+        if ("asia.rxh.apibalance.UNINSTALL".equals(startAction)) {
+            // 处理完必须清掉，否则 recreate()/重启后会再跳一次卸载页
+            getIntent().setAction(null);
+            startActivity(new android.content.Intent(this, UninstallActivity.class));
+        }
+
         // 桌面快捷方式"一键查余额"：直接进入余额页（有 key 时）
         if ("QUICK_QUERY".equals(getIntent() != null ? getIntent().getAction() : null)) {
             String qk = CryptoManager.read(this, getProviderKeyName(ProviderConfig.PROVIDER_DEEPSEEK));
             if (qk != null && !qk.isEmpty()) {
                 currentProviderId = ProviderConfig.PROVIDER_DEEPSEEK;
-                showBalanceFragment(qk, currentProviderId, false);
+                currentApiKey = qk;
+                // 安全：启用密码/指纹锁时，快捷方式也必须先验证，不得直接进余额页
+                if (PrivacyPrefs.isLockEnabled(this)) {
+                    showLockFragment();
+                } else {
+                    showBalanceFragment(qk, currentProviderId, false);
+                }
                 return;
             }
         }
@@ -197,6 +252,14 @@ public class MainActivity extends Activity {
 
         boolean autoLogin = prefs.getBoolean(KEY_AUTO_LOGIN, false);
         String savedKey = CryptoManager.read(this, getProviderKeyName(currentProviderId));
+
+        // 首次引导：新装且无 Key 时进入引导（老用户有 Key 不强制）
+        if (!AppPrefs.isOnboardingDone(this)
+                && (savedKey == null || savedKey.isEmpty())) {
+            startActivity(new Intent(this, OnboardingActivity.class));
+            finish();
+            return;
+        }
 
         if (autoLogin && savedKey != null && !savedKey.isEmpty()) {
             currentApiKey = savedKey;
@@ -219,14 +282,28 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onResume() {
+        // 语言在别处（引导页/设置页）被改过：重建自身让新语言立刻生效
+        if (appliedLang >= 0 && AppPrefs.getLanguage(this) != appliedLang) {
+            recreate();
+            return;
+        }
         super.onResume();
+        try {
+            highlightTab((android.widget.LinearLayout) findViewById(R.id.bottom_nav), currentTab);
+        } catch (Throwable ignored) {
+        }
         // 定时自动锁：离开超过设定分钟数后，回来需重新验证
         int minutes = AppPrefs.getAutoLockMinutes(this);
-        if (minutes > 0 && PrivacyPrefs.isLockEnabled(this) && pausedAt > 0
-                && System.currentTimeMillis() - pausedAt > minutes * 60_000L) {
-            android.app.Fragment f = getFragmentManager().findFragmentById(R.id.container);
-            if (!(f instanceof LockFragment)) {
-                showLockFragment();
+        if (PrivacyPrefs.isLockEnabled(this) && pausedAt > 0) {
+            // minutes <= 0 表示「每次离开都重新验证」（0 为默认值，也是安全预期的行为）。
+            // 留 2 秒容错，避免系统弹窗、文件选择这类瞬时暂停也触发锁屏。
+            long elapsed = System.currentTimeMillis() - pausedAt;
+            long limit = minutes <= 0 ? 2000L : minutes * 60_000L;
+            if (elapsed > limit) {
+                android.app.Fragment f = getFragmentManager().findFragmentById(R.id.container);
+                if (!(f instanceof LockFragment)) {
+                    showLockFragment();
+                }
             }
         }
     }
@@ -239,8 +316,8 @@ public class MainActivity extends Activity {
                 if (sm == null) return;
                 Intent quick = new Intent(this, MainActivity.class).setAction("QUICK_QUERY");
                 android.content.pm.ShortcutInfo info = new android.content.pm.ShortcutInfo.Builder(this, "quick_query")
-                        .setShortLabel("一键查余额")
-                        .setLongLabel("打开并查询余额")
+                        .setShortLabel(getString(R.string.h_051))
+                        .setLongLabel(getString(R.string.h_052))
                         .setIcon(android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_wallet))
                         .setIntent(quick)
                         .build();
@@ -250,7 +327,29 @@ public class MainActivity extends Activity {
         }
     }
 
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (intent != null && "QUICK_QUERY".equals(intent.getAction())) {
+            String qk = CryptoManager.read(this, getProviderKeyName(ProviderConfig.PROVIDER_DEEPSEEK));
+            if (qk != null && !qk.isEmpty()) {
+                currentProviderId = ProviderConfig.PROVIDER_DEEPSEEK;
+                currentApiKey = qk;
+                if (PrivacyPrefs.isLockEnabled(this)) {
+                    showLockFragment();
+                } else {
+                    showBalanceFragment(qk, currentProviderId, true);
+                }
+            }
+        }
+    }
+
     public void showLockFragment() {
+        unlocked = false;
+        // 安全：锁屏期间隐藏底部导航，避免未解锁就切到趋势/设置
+        View nav = findViewById(R.id.bottom_nav);
+        if (nav != null) nav.setVisibility(View.GONE);
         LockFragment frag = new LockFragment();
         getFragmentManager().beginTransaction()
                 .replace(R.id.container, frag)
@@ -259,6 +358,9 @@ public class MainActivity extends Activity {
 
     /** 锁屏验证通过：进入余额页。 */
     public void onLockPassed() {
+        unlocked = true;
+        sessionUnlocked = true;
+        updateBottomNavVisibility();
         if (currentApiKey != null && !currentApiKey.isEmpty()) {
             showBalanceFragment(currentApiKey, currentProviderId, true);
         } else {
@@ -295,7 +397,12 @@ public class MainActivity extends Activity {
     public void switchTab(int tab) {
         android.widget.LinearLayout nav = (android.widget.LinearLayout) findViewById(R.id.bottom_nav);
         if (nav == null) return;
-        // 安全：未登录时只允许余额 Tab（登录页），趋势/设置不可直接进入
+        // 安全：没解锁就一律回锁屏，任何入口都不能绕
+        if (!unlocked) {
+            showLockFragment();
+            return;
+        }
+        // 安全：未登录时只能待在余额/登录页，趋势和设置都不许直接进
         boolean loggedIn = currentApiKey != null && !currentApiKey.isEmpty();
         if (!loggedIn && tab != 0) {
             tab = 0;
@@ -313,33 +420,143 @@ public class MainActivity extends Activity {
         } else if (tab == 1) {
             f = new HistoryFragment();
         } else {
-            f = new SettingsFragment();
+            f = AppPrefs.isLegacyUi(this) ? new SettingsFragment() : new MineFragment();
         }
         getFragmentManager().beginTransaction().replace(R.id.container, f).commit();
     }
 
+    /** 数据结构比当前版本新 —— 说明用户装了旧版，引导去恢复。 */
+    private void checkDowngrade() {
+        try {
+            int cur = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+            int last = AppPrefs.getLastVersionCode(this);
+            if (last > cur) {
+                final android.app.Activity self = this;
+                UiDialog.showConfirm(this, getString(R.string.backup_downgrade),
+                        getString(R.string.backup_downgrade_desc),
+                        getString(R.string.backup_restore), getString(R.string.h_004),
+                        () -> {
+                            try {
+                                startActivity(new android.content.Intent(self, BackupActivity.class));
+                            } catch (Throwable ignored) {
+                            }
+                        }, null);
+            }
+            AppPrefs.setLastVersionCode(this, cur);
+        } catch (Throwable ignored) {
+        }
+    }
+
     private void highlightTab(android.widget.LinearLayout nav, int tab) {
         if (nav == null) return;
-        TextView t0 = (TextView) findViewById(R.id.nav_balance_text);
-        TextView t1 = (TextView) findViewById(R.id.nav_trend_text);
-        TextView t2 = (TextView) findViewById(R.id.nav_settings_text);
-        TextView[] texts = {t0, t1, t2};
+        TextView[] texts = new TextView[]{
+                (TextView) findViewById(R.id.nav_balance_text),
+                (TextView) findViewById(R.id.nav_trend_text),
+                (TextView) findViewById(R.id.nav_settings_text)
+        };
+        android.widget.ImageView[] icons = new android.widget.ImageView[]{
+                (android.widget.ImageView) findViewById(R.id.nav_balance_icon),
+                (android.widget.ImageView) findViewById(R.id.nav_trend_icon),
+                (android.widget.ImageView) findViewById(R.id.nav_settings_icon)
+        };
+        // 旧版底栏是「设置」，切到新版才变成「我的」+ 人像图标
+        boolean legacy = AppPrefs.isLegacyUi(this);
+        if (texts[2] != null) {
+            texts[2].setText(legacy ? getString(R.string.nav_tab_settings) : getString(R.string.mine_title));
+        }
+        if (icons[2] != null) {
+            icons[2].setImageResource(legacy ? R.drawable.ic_settings : R.drawable.ic_person);
+        }
+        int accent = ThemeUtils.accent(this);
+        int secondary = ThemeUtils.textSecondary(this);
         for (int i = 0; i < texts.length; i++) {
-            if (texts[i] == null) continue;
-            texts[i].setTextColor(i == tab
-                    ? ThemePrefs.getColor(this)
-                    : getResources().getColor(R.color.text_hint));
-            texts[i].setTypeface(null, i == tab ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+            boolean active = i == tab;
+            if (texts[i] != null) {
+                texts[i].setTextColor(active ? accent : secondary);
+                texts[i].setTypeface(null, active ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+            }
+            if (icons[i] != null) {
+                icons[i].setColorFilter(active ? accent : secondary);
+            }
+        }
+    }
+
+    /** 底栏背景跟随当前主题。 */
+    private void applyBottomNavTheme() {
+        View nav = findViewById(R.id.bottom_nav);
+        if (nav != null) {
+            nav.setBackgroundColor(ThemeUtils.sectionBg(this));
         }
     }
 
     private int currentTab = 0;
+    /** 密码锁是否已通过；未通过时任何跳转都必须先回锁屏。 */
+    private static boolean sessionUnlocked = false;
+    private boolean unlocked = true;
 
     public void showSettingsFragment() {
+
+        if (!unlocked) {
+            showLockFragment();
+            return;
+        }
         switchTab(2);
     }
 
+    /** 设置首页（微信式大分类）。 */
+    public void showSettingsHome() {
+
+        if (!unlocked) {
+            showLockFragment();
+            return;
+        }
+        SettingsHomeFragment frag = new SettingsHomeFragment();
+        getFragmentManager()
+                .beginTransaction()
+                .setCustomAnimations(R.animator.slide_in_right, R.animator.slide_out_left)
+                .replace(R.id.container, frag)
+                .addToBackStack(null)
+                .commitAllowingStateLoss();
+    }
+
+    /** 打开某个大分类下的设置项。 */
+    public void showSettingsGroup(String group) {
+
+        if (!unlocked) {
+            showLockFragment();
+            return;
+        }
+        SettingsFragment frag = SettingsFragment.newInstance(group);
+        getFragmentManager()
+                .beginTransaction()
+                .setCustomAnimations(R.animator.slide_in_right, R.animator.slide_out_left)
+                .replace(R.id.container, frag)
+                .addToBackStack(null)
+                .commitAllowingStateLoss();
+    }
+
+    /** 开发人员页面。 */
+    public void showDevelopersFragment() {
+
+        if (!unlocked) {
+            showLockFragment();
+            return;
+        }
+        DevelopersFragment frag = new DevelopersFragment();
+        getFragmentManager()
+                .beginTransaction()
+                .setCustomAnimations(R.animator.slide_in_right, R.animator.slide_out_left)
+                .replace(R.id.container, frag)
+                .addToBackStack(null)
+                .commitAllowingStateLoss();
+    }
+
     public void showDependenciesFragment() {
+
+        if (!unlocked) {
+            showLockFragment();
+            return;
+        }
         DependenciesFragment frag = new DependenciesFragment();
         getFragmentManager()
                 .beginTransaction()
@@ -350,6 +567,11 @@ public class MainActivity extends Activity {
     }
 
     public void showShareFragment() {
+
+        if (!unlocked) {
+            showLockFragment();
+            return;
+        }
         ShareFragment frag = new ShareFragment();
         getFragmentManager()
                 .beginTransaction()
@@ -364,6 +586,11 @@ public class MainActivity extends Activity {
     }
 
     public void showAboutFragment() {
+
+        if (!unlocked) {
+            showLockFragment();
+            return;
+        }
         AboutFragment frag = new AboutFragment();
         getFragmentManager()
                 .beginTransaction()
@@ -444,13 +671,13 @@ public class MainActivity extends Activity {
         int accent = ThemePrefs.getColor(this);
         int style = ThemePrefs.getStyle(this);
         boolean dark = ThemePrefs.usesDarkBg(this);
+        boolean atDark = AndroidThemeManager.isDark(this);
         if (android.os.Build.VERSION.SDK_INT >= 21) {
-            getWindow().setStatusBarColor(ThemePrefs.getBackground(this) != 0
-                    ? ThemePrefs.getBackground(this) : 0xFFF6F3FA);
-            getWindow().setNavigationBarColor(dark ? 0xFF0D1117 : 0xFFFFFFFF);
+            getWindow().setStatusBarColor(AndroidThemeManager.accent(this));
+            getWindow().setNavigationBarColor(dark || atDark ? 0xFF0D1117 : 0xFFFFFFFF);
         }
         if (android.os.Build.VERSION.SDK_INT >= 23) {
-            getWindow().getDecorView().setSystemUiVisibility(dark
+            getWindow().getDecorView().setSystemUiVisibility(dark || atDark
                     ? View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                     : View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
         }
@@ -462,9 +689,9 @@ public class MainActivity extends Activity {
         if (root == null) return;
         String bgPath = AppPrefs.getBgPath(this);
         if (bgPath == null) {
-            // 无自定义背景：恢复主题背景色
+            // 无自定义背景：恢复主题/安卓主题背景色
             root.setBackgroundColor(ThemePrefs.getBackground(this) != 0
-                    ? ThemePrefs.getBackground(this) : getResources().getColor(R.color.background));
+                    ? ThemePrefs.getBackground(this) : AndroidThemeManager.windowBg(this));
             return;
         }
         try {
@@ -483,8 +710,127 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** 长按桌面图标「卸载软件」：萌一点，但绝不阻止用户卸载。 */
+    public void showUninstallPrompt() {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 1; i <= 5; i++) {
+            int rid = getResources().getIdentifier("uninstall_" + i, "string", getPackageName());
+            if (rid != 0) {
+                if (sb.length() > 0) sb.append("\n");
+                sb.append(getString(rid));
+            }
+        }
+        UiDialog.showConfirm(this, getString(R.string.uninstall_title), sb.toString(),
+                getString(R.string.uninstall_go), getString(R.string.uninstall_keep),
+                this::doUninstall, null);
+    }
+
+    private void doUninstall() {
+        try {
+            startActivity(new Intent(Intent.ACTION_DELETE,
+                    android.net.Uri.parse("package:" + getPackageName())));
+        } catch (Throwable t) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW,
+                        android.net.Uri.parse("package:" + getPackageName())));
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    /** 夜深了：每晚最多提醒一次。 */
+    private void maybeNightGreeting() {
+        try {
+            int hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
+            if (hour >= 5 && hour < 23) return;
+            String today = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US)
+                    .format(new java.util.Date());
+            SharedPreferences p = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+            if (today.equals(p.getString("night_greet_day", ""))) return;
+            p.edit().putString("night_greet_day", today).apply();
+            int idx = (int) (System.currentTimeMillis() % 15) + 1;
+            int rid = getResources().getIdentifier("night_" + idx, "string", getPackageName());
+            String text = rid == 0 ? getString(R.string.night_title) : getString(rid);
+            UiDialog.showConfirm(this, getString(R.string.night_title), text,
+                    getString(R.string.h_004), null, null, null);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** 恢复初始状态：清空本应用的全部数据后重启到首屏。 */
+    public void wipeAndRestart() {
+        try {
+            // 1) 私有目录整包
+            java.io.File dataDir = getFilesDir().getParentFile();
+            String[] subs = {"shared_prefs", "databases", "files", "cache", "no_backup", "app_webview", "code_cache"};
+            for (String name : subs) {
+                deleteRecursive(new java.io.File(dataDir, name));
+            }
+            // 2) 数据库文件本身（有的还挂在 -journal/-wal 上）
+            try {
+                String[] dbs = databaseList();
+                if (dbs != null) {
+                    for (String db : dbs) deleteDatabase(db);
+                }
+            } catch (Throwable ignored) {
+            }
+            // 3) 外部私有目录
+            try {
+                deleteRecursive(getExternalFilesDir(null));
+                deleteRecursive(getExternalCacheDir());
+            } catch (Throwable ignored) {
+            }
+            // 4) 其它可能落盘的位置
+            for (String name : new String[]{"ds_onb_tmp", "ds_secure_prefs", "ds_privacy", "ds_app_prefs",
+                    "ds_theme", "rxh_env_baseline", "balance_history", "ds_history"}) {
+                try {
+                    getSharedPreferences(name, MODE_PRIVATE).edit().clear().commit();
+                } catch (Throwable ignored) {
+                }
+                try {
+                    deleteDatabase(name + ".db");
+                } catch (Throwable ignored) {
+                }
+            }
+            // 5) 快捷方式
+            try {
+                android.content.pm.ShortcutManager sm = getSystemService(android.content.pm.ShortcutManager.class);
+                if (sm != null) sm.removeAllDynamicShortcuts();
+            } catch (Throwable ignored) {
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            Intent it = new Intent(this, MainActivity.class);
+            it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(it);
+            finish();
+            android.os.Process.killProcess(android.os.Process.myPid());
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void deleteRecursive(java.io.File f) {
+        try {
+            if (f == null || !f.exists()) return;
+            if (f.isDirectory()) {
+                java.io.File[] kids = f.listFiles();
+                if (kids != null) {
+                    for (java.io.File k : kids) deleteRecursive(k);
+                }
+            }
+            f.delete();
+        } catch (Throwable ignored) {
+        }
+    }
+
     public boolean isDebugEnabled() {
         return getSharedPreferences(PREFS_DEBUG, MODE_PRIVATE).getBoolean(KEY_DEBUG, false);
+    }
+
+    /** 关闭调试模式（调试页的「关闭调试」按钮调用）。 */
+    public void setDebugEnabled(boolean enabled) {
+        getSharedPreferences(PREFS_DEBUG, MODE_PRIVATE).edit().putBoolean(KEY_DEBUG, enabled).apply();
     }
 
     /** 登录/选择服务商成功后调用：加密保存 Key，记录服务商。 */
@@ -593,7 +939,7 @@ public class MainActivity extends Activity {
                 ProviderConfig.BalanceResult result = NetworkClient.fetch(MainActivity.this, providerId, apiKey);
                 mainHandler.post(() -> listener.onSuccess(providerId, result));
             } catch (NetworkClient.HttpException e) {
-                final ProviderConfig.Provider provider = ProviderConfig.get(providerId);
+                final ProviderConfig.Provider provider = ProviderConfig.get(MainActivity.this, providerId);
                 mainHandler.post(() -> {
                     if (e.code == 401) {
                         listener.onError(getString(R.string.err_key_invalid));
@@ -609,11 +955,13 @@ public class MainActivity extends Activity {
                     }
                 });
             } catch (NetworkClient.ParseException e) {
-                final ProviderConfig.Provider provider = ProviderConfig.get(providerId);
+                final ProviderConfig.Provider provider = ProviderConfig.get(MainActivity.this, providerId);
                 mainHandler.post(() -> {
                     listener.onError(getString(R.string.err_parse, e.getMessage()));
                     Notifier.notifyBalance(MainActivity.this, getString(R.string.j_142), provider.name + getString(R.string.j_143));
                 });
+            } catch (NetworkClient.UnsupportedException e) {
+                mainHandler.post(() -> listener.onError(e.getMessage()));
             } catch (java.net.SocketTimeoutException e) {
                 mainHandler.post(() -> listener.onError(getString(R.string.err_timeout)));
             } catch (java.net.UnknownHostException e) {
@@ -627,5 +975,28 @@ public class MainActivity extends Activity {
     public interface OnBalanceFetchListener {
         void onSuccess(int providerId, ProviderConfig.BalanceResult result);
         void onError(String errorMessage);
+    }
+
+    private void handleOpenGroup() {
+        try {
+            String g = getIntent() == null ? null : getIntent().getStringExtra("open_group");
+            if (g != null && !g.isEmpty()) {
+                getIntent().removeExtra("open_group");
+                showSettingsGroup(g);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        android.app.FragmentManager fm = getFragmentManager();
+        if (fm.getBackStackEntryCount() > 0) {
+            fm.popBackStack();
+            return;
+        }
+        // 栈空了就正常退出。之前这里会强行 switchTab(0)，
+        // 导致不管在哪个界面按返回，都被拽回余额页。
+        super.onBackPressed();
     }
 }

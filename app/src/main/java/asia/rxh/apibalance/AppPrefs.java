@@ -56,7 +56,29 @@ public final class AppPrefs {
     private AppPrefs() {
     }
 
-    private static SharedPreferences sp(Context c) {
+    /** 按用户选择的语言包一层 Configuration，给各 Activity 的 attachBaseContext 用。 */
+    public static Context wrapLocale(Context base) {
+        try {
+            int lang = getLanguage(base);
+            if (lang < 1 || lang > 4) return base;
+            android.content.res.Configuration cfg =
+                    new android.content.res.Configuration(base.getResources().getConfiguration());
+            if (lang == 2) {
+                cfg.setLocale(new java.util.Locale("en"));
+            } else if (lang == 3) {
+                cfg.setLocale(java.util.Locale.TRADITIONAL_CHINESE);
+            } else if (lang == 4) {
+                cfg.setLocale(new java.util.Locale("eo"));
+            } else {
+                cfg.setLocale(new java.util.Locale("zh"));
+            }
+            return base.createConfigurationContext(cfg);
+        } catch (Throwable t) {
+            return base;
+        }
+    }
+
+    static SharedPreferences sp(Context c) {
         // 直接使用传入 Context（attachBaseContext 阶段 applicationContext 可能不可靠）
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
@@ -213,8 +235,91 @@ public final class AppPrefs {
     // ---- UA / 日志 ----
     // TLS 证书校验恒开启（安全要求），不再提供关闭开关
 
+    /** 默认 UA：应用名/版本号，全部动态取，不写死任何版本。 */
+    public static String defaultUserAgent(Context c) {
+        String label = "APIBalance";
+        try {
+            android.content.pm.ApplicationInfo ai = c.getApplicationInfo();
+            label = String.valueOf(ai.loadLabel(c.getPackageManager()));
+        } catch (Throwable ignored) {
+        }
+        return label + "/" + BuildConfig.VERSION_NAME;
+    }
+
+    /** 用户自定义的趣味卡片文案；为空则用内置文案。 */
+    public static String getCustomQuip(Context c) {
+        return sp(c).getString("custom_quip", "");
+    }
+
+    public static void setCustomQuip(Context c, String q) {
+        sp(c).edit().putString("custom_quip", q == null ? "" : q).apply();
+    }
+
+    /** 代理鉴权（部分企业代理需要账号密码）。 */
+    public static String getProxyUser(Context c) {
+        return sp(c).getString("proxy_user", "");
+    }
+
+    public static void setProxyUser(Context c, String u) {
+        sp(c).edit().putString("proxy_user", u == null ? "" : u).apply();
+    }
+
+    public static String getProxyPass(Context c) {
+        return sp(c).getString("proxy_pass", "");
+    }
+
+    public static void setProxyPass(Context c, String pw) {
+        sp(c).edit().putString("proxy_pass", pw == null ? "" : pw).apply();
+    }
+
+    /** 用户昵称（仅本机保存）。未设置时返回空串，界面显示 NULL。 */
+    /** 是否使用旧版设置界面（「我的」页可一键切回旧版）。 */
+    /** 清空本模块记录的全部设置（恢复出厂用）。 */
+    public static void clearAll(Context c) {
+        sp(c).edit().clear().apply();
+    }
+
+    /** 引导页选了专业模式，进主界面后补答 5 道安全题。 */
+    public static boolean isPendingProQuiz(Context c) {
+        return sp(c).getBoolean("pending_pro_quiz", false);
+    }
+
+    public static void setPendingProQuiz(Context c, boolean pending) {
+        sp(c).edit().putBoolean("pending_pro_quiz", pending).apply();
+    }
+
+    /** 是否已经提示过「长按可自定义峰谷文案」。 */
+    public static boolean isQuipHintShown(Context c) {
+        return sp(c).getBoolean("quip_hint_shown", false);
+    }
+
+    public static void setQuipHintShown(Context c, boolean shown) {
+        sp(c).edit().putBoolean("quip_hint_shown", shown).apply();
+    }
+
+    public static boolean isLegacyUi(Context c) {
+        return sp(c).getBoolean("legacy_ui", true);
+    }
+
+    public static void setLegacyUi(Context c, boolean legacy) {
+        sp(c).edit().putBoolean("legacy_ui", legacy).apply();
+    }
+
+    public static String getNickname(Context c) {
+        return sp(c).getString("nickname", "");
+    }
+
+    public static void setNickname(Context c, String n) {
+        sp(c).edit().putString("nickname", n == null ? "" : n).apply();
+    }
+
     public static String getUserAgent(Context c) {
-        return sp(c).getString(KEY_USER_AGENT, "APIBalance/" + BuildConfig.VERSION_NAME);
+        String v = sp(c).getString(KEY_USER_AGENT, null);
+        // 旧版本存下来的 "APIBalance/1.x.x" 视为未自定义：跟随当前版本号重新生成
+        if (v == null || v.trim().isEmpty() || v.matches("APIBalance/[0-9]+(\\.[0-9]+)*")) {
+            return defaultUserAgent(c);
+        }
+        return v;
     }
 
     public static void setUserAgent(Context c, String ua) {
@@ -377,5 +482,190 @@ public final class AppPrefs {
 
     public static void setAutoLockMinutes(Context c, int minutes) {
         sp(c).edit().putInt(KEY_AUTO_LOCK_MIN, minutes).apply();
+    }
+
+    // ---- 首次引导 / 专业模式 ----
+    private static final String KEY_ONBOARDING_DONE = "onboarding_done";
+    private static final String KEY_PRO_MODE = "pro_mode";
+
+    public static boolean isOnboardingDone(Context c) {
+        return sp(c).getBoolean(KEY_ONBOARDING_DONE, false);
+    }
+
+    public static void setOnboardingDone(Context c, boolean b) {
+        sp(c).edit().putBoolean(KEY_ONBOARDING_DONE, b).apply();
+    }
+
+    public static boolean isProMode(Context c) {
+        return sp(c).getBoolean(KEY_PRO_MODE, true); // 默认专业模式开（保持现状）
+    }
+
+    public static void setProMode(Context c, boolean b) {
+        sp(c).edit().putBoolean(KEY_PRO_MODE, b).apply();
+    }
+
+    // ---- 自定义供应商配置 ----
+    private static final String KEY_CUSTOM_NAME = "custom_provider_name";
+    private static final String KEY_CUSTOM_URL = "custom_provider_url";
+    private static final String KEY_CUSTOM_AUTH = "custom_provider_auth"; // 0=Bearer 1=x-api-key
+    private static final String KEY_CUSTOM_CURRENCY = "custom_provider_currency";
+    private static final String KEY_CUSTOM_PATH = "custom_provider_path"; // 余额字段 JSON 路径
+
+    public static String getCustomProviderName(Context c) {
+        return sp(c).getString(KEY_CUSTOM_NAME, "");
+    }
+
+    public static void setCustomProviderName(Context c, String v) {
+        sp(c).edit().putString(KEY_CUSTOM_NAME, v).apply();
+    }
+
+    public static String getCustomProviderUrl(Context c) {
+        return sp(c).getString(KEY_CUSTOM_URL, "");
+    }
+
+    public static void setCustomProviderUrl(Context c, String v) {
+        sp(c).edit().putString(KEY_CUSTOM_URL, v).apply();
+    }
+
+    public static int getCustomProviderAuth(Context c) {
+        return sp(c).getInt(KEY_CUSTOM_AUTH, ProviderConfig.AUTH_BEARER);
+    }
+
+    public static void setCustomProviderAuth(Context c, int v) {
+        sp(c).edit().putInt(KEY_CUSTOM_AUTH, v).apply();
+    }
+
+    public static String getCustomProviderCurrency(Context c) {
+        return sp(c).getString(KEY_CUSTOM_CURRENCY, "CNY");
+    }
+
+    public static void setCustomProviderCurrency(Context c, String v) {
+        sp(c).edit().putString(KEY_CUSTOM_CURRENCY, v).apply();
+    }
+
+    public static String getCustomProviderPath(Context c) {
+        return sp(c).getString(KEY_CUSTOM_PATH, "");
+    }
+
+    public static void setCustomProviderPath(Context c, String v) {
+        sp(c).edit().putString(KEY_CUSTOM_PATH, v).apply();
+    }
+
+    /** 是否已配置自定义供应商（名称与 URL 均非空）。 */
+    public static boolean hasCustomProvider(Context c) {
+        return !getCustomProviderName(c).trim().isEmpty() && !getCustomProviderUrl(c).trim().isEmpty();
+    }
+
+    /** 开发人员页的图片（SAF 授权后的 URI，不需要任何权限）。 */
+    public static String getDevImage(Context c, String which) {
+        return sp(c).getString("dev_img_" + which, "");
+    }
+
+    public static void setDevImage(Context c, String which, String uri) {
+        sp(c).edit().putString("dev_img_" + which, uri == null ? "" : uri).commit();
+    }
+
+    /** 我的页自定义头像（SAF 授权后的 URI）。 */
+    public static String getAvatarUri(Context c) {
+        return sp(c).getString("avatar_uri", "");
+    }
+
+    public static void setAvatarUri(Context c, String uri) {
+        sp(c).edit().putString("avatar_uri", uri == null ? "" : uri).commit();
+    }
+
+    /** 上次运行的版本号，用于识别强制降级。 */
+    public static int getLastVersionCode(Context c) {
+        return sp(c).getInt("last_version_code", 0);
+    }
+
+    public static void setLastVersionCode(Context c, int v) {
+        sp(c).edit().putInt("last_version_code", v).apply();
+    }
+
+    // ===== 分享文案模板 =====
+    public static int getShareTpl(Context c) {
+        return sp(c).getInt("share_tpl", 0);
+    }
+
+    public static void setShareTpl(Context c, int v) {
+        sp(c).edit().putInt("share_tpl", v).apply();
+    }
+
+    public static String getShareTplCustom(Context c) {
+        return sp(c).getString("share_tpl_custom", "");
+    }
+
+    public static void setShareTplCustom(Context c, String v) {
+        sp(c).edit().putString("share_tpl_custom", v == null ? "" : v).apply();
+    }
+
+    // ===== 隐藏主题 =====
+    public static boolean isHorror(Context c) {
+        return sp(c).getBoolean("horror", false);
+    }
+
+    public static void setHorror(Context c, boolean v) {
+        sp(c).edit().putBoolean("horror", v).apply();
+    }
+
+    public static boolean isBrokenTapped(Context c) {
+        return sp(c).getBoolean("broken_tap", false);
+    }
+
+    public static void setBrokenTapped(Context c, boolean v) {
+        sp(c).edit().putBoolean("broken_tap", v).apply();
+    }
+
+    // ===== 隐藏粉色主题 =====
+    public static boolean isPink(Context c) {
+        return sp(c).getBoolean("pink", false);
+    }
+
+    public static void setPink(Context c, boolean v) {
+        sp(c).edit().putBoolean("pink", v).apply();
+    }
+
+    // ===== 彩蛋聊天记录（换页/重开都还在）=====
+    public static String getEggLog(Context c) {
+        return sp(c).getString("egg_log", "");
+    }
+
+    public static void appendEggLog(Context c, boolean mine, String text) {
+        String old = getEggLog(c);
+        String line = (mine ? "1" : "0") + "\u0001" + (text == null ? "" : text.replace("\n", " "));
+        if (old.length() > 20000) old = "";
+        sp(c).edit().putString("egg_log", old.isEmpty() ? line : old + "\u0002" + line).apply();
+    }
+
+    /** 整体改写记录（用于清理重复）。 */
+    public static void setEggLog(Context c, String v) {
+        sp(c).edit().putString("egg_log", v == null ? "" : v).apply();
+    }
+
+    /** 去掉连续重复的聊天记录，返回清掉了几条。 */
+    public static int dedupeEggLog(Context c) {
+        String log = getEggLog(c);
+        if (log == null || log.isEmpty()) return 0;
+        String[] parts = log.split("");
+        StringBuilder sb = new StringBuilder();
+        String prev = null;
+        int removed = 0;
+        for (String line : parts) {
+            if (line.trim().isEmpty()) continue;
+            if (line.equals(prev)) {
+                removed++;
+                continue;
+            }
+            if (sb.length() > 0) sb.append('');
+            sb.append(line);
+            prev = line;
+        }
+        if (removed > 0) setEggLog(c, sb.toString());
+        return removed;
+    }
+
+    public static void clearEggLog(Context c) {
+        sp(c).edit().putString("egg_log", "").apply();
     }
 }

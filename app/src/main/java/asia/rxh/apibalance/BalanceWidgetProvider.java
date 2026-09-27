@@ -61,6 +61,11 @@ public class BalanceWidgetProvider extends AppWidgetProvider {
         }
         rv.setTextViewText(R.id.widget_title, "APIBalance");
         rv.setTextViewText(R.id.widget_provider, providerName);
+        boolean masked = PrivacyPrefs.shouldMaskBalance(context);
+        if (masked) {
+            balance = "••••";
+            providerName = "APIBalance";
+        }
         rv.setTextViewText(R.id.widget_balance, balance);
         // 明细：赠金 / 充值
         String grantedText = "";
@@ -68,8 +73,13 @@ public class BalanceWidgetProvider extends AppWidgetProvider {
         if (!items.isEmpty()) {
             BalanceHistoryStore.HistoryItem last = items.get(items.size() - 1);
             String sym = "CNY".equals(last.currency) ? "¥" : "$";
-            grantedText = "赠 " + sym + String.format("%.2f", last.granted);
-            toppedText = "充 " + sym + String.format("%.2f", last.topped);
+            if (masked) {
+                grantedText = context.getString(R.string.e_045);
+                toppedText = context.getString(R.string.e_046);
+            } else {
+                grantedText = context.getString(R.string.e_047) + sym + String.format("%.2f", last.granted);
+                toppedText = context.getString(R.string.e_048) + sym + String.format("%.2f", last.topped);
+            }
         }
         rv.setTextViewText(R.id.widget_granted, grantedText);
         rv.setTextViewText(R.id.widget_topped, toppedText);

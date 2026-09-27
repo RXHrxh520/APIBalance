@@ -2,7 +2,21 @@ package asia.rxh.apibalance;
 
 /*
  * Copyright (C) 2026 软小寒
- * ... (AGPLv3, see MainActivity)
+ *
+ * This file is part of APIBalance.
+ *
+ * APIBalance is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * APIBalance is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 import android.app.AlarmManager;
@@ -51,7 +65,7 @@ public class CrashHandler implements Thread.UncaughtExceptionHandler {
 
         // 截断过长堆栈（保留前2000字符）
         if (trace.length() > 2000) {
-            trace = trace.substring(0, 2000) + "\n... (已截断)";
+            trace = trace.substring(0, 2000) + appContext.getString(R.string.f_026);
         }
 
         // 2. 保存到 SharedPreferences（进程安全）
@@ -94,8 +108,8 @@ public class CrashHandler implements Thread.UncaughtExceptionHandler {
     public static String[] getCrashInfo(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(CRASH_PREFS, Context.MODE_PRIVATE);
         return new String[]{
-                prefs.getString(KEY_CRASH_MSG, "未知错误"),
-                prefs.getString(KEY_CRASH_TRACE, "无堆栈信息"),
+                prefs.getString(KEY_CRASH_MSG, context.getString(R.string.f_039)),
+                prefs.getString(KEY_CRASH_TRACE, context.getString(R.string.f_040)),
                 String.valueOf(prefs.getLong(KEY_CRASH_TIME, 0))
         };
     }

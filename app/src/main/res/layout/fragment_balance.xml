@@ -35,7 +35,7 @@
                     android:layout_width="18dp"
                     android:layout_height="18dp"
                     android:src="@drawable/ic_refresh"
-                    android:contentDescription="刷新" />
+                    android:contentDescription="@string/refresh_desc" />
                 <TextView
                     android:id="@+id/tv_refresh_label"
                     android:layout_width="wrap_content"
@@ -58,19 +58,10 @@
                 android:src="@drawable/ic_share"
                 android:clickable="true"
                 android:focusable="false"
-                android:contentDescription="分享余额"
-                android:background="?android:attr/selectableItemBackgroundBorderless" />
-            <ImageView
-                android:id="@+id/btn_settings"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:padding="8dp"
-                android:src="@drawable/ic_settings"
-                android:clickable="true"
-                android:focusable="false"
-                android:contentDescription="设置"
+                android:contentDescription="@string/share_balance_desc"
                 android:background="?android:attr/selectableItemBackgroundBorderless" />
         </LinearLayout>
+            
 
         <!-- 用户头像/图标 -->
         <ImageView
@@ -80,7 +71,7 @@
             android:layout_marginTop="12dp"
             android:src="@drawable/ic_app_logo"
             android:scaleType="fitCenter"
-            android:contentDescription="余额图标" />
+            android:contentDescription="@string/balance_logo_desc" />
 
         <TextView
             android:id="@+id/tv_provider_title"

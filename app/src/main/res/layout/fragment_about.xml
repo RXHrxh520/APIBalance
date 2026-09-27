@@ -41,7 +41,6 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="v1.1"
                 android:textColor="@color/primary"
                 android:textSize="14sp"
                 android:clickable="true"

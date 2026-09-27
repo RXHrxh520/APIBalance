@@ -57,6 +57,16 @@ public final class PrivacyPrefs {
         sp(c).edit().putBoolean(KEY_HIDE_BALANCE, b).apply();
     }
 
+    /** 锁屏或「隐藏余额」开启时，任何地方都不应直接展示余额数字。 */
+    public static boolean shouldMaskBalance(Context c) {
+        return isLockEnabled(c) || isHideBalance(c);
+    }
+
+    /** 按隐私设置打码余额文本。 */
+    public static String maskBalance(Context c, String text) {
+        return shouldMaskBalance(c) ? "••••" : text;
+    }
+
     /** 是否已设置锁屏密码。 */
     public static boolean hasPassword(Context c) {
         return sp(c).getString(KEY_PASSWORD, null) != null;
@@ -68,12 +78,11 @@ public final class PrivacyPrefs {
         try {
             byte[] salt = new byte[16];
             new java.security.SecureRandom().nextBytes(salt);
-            String saltHex = toHex(salt);
-            String hash = sha256(saltHex + pw);
+            String hash = pbkdf2(salt, pw);
             if (hash == null) return;
             sp(c).edit()
-                    .putString(KEY_SALT, saltHex)
-                    .putString(KEY_PASSWORD, hash)
+                    .putString(KEY_SALT, toHex(salt))
+                    .putString(KEY_PASSWORD, "pbkdf2:" + hash)
                     .apply();
         } catch (Exception ignored) {
         }
@@ -85,6 +94,11 @@ public final class PrivacyPrefs {
         String stored = sp(c).getString(KEY_PASSWORD, null);
         String saltHex = sp(c).getString(KEY_SALT, null);
         if (stored == null || saltHex == null) return false;
+        if (stored.startsWith("pbkdf2:")) {
+            String hash = pbkdf2(fromHex(saltHex), pw);
+            return hash != null && constantTimeEquals(hash, stored.substring("pbkdf2:".length()));
+        }
+        // 兼容旧版本 sha256(salt+pw) 格式
         String hash = sha256(saltHex + pw);
         return hash != null && constantTimeEquals(hash, stored);
     }
@@ -92,6 +106,34 @@ public final class PrivacyPrefs {
     /** 清除密码（与锁开关一起由清除数据/设置处理）。 */
     public static void clearPassword(Context c) {
         sp(c).edit().remove(KEY_PASSWORD).remove(KEY_SALT).apply();
+    }
+
+    /** PBKDF2 迭代次数。 */
+    private static final int PBKDF2_ITERATIONS = 12000;
+
+    /** PBKDF2-HMAC-SHA256 派生 256 位密钥（慢哈希，抗暴力破解）。 */
+    private static String pbkdf2(byte[] salt, String pw) {
+        try {
+            javax.crypto.SecretKeyFactory f =
+                    javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
+            javax.crypto.spec.PBEKeySpec spec =
+                    new javax.crypto.spec.PBEKeySpec(pw.toCharArray(), salt, PBKDF2_ITERATIONS, 256);
+            byte[] dk = f.generateSecret(spec).getEncoded();
+            spec.clearPassword();
+            return toHex(dk);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static byte[] fromHex(String hex) {
+        byte[] out = new byte[hex.length() / 2];
+        for (int i = 0; i < out.length; i++) {
+            int hi = Character.digit(hex.charAt(i * 2), 16);
+            int lo = Character.digit(hex.charAt(i * 2 + 1), 16);
+            out[i] = (byte) ((hi << 4) | lo);
+        }
+        return out;
     }
 
     private static String sha256(String input) {
@@ -119,5 +161,41 @@ public final class PrivacyPrefs {
             diff |= a.charAt(i) ^ b.charAt(i);
         }
         return diff == 0;
+    }
+
+    /** 自动锁定延迟（分钟，0 = 每次回到应用都验证）。 */
+    public static int getLockDelay(Context c) {
+        return sp(c).getInt("lock_delay", 0);
+    }
+
+    public static void setLockDelay(Context c, int minutes) {
+        sp(c).edit().putInt("lock_delay", minutes).apply();
+    }
+
+    /** 验证方式：0 = 软件密码，1 = 系统原生验证。 */
+    public static int getLockMethod(Context c) {
+        return sp(c).getInt("lock_method", 0);
+    }
+
+    public static void setLockMethod(Context c, int method) {
+        sp(c).edit().putInt("lock_method", method).apply();
+    }
+
+    /** F2a 验证代码：忘记密码时用它重置，由用户提前设置。 */
+    public static String getF2a(Context c) {
+        return sp(c).getString("f2a", "");
+    }
+
+    public static void setF2a(Context c, String code) {
+        sp(c).edit().putString("f2a", code == null ? "" : code).apply();
+    }
+
+    public static boolean hasF2a(Context c) {
+        return !getF2a(c).isEmpty();
+    }
+
+    /** 清空本模块记录的全部隐私设置。 */
+    public static void clearAll(Context c) {
+        sp(c).edit().clear().apply();
     }
 }

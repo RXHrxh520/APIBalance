@@ -93,7 +93,7 @@ public final class Notifier {
     /** 常驻余额通知（更新余额内容）。 */
     public static void showSticky(Context c, String provider, String balanceText) {
         if (!AppPrefs.isStickyNotify(c)) return;
-        notifyBalance(c, "APIBalance", provider + c.getString(R.string.j_133) + balanceText, 1002);
+        notifyBalance(c, "APIBalance", provider + c.getString(R.string.j_133) + PrivacyPrefs.maskBalance(c, balanceText), 1002);
     }
 
     public static void cancelSticky(Context c) {

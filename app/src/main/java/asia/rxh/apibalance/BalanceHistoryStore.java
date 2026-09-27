@@ -45,8 +45,26 @@ public final class BalanceHistoryStore {
         try {
             SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
             JSONArray arr = new JSONArray(sp.getString(KEY_DATA, "[]"));
+            long now = System.currentTimeMillis();
+            // 去重：同一服务商、同一金额且在 30 秒内的多次写入视为同一次查询（余额页+悬浮球等入口重复记录），
+            // 只更新时间戳、不追加，避免趋势图/柱状图出现重复数据。
+            if (arr.length() > 0) {
+                JSONObject last = arr.getJSONObject(arr.length() - 1);
+                long lastTs = last.optLong("ts", 0);
+                int lastPid = last.optInt("provider", -1);
+                double lastTotal = last.optDouble("total", 0);
+                // 只要金额没变就不新增数据点，仅刷新时间戳（外加 6 小时兜底，
+                // 保证长时间不变的余额在趋势图上仍有一个当日锚点）。
+                if (lastPid == providerId
+                        && Math.abs(lastTotal - result.totalBalance) < 1e-6
+                        && Math.abs(now - lastTs) < 6 * 3600_000L) {
+                    last.put("ts", now);
+                    sp.edit().putString(KEY_DATA, arr.toString()).apply();
+                    return;
+                }
+            }
             JSONObject item = new JSONObject();
-            item.put("ts", System.currentTimeMillis());
+            item.put("ts", now);
             item.put("provider", providerId);
             item.put("currency", result.currency);
             item.put("total", result.totalBalance);
@@ -82,6 +100,39 @@ public final class BalanceHistoryStore {
         } catch (Exception ignored) {
         }
         return list;
+    }
+
+    /** 一键清掉重复数据：相邻的「同服务商 + 同金额」只留一条。返回清掉多少条。 */
+    public static int dedupe(Context ctx) {
+        try {
+            SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            JSONArray arr = new JSONArray(sp.getString(KEY_DATA, "[]"));
+            JSONArray out = new JSONArray();
+            int removed = 0;
+            // 判定为重复的条件（三个都满足）：
+            //   同一服务商、余额各项数值完全一致、时间相差不超过 10 分钟。
+            // 之前要求时间戳一模一样，而实际重复记录的时间戳总是差几秒，
+            // 所以「明明有重复却清不掉」；只按金额合并又会误删正常的持平历史。
+            final long WINDOW = 10 * 60 * 1000L;
+            java.util.HashMap<String, Long> lastTs = new java.util.HashMap<String, Long>();
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.getJSONObject(i);
+                long ts = o.optLong("ts", 0);
+                String key = o.optInt("provider", -1) + "|" + o.optDouble("total", 0)
+                        + "|" + o.optDouble("granted", 0) + "|" + o.optDouble("topped", 0);
+                Long prev = lastTs.get(key);
+                if (prev != null && Math.abs(ts - prev) <= WINDOW) {
+                    removed++;
+                    continue;
+                }
+                lastTs.put(key, ts);
+                out.put(o);
+            }
+            sp.edit().putString(KEY_DATA, out.toString()).apply();
+            return removed;
+        } catch (Exception e) {
+            return 0;
+        }
     }
 
     public static void clear(Context ctx) {

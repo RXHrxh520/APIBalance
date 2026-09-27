@@ -54,6 +54,9 @@ public class FloatingWindowService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (Build.VERSION.SDK_INT >= 23 && !android.provider.Settings.canDrawOverlays(this)) {
+            // 拿不到悬浮窗权限：明确告知用户，而不是静默退出
+            android.widget.Toast.makeText(this, getString(R.string.j_014),
+                    android.widget.Toast.LENGTH_LONG).show();
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -73,6 +76,9 @@ public class FloatingWindowService extends Service {
                         : WindowManager.LayoutParams.TYPE_PHONE,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
                 PixelFormat.TRANSLUCENT);
+        if (PrivacyPrefs.shouldMaskBalance(this) || AppPrefs.noScreenshot(this)) {
+            ballParams.flags |= WindowManager.LayoutParams.FLAG_SECURE;
+        }
         ballParams.gravity = Gravity.TOP | Gravity.START;
         ballParams.x = dp(20);
         ballParams.y = dp(200);
@@ -87,8 +93,14 @@ public class FloatingWindowService extends Service {
         ball.setBackgroundResource(R.drawable.bg_gradient_button);
         ball.setAlpha(0.9f);
         floatBall = ball;
-        wm.addView(floatBall, ballParams);
-        floatBall.setOnClickListener(v -> refreshAndUpdate());
+        try {
+            wm.addView(floatBall, ballParams);
+        } catch (Exception ignored) {
+            stopSelf();
+            return;
+        }
+        // 点击/拖动统一走 onTouch：未拖动且 <300ms 视为点击，触发刷新并展开面板；拖动只移动位置。
+        // （原 onClick 会被 onTouch 消费事件导致永不触发，已移除。）
         floatBall.setOnTouchListener(new View.OnTouchListener() {
             private int downX, downY;
             private long downTime;
@@ -120,6 +132,7 @@ public class FloatingWindowService extends Service {
                         return true;
                     case MotionEvent.ACTION_UP:
                         if (!isDragging && System.currentTimeMillis() - downTime < 300) {
+                            refreshAndUpdate();
                             togglePanel();
                         }
                         return true;
@@ -134,6 +147,7 @@ public class FloatingWindowService extends Service {
         List<BalanceHistoryStore.HistoryItem> items = BalanceHistoryStore.getAll(this);
         if (items.isEmpty()) return "¥?";
         BalanceHistoryStore.HistoryItem last = items.get(items.size() - 1);
+        if (PrivacyPrefs.shouldMaskBalance(this)) return "••••";
         String symbol = "CNY".equals(last.currency) ? "¥" : "$";
         return symbol + String.format("%.2f", last.total);
     }
@@ -190,30 +204,53 @@ public class FloatingWindowService extends Service {
         panelParams.y = ballParams.y + dp(56);
 
         floatPanel = LayoutInflater.from(this).inflate(R.layout.float_panel, null);
-        TextView tvBalance = floatPanel.findViewById(R.id.float_balance);
-        TextView tvProvider = floatPanel.findViewById(R.id.float_provider);
+        fillPanel();
 
-        List<BalanceHistoryStore.HistoryItem> items = BalanceHistoryStore.getAll(this);
-        if (!items.isEmpty()) {
-            BalanceHistoryStore.HistoryItem last = items.get(items.size() - 1);
-            String symbol = "CNY".equals(last.currency) ? "¥" : "$";
-            tvBalance.setText(symbol + String.format("%.2f", last.total));
-            tvProvider.setText(ProviderConfig.get(last.providerId).name);
-        } else {
-            tvBalance.setText(getString(R.string.j_139));
-            tvProvider.setText(getString(R.string.j_184));
+        View btnRefresh = floatPanel.findViewById(R.id.btn_float_refresh);
+        if (btnRefresh != null) {
+            btnRefresh.setOnClickListener(v -> fillPanel());
         }
-
+        View btnClose = floatPanel.findViewById(R.id.btn_float_close);
+        if (btnClose != null) {
+            btnClose.setOnClickListener(v -> {
+                hidePanel();
+                stopSelf();
+            });
+        }
         floatPanel.setOnClickListener(v -> {
             hidePanel();
             Intent i = new Intent(this, MainActivity.class);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(i);
         });
+        try {
+            ThemeUtils.apply(floatPanel);
+        } catch (Throwable ignored) {
+        }
 
         try {
             wm.addView(floatPanel, panelParams);
         } catch (Exception ignored) {
+        }
+    }
+
+    /** 把最近一次余额填进面板；刷新按钮与首次显示都走这里。 */
+    private void fillPanel() {
+        if (floatPanel == null) return;
+        try {
+            TextView tvBalance = floatPanel.findViewById(R.id.float_balance);
+            TextView tvProvider = floatPanel.findViewById(R.id.float_provider);
+            java.util.List<BalanceHistoryStore.HistoryItem> items = BalanceHistoryStore.getAll(this);
+            if (!items.isEmpty()) {
+                BalanceHistoryStore.HistoryItem last = items.get(items.size() - 1);
+                String symbol = "CNY".equals(last.currency) ? "¥" : "$";
+                tvBalance.setText(PrivacyPrefs.maskBalance(this, symbol + String.format("%.2f", last.total)));
+                tvProvider.setText(ProviderConfig.get(last.providerId).name);
+            } else {
+                tvBalance.setText(PrivacyPrefs.maskBalance(this, getString(R.string.j_139)));
+                tvProvider.setText(getString(R.string.j_184));
+            }
+        } catch (Throwable ignored) {
         }
     }
 

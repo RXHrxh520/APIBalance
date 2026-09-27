@@ -7,7 +7,7 @@
     <!-- Rounded square bg -->
     <path
         android:pathData="M12,8 h40 q4,0 4,4 v40 q0,4 -4,4 h-40 q-4,0 -4,-4 v-40 q0,-4 4,-4z"
-        android:fillColor="#6750A4" />
+        android:fillColor="#FF6750A4" />
     <!-- D letter -->
     <path
         android:pathData="M19,18 h6 q6,0 6,6 v16 q0,6 -6,6 h-6z m4,3 v26 h2 q3,0 3,-3 v-20 q0,-3 -3,-3z"

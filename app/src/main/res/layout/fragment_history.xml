@@ -53,6 +53,17 @@
             android:padding="8dp"
             android:clickable="true"
             android:focusable="false" />
+            <TextView
+            android:id="@+id/btn_dedupe"
+                android:background="?android:attr/selectableItemBackground"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/hist_dedupe"
+            android:textColor="@color/primary"
+            android:textSize="14sp"
+            android:padding="8dp"
+            android:clickable="true"
+            android:focusable="false" />
     </LinearLayout>
 
     <ScrollView

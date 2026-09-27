@@ -9,6 +9,14 @@ package asia.rxh.apibalance;
  * it under the terms of the GNU Affero General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
+ *
+ * APIBalance is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 import android.app.Fragment;
@@ -51,7 +59,12 @@ public class ShareFragment extends Fragment {
 
         ImageView btnBack = view.findViewById(R.id.btn_back);
         btnBack.setOnClickListener(v -> {
-            if (getActivity() != null) getFragmentManager().popBackStack();
+            if (getActivity() != null && getFragmentManager().getBackStackEntryCount() > 0) {
+                getFragmentManager().popBackStack();
+            } else {
+                MainActivity act = (MainActivity) getActivity();
+                if (act != null) act.switchTab(0);
+            }
         });
 
         ImageView ivPreview = view.findViewById(R.id.iv_preview);
@@ -65,10 +78,23 @@ public class ShareFragment extends Fragment {
         }
 
         btnShare.setOnClickListener(v -> shareImage());
+        btnShare.setOnLongClickListener(v -> {
+            showTemplatePicker();
+            return true;
+        });
         btnSave.setOnClickListener(v -> saveToGallery());
 
         ThemeUtils.apply(view);
         return view;
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        if (cardBitmap != null && !cardBitmap.isRecycled()) {
+            cardBitmap.recycle();
+            cardBitmap = null;
+        }
     }
 
     /** 用 Canvas 绘制品牌格式余额卡（1080x1440）。 */
@@ -115,8 +141,9 @@ public class ShareFragment extends Fragment {
         double granted = 0;
         double topped = 0;
         String currency = "CNY";
+        BalanceHistoryStore.HistoryItem last = null;
         if (!items.isEmpty()) {
-            BalanceHistoryStore.HistoryItem last = items.get(items.size() - 1);
+            last = items.get(items.size() - 1);
             total = last.total;
             granted = last.granted;
             topped = last.topped;
@@ -161,7 +188,8 @@ public class ShareFragment extends Fragment {
         time.setColor(0xFF8B949E);
         time.setTextSize(30);
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault());
-        c.drawText(getString(R.string.j_162) + sdf.format(new Date()), 80, 1060, time);
+        long ts = (last != null) ? last.ts : System.currentTimeMillis();
+        c.drawText(getString(R.string.j_162) + sdf.format(new Date(ts)), 80, 1060, time);
 
         // 品牌水印
         Paint watermark = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -170,6 +198,86 @@ public class ShareFragment extends Fragment {
         c.drawText(getString(R.string.j_163), 80, H - 90, watermark);
 
         return bmp;
+    }
+
+
+    /** 内置 10 套分享文案，最后一项是自定义。%1$s=服务商  %2$s=余额 */
+    public static final String[] TEMPLATES = {
+            "我用 APIBalance 看余额，%1$s 还剩 %2$s",
+            "余额播报 · %1$s：%2$s",
+            "%1$s 余额查询结果：%2$s，快去看看吧",
+            "刚用 APIBalance 查了下，%1$s 余额 %2$s",
+            "%1$s 余额：%2$s  —— 来自 APIBalance",
+            "又到看余额的时间了，%1$s：%2$s",
+            "APIBalance 播报：%1$s %2$s",
+            "余额提醒：%1$s 现在 %2$s",
+            "悄悄告诉你，%1$s 余额是 %2$s",
+            "%1$s 余额 %2$s，APIBalance 一键查询"};
+    private static final String PLACEHOLDER_PROVIDER = "[服务商]";
+    private static final String PLACEHOLDER_BALANCE = "[余额]";
+
+    private String templatePreview(int idx) {
+        if (idx == TEMPLATES.length) {
+            String c = AppPrefs.getShareTplCustom(getActivity());
+            return (c == null || c.isEmpty()) ? getString(R.string.share_tpl_custom) : c;
+        }
+        return TEMPLATES[idx].replace("%1$s", PLACEHOLDER_PROVIDER).replace("%2$s", PLACEHOLDER_BALANCE);
+    }
+
+    private String buildShareText(String provider, double total) {
+        Context ctx = getActivity();
+        if (ctx == null) return provider + " " + String.format(java.util.Locale.getDefault(), "%.2f", total);
+        int idx = AppPrefs.getShareTpl(ctx);
+        String tpl;
+        if (idx == TEMPLATES.length) {
+            tpl = AppPrefs.getShareTplCustom(ctx);
+            if (tpl == null || tpl.isEmpty()) tpl = TEMPLATES[0];
+        } else {
+            if (idx < 0 || idx >= TEMPLATES.length) idx = 0;
+            tpl = TEMPLATES[idx];
+        }
+        try {
+            return String.format(java.util.Locale.getDefault(), tpl, provider,
+                    String.format(java.util.Locale.getDefault(), "%.2f", total));
+        } catch (Throwable t) {
+            return tpl;
+        }
+    }
+
+    /** 长按分享按钮：挑一套文案，或者自己写。 */
+    private void showTemplatePicker() {
+        final Context ctx = getActivity();
+        if (ctx == null) return;
+        String[] items = new String[TEMPLATES.length + 1];
+        for (int i = 0; i < TEMPLATES.length; i++) items[i] = templatePreview(i);
+        items[TEMPLATES.length] = getString(R.string.share_tpl_custom);
+        UiDialog.showPicker(ctx, getString(R.string.share_tpl_title), items,
+                Math.min(AppPrefs.getShareTpl(ctx), TEMPLATES.length), idx -> {
+                    if (idx == TEMPLATES.length) {
+                        UiDialog.showInputWithDesc(ctx, getString(R.string.share_tpl_custom),
+                                getString(R.string.share_tpl_hint),
+                                getString(R.string.share_tpl_hint), AppPrefs.getShareTplCustom(ctx),
+                                text -> {
+                                    AppPrefs.setShareTplCustom(ctx, text);
+                                    AppPrefs.setShareTpl(ctx, TEMPLATES.length);
+                                    Toast.makeText(ctx, getString(R.string.share_tpl_saved),
+                                            Toast.LENGTH_SHORT).show();
+                                });
+                    } else {
+                        AppPrefs.setShareTpl(ctx, idx);
+                        Toast.makeText(ctx, getString(R.string.share_tpl_saved),
+                                Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    private double lastTotal() {
+        try {
+            List<BalanceHistoryStore.HistoryItem> items = BalanceHistoryStore.getAll(getActivity());
+            if (!items.isEmpty()) return items.get(items.size() - 1).total;
+        } catch (Throwable ignored) {
+        }
+        return 0;
     }
 
     private void shareImage() {
@@ -185,7 +293,8 @@ public class ShareFragment extends Fragment {
                 Intent share = new Intent(Intent.ACTION_SEND);
                 share.setType("image/png");
                 share.putExtra(Intent.EXTRA_STREAM, uri);
-                share.putExtra(Intent.EXTRA_TEXT, getString(R.string.j_165) + ProviderConfig.get(currentPid()).name + getString(R.string.j_166));
+                share.setClipData(android.content.ClipData.newRawUri("APIBalance", uri));
+                share.putExtra(Intent.EXTRA_TEXT, buildShareText(ProviderConfig.get(currentPid()).name, lastTotal()));
                 share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 startActivity(Intent.createChooser(share, getString(R.string.j_167)));
             } catch (Exception e) {
@@ -201,9 +310,7 @@ public class ShareFragment extends Fragment {
             }
             Intent share = new Intent(Intent.ACTION_SEND);
             share.setType("text/plain");
-            share.putExtra(Intent.EXTRA_TEXT, getString(R.string.j_169)
-                    + ProviderConfig.get(currentPid()).name + getString(R.string.j_170) + String.format("%.2f", total)
-                    + getString(R.string.j_171));
+            share.putExtra(Intent.EXTRA_TEXT, buildShareText(ProviderConfig.get(currentPid()).name, total));
             startActivity(Intent.createChooser(share, getString(R.string.j_172)));
         }
     }
@@ -237,9 +344,18 @@ public class ShareFragment extends Fragment {
                     android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
             if (uri == null) return null;
             java.io.OutputStream os = ctx.getContentResolver().openOutputStream(uri);
-            if (os == null) return null;
-            bmp.compress(Bitmap.CompressFormat.PNG, 100, os);
-            os.close();
+            if (os == null) {
+                ctx.getContentResolver().delete(uri, null, null);
+                return null;
+            }
+            try {
+                if (!bmp.compress(Bitmap.CompressFormat.PNG, 100, os)) {
+                    ctx.getContentResolver().delete(uri, null, null);
+                    return null;
+                }
+            } finally {
+                try { os.close(); } catch (Exception ignored) { }
+            }
             return uri;
         } catch (Exception e) {
             return null;

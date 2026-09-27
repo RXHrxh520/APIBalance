@@ -59,7 +59,7 @@ public final class AccountManager {
                 JSONObject o = arr.getJSONObject(i);
                 if (o.optInt("provider", -1) == providerId) {
                     Account a = new Account();
-                    a.name = o.optString("name", "未命名");
+                    a.name = o.optString("name", c.getString(R.string.x_003));
                     // key 加密存储于 ds_secure_prefs，读回时解密；解密失败视为空
                     a.key = CryptoManager.read(c, keyId(providerId, a.name));
                     if (a.key == null) a.key = "";

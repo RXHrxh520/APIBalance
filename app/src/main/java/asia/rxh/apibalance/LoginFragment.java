@@ -2,7 +2,21 @@ package asia.rxh.apibalance;
 
 /*
  * Copyright (C) 2026 软小寒
- * ... (AGPLv3, see MainActivity)
+ *
+ * This file is part of APIBalance.
+ *
+ * APIBalance is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * APIBalance is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 import android.app.Fragment;
@@ -14,6 +28,9 @@ import android.view.animation.OvershootInterpolator;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
 
@@ -23,7 +40,7 @@ public class LoginFragment extends Fragment {
 
     private EditText etApiKey, etCaptcha;
     private Switch swAutoLogin;
-    private TextView[] btnProviders = new TextView[5];
+    private TextView tvProvider;
     private TextView btnQuery;
     private TextView tvError;
     private ImageView ivLogo;
@@ -41,11 +58,7 @@ public class LoginFragment extends Fragment {
 
         etApiKey = view.findViewById(R.id.et_api_key);
         etCaptcha = view.findViewById(R.id.et_captcha);
-        btnProviders[0] = view.findViewById(R.id.btn_provider_0);
-        btnProviders[1] = view.findViewById(R.id.btn_provider_1);
-        btnProviders[2] = view.findViewById(R.id.btn_provider_2);
-        btnProviders[3] = view.findViewById(R.id.btn_provider_3);
-        btnProviders[4] = view.findViewById(R.id.btn_provider_4);
+        tvProvider = view.findViewById(R.id.row_provider);
         swAutoLogin = view.findViewById(R.id.sw_auto_login);
         btnQuery = view.findViewById(R.id.btn_query);
         tvError = view.findViewById(R.id.tv_error);
@@ -56,18 +69,15 @@ public class LoginFragment extends Fragment {
 
         swAutoLogin.setChecked(true);
 
-        // 服务商选择：自定义分段按钮
+        // 服务商选择：下拉选择器（OpenAI 不支持，置灰禁用）
         MainActivity activity0 = (MainActivity) getActivity();
         if (activity0 != null) {
             providerId = activity0.getCurrentProviderId();
         }
-        for (int i = 0; i < btnProviders.length; i++) {
-            final int idx = i;
-            btnProviders[i].setOnClickListener(v -> {
-                selectProvider(idx);
-            });
-        }
-        selectProvider(providerId);
+        setupProviderSpinner();
+
+        // 应用自定义应用图标（登录小头像），无自定义则保留默认
+        AppIconManager.applyIconTo(ivLogo, getActivity());
 
         // Entrance animations
         ivLogo.setAlpha(0f);
@@ -148,8 +158,8 @@ public class LoginFragment extends Fragment {
     }
 
     private void setRandomCaptcha() {
-        int a = random.nextInt(11); // 0-10
-        int b = random.nextInt(11); // 0-10
+        int a = random.nextInt(10) + 1; // 1-10，避免 0+10 这类带零题
+        int b = random.nextInt(10) + 1; // 1-10
         captchaAnswer = a + b;
         tvCaptchaQuestion.setText(a + " + " + b + " = ?");
     }
@@ -217,19 +227,76 @@ public class LoginFragment extends Fragment {
         });
     }
 
-    /** 切换选中的服务商按钮高亮。 */
-    private void selectProvider(int idx) {
-        providerId = idx;
-        for (int i = 0; i < btnProviders.length; i++) {
-            if (btnProviders[i] == null) continue;
-            if (i == idx) {
-                btnProviders[i].setBackgroundResource(R.drawable.bg_gradient_button);
-                btnProviders[i].setTextColor(getResources().getColor(R.color.text_on_primary));
-            } else {
-                btnProviders[i].setBackgroundResource(R.drawable.bg_input_field);
-                btnProviders[i].setTextColor(getResources().getColor(R.color.text_primary));
-            }
+    /** 下拉选择器：列出可选服务商，末尾带「配置自定义服务商」入口。 */
+    private void setupProviderSpinner() {
+        final String[] base = ProviderConfig.names(getActivity());
+        final int[] ids = ProviderConfig.pickableIds();
+        final String[] opts = new String[ids.length + 1];
+        for (int i = 0; i < ids.length; i++) {
+            opts[i] = (ids[i] >= 0 && ids[i] < base.length) ? base[ids[i]] : "";
         }
+        opts[ids.length] = getString(R.string.onb_custom_entry);
+        int cur = 0;
+        for (int i = 0; i < ids.length; i++) {
+            if (ids[i] == providerId) cur = i;
+        }
+        final int init = cur;
+        providerId = ids[init];
+        final int[] sel = { init };
+        if (tvProvider == null) return;
+        tvProvider.setText(opts[init]);
+        android.graphics.drawable.Drawable chev = getResources().getDrawable(R.drawable.ic_chevron_down);
+        if (chev != null) chev.setTint(ThemeUtils.textSecondary(getActivity()));
+        tvProvider.setCompoundDrawablesWithIntrinsicBounds(null, null, chev, null);
+        tvProvider.setCompoundDrawablePadding((int) (8 * getResources().getDisplayMetrics().density));
+        tvProvider.setOnClickListener(v -> UiDialog.showPicker(getActivity(),
+                getString(R.string.onb_provider_title), opts, sel[0], pos -> {
+                    if (pos == ids.length) {
+                        showCustomProviderEditor();
+                        return;
+                    }
+                    sel[0] = pos;
+                    providerId = ids[pos];
+                    tvProvider.setText(opts[pos]);
+                }));
+    }
+
+    /** 配置自定义供应商：名→URL→认证方式→币种→余额字段路径，逐项输入并严格校验。 */
+    private void showCustomProviderEditor() {
+        final MainActivity act = (MainActivity) getActivity();
+        if (act == null) return;
+        UiDialog.showInput(act, act.getString(R.string.custom_title), act.getString(R.string.custom_name_hint),
+                AppPrefs.getCustomProviderName(act), name -> {
+            UiDialog.showInput(act, act.getString(R.string.custom_title), act.getString(R.string.custom_url_hint),
+                    AppPrefs.getCustomProviderUrl(act), url -> {
+                UiDialog.showPicker(act, act.getString(R.string.custom_auth),
+                        new String[]{act.getString(R.string.custom_auth_bearer), act.getString(R.string.custom_auth_xkey)},
+                        AppPrefs.getCustomProviderAuth(act), auth -> {
+                    UiDialog.showPicker(act, act.getString(R.string.custom_currency), new String[]{"CNY", "USD"},
+                            "USD".equals(AppPrefs.getCustomProviderCurrency(act)) ? 1 : 0, cur -> {
+                        UiDialog.showInput(act, getString(R.string.h_050),
+                                act.getString(R.string.custom_path_hint),
+                                AppPrefs.getCustomProviderPath(act), path -> {
+                            String currency = cur == 1 ? "USD" : "CNY";
+                            String err = ProviderConfig.validateCustom(getActivity(),name, url, auth, path, currency);
+                            if (err != null) {
+                                android.widget.Toast.makeText(act, err, android.widget.Toast.LENGTH_SHORT).show();
+                                return;
+                            }
+                            AppPrefs.setCustomProviderName(act, name.trim());
+                            AppPrefs.setCustomProviderUrl(act, url.trim());
+                            AppPrefs.setCustomProviderAuth(act, auth);
+                            AppPrefs.setCustomProviderCurrency(act, currency);
+                            AppPrefs.setCustomProviderPath(act, path.trim());
+                            android.widget.Toast.makeText(act, act.getString(R.string.custom_saved) + name.trim(),
+                                    android.widget.Toast.LENGTH_SHORT).show();
+                            providerId = ProviderConfig.PROVIDER_CUSTOM;
+                            setupProviderSpinner();
+                        });
+                    });
+                });
+            });
+        });
     }
 
     private void showError(String msg) {

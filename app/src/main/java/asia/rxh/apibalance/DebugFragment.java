@@ -9,6 +9,14 @@ package asia.rxh.apibalance;
  * it under the terms of the GNU Affero General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
+ *
+ * APIBalance is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 import android.app.Fragment;
@@ -51,7 +59,7 @@ public class DebugFragment extends Fragment {
         if (btnCrashClear != null) {
             btnCrashClear.setOnClickListener(v -> {
                 CrashHandler.clearCrash(getActivity());
-                showResult("[OK] 崩溃记录已清除");
+                showResult(getString(R.string.h_001));
             });
         }
 
@@ -96,20 +104,41 @@ public class DebugFragment extends Fragment {
             btnEnv.setOnClickListener(v -> showEnvInfo());
         }
 
+        TextView btnEggReset = view.findViewById(R.id.btn_egg_reset);
+        if (btnEggReset != null) {
+            btnEggReset.setOnClickListener(v -> {
+                MainActivity act = (MainActivity) getActivity();
+                if (act == null) return;
+                try {
+                    // 强制把彩蛋打回出厂状态：记录、隐藏主题、粉色主题、崩坏入口标记全清
+                    AppPrefs.clearEggLog(act);
+                    AppPrefs.setHorror(act, false);
+                    AppPrefs.setPink(act, false);
+                    AppPrefs.setBrokenTapped(act, false);
+                    EggChat.resetState();
+                    android.widget.Toast.makeText(act, getString(R.string.egg_reset_done),
+                            android.widget.Toast.LENGTH_SHORT).show();
+                } catch (Throwable t) {
+                    android.widget.Toast.makeText(act, getString(R.string.egg_reset_fail),
+                            android.widget.Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
         TextView btnClearCache = view.findViewById(R.id.btn_clear_cache);
         if (btnClearCache != null) {
             btnClearCache.setOnClickListener(v -> {
                 MainActivity act = (MainActivity) getActivity();
                 if (act != null) {
                     try {
-                        act.getCacheDir().delete();
+                        deleteRecursive(act.getCacheDir());
                     } catch (Exception ignored) {
                     }
                     try {
-                        act.getExternalCacheDir().delete();
+                        deleteRecursive(act.getExternalCacheDir());
                     } catch (Exception ignored) {
                     }
-                    showResult("缓存已清除");
+                    showResult(getString(R.string.h_002));
                 }
             });
         }
@@ -129,14 +158,61 @@ public class DebugFragment extends Fragment {
                 .start();
 
         ThemeUtils.apply(view);
+        View btnDeviceInfo = view.findViewById(R.id.btn_device_info);
+        if (btnDeviceInfo != null) btnDeviceInfo.setOnClickListener(v -> showDeviceInfo());
+        View btnMemInfo = view.findViewById(R.id.btn_mem_info);
+        if (btnMemInfo != null) btnMemInfo.setOnClickListener(v -> showMemInfo());
+        View btnTimeInfo = view.findViewById(R.id.btn_time_info);
+        if (btnTimeInfo != null) btnTimeInfo.setOnClickListener(v -> showTimeInfo());
+        View btnDnsCheck = view.findViewById(R.id.btn_dns_check);
+        if (btnDnsCheck != null) btnDnsCheck.setOnClickListener(v -> runDnsCheck());
+        View btnPrivacyInfo = view.findViewById(R.id.btn_privacy_info);
+        if (btnPrivacyInfo != null) btnPrivacyInfo.setOnClickListener(v -> showPrivacyInfo());
+        View btnProviderInfo = view.findViewById(R.id.btn_provider_info);
+        if (btnProviderInfo != null) btnProviderInfo.setOnClickListener(v -> showProviderInfo());
+        View btnExportDiag = view.findViewById(R.id.btn_export_diag);
+        if (btnExportDiag != null) btnExportDiag.setOnClickListener(v -> exportDiag());
+        bindCloseButton(view);
         return view;
     }
 
-    private void showResult(String text) {
-        TextView tv = (TextView) getView().findViewById(R.id.tv_test_result);
+    /** 进度提示：只更新页面文字，绝不弹窗（弹窗会挡住整个界面导致按钮点不动）。 */
+    /** 关闭调试模式：点一下就把调试功能整体关掉，不需要再去设置里找。 */
+    private void bindCloseButton(View view) {
+        View btn = view.findViewById(R.id.btn_debug_close);
+        if (btn == null) return;
+        btn.setOnClickListener(v -> {
+            try {
+                android.app.Activity act = getActivity();
+                if (act instanceof MainActivity) {
+                    ((MainActivity) act).setDebugEnabled(false);
+                }
+                android.widget.Toast.makeText(getActivity(), getString(R.string.debug_closed),
+                        android.widget.Toast.LENGTH_SHORT).show();
+                if (getActivity() != null) getActivity().getFragmentManager().popBackStack();
+            } catch (Throwable ignored) {
+            }
+        });
+    }
+
+    private void showProgress(String text) {
+        View v = getView();
+        if (v == null) return;
+        TextView tv = (TextView) v.findViewById(R.id.tv_test_result);
         if (tv != null) {
             tv.setText(text);
             tv.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void showResult(String text) {
+        View v = getView();
+        if (v != null) {
+            TextView tv = (TextView) v.findViewById(R.id.tv_test_result);
+            if (tv != null) {
+                tv.setText(text);
+                tv.setVisibility(View.VISIBLE);
+            }
         }
         // 结果同时用弹窗展示，避免内容堆在页面底部被忽略
         try {
@@ -144,7 +220,7 @@ public class DebugFragment extends Fragment {
             if (act != null) {
                 act.runOnUiThread(() -> {
                     try {
-                        UiDialog.showConfirm(act, "调试结果", text, "好", null, null, null);
+                        UiDialog.showConfirm(act, getString(R.string.h_003), text, getString(R.string.h_004), null, null, null);
                     } catch (Exception ignored) {
                     }
                 });
@@ -158,14 +234,14 @@ public class DebugFragment extends Fragment {
         MainActivity act = (MainActivity) getActivity();
         if (act == null) return;
         String[] types = {
-                "NullPointerException（空引用）",
-                "ArrayIndexOutOfBounds（数组越界）",
-                "ArithmeticException（除零）",
-                "StackOverflow（无限递归）",
-                "ClassCastException（类型转换）",
-                "主线程 Handler 异常"
+                getString(R.string.h_005),
+                getString(R.string.h_006),
+                getString(R.string.h_007),
+                getString(R.string.h_008),
+                getString(R.string.h_009),
+                getString(R.string.h_010)
         };
-        UiDialog.showPicker(act, "选择崩溃类型（测试）", types, 0, w -> {
+        UiDialog.showPicker(act, getString(R.string.h_011), types, 0, w -> {
             throwForType(w);
         });
     }
@@ -173,7 +249,7 @@ public class DebugFragment extends Fragment {
     private void throwForType(int w) {
         switch (w) {
             case 0:
-                throw new NullPointerException("[测试崩溃] NPE：空引用");
+                throw new NullPointerException(getString(R.string.h_012));
             case 1:
                 int[] arr = new int[2];
                 arr[5] = 1;
@@ -190,7 +266,7 @@ public class DebugFragment extends Fragment {
                 String s = (String) o;
                 break;
             default:
-                throw new RuntimeException("[测试崩溃] 主线程未捕获异常");
+                throw new RuntimeException(getString(R.string.h_013));
         }
     }
 
@@ -203,18 +279,18 @@ public class DebugFragment extends Fragment {
         Context ctx = getActivity();
         if (ctx == null) return;
         if (!CrashHandler.hasPendingCrash(ctx)) {
-            showResult("[提示] 暂无崩溃记录。可用「崩溃测试」制造一次崩溃来验证。");
+            showResult(getString(R.string.h_014));
             return;
         }
         String[] info = CrashHandler.getCrashInfo(ctx);
         String msg = info[0];
         String trace = info[1];
         if (trace != null && trace.length() > 1200) {
-            trace = trace.substring(0, 1200) + "\n... (已截断)";
+            trace = trace.substring(0, 1200) + getString(R.string.f_026);
         }
-        showResult("=== 最近崩溃（脱敏） ===\n"
-                + "异常: " + msg + "\n\n"
-                + "堆栈(代码位置):\n" + trace);
+        showResult(getString(R.string.f_027)
+                + getString(R.string.h_015) + msg + "\n\n"
+                + getString(R.string.f_028) + trace);
     }
 
     private void showSettingsInfo() {
@@ -238,7 +314,7 @@ public class DebugFragment extends Fragment {
     }
 
     private void runNetworkTest() {
-        showResult("testing network...");
+        showProgress("testing network...");
         final String[] hosts = {
                 "https://api.deepseek.com",
                 "https://api.moonshot.ai",
@@ -270,7 +346,7 @@ public class DebugFragment extends Fragment {
     }
 
     private void runApiProbe() {
-        showResult("probing endpoints...");
+        showProgress("probing endpoints...");
         new Thread(() -> {
             StringBuilder sb = new StringBuilder();
             for (int i = 0; i < ProviderConfig.count(); i++) {
@@ -303,10 +379,10 @@ public class DebugFragment extends Fragment {
         final int pid = act.getCurrentProviderId();
         final String key = act.getCurrentApiKey();
         if (key == null || key.isEmpty()) {
-            showResult("no API key to test");
+            showProgress("no API key to test");
             return;
         }
-        showResult("testing key for " + ProviderConfig.get(pid).name + "...");
+        showProgress("testing key for " + ProviderConfig.get(pid).name + "...");
         act.fetchBalance(key, pid, new MainActivity.OnBalanceFetchListener() {
             @Override
             public void onSuccess(int pid2, ProviderConfig.BalanceResult result) {
@@ -332,12 +408,12 @@ public class DebugFragment extends Fragment {
             String read = CryptoManager.read(ctx, testKey);
             CryptoManager.remove(ctx, testKey);
             if (saved && secret.equals(read)) {
-                showResult("[OK] 加密存储自检通过\n写入→读取一致，Keystore(AES/GCM) 正常");
+                showResult(getString(R.string.f_029));
             } else {
-                showResult("[FAIL] 加密往返不一致\nsaved=" + saved + " read=" + read);
+                showResult(getString(R.string.f_030) + saved + " read=" + read);
             }
         } catch (Exception e) {
-            showResult("[FAIL] 加密存储异常: " + e.getClass().getSimpleName() + ": " + e.getMessage());
+            showResult(getString(R.string.h_016) + e.getClass().getSimpleName() + ": " + e.getMessage());
         }
     }
 
@@ -347,13 +423,13 @@ public class DebugFragment extends Fragment {
         if (ctx == null) return;
         List<BalanceHistoryStore.HistoryItem> items = BalanceHistoryStore.getAll(ctx);
         if (items.isEmpty()) {
-            showResult("[提示] 暂无历史记录（查询余额后自动写入）");
+            showResult(getString(R.string.h_017));
             return;
         }
         BalanceHistoryStore.HistoryItem last = items.get(items.size() - 1);
         java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.getDefault());
-        showResult("[OK] 历史记录 " + items.size() + " 条（上限 200）\n"
-                + "最新: " + ProviderConfig.get(last.providerId).name + " "
+        showResult(getString(R.string.h_018) + items.size() + getString(R.string.f_031)
+                + getString(R.string.h_019) + ProviderConfig.get(last.providerId).name + " "
                 + String.format("%.2f %s", last.total, last.currency)
                 + " @ " + sdf.format(new java.util.Date(last.ts)));
     }
@@ -364,9 +440,9 @@ public class DebugFragment extends Fragment {
         if (Build.VERSION.SDK_INT >= 33) {
             boolean granted = ctx.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
                     == android.content.pm.PackageManager.PERMISSION_GRANTED;
-            showResult(granted ? "[OK] 通知权限已授予" : "[提示] 通知权限未授予（余额提醒将不显示）");
+            showResult(granted ? getString(R.string.h_020) : getString(R.string.h_021));
         } else {
-            showResult("[OK] Android 13 以下无需通知权限");
+            showResult(getString(R.string.h_022));
         }
     }
 
@@ -376,10 +452,10 @@ public class DebugFragment extends Fragment {
         boolean auto = AppPrefs.isAutoRefresh(ctx);
         int interval = AppPrefs.getRefreshIntervalSec(ctx);
         boolean quiet = AppPrefs.inQuietHours(ctx);
-        showResult("定时刷新: " + (auto ? "开启（每 " + interval + " 秒）" : "关闭") + "\n"
-                + "当前静音时段: " + (quiet ? "是（通知静音）" : "否") + "\n"
-                + "Android 12+ 精确闹钟权限: " + (ctx.checkSelfPermission(android.Manifest.permission.SCHEDULE_EXACT_ALARM)
-                == android.content.pm.PackageManager.PERMISSION_GRANTED ? "已授予" : "未申请/未授予"));
+        showResult(getString(R.string.h_023) + (auto ? getString(R.string.h_024) + interval + getString(R.string.h_025) : getString(R.string.h_026)) + "\n"
+                + getString(R.string.h_027) + (quiet ? getString(R.string.h_028) : getString(R.string.h_029)) + "\n"
+                + getString(R.string.h_030) + (ctx.checkSelfPermission(android.Manifest.permission.SCHEDULE_EXACT_ALARM)
+                == android.content.pm.PackageManager.PERMISSION_GRANTED ? getString(R.string.h_031) : getString(R.string.h_032)));
     }
 
     private void checkOverlayPermission() {
@@ -387,9 +463,9 @@ public class DebugFragment extends Fragment {
         if (ctx == null) return;
         if (Build.VERSION.SDK_INT >= 23) {
             boolean can = android.provider.Settings.canDrawOverlays(ctx);
-            showResult(can ? "[OK] 悬浮窗权限已授予" : "[提示] 悬浮窗权限未授予，桌面悬浮球无法显示");
+            showResult(can ? getString(R.string.h_033) : getString(R.string.h_034));
         } else {
-            showResult("[OK] 无需悬浮窗权限");
+            showResult(getString(R.string.h_035));
         }
     }
 
@@ -398,18 +474,42 @@ public class DebugFragment extends Fragment {
         if (ctx == null) return;
         java.text.DecimalFormat df = new java.text.DecimalFormat("0.0");
         StringBuilder sb = new StringBuilder();
-        sb.append("机型: ").append(Build.MANUFACTURER).append(" ").append(Build.MODEL).append("\n");
-        sb.append("系统: Android ").append(Build.VERSION.RELEASE).append(" (API ").append(Build.VERSION.SDK_INT).append(")\n");
-        sb.append("应用: v").append(BuildConfig.VERSION_NAME).append(" (code ").append(BuildConfig.VERSION_CODE).append(")\n");
+        sb.append(getString(R.string.h_036)).append(Build.MANUFACTURER).append(" ").append(Build.MODEL).append("\n");
+        sb.append(getString(R.string.h_037)).append(Build.VERSION.RELEASE).append(" (API ").append(Build.VERSION.SDK_INT).append(")\n");
+        sb.append(getString(R.string.h_038)).append(BuildConfig.VERSION_NAME).append(" (code ").append(BuildConfig.VERSION_CODE).append(")\n");
         java.io.File data = ctx.getFilesDir();
         java.io.File cache = ctx.getCacheDir();
-        sb.append("数据目录: ").append(data.getPath()).append("\n");
-        sb.append("缓存大小: ").append(df.format(cacheDirSize(cache) / 1048576.0)).append(" MB\n");
+        sb.append(getString(R.string.h_039)).append(data.getPath()).append("\n");
+        sb.append(getString(R.string.h_040)).append(df.format(cacheDirSize(cache) / 1048576.0)).append(" MB\n");
         Runtime rt = Runtime.getRuntime();
-        sb.append("内存: 堆 ").append(df.format(rt.totalMemory() / 1048576.0)).append("MB / 最大 ")
+        sb.append(getString(R.string.h_041)).append(df.format(rt.totalMemory() / 1048576.0)).append(getString(R.string.h_042))
                 .append(df.format(rt.maxMemory() / 1048576.0)).append("MB\n");
-        sb.append("密钥存储: ").append(CryptoManager.read(ctx, "selfcheck") == null ? "Keystore 可用" : "Keystore 可用");
+        sb.append(getString(R.string.h_043)).append(cryptoSelfCheck(ctx) ? getString(R.string.h_044) : getString(R.string.h_045));
         showResult(sb.toString());
+    }
+
+    /** 递归删除目录内容（原 File.delete() 无法删除非空目录）。 */
+    private static void deleteRecursive(java.io.File f) {
+        if (f == null || !f.exists()) return;
+        if (f.isDirectory()) {
+            java.io.File[] children = f.listFiles();
+            if (children != null) {
+                for (java.io.File c : children) deleteRecursive(c);
+            }
+        }
+        f.delete();
+    }
+
+    /** 真实加密往返自检：写入→读回→清理。 */
+    private static boolean cryptoSelfCheck(Context ctx) {
+        try {
+            CryptoManager.save(ctx, "selfcheck", "ok");
+            boolean ok = "ok".equals(CryptoManager.read(ctx, "selfcheck"));
+            CryptoManager.remove(ctx, "selfcheck");
+            return ok;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private long cacheDirSize(java.io.File dir) {
@@ -423,5 +523,134 @@ public class DebugFragment extends Fragment {
             }
         }
         return size;
+    }
+
+    private void showDeviceInfo() {
+        try {
+            StringBuilder sb = new StringBuilder(getString(R.string.f_032));
+            sb.append(getString(R.string.e_001)).append(android.os.Build.MANUFACTURER).append(" ").append(android.os.Build.MODEL).append("\n");
+            sb.append("Android: ").append(android.os.Build.VERSION.RELEASE).append(" (API ").append(android.os.Build.VERSION.SDK_INT).append(")").append("\n");
+            sb.append("ABI: ").append(android.os.Build.SUPPORTED_ABIS.length > 0 ? android.os.Build.SUPPORTED_ABIS[0] : "?").append("\n");
+            android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+            sb.append(getString(R.string.e_002)).append(dm.widthPixels).append("x").append(dm.heightPixels).append(" @").append(dm.density)
+              .append(" (").append(getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE ? getString(R.string.e_003) : getString(R.string.e_004)).append(")").append("\n");
+            sb.append(getString(R.string.e_005)).append(java.util.Locale.getDefault().toString()).append("\n");
+            sb.append(getString(R.string.e_006)).append(AndroidThemeManager.palette(getActivity()).dark ? getString(R.string.e_007) : getString(R.string.e_008)).append("\n");
+            showResult(sb.toString());
+        } catch (Exception e) {
+            showResult(getString(R.string.e_009) + e);
+        }
+    }
+
+    private long dirSize(java.io.File f) {
+        long n = 0;
+        java.io.File[] fs = f == null ? null : f.listFiles();
+        if (fs == null) return 0;
+        for (java.io.File c : fs) n += c.isDirectory() ? dirSize(c) : c.length();
+        return n;
+    }
+
+    private void showMemInfo() {
+        try {
+            Runtime rt = Runtime.getRuntime();
+            StringBuilder sb = new StringBuilder(getString(R.string.f_033));
+            sb.append(getString(R.string.e_010)).append(rt.maxMemory() / 1048576).append(" MB").append("\n");
+            sb.append(getString(R.string.e_011)).append((rt.totalMemory() - rt.freeMemory()) / 1048576).append(" MB").append("\n");
+            sb.append(getString(R.string.e_012)).append("\n");
+            sb.append("files: ").append(dirSize(getActivity().getFilesDir()) / 1024).append(" KB").append("\n");
+            sb.append("cache: ").append(dirSize(getActivity().getCacheDir()) / 1024).append(" KB").append("\n");
+            java.io.File sp = new java.io.File(getActivity().getFilesDir().getParentFile(), "shared_prefs");
+            sb.append("shared_prefs: ").append(dirSize(sp) / 1024).append(" KB").append("\n");
+            showResult(sb.toString());
+        } catch (Exception e) {
+            showResult(getString(R.string.e_013) + e);
+        }
+    }
+
+    private void showTimeInfo() {
+        try {
+            StringBuilder sb = new StringBuilder(getString(R.string.f_034));
+            sb.append(getString(R.string.e_014)).append(new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(new java.util.Date())).append("\n");
+            sb.append(getString(R.string.e_015)).append(java.util.TimeZone.getDefault().getID()).append("\n");
+            sb.append(getString(R.string.e_016)).append(java.util.TimeZone.getDefault().getRawOffset() / 3600000).append(getString(R.string.e_017)).append("\n");
+            sb.append(getString(R.string.e_018)).append(android.os.SystemClock.elapsedRealtime() / 1000).append(getString(R.string.e_019)).append("\n");
+            showResult(sb.toString());
+        } catch (Exception e) {
+            showResult(getString(R.string.e_020) + e);
+        }
+    }
+
+    private void runDnsCheck() {
+        showResult(getString(R.string.e_021));
+        new Thread(() -> {
+            StringBuilder sb = new StringBuilder(getString(R.string.f_035));
+            String[] hosts = {"api.deepseek.com", "api.moonshot.cn", "open.bigmodel.cn"};
+            for (String h : hosts) {
+                long t0 = System.currentTimeMillis();
+                try {
+                    java.net.InetAddress a = java.net.InetAddress.getByName(h);
+                    sb.append(h).append(" -> ").append(a.getHostAddress()).append(" (").append(System.currentTimeMillis() - t0).append("ms)").append("\n");
+                } catch (Exception e) {
+                    sb.append(h).append(getString(R.string.e_022)).append(e.getClass().getSimpleName()).append("\n");
+                }
+            }
+            final String out = sb.toString();
+            if (getActivity() != null) getActivity().runOnUiThread(() -> showResult(out));
+        }).start();
+    }
+
+    private void showPrivacyInfo() {
+        try {
+            android.content.Context c = getActivity();
+            StringBuilder sb = new StringBuilder(getString(R.string.f_036));
+            sb.append(getString(R.string.e_023)).append(PrivacyPrefs.isLockEnabled(c) ? getString(R.string.e_024) : getString(R.string.e_025)).append("\n");
+            sb.append(getString(R.string.e_026)).append(AppPrefs.getAutoLockMinutes(c)).append(getString(R.string.e_027)).append("\n");
+            sb.append(getString(R.string.e_028)).append(AppPrefs.noScreenshot(c) ? getString(R.string.e_024) : getString(R.string.e_025)).append("\n");
+            sb.append(getString(R.string.e_029)).append(AppPrefs.isProMode(c) ? getString(R.string.e_024) : getString(R.string.e_025)).append("\n");
+            sb.append(getString(R.string.e_030)).append(AppPrefs.isOnboardingDone(c) ? getString(R.string.e_007) : getString(R.string.e_008)).append("\n");
+            sb.append(getString(R.string.e_031)).append(AppPrefs.hasCustomProvider(c) ? getString(R.string.e_032) : getString(R.string.e_033)).append("\n");
+            showResult(sb.toString());
+        } catch (Exception e) {
+            showResult(getString(R.string.e_034) + e);
+        }
+    }
+
+    private void showProviderInfo() {
+        try {
+            android.content.Context c = getActivity();
+            StringBuilder sb = new StringBuilder(getString(R.string.f_037));
+            String[] names = ProviderConfig.names(c);
+            for (int i = 0; i < names.length; i++) {
+                sb.append(i).append(". ").append(names[i]).append("\n");
+            }
+            sb.append(getString(R.string.e_035)).append(ProviderConfig.count(c)).append("\n");
+            if (AppPrefs.hasCustomProvider(c)) {
+                sb.append(getString(R.string.e_036)).append(AppPrefs.getCustomProviderName(c)).append("\n");
+                sb.append(getString(R.string.e_037)).append(AppPrefs.getCustomProviderUrl(c)).append("\n");
+                sb.append(getString(R.string.e_038)).append(AppPrefs.getCustomProviderPath(c)).append("\n");
+            }
+            showResult(sb.toString());
+        } catch (Exception e) {
+            showResult(getString(R.string.e_039) + e);
+        }
+    }
+
+    private void exportDiag() {
+        try {
+            StringBuilder sb = new StringBuilder(getString(R.string.f_038));
+            sb.append(getString(R.string.e_040)).append(new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(new java.util.Date())).append("\n");
+            sb.append("Android: ").append(android.os.Build.VERSION.RELEASE).append(" (API ").append(android.os.Build.VERSION.SDK_INT).append(")").append("\n");
+            sb.append(getString(R.string.e_001)).append(android.os.Build.MANUFACTURER).append(" ").append(android.os.Build.MODEL).append("\n");
+            sb.append(getString(R.string.e_041)).append(PrivacyPrefs.isLockEnabled(getActivity()) ? getString(R.string.e_024) : getString(R.string.e_025)).append("\n");
+            sb.append(getString(R.string.e_029)).append(AppPrefs.isProMode(getActivity()) ? getString(R.string.e_024) : getString(R.string.e_025)).append("\n");
+            sb.append(getString(R.string.e_042)).append(ProviderConfig.count(getActivity())).append("\n");
+            java.io.File f = new java.io.File(getActivity().getExternalFilesDir(null), "diag_report.txt");
+            java.io.FileWriter w = new java.io.FileWriter(f);
+            w.write(sb.toString());
+            w.close();
+            showResult(getString(R.string.e_043) + "\n" + f.getAbsolutePath());
+        } catch (Exception e) {
+            showResult(getString(R.string.e_044) + e);
+        }
     }
 }

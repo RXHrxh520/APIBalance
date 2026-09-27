@@ -2,7 +2,21 @@ package asia.rxh.apibalance;
 
 /*
  * Copyright (C) 2026 软小寒
- * ... (AGPLv3, see MainActivity)
+ *
+ * This file is part of APIBalance.
+ *
+ * APIBalance is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * APIBalance is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 import android.app.Fragment;
@@ -29,9 +43,9 @@ public class BalanceFragment extends Fragment {
     private TextView tvCurrencySymbol, tvTotalBalance, tvCurrency;
     private TextView tvGrantedBalance, tvToppedUpBalance, tvRefreshLabel;
     private TextView tvBalanceError;
+    private ImageView ivBalanceLogo;
     private LinearLayout layoutLoading;
     private LinearLayout cardTotal, cardGranted, cardTopped, btnRefresh;
-    private ImageView btnSettings, ivBalanceLogo;
     private Handler handler;
     private boolean isFirstLoad = true;
     private String lastCurrency = "";
@@ -73,8 +87,9 @@ public class BalanceFragment extends Fragment {
         cardTopped = view.findViewById(R.id.card_topped);
         btnRefresh = view.findViewById(R.id.btn_refresh);
         tvRefreshLabel = view.findViewById(R.id.tv_refresh_label);
-        btnSettings = view.findViewById(R.id.btn_settings);
         ivBalanceLogo = view.findViewById(R.id.iv_balance_logo);
+        // 应用自定义应用图标（主界面图标），无自定义则保留默认
+        AppIconManager.applyIconTo(ivBalanceLogo, getActivity());
         View cardPeak = view.findViewById(R.id.card_peak);
         TextView tvPeakName = view.findViewById(R.id.tv_peak_name);
         TextView tvPeakQuip = view.findViewById(R.id.tv_peak_quip);
@@ -84,11 +99,38 @@ public class BalanceFragment extends Fragment {
         tvProviderTitle.setText(ProviderConfig.get(providerId).name + getString(R.string.j_104));
         tvProviderTitle.setTextColor(ThemePrefs.getColor(getActivity()));
 
-        // 峰谷卡片
-        if (tvPeakName != null) {
-            tvPeakName.setText(PeakOffpeak.name());
-            tvPeakBadge.setText(PeakOffpeak.iconText());
-            tvPeakQuip.setText(PeakOffpeak.quip());
+        // 峰谷卡片：仅 DeepSeek 展示（其它服务商无此定价规则）
+        boolean showPeak = PeakOffpeak.isApplicable(providerId);
+        if (cardPeak != null) {
+            cardPeak.setVisibility(showPeak ? View.VISIBLE : View.GONE);
+        }
+        if (showPeak && tvPeakName != null) {
+            tvPeakName.setText(PeakOffpeak.name(getActivity()));
+            tvPeakBadge.setText(PeakOffpeak.iconText(getActivity()));
+            String customQuip = AppPrefs.getCustomQuip(getActivity());
+            tvPeakQuip.setText(customQuip != null && !customQuip.isEmpty()
+                    ? customQuip : PeakOffpeak.quip(getActivity()));
+            // 长按卡片文案即可自定义，长按对话框留空则恢复默认
+            // 首次进页面提示一次：这句话可以长按自定义
+            if (!AppPrefs.isQuipHintShown(getActivity())) {
+                AppPrefs.setQuipHintShown(getActivity(), true);
+                tvPeakQuip.postDelayed(() -> {
+                    if (getActivity() == null) return;
+                    android.widget.Toast.makeText(getActivity(), getString(R.string.quip_hint),
+                            android.widget.Toast.LENGTH_LONG).show();
+                }, 1200L);
+            }
+            tvPeakQuip.setOnLongClickListener(v -> {
+                final String cur = AppPrefs.getCustomQuip(getActivity());
+                UiDialog.showInputWithDesc(getActivity(), getString(R.string.quip_edit_title),
+                        getString(R.string.quip_edit_hint), getString(R.string.quip_edit_field),
+                        cur == null ? "" : cur, q -> {
+                            AppPrefs.setCustomQuip(getActivity(), q == null ? "" : q.trim());
+                            String nq = AppPrefs.getCustomQuip(getActivity());
+                            tvPeakQuip.setText(nq.isEmpty() ? PeakOffpeak.quip(getActivity()) : nq);
+                        });
+                return true;
+            });
             int peakColor = PeakOffpeak.isPeak() ? 0xFFE65100 : 0xFF2E7D32;
             tvPeakBadge.setBackgroundColor(peakColor);
         }
@@ -110,12 +152,6 @@ public class BalanceFragment extends Fragment {
             }
         });
 
-        btnSettings.setOnClickListener(v -> {
-            MainActivity activity = (MainActivity) getActivity();
-            if (activity != null) {
-                activity.showSettingsFragment();
-            }
-        });
 
         // 分享余额（品牌格式卡片图）
         ImageView btnShare = view.findViewById(R.id.btn_share);
@@ -185,8 +221,8 @@ public class BalanceFragment extends Fragment {
                     if (result.totalBalance < threshold) {
                         Notifier.notifyBalance(getActivity(), getString(R.string.j_116),
                                 ProviderConfig.get(pid).name + getString(R.string.j_117)
-                                        + String.format("%.2f %s", result.totalBalance, result.currency)
-                                        + getString(R.string.j_118) + String.format("%.2f", threshold));
+                                        + PrivacyPrefs.maskBalance(getActivity(), String.format("%.2f %s", result.totalBalance, result.currency))
+                                        + getString(R.string.j_118) + PrivacyPrefs.maskBalance(getActivity(), String.format("%.2f", threshold)));
                     }
                 }
                 if (isFirstLoad) {
@@ -281,7 +317,9 @@ public class BalanceFragment extends Fragment {
             tvProviderTitle.setText(ProviderConfig.get(providerId).name + getString(R.string.j_104));
         }
 
-        if (Math.abs(newTotal - lastTotal) > 0.001) {
+        if (PrivacyPrefs.isHideBalance(getActivity())) {
+            tvTotalBalance.setText("****");
+        } else if (Math.abs(newTotal - lastTotal) > 0.001) {
             MainActivity activity = (MainActivity) getActivity();
             if (activity != null) activity.animateNumberCount(tvTotalBalance, lastTotal, newTotal, "", "");
         } else {
@@ -319,10 +357,10 @@ public class BalanceFragment extends Fragment {
         int mode = AppPrefs.getDisplayCurrency(getActivity());
         // 用户自定义汇率（JSON）优先，否则离线近似 7.2
         final double rate = AppPrefs.getUsdCnyRate(getActivity());
-        if (mode == 1 && r.currency.equals("USD")) {
+        if (mode == 1 && "USD".equals(r.currency)) {
             // 强制 CNY：USD -> CNY
             total *= rate; granted *= rate; topped *= rate;
-        } else if (mode == 2 && r.currency.equals("CNY")) {
+        } else if (mode == 2 && "CNY".equals(r.currency)) {
             // 强制 USD：CNY -> USD
             total /= rate; granted /= rate; topped /= rate;
         }

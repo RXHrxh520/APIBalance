@@ -36,6 +36,8 @@ public final class ThemePrefs {
     public static final int STYLE_DEFAULT = 0;
     public static final int STYLE_Y2K = 1;
     public static final int STYLE_CODE = 2;
+    /** 隐藏主题：只能通过彩蛋获得，不出现在主题中心列表里。 */
+    public static final int STYLE_PINK = 3;
 
     public static final String[] STYLE_NAMES = {"默认", "复古2000", "Code CLI"};
 
@@ -43,7 +45,8 @@ public final class ThemePrefs {
     public static final int[] STYLE_ACCENT = {
         0xFF6750A4, // 默认紫
         0xFFFF2E9E, // 复古2000 霓虹粉
-        0xFF00E676  // Code CLI 荧光绿
+        0xFF00E676, // Code CLI 荧光绿
+        0xFFFF4F97  // 隐藏：粉粉的
     };
 
     /** 随心选色：8 种 accent。 */
@@ -76,7 +79,8 @@ public final class ThemePrefs {
     }
 
     public static int getColorIndex(Context c) {
-        return sp(c).getInt(KEY_COLOR, 0);
+        // -1 表示「未手动选色」，走风格默认色；用户选中后为 0..7
+        return sp(c).getInt(KEY_COLOR, -1);
     }
 
     public static void setColorIndex(Context c, int i) {
@@ -108,11 +112,13 @@ public final class ThemePrefs {
         int style = getStyle(c);
         if (style == STYLE_CODE) return 0xFF0D1117; // 终端深色
         if (style == STYLE_Y2K) return 0xFF1A0B2E;  // 复古深紫
+        if (style == STYLE_PINK) return 0xFFFFF0F6; // 隐藏粉色主题
         return 0; // 0 表示用默认 @color/background
     }
 
     /** 是否启用深色背景（用于 Code CLI / Y2K）。 */
     public static boolean usesDarkBg(Context c) {
-        return getStyle(c) != STYLE_DEFAULT;
+        int st = getStyle(c);
+        return st == STYLE_Y2K || st == STYLE_CODE;
     }
 }
