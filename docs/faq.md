@@ -105,3 +105,5 @@ App 只读各家**官方接口**返回的值，不做任何推算。若不一致
 返回：[GitHub 仓库](https://github.com/RXHrxh520/APIBalance) · [完整功能清单](features.html) · [自己编译](build.html)
 
 > 小提示：文档站更新后如果还看不到新内容，多半是浏览器缓存，按 Ctrl/Cmd + Shift + R 强制刷新即可。
+
+> 补充：文档站都是静态页面，改完 push 上去就生效，不需要重新部署。
