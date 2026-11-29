@@ -7,6 +7,7 @@ package asia.rxh.apibalance;
 
 import android.app.Activity;
 import android.app.FragmentManager;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
@@ -33,6 +34,13 @@ public class ScreenshotActivity extends Activity {
     private static final String SCREEN_TREND = "trend";
     private static final String SCREEN_THEME = "theme";
     private static final String PREFS_HISTORY = "balance_history";
+
+    @Override
+    protected void attachBaseContext(Context base) {
+        // 截图固定用中文，避免模拟器默认 en-US 出现半中半英的界面。
+        AppPrefs.setLanguage(base, 1);
+        super.attachBaseContext(AppPrefs.wrapLocale(base));
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

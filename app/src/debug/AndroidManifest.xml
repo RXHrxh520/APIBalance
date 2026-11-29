@@ -10,6 +10,9 @@
             android:name=".ScreenshotActivity"
             android:exported="true"
             android:screenOrientation="portrait"
-            android:theme="@style/RxHTheme.FollowSystem" />
+            android:theme="@style/ScreenshotTheme" />
+        <activity
+            android:name=".ThemeCenterActivity"
+            android:theme="@style/ScreenshotTheme" />
     </application>
 </manifest>
