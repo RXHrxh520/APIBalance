@@ -28,10 +28,12 @@ jobs:
           ./gradlew --write-verification-metadata sha256 --write-locks \
             assembleDebug :app:dependencies --configuration releaseRuntimeClasspath \
             -Pandroid.aapt2FromMavenOverride="$AAPT2" --stacktrace
+      - name: 列出锁文件
+        run: find . \( -path '*dependency-locks*' -o -name '*.lockfile' \) -print | sort
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: gradle-locks
           path: |
             gradle/verification-metadata.xml
-            **/gradle/dependency-locks/**
+            **/*.lockfile
           if-no-files-found: error
