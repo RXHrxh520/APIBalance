@@ -5,6 +5,7 @@ package asia.rxh.apibalance;
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -24,6 +25,7 @@ import java.util.Arrays;
  *
  * 截图使用本地构造的演示数据，不读取、不显示任何真实 API Key。
  */
+@SuppressLint("SetTextI18n")
 public class ScreenshotActivity extends Activity {
 
     public static final String EXTRA_SCREEN = "screen";
