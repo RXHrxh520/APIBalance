@@ -33,5 +33,5 @@ jobs:
           name: gradle-locks
           path: |
             gradle/verification-metadata.xml
-            gradle/dependency-locks/**
+            **/gradle/dependency-locks/**
           if-no-files-found: error
