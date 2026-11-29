@@ -139,5 +139,4 @@ dependencies {
 
     // 本地单元测试；CI 的 testDebugUnitTest 会跑这里的用例。
     testImplementation 'junit:junit:4.13.2'
-    androidTestImplementation 'junit:junit:4.13.2'
 }
