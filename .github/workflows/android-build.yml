@@ -94,6 +94,11 @@ jobs:
         shell: bash
         run: ./gradlew lintDebug -Pandroid.aapt2FromMavenOverride="$RXH_AAPT2" --stacktrace
 
+      - name: Lint 预算门禁
+        if: runner.os == 'Linux'
+        shell: bash
+        run: python3 scripts/check-lint-budget.py app/build/reports/lint-results-debug.xml --max-warnings 606
+
       - name: 上传 Lint 报告
         if: runner.os == 'Linux' && always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

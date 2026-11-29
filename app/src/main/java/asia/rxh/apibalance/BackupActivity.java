@@ -493,7 +493,7 @@ public class BackupActivity extends Activity {
      * 不是秘密。它的作用只是把备份签名绑定到这个应用身份上，防止随手改包；
      * 拿到口令的人仍然可以自己算出签名，不要把它当成额外的安全强度。
      */
-    private static byte[] signKey(String pwd) throws Throwable {
+    static byte[] signKey(String pwd) throws Throwable {
         javax.crypto.SecretKeyFactory f = javax.crypto.SecretKeyFactory
                 .getInstance("PBKDF2WithHmacSHA256");
         javax.crypto.spec.PBEKeySpec spec = new javax.crypto.spec.PBEKeySpec(
@@ -512,7 +512,7 @@ public class BackupActivity extends Activity {
     }
 
     /** 给 zip 追加签名尾巴，再整体加密。 */
-    private static byte[] signZip(byte[] zip, String pwd) throws Throwable {
+    static byte[] signZip(byte[] zip, String pwd) throws Throwable {
         byte[] tag = hmac(zip, pwd);
         byte[] out = new byte[zip.length + tag.length + SIG_MAGIC.length];
         System.arraycopy(zip, 0, out, 0, zip.length);
@@ -522,7 +522,7 @@ public class BackupActivity extends Activity {
     }
 
     /** 校验并去掉签名尾巴；老备份（没有标记）一律拒绝，提示重新导出。 */
-    private static byte[] verifyAndStrip(byte[] blob, String pwd) throws Throwable {
+    static byte[] verifyAndStrip(byte[] blob, String pwd) throws Throwable {
         int tail = 32 + SIG_MAGIC.length;
         if (blob.length <= tail + 64) throw new SecurityException("backup unsigned");
         int n = blob.length - tail;
