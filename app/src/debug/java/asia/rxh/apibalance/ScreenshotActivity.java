@@ -64,6 +64,10 @@ public class ScreenshotActivity extends Activity {
         }
         ThemeUtils.apply(findViewById(android.R.id.content));
         styleWindow();
+        if (SCREEN_MINE.equals(screen)) {
+            // 主题应用或 Fragment 恢复可能重设占位图，布局完成后再补一次
+            findViewById(android.R.id.content).post(this::fillDemoAvatar);
+        }
     }
 
     /** 个人主页用真实 MineFragment 渲染，只把昵称和头像换成演示用的。 */
