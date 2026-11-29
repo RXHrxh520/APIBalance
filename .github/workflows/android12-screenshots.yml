@@ -61,9 +61,9 @@ jobs:
             sleep 2
             adb exec-out screencap -p > trend.png
             adb shell am force-stop asia.rxh.apibalance
-            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen theme
-            sleep 2
-            adb exec-out screencap -p > theme.png
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen mine
+            sleep 3
+            adb exec-out screencap -p > mine.png
 
       - name: 上传截图
         if: always()
@@ -73,6 +73,6 @@ jobs:
           path: |
             balance.png
             trend.png
-            theme.png
+            mine.png
           if-no-files-found: warn
           retention-days: 15

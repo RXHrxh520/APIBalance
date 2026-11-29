@@ -32,6 +32,7 @@ public class ScreenshotActivity extends Activity {
     private static final String SCREEN_BALANCE = "balance";
     private static final String SCREEN_TREND = "trend";
     private static final String SCREEN_THEME = "theme";
+    private static final String SCREEN_MINE = "mine";
 
     @Override
     protected void attachBaseContext(Context base) {
@@ -56,11 +57,43 @@ public class ScreenshotActivity extends Activity {
         setContentView(R.layout.activity_main);
         if (SCREEN_TREND.equals(screen)) {
             showTrend();
+        } else if (SCREEN_MINE.equals(screen)) {
+            showMine();
         } else {
             showBalance();
         }
         ThemeUtils.apply(findViewById(android.R.id.content));
         styleWindow();
+    }
+
+    /** 个人主页用真实 MineFragment 渲染，只把昵称和头像换成演示用的。 */
+    private void showMine() {
+        AppPrefs.setNickname(this, "示例账户");
+        getFragmentManager().beginTransaction()
+                .replace(R.id.container, new MineFragment())
+                .commitNow();
+        fillDemoAvatar();
+        highlight(2);
+    }
+
+    private void fillDemoAvatar() {
+        ImageView avatar = findViewById(R.id.iv_mine_avatar);
+        if (avatar == null) return;
+        int size = dp(50);
+        android.graphics.Bitmap bm = android.graphics.Bitmap.createBitmap(
+                size, size, android.graphics.Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas canvas = new android.graphics.Canvas(bm);
+        android.graphics.Paint paint = new android.graphics.Paint(
+                android.graphics.Paint.ANTI_ALIAS_FLAG);
+        paint.setColor(ThemeUtils.accent(this));
+        canvas.drawCircle(size / 2f, size / 2f, size / 2f, paint);
+        paint.setColor(android.graphics.Color.WHITE);
+        paint.setTextSize(size * 0.44f);
+        paint.setTextAlign(android.graphics.Paint.Align.CENTER);
+        android.graphics.Paint.FontMetrics fm = paint.getFontMetrics();
+        canvas.drawText("示", size / 2f, size / 2f - (fm.ascent + fm.descent) / 2f, paint);
+        avatar.setImageBitmap(bm);
+        avatar.setScaleType(ImageView.ScaleType.CENTER_CROP);
     }
 
     private void showBalance() {
