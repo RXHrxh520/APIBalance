@@ -54,7 +54,7 @@ jobs:
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb shell am force-stop asia.rxh.apibalance
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen balance
-            sleep 2
+            sleep 3
             adb exec-out screencap -p > balance.png
             adb shell am force-stop asia.rxh.apibalance
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen trend

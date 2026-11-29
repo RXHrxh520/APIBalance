@@ -225,7 +225,11 @@ public class ScreenshotActivity extends Activity {
         Window w = getWindow();
         w.setStatusBarColor(ThemeUtils.accent(this));
         w.setNavigationBarColor(ThemeUtils.cardBg(this));
-        w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        // 状态栏是品牌紫，强制用白色图标；导航栏是浅色，保持深色图标
+        int flags = w.getDecorView().getSystemUiVisibility();
+        flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        w.getDecorView().setSystemUiVisibility(flags);
     }
 
     private int dp(int value) {
