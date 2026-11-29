@@ -5,9 +5,9 @@ on:
   push:
     branches: [main, ci/android12-dialog]
     paths:
-      - 'app/src/androidTest/**'
+      - 'app/src/debug/**'
       - 'app/src/main/java/asia/rxh/apibalance/UiDialog.java'
-      - 'app/build.gradle'
+      - 'scripts/check-update-dialog.py'
       - '.github/workflows/android12-dialog.yml'
 
 permissions:
@@ -29,6 +29,9 @@ jobs:
           log-accepted-android-sdk-licenses: true
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
 
+      - name: 构建 debug APK
+        run: ./gradlew assembleDebug -Pandroid.aapt2FromMavenOverride="$ANDROID_HOME/build-tools/37.0.0/aapt2" --stacktrace
+
       - name: 开启 KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
@@ -36,7 +39,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: 启动 Android 12 模拟器并跑弹窗测试
+      - name: 启动 Android 12 模拟器并检查弹窗
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 31
@@ -48,17 +51,24 @@ jobs:
             -no-window -gpu swiftshader_indirect -no-snapshot
             -noaudio -no-boot-anim -camera-back none
           script: |
-            ./gradlew connectedDebugAndroidTest -Pandroid.aapt2FromMavenOverride="$ANDROID_HOME/build-tools/37.0.0/aapt2" --stacktrace
-            adb pull /storage/emulated/0/Android/data/asia.rxh.apibalance/files/update-dialog.png update-dialog.png || true
+            APK=$(find app/build/outputs/apk/debug -name '*.apk' | head -1)
+            test -n "$APK"
+            adb install -r "$APK"
+            adb shell am start -W -n asia.rxh.apibalance/.UpdateDialogProbeActivity
+            sleep 2
+            adb shell uiautomator dump /sdcard/window.xml
+            adb pull /sdcard/window.xml window.xml
+            DENSITY=$(adb shell wm density | head -1 | awk '{print $NF}')
+            adb exec-out screencap -p > update-dialog.png
+            python3 scripts/check-update-dialog.py window.xml --density-dpi "$DENSITY"
 
-      - name: 上传弹窗截图与测试报告
+      - name: 上传弹窗截图与 UI 层级
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: android12-update-dialog
           path: |
             update-dialog.png
-            app/build/reports/androidTests/**
-            app/build/outputs/androidTest-results/**
+            window.xml
           if-no-files-found: warn
           retention-days: 15

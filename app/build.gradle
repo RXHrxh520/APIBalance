@@ -51,7 +51,6 @@ android {
         targetSdk 37
         versionCode 12
         versionName '1.5.5'
-        testInstrumentationRunner 'android.test.InstrumentationTestRunner'
         buildConfigField "String", "BUILD_TIME", "\"" + rxhBuildTimeFmt.format(rxhBuildDate) + "\""
     }
 
