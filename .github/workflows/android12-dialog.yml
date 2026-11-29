@@ -55,12 +55,12 @@ jobs:
           script: |
             dump_ui() {
               remote="$1"
-              local_file="$2"
+              out_file="$2"
               adb shell rm -f "$remote" || true
               for attempt in 1 2 3 4 5; do
                 adb shell uiautomator dump "$remote" > /tmp/uiautomator.log 2>&1 || true
                 if adb shell test -f "$remote"; then
-                  adb pull "$remote" "$local_file"
+                  adb pull "$remote" "$out_file"
                   return 0
                 fi
                 echo "uiautomator dump attempt $attempt failed"
