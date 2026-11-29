@@ -53,18 +53,13 @@ jobs:
             -no-window -gpu swiftshader_indirect -no-snapshot
             -noaudio -no-boot-anim -camera-back none
           script: |
-            cd "$GITHUB_WORKSPACE"
-            ls -la app/build/outputs/apk/debug
-            APK=$(find app/build/outputs/apk/debug -name '*.apk' | head -1)
-            test -n "$APK"
-            adb install -r "$APK"
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb shell am start -W -n asia.rxh.apibalance/.UpdateDialogProbeActivity
             sleep 2
             adb shell uiautomator dump /sdcard/window.xml
             adb pull /sdcard/window.xml window.xml
-            DENSITY=$(adb shell wm density | head -1 | awk '{print $NF}')
             adb exec-out screencap -p > update-dialog.png
-            python3 scripts/check-update-dialog.py window.xml --density-dpi "$DENSITY"
+            python3 scripts/check-update-dialog.py window.xml --density-dpi "$(adb shell wm density | head -1 | awk '{print $NF}')"
 
       - name: 上传弹窗截图与 UI 层级
         if: always()
