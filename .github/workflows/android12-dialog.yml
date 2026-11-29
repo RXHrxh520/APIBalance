@@ -59,7 +59,7 @@ jobs:
             adb shell uiautomator dump /sdcard/window.xml
             adb pull /sdcard/window.xml window.xml
             adb exec-out screencap -p > update-dialog.png
-            python3 scripts/check-update-dialog.py window.xml --density-dpi "$(adb shell wm density | head -1 | awk '{print $NF}')"
+            python3 scripts/check-update-dialog.py window.xml --screen-size "$(adb shell wm size | head -1 | awk '{print $NF}')" --density-dpi "$(adb shell wm density | head -1 | awk '{print $NF}')"
 
       - name: 上传弹窗截图与 UI 层级
         if: always()

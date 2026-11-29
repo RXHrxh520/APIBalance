@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 """检查 Android 12 上更新弹窗的真实窗口尺寸与关键文案。
 
-用法：check-update-dialog.py window.xml --density-dpi 420
+用法：check-update-dialog.py window.xml --screen-size 1080x2340 --density-dpi 440
 退出码 0 通过，1 不通过，2 报告不可读。
 """
 
@@ -13,6 +13,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 BOUNDS = re.compile(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]")
+SIZE = re.compile(r"(\d+)x(\d+)")
 
 
 def parse_bounds(value):
@@ -26,10 +27,17 @@ def parse_bounds(value):
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("xml")
+    parser.add_argument("--screen-size", required=True, help="adb shell wm size 的物理分辨率，如 1080x2340")
     parser.add_argument("--density-dpi", type=int, default=420)
     parser.add_argument("--min-ratio", type=float, default=0.85)
     parser.add_argument("--max-ratio", type=float, default=0.97)
     args = parser.parse_args()
+
+    size_match = SIZE.fullmatch(args.screen_size.strip())
+    if not size_match:
+        print(f"无法解析屏幕分辨率: {args.screen_size}", file=sys.stderr)
+        return 2
+    screen_w, screen_h = (int(v) for v in size_match.groups())
 
     try:
         root = ET.parse(args.xml).getroot()
@@ -37,12 +45,11 @@ def main() -> int:
         print(f"无法读取 uiautomator 报告: {exc}", file=sys.stderr)
         return 2
 
+    # uiautomator 的 hierarchy 根节点通常不带 bounds，屏幕尺寸由 --screen-size 提供。
     screen = parse_bounds(root.get("bounds"))
-    if not screen:
-        print("uiautomator 报告缺少屏幕 bounds", file=sys.stderr)
-        return 2
-    screen_w = screen[2] - screen[0]
-    screen_h = screen[3] - screen[1]
+    if screen:
+        screen_w = screen[2] - screen[0]
+        screen_h = screen[3] - screen[1]
 
     nodes = list(root.iter("node"))
     parent = {}
