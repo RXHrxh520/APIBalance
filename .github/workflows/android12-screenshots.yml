@@ -3,7 +3,7 @@ name: Android 12 截图
 on:
   workflow_dispatch:
   push:
-    branches: [main, ci/android-screenshots]
+    branches: [main]
     paths:
       - 'app/src/debug/**'
       - '.github/workflows/android12-screenshots.yml'
