@@ -30,6 +30,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
 
       - name: 构建 debug APK
+        env:
+          RXH_MAVEN_OFFICIAL_FIRST: '1'
         run: ./gradlew assembleDebug -Pandroid.aapt2FromMavenOverride="$ANDROID_HOME/build-tools/37.0.0/aapt2" --stacktrace
 
       - name: 开启 KVM
