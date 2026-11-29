@@ -51,6 +51,7 @@ android {
         targetSdk 37
         versionCode 12
         versionName '1.5.5'
+        testInstrumentationRunner 'android.test.InstrumentationTestRunner'
         buildConfigField "String", "BUILD_TIME", "\"" + rxhBuildTimeFmt.format(rxhBuildDate) + "\""
     }
 
@@ -138,4 +139,5 @@ dependencies {
 
     // 本地单元测试；CI 的 testDebugUnitTest 会跑这里的用例。
     testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'junit:junit:4.13.2'
 }

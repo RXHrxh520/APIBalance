@@ -218,6 +218,11 @@ public final class UiDialog {
         activeDialog = d;
     }
 
+    /** 仅供仪器测试读取当前弹窗，用来断言宽度/高度是否正常。 */
+    static Dialog activeDialogForTest() {
+        return activeDialog;
+    }
+
     private static void showSafely(Dialog d) {
         dismissActive();
         if (d == null) return;
