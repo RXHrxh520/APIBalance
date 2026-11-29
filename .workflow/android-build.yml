@@ -1,8 +1,8 @@
 # Gitee Go 流水线：Gitee 上 .github/workflows 不生效，这里是等价移植。
 # 触发方式统一为 push 到 main，避免使用 Gitee 尚未支持的高级触发器。
-version: 1.0
+version: '1.0'
 name: android-build
-displayName: Android 云端构建（探测）
+displayName: Android 构建探测
 
 triggers:
   push:
@@ -11,19 +11,17 @@ triggers:
         - main
 
 stages:
-  - name: build
-    displayName: JDK 17 / Gradle
+  - stage:
+    name: build
+    displayName: Gradle Wrapper 探测
     steps:
       - step: build@gradle
-        name: apk
-        displayName: assembleDebug
+        name: probe
+        displayName: 校验 Wrapper 与 JDK
         jdkVersion: 17
-        gradleVersion: 7.6
+        gradleVersion: '7.6'
+        # 真正的 assembleDebug 在 GitHub Actions 的 android-build 矩阵里跑（JDK 27 + SDK 37）。
+        # Gitee Go 的 Gradle 插件目前没有 JDK 27 / SDK 37，这里只验证 Wrapper 可解析、版本可读。
         commands:
           - java -version
           - ./gradlew --version
-          - ./gradlew assembleDebug --stacktrace
-        artifacts:
-          - name: APK_DEBUG
-            path:
-              - ./app/build/outputs/apk/debug
