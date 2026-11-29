@@ -63,8 +63,14 @@ public class UpdateDialogLayoutTest extends InstrumentationTestCase {
         int width = decor.getWidth();
         int height = decor.getHeight();
 
-        assertTrue("弹窗宽度过窄：" + width + "px，屏幕短边 " + shortSide + "px",
-                width >= shortSide * 0.85f);
+        // 正常宽度 = 屏幕短边 92%，但限制在 300–520dp。
+        int shortDp = (int) (shortSide / dm.density);
+        int expectedDp = Math.min(520, (int) (shortDp * 0.92f));
+        int expectedPx = (int) (expectedDp * dm.density + 0.5f);
+
+        assertTrue("弹窗宽度异常：实际 " + width + "px，预期约 " + expectedPx
+                        + "px（屏幕短边 " + shortSide + "px）",
+                Math.abs(width - expectedPx) <= shortSide * 0.05f);
         assertTrue("弹窗高度异常：" + height + "px",
                 height >= (int) (160 * dm.density));
 
