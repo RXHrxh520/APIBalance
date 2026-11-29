@@ -99,9 +99,11 @@ public class ScreenshotActivity extends Activity {
 
     private void showTrend() {
         FragmentManager fm = getFragmentManager();
-        fm.beginTransaction().replace(R.id.container, new HistoryFragment()).commit();
+        HistoryFragment fragment = new HistoryFragment();
+        fm.beginTransaction().replace(R.id.container, fragment).commit();
         fm.executePendingTransactions();
-        TextView stats = findViewById(R.id.tv_stats);
+        View fragmentView = fragment.getView();
+        TextView stats = fragmentView == null ? null : fragmentView.findViewById(R.id.tv_stats);
         if (stats != null) {
             stats.setText("近 3 个月 · 10 条记录 · 余额下降 31.0%");
         }
