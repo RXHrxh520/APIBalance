@@ -26,10 +26,15 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
 
-/** 检查 GitHub Release 并下载安装包。下载后必须校验签名，签名不符拒绝安装。 */
+/**
+ * 检查 Release 并下载安装包：GitHub 优先，Gitee 作为国内兜底，两边取版本更高的那个。
+ * 下载后必须校验签名，签名不符拒绝安装。
+ */
 public final class UpdateChecker {
 
     private static final String REPO_API = "https://api.github.com/repos/RXHrxh520/APIBalance/releases/latest";
+    /** Gitee 是镜像发布地，GitHub 访问不通时用它兜底。 */
+    private static final String GITEE_API = "https://gitee.com/api/v5/repos/RXHrxh520/APIBalance/releases/latest";
     private static final String REPO_URL = "https://github.com/RXHrxh520/APIBalance";
     /** 国内加速镜像；只做传输，下载后仍然强制校验签名。 */
     private static final String MIRROR_PRIMARY = "https://gh-proxy.com/";
@@ -43,29 +48,31 @@ public final class UpdateChecker {
             int resultCode = 0;
             String version = null;
             String apkUrl = null;
-            try {
-                // 与公告共用 GhCache：自动检查按天缓存，用户手动点“检查更新”时强制刷新
-                String json = manual ? GhCache.refresh(ctx, REPO_API) : GhCache.get(ctx, REPO_API);
-                JSONObject obj = new JSONObject(json);
-                {
-                    version = obj.optString("tag_name", null);
-                    JSONArray assets = obj.optJSONArray("assets");
-                    if (assets != null) {
-                        for (int i = 0; i < assets.length(); i++) {
-                            JSONObject a = assets.optJSONObject(i);
-                            if (a == null) continue;
-                            String name = a.optString("name", "");
-                            if (name.endsWith(".apk")) {
-                                apkUrl = a.optString("browser_download_url", null);
-                                break;
-                            }
-                        }
+            boolean anyParsed = false;
+            String[] sources = new String[]{REPO_API, GITEE_API};
+            for (String api : sources) {
+                try {
+                    // 与公告共用 GhCache：自动检查按天缓存，用户手动点“检查更新”时强制刷新
+                    String json = manual ? GhCache.refresh(ctx, api) : GhCache.get(ctx, api);
+                    JSONObject obj = new JSONObject(json);
+                    if (obj.optBoolean("prerelease", false)) continue;
+                    String v = obj.optString("tag_name", null);
+                    if (v == null || v.isEmpty()) continue;
+                    anyParsed = true;
+                    String u = findApkAsset(obj);
+                    // 两个源都拿到就取版本更高的；版本相同优先 GitHub（下载可走镜像）
+                    if (version == null || compareVersions(v, version) > 0) {
+                        version = v;
+                        apkUrl = u;
+                    } else if (compareVersions(v, version) == 0
+                            && (apkUrl == null || apkUrl.isEmpty()) && u != null && !u.isEmpty()) {
+                        apkUrl = u;
                     }
-                    resultCode = version != null ? 2 : 1;
+                } catch (Exception ignored) {
+                    // 单个源失败不影响另一个源，继续试下一个
                 }
-            } catch (Exception ignored) {
-                resultCode = 0;
             }
+            resultCode = version != null ? 2 : (anyParsed ? 1 : 0);
 
             final int rc = resultCode;
             final String fv = version;
@@ -111,6 +118,22 @@ public final class UpdateChecker {
         });
     }
 
+    /** 在 release 的 assets 里找 apk；GitHub 与 Gitee 的字段名一致。 */
+    private static String findApkAsset(JSONObject obj) {
+        JSONArray assets = obj.optJSONArray("assets");
+        if (assets == null) return null;
+        for (int i = 0; i < assets.length(); i++) {
+            JSONObject a = assets.optJSONObject(i);
+            if (a == null) continue;
+            String name = a.optString("name", "");
+            if (name.endsWith(".apk")) {
+                String url = a.optString("browser_download_url", null);
+                if (url != null && !url.isEmpty()) return url;
+            }
+        }
+        return null;
+    }
+
     private static void downloadAndInstall(final android.app.Activity act, final String url) {
         // Android 8+ 安装 APK 需要「未知来源」授权；没开就先引导，别等下载完才失败
         if (android.os.Build.VERSION.SDK_INT >= 26
@@ -131,7 +154,7 @@ public final class UpdateChecker {
                     android.widget.Toast.LENGTH_LONG).show();
             return;
         }
-        // 国内直连 GitHub 经常很慢，优先走镜像；镜像不可用时按失败处理（不再假装有回退分支）。
+        // 国内直连 GitHub 经常很慢，GitHub 的包优先走镜像；Gitee 的包本来就快，直连
         final String downloadUrl = url.startsWith("https://github.com/")
                 ? MIRROR_PRIMARY + url : url;
         final float density = act.getResources().getDisplayMetrics().density;
@@ -272,20 +295,27 @@ public final class UpdateChecker {
         });
     }
 
-    /** 只允许 GitHub 域名，防止 API 被篡改后把 APK 指向任意主机。 */
-    private static boolean isAllowedHost(String url) {
+    /** 只允许 GitHub / Gitee 相关域名，防止 API 被篡改后把 APK 指向任意主机。 */
+    static boolean isAllowedHost(String url) {
         try {
-            String host = Uri.parse(url).getHost();
-            if (host == null) return false;
-            host = host.toLowerCase(java.util.Locale.US);
-            return host.equals("github.com")
-                    || host.equals("objects.githubusercontent.com")
-                    || host.endsWith(".githubusercontent.com")
-                    || host.equals("gh-proxy.com")
-                    || host.equals("ghfast.top");
+            return isAllowedHostName(Uri.parse(url).getHost());
         } catch (Throwable t) {
             return false;
         }
+    }
+
+    /** 域名白名单本体，单独抽出来方便单测（不依赖 Android 的 Uri）。 */
+    static boolean isAllowedHostName(String host) {
+        if (host == null) return false;
+        host = host.toLowerCase(java.util.Locale.US);
+        return host.equals("github.com")
+                || host.equals("objects.githubusercontent.com")
+                || host.endsWith(".githubusercontent.com")
+                || host.equals("gh-proxy.com")
+                || host.equals("ghfast.top")
+                // Gitee 的下载会先 302 到 attach_files，再到 foruda.gitee.com 取文件
+                || host.equals("gitee.com")
+                || host.endsWith(".gitee.com");
     }
 
     /** 校验下载包的签名证书 SHA-256 与官方指纹一致。 */

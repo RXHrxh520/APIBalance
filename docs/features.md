@@ -69,7 +69,7 @@ permalink: /features.html
 - 自定义 User-Agent
 - 请求日志（logcat）
 - Token 估算器（估算文本 token 数，自动记入用量）
-- 检查更新（GitHub Release 检测，支持应用内下载安装 APK）
+- 检查更新（GitHub 优先、Gitee 兜底的 Release 检测，支持应用内下载安装 APK）
   - 下载时有**进度弹窗**（进度条 + 百分比），完成后自动调起安装
 - 桌面小组件：多尺寸、显示余额与赠金/充值明细、一键刷新
 - 桌面快捷方式：长按图标「一键查余额」
