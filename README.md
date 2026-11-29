@@ -85,9 +85,14 @@
 
 > 以下截图为 Android 12 模拟器实拍，使用本地演示数据，不含真实密钥。
 
-| 余额主界面 | 趋势图 | 主题中心 |
-|---|---|---|
-| ![余额](assets/screenshots/balance.png) | ![趋势](assets/screenshots/trend.png) | ![主题](assets/screenshots/theme.png) |
+<p align="center">
+  <img src="assets/screenshots/balance.png" width="240" alt="余额主界面">
+  &nbsp;&nbsp;
+  <img src="assets/screenshots/trend.png" width="240" alt="趋势图">
+  &nbsp;&nbsp;
+  <img src="assets/screenshots/mine.png" width="240" alt="个人主页">
+</p>
+<p align="center"><sub>余额主界面 · 趋势图 · 个人主页</sub></p>
 
 ## 为什么可以放心用
 

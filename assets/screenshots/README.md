@@ -6,6 +6,6 @@
 |---|---|---|
 | `balance.png` | 余额主界面 | 1080 × 2340 |
 | `trend.png` | 趋势图 / 月度统计 | 1080 × 2340 |
-| `theme.png` | 主题中心 | 1080 × 2340 |
+| `mine.png` | 个人主页 | 1080 × 2340 |
 
 重新生成：在 GitHub Actions 手动运行「Android 12 截图」工作流，下载 `android12-screenshots` artifact。
