@@ -101,6 +101,10 @@ public class ScreenshotActivity extends Activity {
         FragmentManager fm = getFragmentManager();
         fm.beginTransaction().replace(R.id.container, new HistoryFragment()).commit();
         fm.executePendingTransactions();
+        TextView stats = findViewById(R.id.tv_stats);
+        if (stats != null) {
+            stats.setText("近 3 个月 · 10 条记录 · 余额下降 31.0%");
+        }
         highlight(1);
     }
 
