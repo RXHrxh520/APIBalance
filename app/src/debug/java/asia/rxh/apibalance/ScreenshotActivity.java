@@ -1,0 +1,195 @@
+package asia.rxh.apibalance;
+
+/*
+ * Copyright (c) 2026, 软小寒
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.view.Window;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import java.util.Arrays;
+
+/**
+ * 仅存在于 debug APK 的截图探针：用真实布局渲染余额、趋势和主题中心，
+ * 由 CI 在 Android 12 模拟器上截图，供 README / 文档站使用。
+ *
+ * 截图使用本地构造的演示数据，不读取、不显示任何真实 API Key。
+ */
+public class ScreenshotActivity extends Activity {
+
+    public static final String EXTRA_SCREEN = "screen";
+    private static final String SCREEN_BALANCE = "balance";
+    private static final String SCREEN_TREND = "trend";
+    private static final String SCREEN_THEME = "theme";
+
+    @Override
+    protected void attachBaseContext(Context base) {
+        // 截图固定用中文，避免模拟器默认 en-US 出现半中半英的界面。
+        AppPrefs.setLanguage(base, 1);
+        super.attachBaseContext(AppPrefs.wrapLocale(base));
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        String screen = getIntent() == null
+                ? SCREEN_BALANCE : getIntent().getStringExtra(EXTRA_SCREEN);
+
+        if (SCREEN_THEME.equals(screen)) {
+            seedTheme();
+            startActivity(new Intent(this, ThemeCenterActivity.class));
+            finish();
+            return;
+        }
+
+        setContentView(R.layout.activity_main);
+        if (SCREEN_TREND.equals(screen)) {
+            showTrend();
+        } else {
+            showBalance();
+        }
+        ThemeUtils.apply(findViewById(android.R.id.content));
+        styleWindow();
+    }
+
+    private void showBalance() {
+        FrameLayout container = findViewById(R.id.container);
+        View content = getLayoutInflater().inflate(R.layout.fragment_balance, container, false);
+        container.addView(content);
+
+        TextView provider = content.findViewById(R.id.tv_provider_title);
+        TextView total = content.findViewById(R.id.tv_total_balance);
+        TextView symbol = content.findViewById(R.id.tv_currency_symbol);
+        TextView currency = content.findViewById(R.id.tv_currency);
+        TextView granted = content.findViewById(R.id.tv_granted_balance);
+        TextView topped = content.findViewById(R.id.tv_topped_up_balance);
+        TextView peakName = content.findViewById(R.id.tv_peak_name);
+        TextView peakQuip = content.findViewById(R.id.tv_peak_quip);
+        TextView peakBadge = content.findViewById(R.id.tv_peak_badge);
+
+        provider.setText("DeepSeek · " + getString(R.string.mode_balance));
+        total.setText("128.66");
+        symbol.setText("¥");
+        currency.setText("人民币 CNY · 刚刚更新");
+        granted.setText("¥20.00");
+        topped.setText("¥108.66");
+        peakName.setText("低谷时段");
+        peakQuip.setText("22:00–08:00 更划算，长任务可以放到低谷跑。");
+        peakBadge.setText("低谷");
+
+        content.findViewById(R.id.layout_loading).setVisibility(View.GONE);
+        content.findViewById(R.id.tv_balance_error).setVisibility(View.GONE);
+        content.findViewById(R.id.tv_app_notice).setVisibility(View.GONE);
+        highlight(0);
+    }
+
+    private void showTrend() {
+        FrameLayout container = findViewById(R.id.container);
+        View content = getLayoutInflater().inflate(R.layout.fragment_history, container, false);
+        container.addView(content);
+
+        TextView stats = content.findViewById(R.id.tv_stats);
+        stats.setVisibility(View.VISIBLE);
+        stats.setText("近 3 个月 · 10 条记录 · 余额下降 31.0%");
+
+        TrendChartView chart = content.findViewById(R.id.trend_chart);
+        chart.setValues(Arrays.asList(
+                186.42, 178.30, 168.42, 156.18, 149.90,
+                141.20, 138.60, 132.44, 130.12, 128.66));
+
+        TrendBarChartView bar = content.findViewById(R.id.month_bar_chart);
+        bar.setVisibility(View.VISIBLE);
+        bar.setData(Arrays.asList(168.4, 149.9, 128.7), Arrays.asList("26-09", "26-10", "26-11"));
+        content.findViewById(R.id.tv_trend_empty).setVisibility(View.GONE);
+
+        TextView providerFilter = content.findViewById(R.id.btn_filter_provider);
+        providerFilter.setText(R.string.j_151);
+        TextView timeFilter = content.findViewById(R.id.btn_filter_time);
+        timeFilter.setText(R.string.j_153);
+
+        LinearLayout history = content.findViewById(R.id.history_container);
+        addHistoryRow(history, "DeepSeek · 11-27 08:26", "总额 128.66 CNY    赠金 20.00    充值 108.66");
+        addHistoryRow(history, "DeepSeek · 11-24 18:10", "总额 130.12 CNY    赠金 20.00    充值 110.12");
+        addHistoryRow(history, "DeepSeek · 11-19 09:42", "总额 132.44 CNY    赠金 20.00    充值 112.44");
+        highlight(1);
+    }
+
+    private void addHistoryRow(LinearLayout parent, String title, String detail) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.VERTICAL);
+        row.setPadding(dp(16), dp(12), dp(16), dp(12));
+        row.setBackgroundResource(R.drawable.bg_card_balance);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(8);
+        row.setLayoutParams(lp);
+
+        TextView first = new TextView(this);
+        first.setText(title);
+        first.setTextSize(12);
+        first.setTypeface(null, android.graphics.Typeface.BOLD);
+        first.setTextColor(ThemeUtils.accent(this));
+        row.addView(first);
+
+        TextView second = new TextView(this);
+        second.setText(detail);
+        second.setTextSize(13);
+        second.setPadding(0, dp(4), 0, 0);
+        second.setTextColor(ThemeUtils.textPrimary(this));
+        row.addView(second);
+
+        parent.addView(row);
+    }
+
+    private void seedTheme() {
+        ThemePrefs.setStyle(this, ThemePrefs.STYLE_DEFAULT);
+        ThemePrefs.setColorIndex(this, 2); // 蓝色强调色，主题中心一屏能看出配色能力
+    }
+
+    private void highlight(int tab) {
+        LinearLayout nav = findViewById(R.id.bottom_nav);
+        if (nav != null) nav.setBackgroundColor(ThemeUtils.sectionBg(this));
+        TextView[] texts = new TextView[]{
+                findViewById(R.id.nav_balance_text),
+                findViewById(R.id.nav_trend_text),
+                findViewById(R.id.nav_settings_text)
+        };
+        ImageView[] icons = new ImageView[]{
+                findViewById(R.id.nav_balance_icon),
+                findViewById(R.id.nav_trend_icon),
+                findViewById(R.id.nav_settings_icon)
+        };
+        int accent = ThemeUtils.accent(this);
+        int secondary = ThemeUtils.textSecondary(this);
+        for (int i = 0; i < texts.length; i++) {
+            boolean active = i == tab;
+            if (texts[i] != null) {
+                texts[i].setTextColor(active ? accent : secondary);
+                texts[i].setTypeface(null, active
+                        ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+            }
+            if (icons[i] != null) icons[i].setColorFilter(active ? accent : secondary);
+        }
+    }
+
+    private void styleWindow() {
+        Window w = getWindow();
+        w.setStatusBarColor(ThemeUtils.accent(this));
+        w.setNavigationBarColor(ThemeUtils.cardBg(this));
+        w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+    }
+
+    private int dp(int value) {
+        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
+    }
+}

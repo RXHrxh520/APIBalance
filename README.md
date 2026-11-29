@@ -83,13 +83,11 @@
 
 ## 截图
 
-> 待补充。把截图上传到 `assets/screenshots/`（命名 `balance.png`、`trend.png`、`theme.png`），再把下面代码块里的注释去掉。
+> 以下截图为 Android 12 模拟器实拍，使用本地演示数据，不含真实密钥。
 
-```markdown
 | 余额主界面 | 趋势图 | 主题中心 |
 |---|---|---|
 | ![余额](assets/screenshots/balance.png) | ![趋势](assets/screenshots/trend.png) | ![主题](assets/screenshots/theme.png) |
-```
 
 ## 为什么可以放心用
 

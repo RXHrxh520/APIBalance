@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 仅 debug 截图用：品牌紫状态栏，避免截图里状态栏图标看不见。 -->
+    <style name="ScreenshotTheme" parent="@style/RxHTheme.FollowSystem">
+        <item name="android:statusBarColor">#6750A4</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>
