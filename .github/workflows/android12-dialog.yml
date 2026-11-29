@@ -3,7 +3,7 @@ name: Android 12 更新弹窗实测
 on:
   workflow_dispatch:
   push:
-    branches: [main, ci/android12-dialog]
+    branches: [main]
     paths:
       - 'app/src/debug/**'
       - 'app/src/main/java/asia/rxh/apibalance/UiDialog.java'
@@ -53,19 +53,35 @@ jobs:
             -no-window -gpu swiftshader_indirect -no-snapshot
             -noaudio -no-boot-anim -camera-back none
           script: |
+            dump_ui() {
+              remote="$1"
+              local_file="$2"
+              adb shell rm -f "$remote" || true
+              for attempt in 1 2 3 4 5; do
+                adb shell uiautomator dump "$remote" > /tmp/uiautomator.log 2>&1 || true
+                if adb shell test -f "$remote"; then
+                  adb pull "$remote" "$local_file"
+                  return 0
+                fi
+                echo "uiautomator dump attempt $attempt failed"
+                sleep 3
+              done
+              cat /tmp/uiautomator.log || true
+              return 1
+            }
+
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb shell am start -W -n asia.rxh.apibalance/.UpdateDialogProbeActivity
-            sleep 2
-            adb shell uiautomator dump /sdcard/window.xml
-            adb pull /sdcard/window.xml window.xml
+            sleep 3
+            dump_ui /sdcard/window.xml window.xml
             adb exec-out screencap -p > update-dialog.png
             python3 scripts/check-update-dialog.py window.xml --screen-size "$(adb shell wm size | head -1 | awk '{print $NF}')" --density-dpi "$(adb shell wm density | head -1 | awk '{print $NF}')"
             adb shell wm density 320
+            sleep 3
             adb shell am force-stop asia.rxh.apibalance
             adb shell am start -W -n asia.rxh.apibalance/.UpdateDialogProbeActivity
-            sleep 2
-            adb shell uiautomator dump /sdcard/window-320.xml
-            adb pull /sdcard/window-320.xml window-320.xml
+            sleep 3
+            dump_ui /sdcard/window-320.xml window-320.xml
             adb exec-out screencap -p > update-dialog-320.png
             python3 scripts/check-update-dialog.py window-320.xml --screen-size "$(adb shell wm size | head -1 | awk '{print $NF}')" --density-dpi 320
 
