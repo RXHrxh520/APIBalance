@@ -60,6 +60,14 @@ jobs:
             adb pull /sdcard/window.xml window.xml
             adb exec-out screencap -p > update-dialog.png
             python3 scripts/check-update-dialog.py window.xml --screen-size "$(adb shell wm size | head -1 | awk '{print $NF}')" --density-dpi "$(adb shell wm density | head -1 | awk '{print $NF}')"
+            adb shell wm density 320
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.UpdateDialogProbeActivity
+            sleep 2
+            adb shell uiautomator dump /sdcard/window-320.xml
+            adb pull /sdcard/window-320.xml window-320.xml
+            adb exec-out screencap -p > update-dialog-320.png
+            python3 scripts/check-update-dialog.py window-320.xml --screen-size "$(adb shell wm size | head -1 | awk '{print $NF}')" --density-dpi 320
 
       - name: 上传弹窗截图与 UI 层级
         if: always()
@@ -69,5 +77,7 @@ jobs:
           path: |
             update-dialog.png
             window.xml
+            update-dialog-320.png
+            window-320.xml
           if-no-files-found: warn
           retention-days: 15
