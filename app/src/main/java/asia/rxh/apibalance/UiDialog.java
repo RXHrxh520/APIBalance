@@ -254,13 +254,14 @@ public final class UiDialog {
     static int dialogWidth(Context ctx) {
         try {
             android.util.DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
+            // 全程用 dp 计算：短边 92%，下限 300dp，上限 520dp。
+            // 不能拿 dp 数值去和 px 的 min/max 比较，否则高密度屏会算出超屏宽度，
+            // 低密度大屏则可能只剩三分之一屏宽，看起来就是一条窄缝。
             int screenDp = (int) (Math.min(dm.widthPixels, dm.heightPixels) / dm.density);
-            int target = (int) (screenDp * 0.92f);
-            int min = dp(ctx, 300);
-            int max = dp(ctx, 520);
-            if (target < min) target = min;
-            if (target > max) target = max;
-            return dp(ctx, target);
+            int targetDp = (int) (screenDp * 0.92f);
+            if (targetDp < 300) targetDp = 300;
+            if (targetDp > 520) targetDp = 520;
+            return dp(ctx, targetDp);
         } catch (Throwable t) {
             return dp(ctx, 320);
         }
