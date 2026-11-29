@@ -309,7 +309,7 @@ public class DebugFragment extends Fragment {
     private void runNetworkTest() {
         showProgress("testing network...");
         final String[] hosts = providerBaseUrls();
-        new Thread(() -> {
+        AppExecutors.io().execute(() -> {
             StringBuilder sb = new StringBuilder();
             for (String host : hosts) {
                 long start = System.currentTimeMillis();
@@ -331,12 +331,12 @@ public class DebugFragment extends Fragment {
             if (getActivity() != null) {
                 getActivity().runOnUiThread(() -> showResult(result));
             }
-        }).start();
+        });
     }
 
     private void runApiProbe() {
         showProgress("probing endpoints...");
-        new Thread(() -> {
+        AppExecutors.io().execute(() -> {
             StringBuilder sb = new StringBuilder();
             for (ProviderConfig.Provider p : ProviderConfig.list()) {
                 String status;
@@ -358,7 +358,7 @@ public class DebugFragment extends Fragment {
             if (getActivity() != null) {
                 getActivity().runOnUiThread(() -> showResult(result));
             }
-        }).start();
+        });
     }
 
     private void runKeyTest() {
@@ -595,7 +595,7 @@ public class DebugFragment extends Fragment {
 
     private void runDnsCheck() {
         showResult(getString(R.string.e_021));
-        new Thread(() -> {
+        AppExecutors.io().execute(() -> {
             StringBuilder sb = new StringBuilder(getString(R.string.f_035));
             String[] hosts = providerHosts();
             for (String h : hosts) {
@@ -609,7 +609,7 @@ public class DebugFragment extends Fragment {
             }
             final String out = sb.toString();
             if (getActivity() != null) getActivity().runOnUiThread(() -> showResult(out));
-        }).start();
+        });
     }
 
     private void showPrivacyInfo() {

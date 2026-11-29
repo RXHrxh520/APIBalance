@@ -13,6 +13,7 @@
 | `package-release.sh` | 构建 release、复制为 `dist/APIBalance-<version>.apk` 并生成 `.sha256` | `./scripts/package-release.sh` |
 | `verify-apk.sh` | 校验 APK 签名证书、zipalign、版本信息与 SHA-256 | `./scripts/verify-apk.sh [apk路径]` |
 | `generate-keystore.sh` | 生成 release keystore 并打印证书 SHA-256 | `./scripts/generate-keystore.sh key0 keystore.jks 口令` |
+| `gen-dependency-locks.sh` | 生成 `gradle/verification-metadata.xml` 与依赖锁文件（只需跑一次） | `./scripts/gen-dependency-locks.sh` |
 
 ## 版本与发布
 

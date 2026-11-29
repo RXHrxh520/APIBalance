@@ -487,9 +487,11 @@ public class BackupActivity extends Activity {
     private static final byte[] SIG_MAGIC = "APIBAL01".getBytes(java.nio.charset.StandardCharsets.UTF_8);
 
     /**
-     * 签名密钥 = PBKDF2(口令) 再混入应用内置密钥。
-     * 只靠口令派生的话，拿到口令的人可以自己造一份“合法签名”的备份；
-     * 混入内置密钥后，至少要先从安装包里把这个常量挖出来，门槛高一层。
+     * 签名密钥 = PBKDF2(口令) 再混入应用内置常量。
+     *
+     * 注意：这里混入的“应用内置密钥”实际上是公开的证书指纹（仓库和 APK 里都能拿到），
+     * 不是秘密。它的作用只是把备份签名绑定到这个应用身份上，防止随手改包；
+     * 拿到口令的人仍然可以自己算出签名，不要把它当成额外的安全强度。
      */
     private static byte[] signKey(String pwd) throws Throwable {
         javax.crypto.SecretKeyFactory f = javax.crypto.SecretKeyFactory

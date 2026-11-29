@@ -790,7 +790,7 @@ public class SettingsFragment extends Fragment {
                             }
                             AppPrefs.setRateUrl(act, url.trim());
                             android.widget.Toast.makeText(act, getString(R.string.rate_fetching), android.widget.Toast.LENGTH_SHORT).show();
-                            new Thread(() -> {
+                            AppExecutors.io().execute(() -> {
                                 final double rate = FxRateFetcher.fetch(act);
                                 act.runOnUiThread(() -> {
                                     if (rate > 0) {
@@ -801,7 +801,7 @@ public class SettingsFragment extends Fragment {
                                                 getString(R.string.rate_invalid), android.widget.Toast.LENGTH_SHORT).show();
                                     }
                                 });
-                            }).start();
+                            });
                         });
                         return;
                     }
@@ -812,7 +812,7 @@ public class SettingsFragment extends Fragment {
                             return;
                         }
                         android.widget.Toast.makeText(act, getString(R.string.rate_fetching), android.widget.Toast.LENGTH_SHORT).show();
-                        new Thread(() -> {
+                        AppExecutors.io().execute(() -> {
                             final double rate = FxRateFetcher.fetch(act);
                             act.runOnUiThread(() -> {
                                 if (rate > 0) {
@@ -823,7 +823,7 @@ public class SettingsFragment extends Fragment {
                                             getString(R.string.rate_invalid), android.widget.Toast.LENGTH_SHORT).show();
                                 }
                             });
-                        }).start();
+                        });
                         return;
                     }
                     AppPrefs.setDisplayCurrency(act, w);

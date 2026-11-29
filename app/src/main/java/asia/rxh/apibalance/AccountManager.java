@@ -17,7 +17,7 @@ import java.util.List;
 /**
  * 多账户管理：每个服务商下可保存多个命名 Key。
  * 数据结构：{provider: [{name, ...}, ...]}，key 本身经 {@link CryptoManager}
- * 加密后存入 ds_secure_prefs（键 "account_<providerId>_<name>"），此处不落明文。
+ * 加密后存入 secure_prefs（键 "account_<providerId>_<name>"），此处不落明文。
  */
 public final class AccountManager {
 
@@ -46,7 +46,7 @@ public final class AccountManager {
                 if (o.optInt("provider", -1) == providerId) {
                     Account a = new Account();
                     a.name = o.optString("name", c.getString(R.string.x_003));
-                    // key 加密存储于 ds_secure_prefs，读回时解密；解密失败视为空
+                    // key 加密存储于 secure_prefs，读回时解密；解密失败视为空
                     a.key = CryptoManager.read(c, keyId(providerId, a.name));
                     if (a.key == null) a.key = "";
                     list.add(a);
@@ -77,7 +77,7 @@ public final class AccountManager {
             JSONObject n = new JSONObject();
             n.put("provider", providerId);
             n.put("name", name);
-            n.put("key", ""); // 占位：真实 key 在 CryptoManager 的 ds_secure_prefs
+            n.put("key", ""); // 占位：真实 key 在 CryptoManager 的 secure_prefs
             cleaned.put(n);
             sp(c).edit().putString(KEY_DATA, cleaned.toString()).apply();
             return true;

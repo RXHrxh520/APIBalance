@@ -26,7 +26,7 @@ public class AutoRefreshReceiver extends BroadcastReceiver {
 
         // goAsync() 让 onReceive 返回后线程仍可存活，避免后台刷新被中途终止（B7）
         final PendingResult pendingResult = goAsync();
-        new Thread(() -> {
+        AppExecutors.io().execute(() -> {
             try {
                 ProviderConfig.Provider p = ProviderConfig.get(ctx, providerId);
                 ProviderConfig.BalanceResult result = NetworkClient.fetch(ctx, providerId, key);
@@ -50,6 +50,6 @@ public class AutoRefreshReceiver extends BroadcastReceiver {
             } finally {
                 if (pendingResult != null) pendingResult.finish();
             }
-        }).start();
+        });
     }
 }

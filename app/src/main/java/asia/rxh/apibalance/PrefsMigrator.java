@@ -54,21 +54,27 @@ public final class PrefsMigrator {
             Context app = ctx.getApplicationContext();
             SharedPreferences meta = app.getSharedPreferences(MARKER_FILE, Context.MODE_PRIVATE);
             if (meta.getBoolean(MARKER, false)) return;
+            boolean ok = true;
             for (String[] pair : MAP) {
-                copy(app, pair[0], pair[1]);
+                // 任何一个文件复制失败都不写完成标记，下次启动会重试。
+                // 原来无论成败都写标记，会让一次失败变成“设置静默丢失且永远不再迁移”。
+                if (!copy(app, pair[0], pair[1])) ok = false;
             }
-            // 标记写在最后：中途被杀掉下次会重跑，仍然是“只补不覆盖”，不会损坏数据
-            meta.edit().putBoolean(MARKER, true).commit();
+            if (ok) {
+                meta.edit().putBoolean(MARKER, true).commit();
+            } else {
+                android.util.Log.w("PrefsMigrator", "存在未完成的迁移，下次启动重试");
+            }
         } catch (Throwable ignored) {
         }
     }
 
     @SuppressWarnings("unchecked")
-    private static void copy(Context ctx, String from, String to) {
+    private static boolean copy(Context ctx, String from, String to) {
         try {
             SharedPreferences oldSp = ctx.getSharedPreferences(from, Context.MODE_PRIVATE);
             Map<String, ?> all = oldSp.getAll();
-            if (all.isEmpty()) return;
+            if (all.isEmpty()) return true;
             SharedPreferences newSp = ctx.getSharedPreferences(to, Context.MODE_PRIVATE);
             SharedPreferences.Editor editor = newSp.edit();
             for (Map.Entry<String, ?> e : all.entrySet()) {
@@ -86,7 +92,10 @@ public final class PrefsMigrator {
                 }
             }
             editor.commit();
-        } catch (Throwable ignored) {
+            return true;
+        } catch (Throwable t) {
+            android.util.Log.w("PrefsMigrator", "copy failed: " + from + " -> " + to, t);
+            return false;
         }
     }
 }

@@ -52,3 +52,13 @@ subprojects {
         }
     }
 }
+
+// 依赖锁定 + 校验元数据：
+//   首次在作者机器上执行 scripts/gen-dependency-locks.sh 生成
+//   gradle/dependency-locks/ 与 gradle/verification-metadata.xml，之后每次构建都会比对 SHA-256。
+//   仓库地址保持阿里云优先（国内快），官方源作为兜底，不删除镜像。
+allprojects {
+    dependencyLocking {
+        lockAllConfigurations()
+    }
+}

@@ -456,7 +456,7 @@ public class OnboardingActivity extends Activity {
         testState = 1;
         testError = "";
         updateTestUi();
-        new Thread(() -> {
+        AppExecutors.io().execute(() -> {
             try {
                 ProviderConfig.BalanceResult r = NetworkClient.fetch(OnboardingActivity.this, providerId, apiKey);
                 runOnUiThread(() -> {
@@ -473,7 +473,7 @@ public class OnboardingActivity extends Activity {
                     btnNext.setText(getString(R.string.onb_retry));
                 });
             }
-        }).start();
+        });
     }
 
     private void updateTestUi() {

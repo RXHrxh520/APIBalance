@@ -106,6 +106,14 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+
+    lint {
+        // 错误级问题直接让 CI 变红；警告暂不升级为错误，避免历史告警一次性打断构建。
+        abortOnError true
+        warningsAsErrors false
+        // release 构建不在 CI 里跑，lintVital 没必要跟着 release 任务再跑一遍。
+        checkReleaseBuilds false
+    }
 }
 
 // 没有 release 密钥时，只允许普通任务与 debug 构建；

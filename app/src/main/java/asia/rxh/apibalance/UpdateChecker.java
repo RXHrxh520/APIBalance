@@ -39,7 +39,7 @@ public final class UpdateChecker {
     }
 
     public static void check(final Context ctx, final boolean manual) {
-        new Thread(() -> {
+        AppExecutors.io().execute(() -> {
             int resultCode = 0;
             String version = null;
             String apkUrl = null;
@@ -108,7 +108,7 @@ public final class UpdateChecker {
                     }
                 }
             });
-        }).start();
+        });
     }
 
     private static void downloadAndInstall(final android.app.Activity act, final String url) {
@@ -192,7 +192,7 @@ public final class UpdateChecker {
         } catch (Throwable ignored) {
         }
 
-        new Thread(() -> {
+        AppExecutors.io().execute(() -> {
             File apk = new File(act.getCacheDir(), "update.apk");
             try {
                 java.net.URL target = new URL(downloadUrl);
@@ -269,7 +269,7 @@ public final class UpdateChecker {
                             android.widget.Toast.LENGTH_SHORT).show();
                 });
             }
-        }).start();
+        });
     }
 
     /** 只允许 GitHub 域名，防止 API 被篡改后把 APK 指向任意主机。 */

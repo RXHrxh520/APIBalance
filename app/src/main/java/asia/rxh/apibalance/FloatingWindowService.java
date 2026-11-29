@@ -206,7 +206,7 @@ public class FloatingWindowService extends Service {
             if (ball != null) ball.setText(compactBalance());
             return;
         }
-        new Thread(() -> {
+        AppExecutors.io().execute(() -> {
             try {
                 ProviderConfig.BalanceResult result = NetworkClient.fetch(this, pid, key);
                 if (!result.isQuota()) {
@@ -225,7 +225,7 @@ public class FloatingWindowService extends Service {
                     }
                 });
             }
-        }).start();
+        });
     }
 
     /** 长按悬浮球打开背景选择器。 */
@@ -249,7 +249,7 @@ public class FloatingWindowService extends Service {
         // 先挂默认背景，解码放到后台线程：大图在主线程解码会直接把悬浮窗卡住
         floatPanel.setBackgroundResource(R.drawable.bg_dialog);
         final View panel = floatPanel;
-        new Thread(() -> {
+        AppExecutors.io().execute(() -> {
             android.graphics.Bitmap bmp = decodePanelBackground(uri);
             if (bmp == null) return;
             new android.os.Handler(getMainLooper()).post(() -> {
@@ -259,7 +259,7 @@ public class FloatingWindowService extends Service {
                     bmp.recycle();
                 }
             });
-        }, "float-bg-decode").start();
+        });
     }
 
     /** 背景图降采样解码；优先读应用私有文件，兼容旧的 content:// 记录。 */

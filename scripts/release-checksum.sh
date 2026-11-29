@@ -47,9 +47,16 @@ process_release() {
   done < <(find "$tmp" -maxdepth 1 -type f ! -name 'SHA256SUMS.txt' -print | LC_ALL=C sort)
 
   gh release upload "$tag" "$tmp/SHA256SUMS.txt" --clobber
-  rm -rf "$tmp"
-  tmp=""
-  echo "[ok] $tag：已上传 SHA256SUMS.txt"
+
+  # 上传后回读一次，确认线上文件与本地生成的逐字节一致，避免上传被截断或串包。
+  local verify_dir="$tmp/.verify"
+  mkdir -p "$verify_dir"
+  gh release download "$tag" --pattern SHA256SUMS.txt --dir "$verify_dir" --clobber
+  if ! diff -u "$tmp/SHA256SUMS.txt" "$verify_dir/SHA256SUMS.txt" >/dev/null 2>&1; then
+    echo "[fail] $tag：上传后的 SHA256SUMS.txt 与本地不一致" >&2
+    return 1
+  fi
+  echo "[ok] $tag：已上传 SHA256SUMS.txt 并回读校验一致"
 }
 
 if [ "${1:-}" ]; then

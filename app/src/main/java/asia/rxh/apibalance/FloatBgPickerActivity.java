@@ -126,7 +126,7 @@ public class FloatBgPickerActivity extends Activity {
         if (progress != null) progress.setVisibility(android.view.View.VISIBLE);
         if (pickButton != null) pickButton.setEnabled(false);
         if (resetButton != null) resetButton.setEnabled(false);
-        new Thread(() -> {
+        AppExecutors.io().execute(() -> {
             try {
                 String path = ImageStore.importImage(this, uri, "float_bg", 1600);
                 runOnUiThread(() -> {
@@ -141,7 +141,7 @@ public class FloatBgPickerActivity extends Activity {
                     finish();
                 });
             }
-        }, "float-bg-save").start();
+        });
     }
 
     private void notifyService() {

@@ -1125,7 +1125,7 @@ public class MainActivity extends Activity {
 
     public void fetchBalance(final String apiKey, final int providerId, final OnBalanceFetchListener listener) {
         final int seq = fetchSeq.incrementAndGet();
-        new Thread(() -> {
+        AppExecutors.io().execute(() -> {
             try {
                 ProviderConfig.BalanceResult result = NetworkClient.fetch(MainActivity.this, providerId, apiKey);
                 mainHandler.post(() -> {
@@ -1161,7 +1161,7 @@ public class MainActivity extends Activity {
                     });
                 }
             }
-        }).start();
+        });
     }
 
     public interface OnBalanceFetchListener {
