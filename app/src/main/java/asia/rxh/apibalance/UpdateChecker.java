@@ -323,7 +323,7 @@ public final class UpdateChecker {
         }
     }
 
-    private static int compareVersions(String a, String b) {
+    static int compareVersions(String a, String b) {
         if (a == null || b == null) return 0;
         String va = a.replaceAll("[^0-9.]", "");
         String vb = b.replaceAll("[^0-9.]", "");

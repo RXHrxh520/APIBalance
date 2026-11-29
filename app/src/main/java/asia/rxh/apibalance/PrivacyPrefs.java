@@ -170,7 +170,7 @@ public final class PrivacyPrefs {
         return salt;
     }
 
-    private static String pbkdf2(byte[] salt, String pw, int iterations) {
+    static String pbkdf2(byte[] salt, String pw, int iterations) {
         try {
             javax.crypto.SecretKeyFactory f =
                     javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
