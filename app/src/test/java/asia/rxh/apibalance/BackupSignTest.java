@@ -11,7 +11,6 @@ import static org.junit.Assert.assertFalse;
 
 import org.junit.Test;
 
-import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
 /** 备份签名：同一口令稳定、不同口令不同、改动正文必须被拒。 */
@@ -29,7 +28,8 @@ public class BackupSignTest {
 
     @Test
     public void signedZipRoundTrips() throws Throwable {
-        byte[] body = "APIBalance backup payload".getBytes(StandardCharsets.UTF_8);
+        byte[] body = new byte[128];
+        Arrays.fill(body, (byte) 'B');
         byte[] signed = BackupActivity.signZip(body, "pw");
         assertArrayEquals(body, BackupActivity.verifyAndStrip(signed, "pw"));
     }
