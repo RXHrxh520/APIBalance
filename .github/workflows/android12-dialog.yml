@@ -48,11 +48,8 @@ jobs:
             -no-window -gpu swiftshader_indirect -no-snapshot
             -noaudio -no-boot-anim -camera-back none
           script: |
-            ./gradlew connectedDebugAndroidTest \
-              -Pandroid.aapt2FromMavenOverride="$ANDROID_HOME/build-tools/37.0.0/aapt2" \
-              --stacktrace
-            adb pull /storage/emulated/0/Android/data/asia.rxh.apibalance/files/update-dialog.png \
-              update-dialog.png || true
+            ./gradlew connectedDebugAndroidTest -Pandroid.aapt2FromMavenOverride="$ANDROID_HOME/build-tools/37.0.0/aapt2" --stacktrace
+            adb pull /storage/emulated/0/Android/data/asia.rxh.apibalance/files/update-dialog.png update-dialog.png || true
 
       - name: 上传弹窗截图与测试报告
         if: always()
