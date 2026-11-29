@@ -6,10 +6,8 @@ package asia.rxh.apibalance;
  */
 
 import android.app.Activity;
-import android.app.FragmentManager;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
@@ -18,8 +16,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
+import java.util.Arrays;
 
 /**
  * 仅存在于 debug APK 的截图探针：用真实布局渲染余额、趋势和主题中心，
@@ -33,7 +30,6 @@ public class ScreenshotActivity extends Activity {
     private static final String SCREEN_BALANCE = "balance";
     private static final String SCREEN_TREND = "trend";
     private static final String SCREEN_THEME = "theme";
-    private static final String PREFS_HISTORY = "balance_history";
 
     @Override
     protected void attachBaseContext(Context base) {
@@ -57,7 +53,6 @@ public class ScreenshotActivity extends Activity {
 
         setContentView(R.layout.activity_main);
         if (SCREEN_TREND.equals(screen)) {
-            seedHistory();
             showTrend();
         } else {
             showBalance();
@@ -98,40 +93,62 @@ public class ScreenshotActivity extends Activity {
     }
 
     private void showTrend() {
-        FragmentManager fm = getFragmentManager();
-        HistoryFragment fragment = new HistoryFragment();
-        fm.beginTransaction().replace(R.id.container, fragment).commit();
-        fm.executePendingTransactions();
-        View fragmentView = fragment.getView();
-        TextView stats = fragmentView == null ? null : fragmentView.findViewById(R.id.tv_stats);
-        if (stats != null) {
-            stats.setText("近 3 个月 · 10 条记录 · 余额下降 31.0%");
-        }
+        FrameLayout container = findViewById(R.id.container);
+        View content = getLayoutInflater().inflate(R.layout.fragment_history, container, false);
+        container.addView(content);
+
+        TextView stats = content.findViewById(R.id.tv_stats);
+        stats.setVisibility(View.VISIBLE);
+        stats.setText("近 3 个月 · 10 条记录 · 余额下降 31.0%");
+
+        TrendChartView chart = content.findViewById(R.id.trend_chart);
+        chart.setValues(Arrays.asList(
+                186.42, 178.30, 168.42, 156.18, 149.90,
+                141.20, 138.60, 132.44, 130.12, 128.66));
+
+        TrendBarChartView bar = content.findViewById(R.id.month_bar_chart);
+        bar.setVisibility(View.VISIBLE);
+        bar.setData(Arrays.asList(168.4, 149.9, 128.7), Arrays.asList("26-09", "26-10", "26-11"));
+        content.findViewById(R.id.tv_trend_empty).setVisibility(View.GONE);
+
+        TextView providerFilter = content.findViewById(R.id.btn_filter_provider);
+        providerFilter.setText(R.string.j_151);
+        TextView timeFilter = content.findViewById(R.id.btn_filter_time);
+        timeFilter.setText(R.string.j_153);
+
+        LinearLayout history = content.findViewById(R.id.history_container);
+        addHistoryRow(history, "DeepSeek · 11-27 08:26", "总额 128.66 CNY    赠金 20.00    充值 108.66");
+        addHistoryRow(history, "DeepSeek · 11-24 18:10", "总额 130.12 CNY    赠金 20.00    充值 110.12");
+        addHistoryRow(history, "DeepSeek · 11-19 09:42", "总额 132.44 CNY    赠金 20.00    充值 112.44");
         highlight(1);
     }
 
-    /** 构造 3 个月、10 个点的本地演示历史，不依赖网络或真实密钥。 */
-    private void seedHistory() {
-        try {
-            int[] daysAgo = {86, 74, 61, 47, 35, 24, 15, 10, 5, 2};
-            double[] totals = {186.42, 178.30, 168.42, 156.18, 149.90,
-                    141.20, 138.60, 132.44, 130.12, 128.66};
-            long now = System.currentTimeMillis();
-            JSONArray arr = new JSONArray();
-            for (int i = 0; i < daysAgo.length; i++) {
-                JSONObject item = new JSONObject();
-                item.put("ts", now - daysAgo[i] * 24L * 3600L * 1000L);
-                item.put("provider", ProviderConfig.PROVIDER_DEEPSEEK);
-                item.put("currency", "CNY");
-                item.put("total", totals[i]);
-                item.put("granted", 20.0);
-                item.put("topped", totals[i] - 20.0);
-                arr.put(item);
-            }
-            SharedPreferences sp = getSharedPreferences(PREFS_HISTORY, MODE_PRIVATE);
-            sp.edit().putString("history", arr.toString()).commit();
-        } catch (Exception ignored) {
-        }
+    private void addHistoryRow(LinearLayout parent, String title, String detail) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.VERTICAL);
+        row.setPadding(dp(16), dp(12), dp(16), dp(12));
+        row.setBackgroundResource(R.drawable.bg_card_balance);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(8);
+        row.setLayoutParams(lp);
+
+        TextView first = new TextView(this);
+        first.setText(title);
+        first.setTextSize(12);
+        first.setTypeface(null, android.graphics.Typeface.BOLD);
+        first.setTextColor(ThemeUtils.accent(this));
+        row.addView(first);
+
+        TextView second = new TextView(this);
+        second.setText(detail);
+        second.setTextSize(13);
+        second.setPadding(0, dp(4), 0, 0);
+        second.setTextColor(ThemeUtils.textPrimary(this));
+        row.addView(second);
+
+        parent.addView(row);
     }
 
     private void seedTheme() {
@@ -170,5 +187,9 @@ public class ScreenshotActivity extends Activity {
         w.setStatusBarColor(ThemeUtils.accent(this));
         w.setNavigationBarColor(ThemeUtils.cardBg(this));
         w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+    }
+
+    private int dp(int value) {
+        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
 }
