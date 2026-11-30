@@ -57,6 +57,12 @@ public class ScreenshotActivity extends Activity {
             finish();
             return;
         }
+        if (!SCREEN_THEME.equals(screen) && getIntent() != null
+                && (getIntent().hasExtra(EXTRA_THEME_ID)
+                || getIntent().hasExtra(EXTRA_COLOR_INDEX)
+                || getIntent().hasExtra("night_mode"))) {
+            seedTheme();
+        }
         if (SCREEN_DEV.equals(screen)) {
             DevGate.tryEnable(this, getIntent());
             if (DevGate.isEnabled(this)) {
@@ -223,6 +229,9 @@ public class ScreenshotActivity extends Activity {
             ThemePrefs.setColorIndex(this, getIntent().getIntExtra(EXTRA_COLOR_INDEX, -1));
         } else {
             ThemePrefs.setColorIndex(this, -1); // 默认跟随主题强调色
+        }
+        if (getIntent() != null && getIntent().hasExtra("night_mode")) {
+            ThemeManager.setNightMode(this, getIntent().getIntExtra("night_mode", 0));
         }
     }
 

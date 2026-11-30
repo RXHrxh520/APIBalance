@@ -65,6 +65,14 @@ jobs:
             sleep 3
             adb exec-out screencap -p > mine.png
             adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen balance --ei theme_id 4
+            sleep 2
+            adb exec-out screencap -p > balance-y2k.png
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen balance --ei color_index 6
+            sleep 2
+            adb exec-out screencap -p > balance-yellow.png
+            adb shell am force-stop asia.rxh.apibalance
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen settings --es dev_key rxh-dev-2026
             sleep 2
             adb exec-out screencap -p > settings-dev.png
@@ -85,6 +93,14 @@ jobs:
             sleep 3
             adb exec-out screencap -p > theme-pink.png
             adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen theme --ei theme_id 0 --ei night_mode 2
+            sleep 3
+            adb exec-out screencap -p > theme-md-dark.png
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen theme --ei theme_id 7
+            sleep 3
+            adb exec-out screencap -p > theme-horror.png
+            adb shell am force-stop asia.rxh.apibalance
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen dev --es dev_key rxh-dev-2026
             sleep 2
             adb exec-out screencap -p > dev-panel.png
@@ -98,11 +114,15 @@ jobs:
             balance.png
             trend.png
             mine.png
+            balance-y2k.png
+            balance-yellow.png
             settings-dev.png
             theme-md.png
             theme-y2k.png
             theme-code.png
             theme-pink.png
+            theme-md-dark.png
+            theme-horror.png
             dev-panel.png
           if-no-files-found: warn
           retention-days: 15
