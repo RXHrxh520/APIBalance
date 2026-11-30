@@ -590,11 +590,11 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="f_004">── Rultempo / platformo ──\n</string>
     <string name="f_005">• Sistemaj bibliotekoj de Android Framework:\n</string>
     <string name="f_006">  - android.security.keystore (ŝlosilstokejo AES/GCM)\n</string>
-    <string name="f_007">  - com.google.gson 2.10.1 (analizo de JSON)\n</string>
+    <string name="f_007">  - com.google.gson 2.14.0 (analizo de JSON)\n</string>
     <string name="f_008">  - android.widget.* (denaskaj widgetoj, sen AndroidX)\n</string>
-    <string name="f_009">  - OkHttp 4.12.0 (HTTP/2, preferata) + HttpURLConnection (rezervo okaze de kolapso)\n\n</string>
+    <string name="f_009">  - OkHttp 4.12.1 (HTTP/2, preferata) + HttpURLConnection (rezervo okaze de kolapso)\n\n</string>
     <string name="f_010">── Konstrua ilĉeno ──\n</string>
-    <string name="f_011">• aapt2 2.19 (denaska arm64)\n</string>
+    <string name="f_011">• aapt2 37.0.0 (build-tools)\n</string>
     <string name="f_012">── Triaj rultempaj dependecoj ──\n</string>
     <string name="f_013">• Diagramoj/kunhavaj kartoj: memdesegnitaj per Canvas\n</string>
     <string name="f_014">• Ikonaĵoj: Material Design Icons (Apache 2.0)\n\n</string>

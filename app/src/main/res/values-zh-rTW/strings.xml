@@ -573,11 +573,11 @@
     <string name="f_004">── 運行時 / 平臺 ──\n</string>
     <string name="f_005">• Android Framework 系統庫：\n</string>
     <string name="f_006">  - android.security.keystore（AES/GCM 金鑰存儲）\n</string>
-    <string name="f_007">  - com.google.gson 2.10.1（JSON 解析）\n</string>
+    <string name="f_007">  - com.google.gson 2.14.0（JSON 解析）\n</string>
     <string name="f_008">  - android.widget.*（原生控件，無 AndroidX）\n</string>
-    <string name="f_009">  - OkHttp 4.12.0（HTTP/2，優先）+ HttpURLConnection（崩潰回退）\n\n</string>
+    <string name="f_009">  - OkHttp 4.12.1（HTTP/2，優先）+ HttpURLConnection（崩潰回退）\n\n</string>
     <string name="f_010">── 構建工具鏈 ──\n</string>
-    <string name="f_011">• aapt2 2.19（arm64 原生）\n</string>
+    <string name="f_011">• aapt2 37.0.0（build-tools）\n</string>
     <string name="f_012">── 第三方運行時依賴 ──\n</string>
     <string name="f_013">• 圖表/分享圖：Canvas 自繪\n</string>
     <string name="f_014">• 圖標：Material Design Icons（Apache 2.0）\n\n</string>

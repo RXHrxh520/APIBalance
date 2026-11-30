@@ -603,11 +603,11 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="f_004">── Runtime / platform ──\n</string>
     <string name="f_005">• Android framework libraries:\n</string>
     <string name="f_006">  - android.security.keystore (AES/GCM key storage)\n</string>
-    <string name="f_007">  - com.google.gson 2.10.1 (JSON parsing)\n</string>
+    <string name="f_007">  - com.google.gson 2.14.0 (JSON parsing)\n</string>
     <string name="f_008">  - android.widget.* (native widgets, no AndroidX)\n</string>
-    <string name="f_009">  - OkHttp 4.12.0 (HTTP/2, preferred) + HttpURLConnection (fallback on crash)\n\n</string>
+    <string name="f_009">  - OkHttp 4.12.1 (HTTP/2, preferred) + HttpURLConnection (fallback on crash)\n\n</string>
     <string name="f_010">── Build toolchain ──\n</string>
-    <string name="f_011">• aapt2 2.19 (native arm64)\n</string>
+    <string name="f_011">• aapt2 37.0.0 (build-tools)\n</string>
     <string name="f_012">── Third-party runtime dependencies ──\n</string>
     <string name="f_013">• Charts / share cards: drawn on Canvas\n</string>
     <string name="f_014">• Icons: Material Design Icons (Apache 2.0)\n\n</string>
