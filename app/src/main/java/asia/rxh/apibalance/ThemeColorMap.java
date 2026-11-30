@@ -47,6 +47,8 @@ public final class ThemeColorMap {
             case 0xFF000000:
             case 0xFF121212:
                 return BG;
+            case 0xFF000080: // 复古 2000 标题栏/分节
+                return SECTION;
             case 0xFFFFFBFE: // surface / md_surface
                 return SURFACE;
             case 0xFFF5F3FA: // surface_variant
