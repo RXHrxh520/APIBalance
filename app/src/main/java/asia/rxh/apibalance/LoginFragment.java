@@ -27,6 +27,7 @@ public class LoginFragment extends Fragment {
     private EditText etApiKey, etCaptcha;
     private Switch swAutoLogin;
     private TextView tvProvider;
+    private TextView tvKimiRegion;
     private TextView btnQuery;
     private TextView tvError;
     private ImageView ivLogo;
@@ -46,6 +47,7 @@ public class LoginFragment extends Fragment {
         etApiKey = view.findViewById(R.id.et_api_key);
         etCaptcha = view.findViewById(R.id.et_captcha);
         tvProvider = view.findViewById(R.id.row_provider);
+        tvKimiRegion = view.findViewById(R.id.row_kimi_region);
         swAutoLogin = view.findViewById(R.id.sw_auto_login);
         btnQuery = view.findViewById(R.id.btn_query);
         tvError = view.findViewById(R.id.tv_error);
@@ -56,12 +58,19 @@ public class LoginFragment extends Fragment {
 
         swAutoLogin.setChecked(true);
 
-        // 服务商选择：下拉选择器（OpenAI 不支持，置灰禁用）
+        // 服务商选择：下拉选择器；Kimi 额外显示国内 / 国际区域切换。
         MainActivity activity0 = (MainActivity) getActivity();
         if (activity0 != null) {
             providerId = activity0.getCurrentProviderId();
         }
         setupProviderSpinner();
+        if (tvKimiRegion != null) {
+            tvKimiRegion.setOnClickListener(v -> {
+                int next = AppPrefs.getKimiRegion(getActivity()) == 0 ? 1 : 0;
+                AppPrefs.setKimiRegion(getActivity(), next);
+                updateKimiRegionRow();
+            });
+        }
 
         // 应用自定义应用图标（登录小头像），无自定义则保留默认
         AppIconManager.applyIconTo(ivLogo, getActivity());
@@ -218,6 +227,19 @@ public class LoginFragment extends Fragment {
     private void applyKeyHint() {
         if (etApiKey == null) return;
         etApiKey.setHint(keyHint());
+        updateKimiRegionRow();
+    }
+
+    /** Kimi 国内站 / 国际站是两套完全不同的 host，登录前就要能选。 */
+    private void updateKimiRegionRow() {
+        if (tvKimiRegion == null) return;
+        boolean kimi = providerId == ProviderConfig.PROVIDER_KIMI;
+        tvKimiRegion.setVisibility(kimi ? View.VISIBLE : View.GONE);
+        if (!kimi) return;
+        int region = AppPrefs.getKimiRegion(getActivity());
+        tvKimiRegion.setText(getString(R.string.provider_center_kimi_region) + "："
+                + getString(region == 1
+                ? R.string.provider_center_kimi_intl : R.string.provider_center_kimi_cn));
     }
 
     private String keyHint() {
