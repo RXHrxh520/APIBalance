@@ -1048,8 +1048,12 @@ public class MainActivity extends Activity {
     }
 
     /** SharedPreferences 里按服务商区分 Key 的存储名。 */
-    public String getProviderKeyName(int providerId) {
+    public static String providerKeyName(int providerId) {
         return "provider_" + providerId + "_" + KEY_API_KEY;
+    }
+
+    public String getProviderKeyName(int providerId) {
+        return providerKeyName(providerId);
     }
 
     /** 清除某服务商已保存的 Key（用于切换时避免残留）。 */

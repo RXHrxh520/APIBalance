@@ -1193,4 +1193,12 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="dev_title">Dev tools</string>
     <string name="dev_close">Exit Dev mode</string>
     <string name="dev_closed">Dev mode is off</string>
+    <string name="provider_center_hint">Providers with a saved key switch and refresh immediately; otherwise you will be asked for a key.</string>
+    <string name="provider_center_last">Last query: %1$s</string>
+    <string name="provider_center_never">No query yet</string>
+    <string name="provider_center_kimi_region">Kimi balance region</string>
+    <string name="provider_center_kimi_cn">China .cn</string>
+    <string name="provider_center_kimi_intl">International .ai</string>
+    <string name="provider_center_edit">Edit</string>
+    <string name="provider_center_add">Add custom provider</string>
 </resources>

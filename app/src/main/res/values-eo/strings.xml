@@ -1178,4 +1178,12 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="dev_title">Dev iloj</string>
     <string name="dev_close">Eliri Dev-reĝimon</string>
     <string name="dev_closed">Dev-reĝimo malŝaltita</string>
+    <string name="provider_center_hint">Provizanto kun konservita ŝlosilo tuj ŝaltas kaj refreŝigas; sen ŝlosilo vi eniros la enigan paĝon.</string>
+    <string name="provider_center_last">Lasta kontrolo: %1$s</string>
+    <string name="provider_center_never">Ankoraŭ neniu kontrolo</string>
+    <string name="provider_center_kimi_region">Kimi-salda regiono</string>
+    <string name="provider_center_kimi_cn">Ĉinio .cn</string>
+    <string name="provider_center_kimi_intl">Internacia .ai</string>
+    <string name="provider_center_edit">Redakti</string>
+    <string name="provider_center_add">Aldoni propran provizanton</string>
 </resources>

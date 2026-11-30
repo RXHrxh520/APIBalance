@@ -21,6 +21,7 @@ public class BalanceFragment extends Fragment {
 
     private static final String ARG_API_KEY = "api_key";
     private static final String ARG_PROVIDER = "provider_id";
+    private static final int REQ_PROVIDER_CENTER = 3100;
 
     private String apiKey;
     private int providerId = ProviderConfig.PROVIDER_DEEPSEEK;
@@ -142,20 +143,9 @@ public class BalanceFragment extends Fragment {
         }
         tvProviderTitle.setClickable(true);
         tvProviderTitle.setFocusable(true);
-        tvProviderTitle.setOnClickListener(v -> {
-            MainActivity act = (MainActivity) getActivity();
-            if (act == null) return;
-            final int[] ids = ProviderConfig.pickableIds();
-            final String[] opts = new String[ids.length];
-            int current = 0;
-            for (int i = 0; i < ids.length; i++) {
-                opts[i] = ProviderConfig.get(act, ids[i]).name;
-                if (ids[i] == providerId) current = i;
-            }
-            UiDialog.showPicker(act, getString(R.string.j_105), opts, current, w -> {
-                if (w >= 0 && w < ids.length && ids[w] != providerId) act.switchProviderQuick(ids[w]);
-            });
-        });
+        tvProviderTitle.setOnClickListener(v -> openProviderCenter());
+        View providerSwitch = view.findViewById(R.id.btn_provider_switch);
+        if (providerSwitch != null) providerSwitch.setOnClickListener(v -> openProviderCenter());
 
         btnRefresh.setOnClickListener(v -> {
             if (tvRefreshLabel.getText().toString().equals(getString(R.string.j_106))) {
@@ -213,6 +203,25 @@ public class BalanceFragment extends Fragment {
 
         ThemeUtils.apply(view);
         return view;
+    }
+
+    /** 查余额中心：只负责选服务商，选完仍走原来的 switchProviderQuick。 */
+    private void openProviderCenter() {
+        if (getActivity() == null) return;
+        android.content.Intent intent = new android.content.Intent(getActivity(), ProviderCenterActivity.class);
+        intent.putExtra(ProviderCenterActivity.EXTRA_CURRENT, providerId);
+        startActivityForResult(intent, REQ_PROVIDER_CENTER);
+    }
+
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQ_PROVIDER_CENTER || resultCode != android.app.Activity.RESULT_OK || data == null) {
+            return;
+        }
+        int pid = data.getIntExtra(ProviderCenterActivity.EXTRA_PICK, providerId);
+        MainActivity activity = (MainActivity) getActivity();
+        if (activity != null) activity.switchProviderQuick(pid);
     }
 
     private void fetchBalanceData() {

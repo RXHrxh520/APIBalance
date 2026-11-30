@@ -35,6 +35,8 @@ public class ScreenshotActivity extends Activity {
     private static final String SCREEN_MINE = "mine";
     private static final String SCREEN_SETTINGS = "settings";
     private static final String SCREEN_DEV = "dev";
+    private static final String SCREEN_PROVIDER = "provider";
+    private static final String SCREEN_CUSTOM = "custom";
     private static final String EXTRA_THEME_ID = "theme_id";
     private static final String EXTRA_COLOR_INDEX = "color_index";
 
@@ -54,6 +56,22 @@ public class ScreenshotActivity extends Activity {
         if (SCREEN_THEME.equals(screen)) {
             seedTheme();
             startActivity(new Intent(this, ThemeCenterActivity.class));
+            finish();
+            return;
+        }
+        if (SCREEN_PROVIDER.equals(screen) || SCREEN_CUSTOM.equals(screen)) {
+            seedTheme();
+            seedProviderDemo();
+            if (getIntent() != null && getIntent().hasExtra("kimi_region")) {
+                AppPrefs.setKimiRegion(this, getIntent().getIntExtra("kimi_region", 0));
+            }
+            if (SCREEN_PROVIDER.equals(screen)) {
+                Intent intent = new Intent(this, ProviderCenterActivity.class);
+                intent.putExtra(ProviderCenterActivity.EXTRA_CURRENT, ProviderConfig.PROVIDER_DEEPSEEK);
+                startActivity(intent);
+            } else {
+                startActivity(new Intent(this, CustomProviderActivity.class));
+            }
             finish();
             return;
         }
@@ -221,6 +239,21 @@ public class ScreenshotActivity extends Activity {
         row.addView(second);
 
         parent.addView(row);
+    }
+
+    /** 只在 debug 截图包里写演示密钥和一条快照，让服务商中心的“已配置/上次查询”有内容可看。 */
+    private void seedProviderDemo() {
+        CryptoManager.save(this, MainActivity.providerKeyName(ProviderConfig.PROVIDER_DEEPSEEK), "sk-demo-deepseek");
+        CryptoManager.save(this, MainActivity.providerKeyName(ProviderConfig.PROVIDER_KIMI), "sk-demo-kimi");
+        CryptoManager.save(this, MainActivity.providerKeyName(ProviderConfig.PROVIDER_GLM), "sk-demo-glm");
+        AppPrefs.setCustomProviderName(this, "公司中转");
+        AppPrefs.setCustomProviderUrl(this, "https://relay.example.com/v1/dashboard/billing/subscription");
+        AppPrefs.setCustomProviderAuth(this, ProviderConfig.AUTH_BEARER);
+        AppPrefs.setCustomProviderCurrency(this, "CNY");
+        AppPrefs.setCustomProviderPath(this, "data.total_available");
+        CryptoManager.save(this, MainActivity.providerKeyName(ProviderConfig.PROVIDER_CUSTOM), "sk-demo-relay");
+        BalanceHistoryStore.add(this, ProviderConfig.PROVIDER_DEEPSEEK,
+                ProviderConfig.BalanceResult.balance("CNY", 128.66, 20.00, 108.66));
     }
 
     private void seedTheme() {

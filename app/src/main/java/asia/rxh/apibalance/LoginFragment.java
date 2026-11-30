@@ -37,6 +37,7 @@ public class LoginFragment extends Fragment {
     private int captchaAnswer;
     private int providerId = ProviderConfig.PROVIDER_DEEPSEEK;
     private Random random = new Random();
+    private static final int REQ_CUSTOM_PROVIDER = 3101;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -309,42 +310,19 @@ public class LoginFragment extends Fragment {
         }
     }
 
-    /** 配置自定义供应商：名→URL→认证方式→币种→余额字段路径，逐项输入并严格校验。 */
+    /** 打开独立的自定义服务商表单；保存成功后回到本页并选中它。 */
     private void showCustomProviderEditor() {
-        final MainActivity act = (MainActivity) getActivity();
-        if (act == null) return;
-        UiDialog.showInput(act, act.getString(R.string.custom_title), act.getString(R.string.custom_name_hint),
-                AppPrefs.getCustomProviderName(act), name -> {
-            UiDialog.showInput(act, act.getString(R.string.custom_title), act.getString(R.string.custom_url_hint),
-                    AppPrefs.getCustomProviderUrl(act), url -> {
-                UiDialog.showPicker(act, act.getString(R.string.custom_auth),
-                        new String[]{act.getString(R.string.custom_auth_bearer), act.getString(R.string.custom_auth_xkey)},
-                        AppPrefs.getCustomProviderAuth(act), auth -> {
-                    UiDialog.showPicker(act, act.getString(R.string.custom_currency), new String[]{"CNY", "USD"},
-                            "USD".equals(AppPrefs.getCustomProviderCurrency(act)) ? 1 : 0, cur -> {
-                        UiDialog.showInput(act, getString(R.string.h_050),
-                                act.getString(R.string.custom_path_hint),
-                                AppPrefs.getCustomProviderPath(act), path -> {
-                            String currency = cur == 1 ? "USD" : "CNY";
-                            String err = ProviderConfig.validateCustom(getActivity(),name, url, auth, path, currency);
-                            if (err != null) {
-                                android.widget.Toast.makeText(act, err, android.widget.Toast.LENGTH_SHORT).show();
-                                return;
-                            }
-                            AppPrefs.setCustomProviderName(act, name.trim());
-                            AppPrefs.setCustomProviderUrl(act, url.trim());
-                            AppPrefs.setCustomProviderAuth(act, auth);
-                            AppPrefs.setCustomProviderCurrency(act, currency);
-                            AppPrefs.setCustomProviderPath(act, path.trim());
-                            android.widget.Toast.makeText(act, act.getString(R.string.custom_saved) + name.trim(),
-                                    android.widget.Toast.LENGTH_SHORT).show();
-                            providerId = ProviderConfig.PROVIDER_CUSTOM;
-                            setupProviderSpinner();
-                        });
-                    });
-                });
-            });
-        });
+        startActivityForResult(new android.content.Intent(getActivity(), CustomProviderActivity.class),
+                REQ_CUSTOM_PROVIDER);
+    }
+
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_CUSTOM_PROVIDER && resultCode == android.app.Activity.RESULT_OK) {
+            providerId = ProviderConfig.PROVIDER_CUSTOM;
+            setupProviderSpinner();
+        }
     }
 
     private void showError(String msg) {

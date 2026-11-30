@@ -214,7 +214,7 @@ public final class NetworkClient {
     private static Request buildRequest(Context ctx, ProviderConfig.Provider provider, String apiKey) {
         String clean = cleanKey(apiKey);
         Request.Builder rb = new Request.Builder()
-                .url(buildUrl(provider))
+                .url(buildUrl(ctx, provider))
                 .header("Accept", "application/json")
                 .header("User-Agent", AppPrefs.getUserAgent(ctx));
         switch (provider.authType) {
@@ -255,9 +255,15 @@ public final class NetworkClient {
         return rb.build();
     }
 
-    private static String buildUrl(ProviderConfig.Provider provider) {
-        HttpUrl base = HttpUrl.parse(provider.balanceUrl);
-        if (base == null) return provider.balanceUrl;
+    private static String buildUrl(Context ctx, ProviderConfig.Provider provider) {
+        String balanceUrl = provider.balanceUrl;
+        if (provider.id == ProviderConfig.PROVIDER_KIMI) {
+            String host = AppPrefs.getKimiRegion(ctx) == 1
+                    ? "https://api.moonshot.ai" : "https://api.moonshot.cn";
+            balanceUrl = host + "/v1/users/me/balance";
+        }
+        HttpUrl base = HttpUrl.parse(balanceUrl);
+        if (base == null) return balanceUrl;
         HttpUrl.Builder b = base.newBuilder();
         long now = System.currentTimeMillis();
         if (provider.id == ProviderConfig.PROVIDER_ANTHROPIC) {
@@ -308,7 +314,7 @@ public final class NetworkClient {
         while (true) {
             HttpURLConnection conn = null;
             try {
-                URL url = new URL(buildUrl(provider));
+                URL url = new URL(buildUrl(ctx, provider));
                 if (AppPrefs.isProxyEnabled(ctx)) {
                     Proxy proxy = new Proxy(Proxy.Type.HTTP,
                             new InetSocketAddress(AppPrefs.getProxyHost(ctx), AppPrefs.getProxyPort(ctx)));

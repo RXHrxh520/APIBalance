@@ -137,6 +137,14 @@
             android:name="asia.rxh.apibalance.ThemeCenterActivity"
             android:exported="false" />
 
+        <!-- ================= 查余额 / 自定义服务商 ================= -->
+        <activity
+            android:name="asia.rxh.apibalance.ProviderCenterActivity"
+            android:exported="false" />
+        <activity
+            android:name="asia.rxh.apibalance.CustomProviderActivity"
+            android:exported="false" />
+
         <!-- ================= 隐藏 Dev 工具 ================= -->
         <activity
             android:name="asia.rxh.apibalance.DevPanelActivity"

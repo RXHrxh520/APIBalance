@@ -529,6 +529,17 @@ public final class AppPrefs {
         sp(c).edit().putBoolean(KEY_PRO_MODE, b).apply();
     }
 
+    // ---- Kimi 开放平台区域：0=国内 api.moonshot.cn，1=国际 api.moonshot.ai ----
+    private static final String KEY_KIMI_REGION = "kimi_region";
+
+    public static int getKimiRegion(Context c) {
+        return sp(c).getInt(KEY_KIMI_REGION, 0);
+    }
+
+    public static void setKimiRegion(Context c, int region) {
+        sp(c).edit().putInt(KEY_KIMI_REGION, region == 1 ? 1 : 0).apply();
+    }
+
     // ---- 自定义供应商配置 ----
     private static final String KEY_CUSTOM_NAME = "custom_provider_name";
     private static final String KEY_CUSTOM_URL = "custom_provider_url";

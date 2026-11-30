@@ -136,9 +136,9 @@ public final class ProviderConfig {
                 TYPE_BALANCE, path, "@custom");
     }
 
-    /** 界面上可选的服务商。OpenAI 使用组织成本接口，需要 Admin Key，默认不放入列表。 */
+    /** 界面上可选的服务商。OpenAI 需要组织 Admin Key，查询的是近 30 天成本而不是余额。 */
     public static int[] pickableIds() {
-        return new int[]{PROVIDER_DEEPSEEK, PROVIDER_KIMI, PROVIDER_GLM,
+        return new int[]{PROVIDER_DEEPSEEK, PROVIDER_KIMI, PROVIDER_GLM, PROVIDER_OPENAI,
                 PROVIDER_ANTHROPIC, PROVIDER_VOLCENGINE, PROVIDER_KIMI_CODE,
                 PROVIDER_GLM_CODE, PROVIDER_CODEX};
     }

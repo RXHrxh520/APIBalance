@@ -52,6 +52,18 @@ jobs:
             sleep 3
             adb exec-out screencap -p > balance.png
             adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen provider
+            sleep 3
+            adb exec-out screencap -p > provider-md.png
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen provider --ei kimi_region 1
+            sleep 3
+            adb exec-out screencap -p > provider-kimi-intl.png
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen custom
+            sleep 3
+            adb exec-out screencap -p > custom-provider.png
+            adb shell am force-stop asia.rxh.apibalance
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen trend
             sleep 2
             adb exec-out screencap -p > trend.png
@@ -107,6 +119,9 @@ jobs:
           name: android12-screenshots
           path: |
             balance.png
+            provider-md.png
+            provider-kimi-intl.png
+            custom-provider.png
             trend.png
             mine.png
             balance-y2k.png

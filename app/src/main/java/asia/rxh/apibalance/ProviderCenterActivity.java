@@ -1,0 +1,409 @@
+package asia.rxh.apibalance;
+
+/*
+ * Copyright (c) 2026, 软小寒
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+
+import android.app.Activity;
+import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.text.TextUtils;
+import android.text.format.DateUtils;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import java.util.List;
+
+/**
+ * 查余额中心：服务商选择、密钥状态、Kimi 区域和自定义入口。
+ *
+ * 这里只负责“选谁”，真正的余额请求仍然由 MainActivity/BalanceFragment 走原来的链路，
+ * 不复制网络逻辑，也不改余额页的数据结构。
+ */
+public class ProviderCenterActivity extends Activity {
+
+    public static final String EXTRA_CURRENT = "current_provider";
+    public static final String EXTRA_PICK = "pick_provider";
+    private static final int REQ_CUSTOM = 3101;
+
+    private int currentProviderId = ProviderConfig.PROVIDER_DEEPSEEK;
+    private LinearLayout body;
+    private ThemeSpec spec;
+
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(AppPrefs.wrapLocale(base));
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        spec = ThemeManager.spec(this);
+        setTheme(ThemeManager.themeRes(this));
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_provider_center);
+
+        currentProviderId = getIntent() == null ? ProviderConfig.PROVIDER_DEEPSEEK
+                : getIntent().getIntExtra(EXTRA_CURRENT, ProviderConfig.PROVIDER_DEEPSEEK);
+
+        View root = findViewById(R.id.pc_root);
+        if (root != null) root.setBackgroundColor(spec.bg);
+        View top = findViewById(R.id.pc_top);
+        if (top != null) top.setBackgroundColor(spec.bg);
+        TextView title = findViewById(R.id.pc_title);
+        if (title != null) {
+            title.setText(R.string.select_provider);
+            title.setTextColor(spec.textPrimary);
+            title.setTypeface(typeface(true));
+        }
+        View back = findViewById(R.id.pc_back);
+        if (back != null) {
+            back.setOnClickListener(v -> finish());
+            ImageView icon = back.findViewById(R.id.pc_back_icon);
+            if (icon != null) icon.setColorFilter(spec.textSecondary);
+        }
+
+        body = findViewById(R.id.pc_body);
+        build();
+        ThemeUtils.applySystemBars(this);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_CUSTOM && resultCode == RESULT_OK) {
+            // 保存完自定义配置后直接带着它回余额页；没有 Key 时原登录页会接住。
+            pick(ProviderConfig.PROVIDER_CUSTOM);
+        }
+    }
+
+    private void build() {
+        if (body == null) return;
+        body.removeAllViews();
+        body.setPadding(dp(16), 0, dp(16), dp(28));
+
+        TextView hint = label(getString(R.string.provider_center_hint), 12, spec.textSecondary, false);
+        hint.setLineSpacing(dp(2), 1f);
+        hint.setPadding(0, dp(4), 0, dp(12));
+        body.addView(hint);
+
+        body.addView(currentCard());
+
+        section(getString(R.string.select_provider));
+        body.addView(providerGrid());
+
+        section(getString(R.string.provider_center_kimi_region));
+        body.addView(kimiRegionCard());
+
+        section(getString(R.string.custom_title));
+        body.addView(customCard());
+    }
+
+    private View currentCard() {
+        ProviderConfig.Provider p = ProviderConfig.get(this, currentProviderId);
+        boolean saved = hasKey(currentProviderId);
+
+        LinearLayout card = card(spec.card, spec.accent, 2, 18);
+        card.setPadding(dp(16), dp(14), dp(16), dp(14));
+
+        LinearLayout head = new LinearLayout(this);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        TextView current = label(getString(R.string.current_provider, p.name), 15,
+                spec.textPrimary, true);
+        head.addView(current, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        head.addView(chip(saved ? getString(R.string.e_032) : getString(R.string.e_033), saved));
+        card.addView(head);
+
+        TextView mode = label(p.modeLabel, 12, spec.textSecondary, false);
+        mode.setPadding(0, dp(4), 0, dp(8));
+        card.addView(mode);
+
+        TextView last = label(lastSnapshotText(), 12, spec.textSecondary, false);
+        last.setPadding(0, 0, 0, dp(12));
+        card.addView(last);
+
+        TextView query = label(getString(R.string.query_balance), 13, spec.onAccent, true);
+        query.setGravity(Gravity.CENTER);
+        query.setPadding(dp(14), dp(8), dp(14), dp(8));
+        query.setBackground(shape(spec.accent, 0, 0, 10));
+        query.setOnClickListener(v -> pick(currentProviderId));
+        LinearLayout.LayoutParams qlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        qlp.gravity = Gravity.END;
+        card.addView(query, qlp);
+        return card;
+    }
+
+    private View providerGrid() {
+        LinearLayout grid = new LinearLayout(this);
+        grid.setOrientation(LinearLayout.VERTICAL);
+
+        int[] ids = ProviderConfig.pickableIds();
+        LinearLayout line = null;
+        for (int i = 0; i < ids.length; i++) {
+            if (i % 2 == 0) {
+                line = new LinearLayout(this);
+                line.setOrientation(LinearLayout.HORIZONTAL);
+                grid.addView(line, new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            }
+            final int pid = ids[i];
+            View cell = providerCell(pid);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            lp.topMargin = dp(i < 2 ? 4 : 8);
+            lp.rightMargin = (i % 2 == 0) ? dp(4) : 0;
+            lp.leftMargin = (i % 2 == 0) ? 0 : dp(4);
+            line.addView(cell, lp);
+        }
+        return grid;
+    }
+
+    private View providerCell(int pid) {
+        ProviderConfig.Provider p = ProviderConfig.get(this, pid);
+        boolean saved = hasKey(pid);
+        boolean current = pid == currentProviderId;
+
+        LinearLayout card = card(spec.card, current ? spec.accent : spec.outline,
+                current ? 2 : Math.max(1, spec.borderWidthDp), 14);
+        card.setPadding(dp(12), dp(12), dp(12), dp(12));
+        card.setOnClickListener(v -> pick(pid));
+
+        LinearLayout head = new LinearLayout(this);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.addView(badge(p), new LinearLayout.LayoutParams(dp(32), dp(32)));
+
+        TextView name = label(p.name, 13, spec.textPrimary, true);
+        name.setSingleLine(true);
+        name.setEllipsize(TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        nlp.leftMargin = dp(8);
+        head.addView(name, nlp);
+        if (current) head.addView(label("✓", 13, spec.accent, true));
+        card.addView(head);
+
+        TextView mode = label(p.modeLabel, 11, spec.textSecondary, false);
+        mode.setSingleLine(true);
+        mode.setEllipsize(TextUtils.TruncateAt.END);
+        mode.setPadding(0, dp(7), 0, dp(6));
+        card.addView(mode);
+
+        LinearLayout status = new LinearLayout(this);
+        status.setGravity(Gravity.CENTER_VERTICAL);
+        status.setOrientation(LinearLayout.HORIZONTAL);
+        TextView dot = label("●", 8, saved ? spec.success : spec.textDisabled, false);
+        status.addView(dot);
+        TextView state = label(saved ? getString(R.string.e_032) : getString(R.string.e_033),
+                10, saved ? spec.textSecondary : spec.textDisabled, false);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        slp.leftMargin = dp(4);
+        status.addView(state, slp);
+        card.addView(status);
+        return card;
+    }
+
+    private View kimiRegionCard() {
+        LinearLayout card = card(spec.card, spec.outline, Math.max(1, spec.borderWidthDp), 14);
+        card.setPadding(dp(14), dp(12), dp(14), dp(12));
+
+        TextView sub = label("api.moonshot.cn / api.moonshot.ai", 10, spec.textSecondary, false);
+        sub.setPadding(0, 0, 0, dp(8));
+        card.addView(sub);
+
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        int region = AppPrefs.getKimiRegion(this);
+        row.addView(regionChip(getString(R.string.provider_center_kimi_cn), region == 0, 0),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        LinearLayout.LayoutParams right = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        right.leftMargin = dp(8);
+        row.addView(regionChip(getString(R.string.provider_center_kimi_intl), region == 1, 1), right);
+        card.addView(row);
+        return card;
+    }
+
+    private View regionChip(String text, boolean selected, int region) {
+        TextView chip = label(text, 12, selected ? spec.onAccent : spec.textSecondary, selected);
+        chip.setGravity(Gravity.CENTER);
+        chip.setPadding(dp(10), dp(9), dp(10), dp(9));
+        chip.setBackground(shape(selected ? spec.accent : spec.surfaceVariant,
+                selected ? 0 : spec.outline, selected ? 0 : 1, 10));
+        chip.setOnClickListener(v -> {
+            AppPrefs.setKimiRegion(this, region);
+            build();
+        });
+        return chip;
+    }
+
+    private View customCard() {
+        boolean has = AppPrefs.hasCustomProvider(this);
+        boolean current = currentProviderId == ProviderConfig.PROVIDER_CUSTOM && has;
+        String name = has ? AppPrefs.getCustomProviderName(this) : getString(R.string.provider_center_add);
+
+        LinearLayout card = card(spec.card, current ? spec.accent : spec.outline,
+                current ? 2 : Math.max(1, spec.borderWidthDp), 14);
+        card.setPadding(dp(14), dp(12), dp(14), dp(12));
+        card.setOnClickListener(v -> {
+            if (has) pick(ProviderConfig.PROVIDER_CUSTOM);
+            else openCustomEditor();
+        });
+
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.addView(badgeForCustom(), new LinearLayout.LayoutParams(dp(32), dp(32)));
+
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        tlp.leftMargin = dp(10);
+        TextView title = label(name, 13, spec.textPrimary, true);
+        title.setSingleLine(true);
+        title.setEllipsize(TextUtils.TruncateAt.END);
+        texts.addView(title);
+        TextView sub = label(has ? getString(R.string.e_032) : getString(R.string.onb_custom_entry),
+                10, spec.textSecondary, false);
+        sub.setPadding(0, dp(3), 0, 0);
+        texts.addView(sub);
+        row.addView(texts, tlp);
+
+        if (has) {
+            TextView edit = label(getString(R.string.provider_center_edit), 12, spec.accent, true);
+            edit.setPadding(dp(10), dp(6), dp(2), dp(6));
+            edit.setOnClickListener(v -> openCustomEditor());
+            row.addView(edit);
+        }
+        card.addView(row);
+        return card;
+    }
+
+    private void openCustomEditor() {
+        startActivityForResult(new Intent(this, CustomProviderActivity.class), REQ_CUSTOM);
+    }
+
+    private void pick(int pid) {
+        Intent data = new Intent();
+        data.putExtra(EXTRA_PICK, pid);
+        setResult(RESULT_OK, data);
+        finish();
+    }
+
+    private boolean hasKey(int pid) {
+        String key = CryptoManager.read(this, MainActivity.providerKeyName(pid));
+        return key != null && !key.trim().isEmpty();
+    }
+
+    private String lastSnapshotText() {
+        List<BalanceHistoryStore.HistoryItem> all = BalanceHistoryStore.getAll(this);
+        for (int i = all.size() - 1; i >= 0; i--) {
+            BalanceHistoryStore.HistoryItem item = all.get(i);
+            if (item.providerId != currentProviderId) continue;
+            String amount = PrivacyPrefs.isHideBalance(this)
+                    ? "****" : MoneyFmt.format(item.total) + " " + item.currency;
+            String when = DateUtils.getRelativeTimeSpanString(item.ts,
+                    System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString();
+            return getString(R.string.provider_center_last, amount + " · " + when);
+        }
+        return getString(R.string.provider_center_never);
+    }
+
+    private TextView badge(ProviderConfig.Provider p) {
+        String text;
+        int color;
+        switch (p.id) {
+            case ProviderConfig.PROVIDER_DEEPSEEK:
+                text = "DS"; color = 0xFF4D6BFE; break;
+            case ProviderConfig.PROVIDER_KIMI:
+                text = "K"; color = 0xFF7C5CFF; break;
+            case ProviderConfig.PROVIDER_GLM:
+                text = "智"; color = 0xFF3B82F6; break;
+            case ProviderConfig.PROVIDER_OPENAI:
+                text = "OA"; color = 0xFF10A37F; break;
+            case ProviderConfig.PROVIDER_ANTHROPIC:
+                text = "A"; color = 0xFFD97757; break;
+            case ProviderConfig.PROVIDER_VOLCENGINE:
+                text = "火"; color = 0xFF1664FF; break;
+            case ProviderConfig.PROVIDER_KIMI_CODE:
+                text = "KC"; color = 0xFF7C5CFF; break;
+            case ProviderConfig.PROVIDER_GLM_CODE:
+                text = "GC"; color = 0xFF3B82F6; break;
+            case ProviderConfig.PROVIDER_CODEX:
+                text = "C"; color = 0xFF10A37F; break;
+            default:
+                text = "自"; color = 0xFF6B7280; break;
+        }
+        TextView b = label(text, text.length() > 1 ? 9 : 12, Color.WHITE, true);
+        b.setGravity(Gravity.CENTER);
+        b.setBackground(shape(color, 0, 0, 16));
+        return b;
+    }
+
+    private TextView badgeForCustom() {
+        TextView b = label("自", 12, Color.WHITE, true);
+        b.setGravity(Gravity.CENTER);
+        b.setBackground(shape(0xFF6B7280, 0, 0, 16));
+        return b;
+    }
+
+    private TextView chip(String text, boolean active) {
+        TextView chip = label(text, 10, active ? spec.onAccentContainer : spec.textSecondary, false);
+        chip.setPadding(dp(8), dp(4), dp(8), dp(4));
+        chip.setBackground(shape(active ? spec.accentContainer : spec.surfaceVariant, 0, 0, 8));
+        return chip;
+    }
+
+    private void section(String title) {
+        TextView t = label(title, 12, spec.sectionText, true);
+        t.setPadding(0, dp(20), 0, dp(8));
+        body.addView(t);
+    }
+
+    private LinearLayout card(int fill, int stroke, int strokeDp, int radiusDp) {
+        LinearLayout v = new LinearLayout(this);
+        v.setOrientation(LinearLayout.VERTICAL);
+        v.setBackground(shape(fill, stroke, strokeDp, radiusDp));
+        return v;
+    }
+
+    private GradientDrawable shape(int fill, int stroke, int strokeDp, int radiusDp) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(fill);
+        if (strokeDp > 0) d.setStroke(dp(strokeDp), stroke);
+        d.setCornerRadius(dp(radiusDp));
+        return d;
+    }
+
+    private TextView label(String text, int sizeSp, int color, boolean bold) {
+        TextView v = new TextView(this);
+        v.setText(text);
+        v.setTextSize(sizeSp);
+        v.setTextColor(color);
+        v.setTypeface(typeface(bold));
+        return v;
+    }
+
+    private Typeface typeface(boolean bold) {
+        int style = bold ? Typeface.BOLD : Typeface.NORMAL;
+        if (spec != null && spec.font == ThemeSpec.FONT_SERIF) return Typeface.create(Typeface.SERIF, style);
+        if (spec != null && spec.font == ThemeSpec.FONT_MONO) return Typeface.create(Typeface.MONOSPACE, style);
+        return Typeface.create(Typeface.SANS_SERIF, style);
+    }
+
+    private int dp(int v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+}

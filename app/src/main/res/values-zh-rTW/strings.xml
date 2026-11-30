@@ -1178,4 +1178,12 @@
     <string name="dev_title">Dev 工具</string>
     <string name="dev_close">退出 Dev 模式</string>
     <string name="dev_closed">Dev 模式已關閉</string>
+    <string name="provider_center_hint">有已儲存金鑰的服務商會直接切換並重新整理；沒有金鑰會進入輸入頁。</string>
+    <string name="provider_center_last">上次查詢：%1$s</string>
+    <string name="provider_center_never">還沒有查詢記錄</string>
+    <string name="provider_center_kimi_region">Kimi 餘額區域</string>
+    <string name="provider_center_kimi_cn">中國 .cn</string>
+    <string name="provider_center_kimi_intl">國際 .ai</string>
+    <string name="provider_center_edit">編輯</string>
+    <string name="provider_center_add">新增自訂服務商</string>
 </resources>
