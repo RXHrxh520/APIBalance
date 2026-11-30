@@ -164,6 +164,13 @@ public class ProviderCenterActivity extends Activity {
             lp.leftMargin = (i % 2 == 0) ? 0 : dp(4);
             line.addView(cell, lp);
         }
+        if (ids.length % 2 == 1) {
+            View spacer = new View(this);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            lp.leftMargin = dp(4);
+            line.addView(spacer, lp);
+        }
         return grid;
     }
 
@@ -382,7 +389,9 @@ public class ProviderCenterActivity extends Activity {
         GradientDrawable d = new GradientDrawable();
         d.setColor(fill);
         if (strokeDp > 0) d.setStroke(dp(strokeDp), stroke);
-        d.setCornerRadius(dp(radiusDp));
+        // 复古 2000 / Holo 这类直角主题不要被这里强行圆角。
+        int radius = spec != null && spec.cornerDp <= 2f ? 0 : radiusDp;
+        d.setCornerRadius(dp(radius));
         return d;
     }
 

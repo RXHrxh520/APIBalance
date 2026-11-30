@@ -61,7 +61,13 @@ jobs:
             adb shell am force-stop asia.rxh.apibalance
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen provider --ei kimi_region 1
             sleep 3
+            adb shell input swipe 540 2050 540 650 300
+            sleep 1
             adb exec-out screencap -p > provider-kimi-intl.png
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen provider --ei theme_id 4
+            sleep 3
+            adb exec-out screencap -p > provider-y2k.png
             adb shell am force-stop asia.rxh.apibalance
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen custom
             sleep 3
@@ -125,6 +131,7 @@ jobs:
             provider-md.png
             provider-bottom.png
             provider-kimi-intl.png
+            provider-y2k.png
             custom-provider.png
             trend.png
             mine.png
