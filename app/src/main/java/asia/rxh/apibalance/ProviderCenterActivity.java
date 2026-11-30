@@ -373,7 +373,10 @@ public class ProviderCenterActivity extends Activity {
     }
 
     private void section(String title) {
-        TextView t = label(title, 12, spec.sectionText, true);
+        // 跟主题中心一致：分组标题用 accent，不依赖 sectionText（Y2K 的 sectionText 是白字，
+        // 只在深蓝标题栏上可读，放在银灰页面上会看不见）。
+        TextView t = label(title, 12, spec.accent, true);
+        t.setLetterSpacing(0.08f);
         t.setPadding(0, dp(20), 0, dp(8));
         body.addView(t);
     }

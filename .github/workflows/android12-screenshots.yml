@@ -69,6 +69,10 @@ jobs:
             sleep 3
             adb exec-out screencap -p > provider-y2k.png
             adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen provider --ei theme_id 0 --ei night_mode 2
+            sleep 3
+            adb exec-out screencap -p > provider-dark.png
+            adb shell am force-stop asia.rxh.apibalance
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen custom
             sleep 3
             adb exec-out screencap -p > custom-provider.png
@@ -132,6 +136,7 @@ jobs:
             provider-bottom.png
             provider-kimi-intl.png
             provider-y2k.png
+            provider-dark.png
             custom-provider.png
             trend.png
             mine.png
