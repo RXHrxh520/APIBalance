@@ -83,29 +83,18 @@ public final class ThemePrefs {
         return c.getResources().getStringArray(R.array.theme_colors);
     }
 
-    /** 当前 accent 色：优先用自定义选色，否则用风格默认色。 */
+    /** 当前 accent 色：统一由 ThemeManager 解析，风格默认色和手选色不会再打架。 */
     public static int getColor(Context c) {
-        int style = getStyle(c);
-        int ci = getColorIndex(c);
-        if (ci >= 0 && ci < COLORS.length) {
-            return COLORS[ci];
-        }
-        return STYLE_ACCENT[style % STYLE_ACCENT.length];
+        return ThemeManager.spec(c).accent;
     }
 
-    /** 主题背景色（Code CLI 用深色背景）。 */
+    /** 当前主题背景色。 */
     public static int getBackground(Context c) {
-        int style = getStyle(c);
-        if (style == STYLE_CODE) return 0xFF0D1117; // 终端深色
-        if (style == STYLE_Y2K) return 0xFFB9C2D0;  // 复古2000：银灰桌面底色
-        if (style == STYLE_PINK) return 0xFFFFF0F6; // 隐藏粉色主题
-        return 0; // 0 表示用默认 @color/background
+        return ThemeManager.spec(c).bg;
     }
 
-    /** 是否启用深色背景（用于 Code CLI / Y2K）。 */
+    /** 当前主题是否深色。 */
     public static boolean usesDarkBg(Context c) {
-        int st = getStyle(c);
-        // v1.5：复古2000 改回银灰亮色，只有 Code CLI 还是深色终端
-        return st == STYLE_CODE;
+        return ThemeManager.spec(c).dark;
     }
 }

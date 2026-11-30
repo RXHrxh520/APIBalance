@@ -137,6 +137,11 @@
             android:name="asia.rxh.apibalance.ThemeCenterActivity"
             android:exported="false" />
 
+        <!-- ================= 隐藏 Dev 工具 ================= -->
+        <activity
+            android:name="asia.rxh.apibalance.DevPanelActivity"
+            android:exported="false" />
+
         <!-- ================= 悬浮窗背景 ================= -->
         <activity
             android:name="asia.rxh.apibalance.FloatBgPickerActivity"

@@ -64,6 +64,30 @@ jobs:
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen mine
             sleep 3
             adb exec-out screencap -p > mine.png
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen settings --es dev_key rxh-dev-2026
+            sleep 2
+            adb exec-out screencap -p > settings-dev.png
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen theme
+            sleep 3
+            adb exec-out screencap -p > theme-md.png
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen theme --ei theme_id 4
+            sleep 3
+            adb exec-out screencap -p > theme-y2k.png
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen theme --ei theme_id 5
+            sleep 3
+            adb exec-out screencap -p > theme-code.png
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen theme --ei theme_id 6
+            sleep 3
+            adb exec-out screencap -p > theme-pink.png
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen dev --es dev_key rxh-dev-2026
+            sleep 2
+            adb exec-out screencap -p > dev-panel.png
 
       - name: 上传截图
         if: always()
@@ -74,5 +98,11 @@ jobs:
             balance.png
             trend.png
             mine.png
+            settings-dev.png
+            theme-md.png
+            theme-y2k.png
+            theme-code.png
+            theme-pink.png
+            dev-panel.png
           if-no-files-found: warn
           retention-days: 15

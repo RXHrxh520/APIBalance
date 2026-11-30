@@ -1,0 +1,226 @@
+package asia.rxh.apibalance;
+
+/*
+ * Copyright (c) 2026, 软小寒
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+
+/**
+ * 颜色 → 语义角色。只认项目里真实用到的基色，认不出来就返回 NONE，
+ * 让 ThemeUtils 保留原样，避免把品牌色、插画、头像之类不该动的也刷掉。
+ */
+public final class ThemeColorMap {
+
+    public static final int NONE = -1;
+    public static final int BG = 0;
+    public static final int SURFACE = 1;
+    public static final int SURFACE_VARIANT = 2;
+    public static final int CARD = 3;
+    public static final int INPUT = 4;
+    public static final int SECTION = 5;
+    public static final int PRIMARY = 6;
+    public static final int ACCENT = 7;
+    public static final int ACCENT_CONTAINER = 8;
+    public static final int TEXT_PRIMARY = 9;
+    public static final int TEXT_SECONDARY = 10;
+    public static final int TEXT_DISABLED = 11;
+    public static final int ON_PRIMARY = 12;
+    public static final int DIVIDER = 13;
+    public static final int ERROR = 14;
+    public static final int ERROR_CONTAINER = 15;
+    public static final int WARNING = 16;
+    public static final int SUCCESS = 17;
+    public static final int ON_SECTION = 18;
+    public static final int BANNER = 19;
+    public static final int OUTLINE = 20;
+    public static final int FOOTER = 21;
+
+    private ThemeColorMap() {
+    }
+
+    /** 背景色 → 角色。 */
+    public static int backgroundRole(int color) {
+        if ((color >>> 24) == 0) return NONE;
+        switch (color) {
+            case 0xFFF6F3FA: // background
+            case 0xFF141218: // values-night background
+            case 0xFF000000:
+            case 0xFF121212:
+                return BG;
+            case 0xFFFFFBFE: // surface / md_surface
+                return SURFACE;
+            case 0xFFF5F3FA: // surface_variant
+            case 0xFFE7E0EC: // md_surface_variant
+            case 0xFF2B2930:
+            case 0xFF49454F:
+                return SURFACE_VARIANT;
+            case 0xFFFFFFFF:
+            case 0xFF211F26: // values-night card_bg
+            case 0xFF1C1C1C:
+            case 0xFF212121:
+            case 0xFF303030:
+            case 0xFF424242:
+            case 0xFF263238:
+            case 0xFF37474F:
+                return CARD;
+            case 0xFFEEF0F5: // input_bg
+            case 0xFFF2ECF8:
+                return INPUT;
+            case 0xFFE8DEF8: // banner_bg
+            case 0xFF4A4458:
+                return BANNER;
+            case 0xFF6750A4:
+            case 0xFFD0BCFF:
+            case 0xFF4F378B:
+                return PRIMARY;
+            case 0xFF00D4AA:
+                return ACCENT;
+            case 0xFFCAC4D0:
+            case 0xFFE0E0E0:
+            case 0xFFCCCCCC:
+                return DIVIDER;
+            case 0xFFF9DEDC:
+            case 0xFF8C1D18:
+                return ERROR_CONTAINER;
+            case 0xFFB3261E:
+            case 0xFFF2B8B5:
+            case 0xFFC62828:
+            case 0xFFCC0000:
+                return ERROR;
+            case 0xFFF59E0B:
+                return WARNING;
+            case 0xFF10B981:
+            case 0xFF2E7D32:
+            case 0xFF006600:
+                return SUCCESS;
+            case 0xFFFAFAFA:
+            case 0xFFF7F8F9:
+                return BG;
+            case 0xFFF5F5F5:
+            case 0xFFF1F3F4:
+                return SURFACE;
+            case 0xFFE8E8E8:
+            case 0xFFEDE6F4:
+                return SURFACE_VARIANT;
+            case 0xFF9CA3AF:
+                return FOOTER;
+            case 0xFF79747E:
+            case 0xFF938F99:
+            case 0xFF808080:
+            case 0xFF9E9E9E:
+            case 0xFF757575:
+            case 0xFFB3B3B3:
+                return OUTLINE;
+            default:
+                break;
+        }
+        if ((color >>> 24) != 0xFF) return NONE;
+        int r = (color >> 16) & 0xFF, g = (color >> 8) & 0xFF, b = color & 0xFF;
+        if (Math.abs(r - g) < 8 && Math.abs(g - b) < 8) {
+            int lum = (r * 29 + g * 59 + b * 12) / 100;
+            if (lum >= 245) return CARD;
+            if (lum >= 225) return BG;
+            if (lum >= 200) return SURFACE;
+            if (lum >= 170) return DIVIDER;
+            if (lum >= 110) return OUTLINE;
+            if (lum >= 45) return CARD;
+            return BG;
+        }
+        return NONE;
+    }
+
+    /** 文字色 → 角色；白色要看它压在什么背景上。 */
+    public static int textRole(int color, int bgRole) {
+        if ((color >>> 24) == 0) return NONE;
+        switch (color) {
+            case 0xFFFFFFFF:
+            case 0xFFFFFBFE:
+                if (bgRole == PRIMARY || bgRole == ACCENT || bgRole == ERROR) return ON_PRIMARY;
+                if (bgRole == SECTION) return ON_SECTION;
+                return TEXT_PRIMARY;
+            case 0xFF000000:
+            case 0xFF1C1B1F:
+            case 0xFF212121:
+            case 0xFFE6E1E5:
+                return TEXT_PRIMARY;
+            case 0xFF49454F:
+            case 0xFF5F6368:
+            case 0xFF333333:
+            case 0xFFCAC4D0:
+                return TEXT_SECONDARY;
+            case 0xFF79747E:
+            case 0xFF938F99:
+            case 0xFF9AA0A6:
+            case 0xFFB3B3B3:
+            case 0xFF808080:
+            case 0xFF666666:
+                return TEXT_DISABLED;
+            case 0xFF6750A4:
+            case 0xFFD0BCFF:
+            case 0xFF4F378B:
+            case 0xFF000080:
+            case 0xFF0000EE:
+            case 0xFF008577:
+            case 0xFF26A69A:
+            case 0xFF33B5E5:
+            case 0xFF00E676:
+                return ACCENT;
+            case 0xFFB3261E:
+            case 0xFFF2B8B5:
+            case 0xFFC62828:
+            case 0xFFCC0000:
+            case 0xFFEF5350:
+                return ERROR;
+            case 0xFFF59E0B:
+            case 0xFFE65100:
+            case 0xFFCC6600:
+                return WARNING;
+            case 0xFF10B981:
+            case 0xFF2E7D32:
+            case 0xFF006600:
+                return SUCCESS;
+            case 0xFF9CA3AF:
+                return FOOTER;
+            default:
+                break;
+        }
+        int r = (color >> 16) & 0xFF, g = (color >> 8) & 0xFF, b = color & 0xFF;
+        if (Math.abs(r - g) < 8 && Math.abs(g - b) < 8) {
+            int lum = (r * 29 + g * 59 + b * 12) / 100;
+            if (lum >= 220) return TEXT_PRIMARY;
+            if (lum >= 140) return TEXT_SECONDARY;
+            if (lum >= 60) return TEXT_SECONDARY;
+            return TEXT_PRIMARY;
+        }
+        return NONE;
+    }
+
+    /** 角色 → 当前主题里的实际颜色。 */
+    public static int colorFor(ThemeSpec s, int role) {
+        switch (role) {
+            case BG: return s.bg;
+            case SURFACE: return s.surface;
+            case SURFACE_VARIANT: return s.surfaceVariant;
+            case CARD: return s.card;
+            case INPUT: return s.input;
+            case SECTION: return s.section;
+            case PRIMARY: return s.accent;
+            case ACCENT: return s.accent;
+            case ACCENT_CONTAINER: return s.accentContainer;
+            case BANNER: return s.accentContainer;
+            case TEXT_PRIMARY: return s.textPrimary;
+            case TEXT_SECONDARY: return s.textSecondary;
+            case TEXT_DISABLED: return s.textDisabled;
+            case ON_PRIMARY: return s.onAccent;
+            case ON_SECTION: return s.sectionText;
+            case DIVIDER: return s.divider;
+            case OUTLINE: return s.outline;
+            case ERROR: return s.error;
+            case ERROR_CONTAINER: return s.errorContainer;
+            case WARNING: return s.warning;
+            case SUCCESS: return s.success;
+            case FOOTER: return s.textDisabled;
+            default: return 0;
+        }
+    }
+}

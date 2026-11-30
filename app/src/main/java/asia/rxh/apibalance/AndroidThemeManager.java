@@ -7,7 +7,6 @@ package asia.rxh.apibalance;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.content.res.Configuration;
 
 /**
  * 安卓主题设置：四套「当年真实系统」的完整调色板，色值取自 AOSP framework-res
@@ -40,6 +39,8 @@ public final class AndroidThemeManager {
 
     public static void set(Context c, int t) {
         sp(c).edit().putInt(KEY, clamp(t)).apply();
+        // 选了经典安卓主题就回到「默认风格」，否则 Y2K / Code / 粉色会继续盖住它。
+        ThemePrefs.setStyle(c, ThemePrefs.STYLE_DEFAULT);
     }
 
     private static int clamp(int t) {
@@ -74,7 +75,7 @@ public final class AndroidThemeManager {
             case THEME_KITKAT: return R.style.RxHTheme_KitKat;
             case THEME_LOLLIPOP: return R.style.RxHTheme_Lollipop;
             case THEME_OREO: return R.style.RxHTheme_Oreo;
-            case THEME_HORROR: return R.style.RxHTheme_Oreo;
+            case THEME_HORROR: return R.style.RxHTheme_Horror;
             default: return R.style.RxHTheme_MaterialYou;
         }
     }
@@ -103,67 +104,24 @@ public final class AndroidThemeManager {
     }
 
     public static Palette palette(int t) {
+        int id;
         switch (clamp(t)) {
-            case THEME_KITKAT:
-                // Holo 深色：黑底、全息蓝、1.5dp 近似方角
-                return new Palette(
-                        0xFF33B5E5, 0xFF000000, 0xFF000000,
-                        0xFF000000, 0xFF1C1C1C, 1.5f,
-                        0xFFFFFFFF, 0xFFB3B3B3,
-                        0xFF262626, 0x33FFFFFF, true, 0xFF1A1A1A);
-            case THEME_LOLLIPOP:
-                // Material 深色：深灰 850/800、Teal 强调、2dp 圆角
-                return new Palette(
-                        0xFF008577, 0xFF21272B, 0xFF000000,
-                        0xFF303030, 0xFF424242, 2f,
-                        0xFFFFFFFF, 0xFFB3B3B3,
-                        0xFF424242, 0x33FFFFFF, true, 0xFF37474F);
-            case THEME_OREO:
-                // Material 浅色：灰白 50、Blue Grey 900 主色、Teal 强调、4dp 圆角
-                return new Palette(
-                        0xFF008577, 0xFF21272B, 0xFF21272B,
-                        0xFFFAFAFA, 0xFFFFFFFF, 4f,
-                        0xFF212121, 0xFF757575,
-                        0xFFFFFFFF, 0x1F000000, false, 0xFF263238);
-            case THEME_HORROR:
-                // 崩坏：近黑的暗红，血一样的强调色
-                return new Palette(
-                        0xFFC62828, 0xFF0A0203, 0xFF0A0203,
-                        0xFF13070A, 0xFF1E0A0E, 2f,
-                        0xFFE6D2D4, 0xFF9A7B80,
-                        0xFF2A0E12, 0x44FF5252, true, 0xFF1A0809);
-            default:
-                // Material You 浅色：近白、Material You 紫、28dp 大圆角
-                return new Palette(
-                        0xFF6750A4, 0xFF6750A4, 0xFFFDF7FF,
-                        0xFFFAF8FF, 0xFFFFFBFE, 28f,
-                        0xFF1C1B1F, 0xFF49454F,
-                        0xFFFFFFFF, 0xFFCAC4D0, false, 0xFFFFFBFE);
+            case THEME_KITKAT: id = ThemeCatalog.T_KITKAT; break;
+            case THEME_LOLLIPOP: id = ThemeCatalog.T_LOLLIPOP; break;
+            case THEME_OREO: id = ThemeCatalog.T_OREO; break;
+            case THEME_HORROR: id = ThemeCatalog.T_HORROR; break;
+            default: id = ThemeCatalog.T_MATERIAL_YOU; break;
         }
+        ThemeSpec s = ThemeCatalog.spec(id, id == ThemeCatalog.T_MATERIAL_YOU);
+        return new Palette(s.accent, s.section, s.bg, s.bg, s.card, s.cornerDp,
+                s.textPrimary, s.textSecondary, s.input, s.divider, s.dark, s.section);
     }
 
     public static Palette palette(Context c) {
-        int t = get(c);
-        // Material You 是唯一一套需要跟随系统深浅的主题；
-        // 经典 KitKat / Lollipop / Oreo 保持各自固定的历史配色。
-        if (t == THEME_MATERIAL_YOU && isSystemDark(c)) {
-            return MATERIAL_YOU_DARK;
-        }
-        return palette(t);
+        ThemeSpec s = ThemeManager.spec(c);
+        return new Palette(s.accent, s.section, s.bg, s.bg, s.card, s.cornerDp,
+                s.textPrimary, s.textSecondary, s.input, s.divider, s.dark, s.section);
     }
-
-    /** 系统当前是否处于深色模式。 */
-    private static boolean isSystemDark(Context c) {
-        return (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
-                == Configuration.UI_MODE_NIGHT_YES;
-    }
-
-    /** Material You 深色：AOSP system_background / surface 系列。 */
-    private static final Palette MATERIAL_YOU_DARK = new Palette(
-            0xFFD0BCFF, 0xFF1C1B1F, 0xFF1C1B1F,
-            0xFF1C1B1F, 0xFF2B2930, 28f,
-            0xFFE6E1E5, 0xFFCAC4D0,
-            0xFF36343B, 0xFF49454F, true, 0xFF2B2930);
 
     /** 强调色。 */
     public static int accent(int t) {
@@ -171,7 +129,7 @@ public final class AndroidThemeManager {
     }
 
     public static int accent(Context c) {
-        return palette(c).accent;
+        return ThemeManager.spec(c).accent;
     }
 
     /** 窗口背景色。 */
@@ -180,7 +138,7 @@ public final class AndroidThemeManager {
     }
 
     public static int windowBg(Context c) {
-        return palette(c).windowBg;
+        return ThemeManager.spec(c).bg;
     }
 
     /** 是否深色风格。 */
@@ -189,7 +147,7 @@ public final class AndroidThemeManager {
     }
 
     public static boolean isDark(Context c) {
-        return palette(c).dark;
+        return ThemeManager.spec(c).dark;
     }
 
     private static SharedPreferences sp(Context c) {

@@ -6,10 +6,20 @@
         android:orientation="vertical" android:paddingLeft="16dp" android:paddingRight="16dp"
         android:paddingTop="18dp" android:paddingBottom="24dp">
         <!-- v1.5：设置首页是根页面，移除左上角返回入口 -->
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="6dp" android:text="@string/settings_home_title"
-            android:textColor="@color/text_primary" android:textSize="22sp"
-            android:textStyle="bold" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical" android:orientation="horizontal">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" android:layout_weight="1"
+                android:text="@string/settings_home_title"
+                android:textColor="@color/text_primary" android:textSize="22sp"
+                android:textStyle="bold" />
+            <TextView android:id="@+id/dev_entry" android:layout_width="40dp"
+                android:layout_height="40dp" android:layout_marginTop="4dp"
+                android:background="@drawable/bg_dev_button" android:gravity="center"
+                android:text="@string/dev_short" android:textColor="@color/primary"
+                android:textSize="11sp" android:textStyle="bold"
+                android:visibility="gone" />
+        </LinearLayout>
         <LinearLayout android:id="@+id/cat_general"
             android:layout_width="match_parent" android:layout_height="56dp"
             android:layout_marginTop="8dp" android:background="@drawable/bg_card_balance"

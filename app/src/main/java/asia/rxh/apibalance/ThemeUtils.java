@@ -5,275 +5,483 @@ package asia.rxh.apibalance;
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
+import android.app.Activity;
 import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.graphics.drawable.StateListDrawable;
+import android.os.Build;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewParent;
+import android.view.Window;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 /**
- * 主题应用工具：把「当前主题」的完整调色板真正刷到整个视图树。
+ * 主题应用工具：把 ThemeSpec 的语义 token 刷到整棵视图树。
  *
- * 优先级：主题中心里的三套风格（复古2000 / Code CLI）优先；
- * 否则用「安卓主题设置」的四套真实系统配色（AndroidThemeManager）。
- * 无论深浅色主题都强制应用，保证切换后肉眼可见。
+ * 和旧实现的区别：
+ *  - 每个 View 都保存「原始背景 / 原始文字色」，每次从原始状态重新算，反复切换不会越刷越偏；
+ *  - 只改认得出的基色，认不出的品牌色、插画、头像原样保留，不再整棵树一刀切；
+ *  - 支持 RippleDrawable / LayerDrawable，按钮本体和波纹一起换；
+ *  - 描边保留（只改 fill，不重建 shape），不会出现「边框在、本体没」或反过来；
+ *  - 图标 tint 跟着 onSurface / accent 走。
  */
 public final class ThemeUtils {
 
     private ThemeUtils() {
     }
 
-    /** 是否深色主题（供历史页等自行着色判断）。 */
+    public static ThemeSpec spec(Context c) {
+        return ThemeManager.spec(c);
+    }
+
+    public static boolean isDark(Context c) {
+        return spec(c).dark;
+    }
+
     public static boolean isDarkTheme(Context c) {
-        // 以真正刷到界面上的调色板为准：Y2K 是银灰亮色，不能在这里误判成深色。
         return isDark(c);
     }
 
-    /** 当前强调色（忽略风格，统一取安卓主题或 CLI/Y2K 强调色）。 */
-    /** 当前主题是不是深色底。 */
-    public static boolean isDark(Context c) {
-        try {
-            int st = ThemePrefs.getStyle(c);
-            if (st == ThemePrefs.STYLE_CODE) return true;
-            if (st == ThemePrefs.STYLE_Y2K || st == ThemePrefs.STYLE_PINK) return false;
-            // 默认主题跟随系统深浅（Material You 深色 palette）。
-            return AndroidThemeManager.palette(c).dark;
-        } catch (Throwable e) {
-            return false;
-        }
-    }
-
-    /** 卡片/弹窗底色，跟着主题走，别再到处写死白色。 */
-    public static int cardBg(Context c) {
-        try {
-            int st = ThemePrefs.getStyle(c);
-            if (st == ThemePrefs.STYLE_CODE) return 0xFF15171C;
-            if (st == ThemePrefs.STYLE_PINK) return 0xFFFFF1F7;
-            switch (AndroidThemeManager.get(c)) {
-                case AndroidThemeManager.THEME_HORROR: return 0xFF13070A;
-                case AndroidThemeManager.THEME_OREO: return 0xFF121212;
-                case AndroidThemeManager.THEME_LOLLIPOP: return 0xFF212121;
-                default: return 0xFFFFFFFF;
-            }
-        } catch (Throwable e) {
-            return 0xFFFFFFFF;
-        }
-    }
-
     public static int accent(Context c) {
-        // 主题中心手选过强调色就优先用它，否则才落到风格自带色。
-        // 之前这里完全没读 colorIndex，所以选了颜色只有少数界面跟着变。
-        if (ThemePrefs.getColorIndex(c) >= 0) {
-            return ThemePrefs.getColor(c);
-        }
-        int style = ThemePrefs.getStyle(c);
-        if (style == ThemePrefs.STYLE_CODE) return 0xFF00E676;
-        if (style == ThemePrefs.STYLE_Y2K) return 0xFFFF2E9E;
-        if (style == ThemePrefs.STYLE_PINK) return 0xFFFF4F97;
-        return AndroidThemeManager.accent(c);
+        return spec(c).accent;
     }
 
-    /** 当前副文字色。 */
-    public static int textSecondary(Context c) {
-        int style = ThemePrefs.getStyle(c);
-        if (style == ThemePrefs.STYLE_CODE) return 0xFF66D9A0;
-        if (style == ThemePrefs.STYLE_Y2K) return 0xFFC9A9C9;
-        if (style == ThemePrefs.STYLE_PINK) return 0xFFB0628A;
-        return AndroidThemeManager.palette(c).textSecondary;
+    public static int cardBg(Context c) {
+        return spec(c).card;
     }
 
-    /** 当前主文字色（正文/标题）。 */
     public static int textPrimary(Context c) {
-        int style = ThemePrefs.getStyle(c);
-        if (style == ThemePrefs.STYLE_PINK) return 0xFF4A1F33;
-        return AndroidThemeManager.palette(c).textPrimary;
+        return spec(c).textPrimary;
     }
 
-    /** 当前底栏/顶部标题条背景色。 */
+    public static int textSecondary(Context c) {
+        return spec(c).textSecondary;
+    }
+
     public static int sectionBg(Context c) {
-        int style = ThemePrefs.getStyle(c);
-        if (style == ThemePrefs.STYLE_CODE) return 0xFF10151C;
-        if (style == ThemePrefs.STYLE_Y2K) return 0xFF2A1B3D;
-        if (style == ThemePrefs.STYLE_PINK) return 0xFFFFE3EF;
-        return AndroidThemeManager.palette(c).sectionBg;
+        return spec(c).section;
     }
 
-    /** 把当前主题应用到整个视图树。 */
-    /** 崩坏主题：给根视图压一层暗红，别让它只剩配色没有风格。 */
-    private static void horrorTint(View root) {
-        if (root == null || root.getContext() == null) return;
+    public static int inputBg(Context c) {
+        return spec(c).input;
+    }
+
+    public static boolean isLightColor(int color) {
+        return ThemeSpec.isLight(color);
+    }
+
+    /** 把当前主题刷到整棵树。 */
+    public static void apply(View root) {
+        if (root == null) return;
+        paint(root, spec(root.getContext()));
+    }
+
+    /** 状态栏/导航栏跟着主题走。 */
+    public static void applySystemBars(Activity activity) {
+        if (activity == null) return;
+        ThemeSpec s = spec(activity);
         try {
-            if (AndroidThemeManager.get(root.getContext()) != AndroidThemeManager.THEME_HORROR) return;
-            android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(
-                    android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[]{0x33C62828, 0x00000000, 0x22C62828});
-            root.setBackground(g);
-            if (root instanceof android.view.ViewGroup) {
-                android.view.ViewGroup vg = (android.view.ViewGroup) root;
-                for (int i = 0; i < vg.getChildCount(); i++) {
-                    View c = vg.getChildAt(i);
-                    if (c instanceof android.widget.TextView) {
-                        ((android.widget.TextView) c).setShadowLayer(6f, 0f, 0f, 0x66C62828);
+            Window w = activity.getWindow();
+            if (w == null) return;
+            w.setStatusBarColor(s.section);
+            w.setNavigationBarColor(s.bg);
+            int flags = w.getDecorView().getSystemUiVisibility();
+            flags &= ~(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                    | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+            if (ThemeSpec.isLight(s.section)) flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            if (ThemeSpec.isLight(s.bg)) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            w.getDecorView().setSystemUiVisibility(flags);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void paint(View v, ThemeSpec s) {
+        if (v == null) return;
+        if (v.getTag(R.id.tag_theme_skip) != null) return;
+
+        // 每次先清掉上一次的强制文字色（复古 2000 的凸起按钮会用到）
+        v.setTag(R.id.tag_theme_force_text, null);
+
+        int bgRole = ThemeColorMap.NONE;
+        Drawable original = originalBackground(v);
+        if (original != null) {
+            Painted painted = paintDrawable(copy(original, v), s, v);
+            if (painted != null) {
+                v.setBackground(painted.drawable);
+                bgRole = painted.role;
+            } else {
+                v.setBackground(copy(original, v));
+            }
+        }
+        v.setTag(R.id.tag_theme_bg_role, bgRole);
+
+        if (v instanceof TextView) paintText((TextView) v, s, bgRole);
+        if (v instanceof ImageView) paintIcon((ImageView) v, s);
+
+        if (v instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) v;
+            for (int i = 0; i < vg.getChildCount(); i++) paint(vg.getChildAt(i), s);
+        }
+    }
+
+    private static Drawable originalBackground(View v) {
+        Drawable stored = (Drawable) v.getTag(R.id.tag_theme_orig_bg);
+        if (stored != null) return stored;
+        Drawable bg = v.getBackground();
+        if (bg == null) return null;
+        Drawable copy = copy(bg, v);
+        if (copy != null) v.setTag(R.id.tag_theme_orig_bg, copy);
+        return copy;
+    }
+
+    private static Drawable copy(Drawable d, View host) {
+        if (d == null) return null;
+        try {
+            if (d instanceof RippleDrawable) {
+                RippleDrawable rd = (RippleDrawable) d;
+                Drawable content = rd.getNumberOfLayers() > 0
+                        ? copy(rd.getDrawable(0), host) : null;
+                Drawable mask = rd.getNumberOfLayers() > 1
+                        ? copy(rd.getDrawable(1), host) : null;
+                // 框架没有公开 getColor()，拷贝时先置透明，刷主题时再统一成当前强调色。
+                return new RippleDrawable(ColorStateList.valueOf(0x00000000),
+                        content, mask).mutate();
+            }
+            if (d instanceof LayerDrawable) {
+                LayerDrawable ld = (LayerDrawable) d;
+                int n = ld.getNumberOfLayers();
+                Drawable[] layers = new Drawable[n];
+                for (int i = 0; i < n; i++) layers[i] = copy(ld.getDrawable(i), host);
+                return new LayerDrawable(layers).mutate();
+            }
+            if (d instanceof StateListDrawable) {
+                if (Build.VERSION.SDK_INT < 29) {
+                    Drawable.ConstantState cs = d.getConstantState();
+                    return cs == null ? d : cs.newDrawable(host.getResources(),
+                            host.getContext().getTheme()).mutate();
+                }
+                StateListDrawable sd = (StateListDrawable) d;
+                StateListDrawable out = new StateListDrawable();
+                int n = sd.getStateCount();
+                for (int i = 0; i < n; i++) {
+                    Drawable child = copy(sd.getStateDrawable(i), host);
+                    if (child != null) {
+                        int[] states = sd.getStateSet(i);
+                        out.addState(states == null ? new int[0] : states, child);
                     }
                 }
+                return out;
+            }
+            Drawable.ConstantState cs = d.getConstantState();
+            if (cs != null) {
+                Drawable out = cs.newDrawable(host.getResources(), host.getContext().getTheme());
+                return out.mutate();
+            }
+            return d.getConstantState() == null ? d : d.mutate();
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** 一个背景刷完的结果：drawable + 它代表的语义角色。 */
+    private static final class Painted {
+        final Drawable drawable;
+        final int role;
+
+        Painted(Drawable drawable, int role) {
+            this.drawable = drawable;
+            this.role = role;
+        }
+    }
+
+    private static Painted paintDrawable(Drawable d, ThemeSpec s, View host) {
+        if (d == null) return null;
+        Context c = host.getContext();
+        float density = c.getResources().getDisplayMetrics().density;
+
+        if (d instanceof StateListDrawable) {
+            if (Build.VERSION.SDK_INT < 29) return new Painted(d, ThemeColorMap.NONE);
+            StateListDrawable sd = (StateListDrawable) d;
+            StateListDrawable out = new StateListDrawable();
+            int role = ThemeColorMap.NONE;
+            int count = sd.getStateCount();
+            for (int i = 0; i < count; i++) {
+                int[] states = sd.getStateSet(i);
+                Drawable child = sd.getStateDrawable(i);
+                Drawable copy = copy(child, host);
+                Painted p = copy == null ? null : paintDrawable(copy, s, host);
+                if (p != null) {
+                    out.addState(states == null ? new int[0] : states, p.drawable);
+                    if (role == ThemeColorMap.NONE) role = p.role;
+                }
+            }
+            if (count == 0) return new Painted(d, ThemeColorMap.NONE);
+            return new Painted(out, role);
+        }
+
+        if (d instanceof RippleDrawable) {
+            // 递归拷贝一遍，避免 mutate 之后还把「原始背景」里的层一起改掉。
+            RippleDrawable rd = (RippleDrawable) d;
+            Drawable content = rd.getNumberOfLayers() > 0 ? copy(rd.getDrawable(0), host) : null;
+            Drawable mask = rd.getNumberOfLayers() > 1 ? copy(rd.getDrawable(1), host) : null;
+            Painted pc = content == null ? null : paintDrawable(content, s, host);
+            if (pc == null) return new Painted(rd, ThemeColorMap.NONE);
+            if (mask != null) paintDrawable(mask, s, host);
+            RippleDrawable out = new RippleDrawable(
+                    ColorStateList.valueOf(ThemeSpec.withAlpha(s.accent, 0x40)),
+                    pc.drawable, mask);
+            return new Painted(out, pc.role);
+        }
+
+        if (d instanceof LayerDrawable) {
+            LayerDrawable ld = (LayerDrawable) d;
+            int role = ThemeColorMap.NONE;
+            for (int i = 0; i < ld.getNumberOfLayers(); i++) {
+                Drawable layer = ld.getDrawable(i);
+                if (layer == null) continue;
+                Painted p = paintDrawable(layer, s, host);
+                if (p != null) {
+                    try {
+                        ld.setDrawable(i, p.drawable);
+                    } catch (Throwable ignored) {
+                    }
+                    if (role == ThemeColorMap.NONE && p.role != ThemeColorMap.NONE) {
+                        role = p.role;
+                    }
+                }
+            }
+            return new Painted(ld, role);
+        }
+
+        if (d instanceof ColorDrawable) {
+            int color = ((ColorDrawable) d).getColor();
+            if ((color >>> 24) == 0) return new Painted(d, ThemeColorMap.NONE);
+            int role = ThemeColorMap.backgroundRole(color);
+            if (role == ThemeColorMap.NONE) return new Painted(d, ThemeColorMap.NONE);
+            if (color == 0xFFFFFFFF && isPageLike(host)) role = ThemeColorMap.BG;
+            if (color == 0xFF000000 || color == 0xFF121212) {
+                role = isPageLike(host) ? ThemeColorMap.BG : ThemeColorMap.CARD;
+            }
+            return new Painted(new ColorDrawable(ThemeColorMap.colorFor(s, role)), role);
+        }
+
+        if (d instanceof GradientDrawable) {
+            GradientDrawable gd = (GradientDrawable) d;
+            int[] grad = null;
+            try {
+                grad = gd.getColors();
+            } catch (Throwable ignored) {
+            }
+            ColorStateList csl = null;
+            try {
+                csl = gd.getColor();
+            } catch (Throwable ignored) {
+            }
+            int color = csl == null ? 0 : csl.getDefaultColor();
+
+            if (grad != null && grad.length >= 2) {
+                int r0 = ThemeColorMap.backgroundRole(grad[0]);
+                if (r0 == ThemeColorMap.NONE) return new Painted(gd, ThemeColorMap.NONE);
+                if (s.bevelButtons && isTextButton(host)) {
+                    return bevel(s, host, density, r0);
+                }
+                int a = ThemeColorMap.colorFor(s, r0);
+                int r1 = ThemeColorMap.backgroundRole(grad[grad.length - 1]);
+                int b = r1 == ThemeColorMap.NONE ? ThemeSpec.darker(a) : ThemeColorMap.colorFor(s, r1);
+                try {
+                    gd.setColors(new int[]{a, b});
+                } catch (Throwable ignored) {
+                }
+                return new Painted(gd, r0);
+            }
+
+            if ((color >>> 24) != 0xff) {
+                // 半透明蒙层（如键盘按键 #14000000）：按当前主题前景色调一层，避免深色下整块消失
+                if (color != 0 && ((color >> 16) & 0xFF) == 0 && ((color >> 8) & 0xFF) == 0
+                        && (color & 0xFF) == 0) {
+                    int overlay = ThemeSpec.withAlpha(s.textPrimary, color >>> 24);
+                    try {
+                        gd.setColor(overlay);
+                    } catch (Throwable ignored) {
+                    }
+                    return new Painted(gd, ThemeColorMap.NONE);
+                }
+                return new Painted(gd, ThemeColorMap.NONE);
+            }
+            if (color == 0) return new Painted(gd, ThemeColorMap.NONE);
+
+            int role = ThemeColorMap.backgroundRole(color);
+            if (role == ThemeColorMap.NONE && host instanceof EditText) role = ThemeColorMap.INPUT;
+            if (role == ThemeColorMap.NONE) return new Painted(gd, ThemeColorMap.NONE);
+
+            if (s.bevelButtons && isTextButton(host)
+                    && (role == ThemeColorMap.PRIMARY || role == ThemeColorMap.ACCENT)) {
+                return bevel(s, host, density, role);
+            }
+
+            try {
+                gd.setColor(ThemeColorMap.colorFor(s, role));
+                if (role == ThemeColorMap.CARD || role == ThemeColorMap.SURFACE
+                        || role == ThemeColorMap.SECTION) {
+                    if (specCorner(s) >= 0 && gd.getShape() == GradientDrawable.RECTANGLE) {
+                        gd.setCornerRadius(specCorner(s) * density);
+                    }
+                    if (s.borderWidthDp > 0) {
+                        gd.setStroke(Math.max(1, (int) (s.borderWidthDp * density)), s.borderColor);
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
+            return new Painted(gd, role);
+        }
+
+        // Bitmap / NinePatch / StateList / Inset 等：不动，避免把插画和选择器刷坏
+        return new Painted(d, ThemeColorMap.NONE);
+    }
+
+    private static float specCorner(ThemeSpec s) {
+        // 只给「年代感」明显的主题改圆角；Material You 保留原布局自己的 24/28dp 节奏
+        if (s.id == ThemeCatalog.T_Y2K || s.id == ThemeCatalog.T_KITKAT) return s.cornerDp;
+        return -1f;
+    }
+
+    /** 复古 2000 的主按钮：Win98 那种上浅下深的凸起灰块。 */
+    private static Painted bevel(ThemeSpec s, View host, float density, int role) {
+        GradientDrawable gd = new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0xFFFDFDFD, 0xFFB8B8B8});
+        gd.setStroke(Math.max(1, (int) density), 0xFF404040);
+        gd.setCornerRadius(0);
+        host.setTag(R.id.tag_theme_force_text, 0xFF000000);
+        return new Painted(gd, role);
+    }
+
+    private static boolean isTextButton(View v) {
+        return v instanceof TextView && v.isClickable() && v.getBackground() != null;
+    }
+
+    private static boolean isPageLike(View v) {
+        if (v == null) return false;
+        if (v.getId() == android.R.id.content) return true;
+        ViewParent p = v.getParent();
+        return p == null || (p instanceof View && ((View) p).getId() == android.R.id.content);
+    }
+
+    private static void paintText(TextView tv, ThemeSpec s, int ownBgRole) {
+        int bgRole = ownBgRole != ThemeColorMap.NONE ? ownBgRole : ancestorRole(tv);
+        int original = originalTextColor(tv);
+
+        Integer forced = (Integer) tv.getTag(R.id.tag_theme_force_text);
+        int role = ThemeColorMap.NONE;
+        int color;
+        if (forced != null) {
+            color = forced;
+        } else {
+            role = ThemeColorMap.textRole(original, bgRole);
+            if (role == ThemeColorMap.NONE) {
+                // 认不出的文字颜色原样保留，不强行刷成灰色
+                applyTypeface(tv, s);
+                return;
+            }
+            color = ThemeColorMap.colorFor(s, role);
+        }
+
+        if (bgRole != ThemeColorMap.NONE) {
+            int bg = ThemeColorMap.colorFor(s, bgRole);
+            if (ThemeSpec.contrast(color, bg) < 2.1f) {
+                color = ThemeSpec.bestOn(bg);
+            }
+        }
+        try {
+            tv.setTextColor(color);
+            if (tv instanceof EditText) {
+                ((EditText) tv).setHintTextColor(s.textSecondary);
+            } else {
+                ColorStateList hint = (ColorStateList) tv.getTag(R.id.tag_theme_orig_hint);
+                if (hint != null) tv.setHintTextColor(hint);
+            }
+        } catch (Throwable ignored) {
+        }
+        applyTypeface(tv, s);
+    }
+
+    private static int originalTextColor(TextView tv) {
+        Integer stored = (Integer) tv.getTag(R.id.tag_theme_orig_text);
+        if (stored != null) return stored;
+        int color = tv.getCurrentTextColor();
+        tv.setTag(R.id.tag_theme_orig_text, color);
+        return color;
+    }
+
+    private static void applyTypeface(TextView tv, ThemeSpec s) {
+        Typeface orig = (Typeface) tv.getTag(R.id.tag_theme_orig_typeface);
+        if (orig == null && tv.getTag(R.id.tag_theme_orig_typeface) == null) {
+            orig = tv.getTypeface();
+            tv.setTag(R.id.tag_theme_orig_typeface, orig == null ? Typeface.DEFAULT : orig);
+        }
+        boolean bold = tv.getTypeface() != null && tv.getTypeface().isBold();
+        try {
+            if (s.font == ThemeSpec.FONT_MONO) {
+                tv.setTypeface(Typeface.MONOSPACE, bold ? Typeface.BOLD : Typeface.NORMAL);
+            } else if (s.font == ThemeSpec.FONT_SERIF) {
+                tv.setTypeface(Typeface.SERIF, bold ? Typeface.BOLD : Typeface.NORMAL);
+            } else {
+                tv.setTypeface(orig == null ? Typeface.DEFAULT : orig, bold ? Typeface.BOLD : Typeface.NORMAL);
             }
         } catch (Throwable ignored) {
         }
     }
 
-    public static void apply(View root) {
-        if (root == null) return;
-        Context c = root.getContext();
-        int style = ThemePrefs.getStyle(c);
-
-        int bg, card, input, textP, textS, accent, section;
-        float corner;
-        final boolean dark, cli;
-
-        if (style == ThemePrefs.STYLE_CODE) {
-            // Code CLI：终端深色 + 荧光绿 + 等宽字体
-            bg = 0xFF0D1117; card = 0xFF10151C; input = 0xFF1B242E;
-            textP = 0xFFC9FFE0; textS = 0xFF66D9A0; accent = 0xFF00E676;
-            section = 0xFF10151C; corner = 2f; dark = true; cli = true;
-        } else if (style == ThemePrefs.STYLE_Y2K) {
-            // 复古2000（v1.5 重做）：还原千禧年前后个人主页的样子 ——
-            // 银灰底、宝蓝超链接、直角面板、白底输入框，不再用「深紫+霓虹粉」充数
-            bg = 0xFFB9C2D0; card = 0xFFE4E9F2; input = 0xFFFFFFFF;
-            textP = 0xFF000033; textS = 0xFF3B4A6B; accent = 0xFF0033CC;
-            section = 0xFFCBD4E2; corner = 0f; dark = false; cli = false;
-        } else if (style == ThemePrefs.STYLE_PINK) {
-            // 隐藏粉色主题：整个界面都变得粉粉的
-            bg = 0xFFFFF0F6; card = 0xFFFFE3EF; input = 0xFFFFD6E7;
-            textP = 0xFF4A1F33; textS = 0xFFB0628A; accent = 0xFFFF4F97;
-            section = 0xFFFFE3EF; corner = 18f; dark = false; cli = false;
-        } else {
-            AndroidThemeManager.Palette p = AndroidThemeManager.palette(c);
-            bg = p.windowBg; card = p.cardBg; input = p.inputBg;
-            textP = p.textPrimary; textS = p.textSecondary; accent = p.accent;
-            section = p.sectionBg; corner = p.cardCorner; dark = p.dark; cli = false;
-        }
-
-        // v1.5 实验性功能：MD3 组件开关。
-        // 之前只把圆角设成 28f、色差混 4%~6%，而默认主题本来就是 28f 圆角，
-        // 所以开了跟没开一样。现在改为整体色调化：背景/卡片/分节/输入框都向强调色靠，
-        // 圆角拉到 32f，肉眼一眼能看出区别。
-        if (AppPrefs.isExperimentalMd3(c)) {
-            corner = 32f;
-            bg = blendTone(bg, accent, 0.10f);
-            card = blendTone(card, accent, 0.16f);
-            section = blendTone(section, accent, 0.24f);
-            input = blendTone(input, accent, 0.08f);
-        }
-
-        float density = c.getResources().getDisplayMetrics().density;
-        applyRecursive(root, bg, card, input, textP, textS, accent, section, corner, dark, cli, density);
-        horrorTint(root);
-    }
-
-    private static void applyRecursive(View v, int bg, int card, int input, int textP, int textS,
-                                       int accent, int section, float corner, boolean dark,
-                                       boolean cli, float density) {
-        // 背景一：纯色背景（页面/顶栏）
-        if (v.getBackground() instanceof ColorDrawable) {
-            try {
-                int col = ((ColorDrawable) v.getBackground()).getColor();
-                if (col == 0) {
-                    // 透明背景：保持不动，让主界面背景层透出
-                } else if (isLight(col)) {
-                    v.setBackgroundColor(bg);
-                } else {
-                    v.setBackgroundColor(section);
-                }
-            } catch (Exception ignored) {
-            }
-        }
-        // 背景二：shape 背景（卡片 / 输入框 / 按钮 / 强调点）
-        else if (v.getBackground() instanceof GradientDrawable) {
-            try {
-                GradientDrawable gd = (GradientDrawable) v.getBackground();
-                int[] grad = null;
-                try { grad = gd.getColors(); } catch (Exception ignored) { }
-                boolean isOval = gd.getShape() == GradientDrawable.OVAL;
-                if (grad != null && grad.length >= 2) {
-                    // 渐变按钮：换成当前主题强调色渐变
-                    GradientDrawable nd = new GradientDrawable(
-                            GradientDrawable.Orientation.TL_BR,
-                            new int[]{accent, darker(accent)});
-                    nd.setCornerRadius(corner * density);
-                    v.setBackground(nd);
-                } else {
-                    int target = card;
-                    if (v instanceof EditText) target = input;
-                    if (isOval) target = accent;
-                    GradientDrawable nd = new GradientDrawable();
-                    if (isOval) nd.setShape(GradientDrawable.OVAL);
-                    else nd.setCornerRadius(corner * density);
-                    nd.setColor(target);
-                    if (cli) nd.setStroke((int) (1 * density + 0.5f), accent);
-                    v.setBackground(nd);
-                }
-            } catch (Exception ignored) {
-            }
-        }
-
-        // 文字颜色
-        if (v instanceof TextView) {
-            TextView tv = (TextView) v;
-            int cur = tv.getCurrentTextColor();
-            int lum = luminance(cur);
-            if (dark) {
-                // 深色主题：深/中色文字一律改为主题浅色文字；白色等浅色保留
-                if (lum < 170) tv.setTextColor(textP);
-                else if (lum < 210) tv.setTextColor(textS);
+    private static void paintIcon(ImageView iv, ThemeSpec s) {
+        ColorStateList tint = iv.getImageTintList();
+        if (tint != null) {
+            Integer stored = (Integer) iv.getTag(R.id.tag_theme_orig_tint);
+            int original;
+            if (stored != null) {
+                original = stored;
             } else {
-                // 浅色主题：深色文字统一为主题主文字
-                if (lum < 120) tv.setTextColor(textP);
-                else if (lum < 170) tv.setTextColor(textS);
+                original = tint.getDefaultColor();
+                iv.setTag(R.id.tag_theme_orig_tint, original);
             }
-            if (cli) tv.setTypeface(android.graphics.Typeface.MONOSPACE);
+            int role = ThemeColorMap.textRole(original, ancestorRole(iv));
+            if (role != ThemeColorMap.NONE) {
+                try {
+                    iv.setImageTintList(ColorStateList.valueOf(ThemeColorMap.colorFor(s, role)));
+                } catch (Throwable ignored) {
+                }
+            }
+            return;
         }
-
-        // 输入框
-        if (v instanceof EditText) {
-            EditText et = (EditText) v;
-            et.setTextColor(textP);
-            et.setHintTextColor(textS);
-            if (cli) et.setTypeface(android.graphics.Typeface.MONOSPACE);
-        }
-
-        if (v instanceof ViewGroup) {
-            ViewGroup vg = (ViewGroup) v;
-            for (int i = 0; i < vg.getChildCount(); i++) {
-                applyRecursive(vg.getChildAt(i), bg, card, input, textP, textS,
-                        accent, section, corner, dark, cli, density);
+        if (iv.getTag(R.id.tag_theme_icon) != null) {
+            try {
+                iv.setColorFilter(s.textSecondary);
+            } catch (Throwable ignored) {
             }
         }
     }
 
-    private static boolean isLight(int col) {
-        return luminance(col) > 180;
-    }
-
-    private static int luminance(int col) {
-        int r = (col >> 16) & 0xFF, g = (col >> 8) & 0xFF, b = col & 0xFF;
-        return (r * 29 + g * 59 + b * 12) / 100;
-    }
-
-    private static int darker(int col) {
-        int r = (col >> 16) & 0xFF, g = (col >> 8) & 0xFF, b = col & 0xFF;
-        r = (int) (r * 0.78); g = (int) (g * 0.78); b = (int) (b * 0.78);
-        return 0xFF000000 | (r << 16) | (g << 8) | b;
-    }
-
-    /** 按比例把 accent 混进底色，用于 MD3 色调表面。 */
-    private static int blendTone(int base, int tone, float ratio) {
-        int br = (base >> 16) & 0xFF, bgc = (base >> 8) & 0xFF, bb = base & 0xFF;
-        int tr = (tone >> 16) & 0xFF, tg = (tone >> 8) & 0xFF, tb = tone & 0xFF;
-        int r = (int) (br + (tr - br) * ratio);
-        int g = (int) (bgc + (tg - bgc) * ratio);
-        int b = (int) (bb + (tb - bb) * ratio);
-        return 0xFF000000 | (r << 16) | (g << 8) | b;
+    private static int ancestorRole(View v) {
+        ViewParent p = v.getParent();
+        int depth = 0;
+        while (p instanceof View && depth < 6) {
+            View pv = (View) p;
+            Object tag = pv.getTag(R.id.tag_theme_bg_role);
+            if (tag instanceof Integer) {
+                int r = (Integer) tag;
+                if (r != ThemeColorMap.NONE) return r;
+            }
+            p = pv.getParent();
+            depth++;
+        }
+        return ThemeColorMap.NONE;
     }
 }

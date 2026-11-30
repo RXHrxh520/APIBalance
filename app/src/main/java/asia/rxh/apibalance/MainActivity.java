@@ -74,6 +74,8 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // 只有带 dev_key 启动才打开隐藏的 Dev 入口，平时完全不可见
+        DevGate.tryEnable(this, getIntent());
         // 主题：0=跟随系统 1=浅色 2=深色
         // 关键：Android 的 @color/* 资源（values-night）跟随"系统"uiMode，而非 App 主题。
         // 所以必须手动覆盖 Configuration.uiMode，强制资源按所选模式解析，浅色/深色才能真正生效。
@@ -92,16 +94,8 @@ public class MainActivity extends Activity {
         Configuration cfg = new Configuration(getResources().getConfiguration());
         cfg.uiMode = (cfg.uiMode & ~Configuration.UI_MODE_NIGHT_MASK) | nightFlag;
         getResources().updateConfiguration(cfg, getResources().getDisplayMetrics());
-        int androidTheme = AndroidThemeManager.get(this);
-        if (androidTheme != AndroidThemeManager.THEME_MATERIAL_YOU) {
-            // 选了经典安卓主题：用系统内建主题（Holo / Material 深 / Material 浅），控件呈现当年系统样式
-            setTheme(AndroidThemeManager.themeRes(androidTheme));
-        } else {
-            // 默认 Material You：按明暗模式走
-            setTheme(nightFlag == Configuration.UI_MODE_NIGHT_YES
-                    ? R.style.RxHTheme_Dark
-                    : R.style.RxHTheme_FollowSystem);
-        }
+        // 统一主题入口：Material You / 经典安卓 / 复古 2000 / Code CLI / 隐藏主题都在这里解析
+        setTheme(ThemeManager.themeRes(this));
 
         super.onCreate(savedInstanceState);
         // 配置变更/主题重建不算“离开应用”，不能因此重新锁屏。
@@ -121,15 +115,9 @@ public class MainActivity extends Activity {
         applyNavBarPosition();
         applyThemeBars();
 
-        // 主题背景（Code CLI / 复古2000 深色），否则应用安卓主题窗口背景
-        int themeBg = ThemePrefs.getBackground(this);
-        if (themeBg != 0) {
-            View rootView = findViewById(R.id.container);
-            if (rootView != null) rootView.setBackgroundColor(themeBg);
-        } else {
-            View rootView = findViewById(R.id.container);
-            if (rootView != null) rootView.setBackgroundColor(AndroidThemeManager.windowBg(this));
-        }
+        // 页面底色统一由当前 ThemeSpec 给，自定义背景图会盖在上面
+        View rootView = findViewById(R.id.container);
+        if (rootView != null) rootView.setBackgroundColor(ThemeManager.spec(this).bg);
 
         // 自定义背景（fragment 根背景已透明，背景在此层显示）
         applyCustomBg();
@@ -849,21 +837,9 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** 按主题风格设置状态栏/导航栏颜色。 */
+    /** 状态栏/导航栏跟着当前主题走。 */
     public void applyThemeBars() {
-        int accent = ThemePrefs.getColor(this);
-        int style = ThemePrefs.getStyle(this);
-        boolean dark = ThemePrefs.usesDarkBg(this);
-        boolean atDark = AndroidThemeManager.isDark(this);
-        if (android.os.Build.VERSION.SDK_INT >= 21) {
-            getWindow().setStatusBarColor(AndroidThemeManager.accent(this));
-            getWindow().setNavigationBarColor(dark || atDark ? 0xFF0D1117 : 0xFFFFFFFF);
-        }
-        if (android.os.Build.VERSION.SDK_INT >= 23) {
-            getWindow().getDecorView().setSystemUiVisibility(dark || atDark
-                    ? View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                    : View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
-        }
+        ThemeUtils.applySystemBars(this);
     }
 
     /** 应用自定义背景图（无则恢复主题背景）。供选图后即时刷新调用。 */
@@ -872,9 +848,7 @@ public class MainActivity extends Activity {
         if (root == null) return;
         String bgPath = AppPrefs.getBgPath(this);
         if (bgPath == null) {
-            // 无自定义背景：恢复主题/安卓主题背景色
-            root.setBackgroundColor(ThemePrefs.getBackground(this) != 0
-                    ? ThemePrefs.getBackground(this) : AndroidThemeManager.windowBg(this));
+            root.setBackgroundColor(ThemeManager.spec(this).bg);
             return;
         }
         try {
@@ -1183,10 +1157,10 @@ public class MainActivity extends Activity {
     /** 主题相关设置签名：任何一项变化都重建，避免“切了主题只有部分页面变色”。 */
     private String themeSignature() {
         return getSharedPreferences(PREFS_NAME, MODE_PRIVATE).getInt(KEY_THEME, 0) + "|"
-                + ThemePrefs.getStyle(this) + "|"
-                + AndroidThemeManager.get(this) + "|"
+                + ThemeManager.themeId(this) + "|"
                 + ThemePrefs.getColorIndex(this) + "|"
                 + AppPrefs.isExperimentalMd3(this) + "|"
+                + AppPrefs.getCustomQuip(this) + "|"
                 + (getResources().getConfiguration().uiMode
                     & android.content.res.Configuration.UI_MODE_NIGHT_MASK);
     }

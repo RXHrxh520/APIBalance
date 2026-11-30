@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 换肤时保存原始状态，保证反复切换不会越刷越偏 -->
+    <item name="tag_theme_orig_bg" type="id" />
+    <item name="tag_theme_orig_text" type="id" />
+    <item name="tag_theme_orig_hint" type="id" />
+    <item name="tag_theme_orig_tint" type="id" />
+    <item name="tag_theme_orig_typeface" type="id" />
+    <item name="tag_theme_bg_role" type="id" />
+    <item name="tag_theme_force_text" type="id" />
+    <item name="tag_theme_skip" type="id" />
+    <item name="tag_theme_icon" type="id" />
+    <item name="tag_theme_bevel" type="id" />
+</resources>

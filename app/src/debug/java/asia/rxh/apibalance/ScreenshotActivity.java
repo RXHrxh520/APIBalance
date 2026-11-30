@@ -33,6 +33,10 @@ public class ScreenshotActivity extends Activity {
     private static final String SCREEN_TREND = "trend";
     private static final String SCREEN_THEME = "theme";
     private static final String SCREEN_MINE = "mine";
+    private static final String SCREEN_SETTINGS = "settings";
+    private static final String SCREEN_DEV = "dev";
+    private static final String EXTRA_THEME_ID = "theme_id";
+    private static final String EXTRA_COLOR_INDEX = "color_index";
 
     @Override
     protected void attachBaseContext(Context base) {
@@ -53,12 +57,22 @@ public class ScreenshotActivity extends Activity {
             finish();
             return;
         }
+        if (SCREEN_DEV.equals(screen)) {
+            DevGate.tryEnable(this, getIntent());
+            if (DevGate.isEnabled(this)) {
+                startActivity(new Intent(this, DevPanelActivity.class));
+            }
+            finish();
+            return;
+        }
 
         setContentView(R.layout.activity_main);
         if (SCREEN_TREND.equals(screen)) {
             showTrend();
         } else if (SCREEN_MINE.equals(screen)) {
             showMine();
+        } else if (SCREEN_SETTINGS.equals(screen)) {
+            showSettings();
         } else {
             showBalance();
         }
@@ -68,6 +82,15 @@ public class ScreenshotActivity extends Activity {
             // 主题应用或 Fragment 恢复可能重设占位图，布局完成后再补一次
             findViewById(android.R.id.content).post(this::fillDemoAvatar);
         }
+    }
+
+    /** 设置首页：带上 dev_key 启动时，右上角会多出隐藏的 Dev 入口。 */
+    private void showSettings() {
+        DevGate.tryEnable(this, getIntent());
+        getFragmentManager().beginTransaction()
+                .replace(R.id.container, new SettingsHomeFragment())
+                .commitNow();
+        highlight(2);
     }
 
     /** 个人主页用真实 MineFragment 渲染，只把昵称和头像换成演示用的。 */
@@ -191,8 +214,16 @@ public class ScreenshotActivity extends Activity {
     }
 
     private void seedTheme() {
-        ThemePrefs.setStyle(this, ThemePrefs.STYLE_DEFAULT);
-        ThemePrefs.setColorIndex(this, 2); // 蓝色强调色，主题中心一屏能看出配色能力
+        int id = getIntent() == null ? ThemeCatalog.T_MATERIAL_YOU
+                : getIntent().getIntExtra(EXTRA_THEME_ID, ThemeCatalog.T_MATERIAL_YOU);
+        if (id == ThemeCatalog.T_PINK) AppPrefs.setPink(this, true);
+        if (id == ThemeCatalog.T_HORROR) AppPrefs.setHorror(this, true);
+        ThemeManager.setTheme(this, id);
+        if (getIntent() != null && getIntent().hasExtra(EXTRA_COLOR_INDEX)) {
+            ThemePrefs.setColorIndex(this, getIntent().getIntExtra(EXTRA_COLOR_INDEX, -1));
+        } else {
+            ThemePrefs.setColorIndex(this, -1); // 默认跟随主题强调色
+        }
     }
 
     private void highlight(int tab) {

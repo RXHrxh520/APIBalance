@@ -116,6 +116,17 @@ public class SettingsHomeFragment extends Fragment {
     }
 
     private void bindContent(View view) {
+        View dev = view.findViewById(R.id.dev_entry);
+        if (dev != null) {
+            if (DevGate.isEnabled(getActivity())) {
+                dev.setVisibility(View.VISIBLE);
+                dev.setOnClickListener(v -> startActivity(
+                        new android.content.Intent(getActivity(), DevPanelActivity.class)));
+            } else {
+                dev.setVisibility(View.GONE);
+            }
+        }
+
         int[][] pairs = {
                 {R.id.cat_general, 0}, {R.id.cat_appearance, 1}, {R.id.cat_network, 2},
                 {R.id.cat_account, 3}, {R.id.cat_notify, 4}, {R.id.cat_privacy, 5},

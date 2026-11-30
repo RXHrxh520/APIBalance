@@ -1,176 +1,458 @@
 package asia.rxh.apibalance;
 
+/*
+ * Copyright (c) 2026, 软小寒
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+
 import android.app.Activity;
 import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 /**
- * 独立主题中心：把原来散在设置里的主题相关项全部收进来，分好类。
+ * 主题中心：一套外观 = 主题 + 强调色 + 明暗模式。
  *
- * Copyright (C) 2026 软小寒
- * SPDX-License-Identifier: BSD-3-Clause
+ * 顶部是实时预览，下面按「主题 / 强调色 / 显示 / 个性化 / 文案」分组。
+ * 所有尺寸和颜色都用当前 ThemeSpec，切主题只重建一次，没有逐行动画。
  */
 public class ThemeCenterActivity extends Activity {
 
     private LinearLayout body;
-    private int order = 0;
+    private ThemeSpec spec;
 
     @Override
     protected void attachBaseContext(android.content.Context base) {
         super.attachBaseContext(AppPrefs.wrapLocale(base));
     }
 
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
+        spec = ThemeManager.spec(this);
+        setTheme(ThemeManager.themeRes(this));
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_theme_center);
+
+        View root = findViewById(R.id.tc_root);
+        if (root != null) root.setBackgroundColor(spec.bg);
+        View top = findViewById(R.id.tc_top);
+        if (top != null) top.setBackgroundColor(spec.bg);
+
         View back = findViewById(R.id.tc_back);
-        if (back != null) back.setOnClickListener(v -> finish());
+        if (back != null) {
+            back.setOnClickListener(v -> finish());
+            ImageView icon = back.findViewById(R.id.tc_back_icon);
+            if (icon != null) icon.setColorFilter(spec.textSecondary);
+        }
+        TextView title = findViewById(R.id.tc_title);
+        if (title != null) {
+            title.setText(R.string.theme_center_title);
+            title.setTextColor(spec.textPrimary);
+        }
+
         body = findViewById(R.id.tc_body);
         build();
-        // build() 动态加进来的卡片也要刷主题，否则深色模式下是白卡+浅字。
-        ThemeUtils.apply(findViewById(android.R.id.content));
+        ThemeUtils.applySystemBars(this);
     }
 
     private void build() {
         body.removeAllViews();
-        order = 0;
+        body.setPadding(dp(16), 0, dp(16), dp(32));
 
-        header(R.string.tc_style, R.string.tc_style_desc);
-        // 用真正的风格名。之前这里误用了 g_021~g_023，
-        // 那三个键在加峰时文案时被覆盖，于是风格选项全变成了俏皮话。
-        String[] styles = ThemePrefs.styleNames(this);
-        int curStyle = ThemePrefs.getStyle(this);
-        for (int i = 0; i <= 2; i++) {
-            final int idx = i;
-            row(styles[i], curStyle == i, v -> {
-                ThemePrefs.setStyle(this, idx);
-                restart();
-            });
-        }
-        if (AppPrefs.isPink(this)) {
-            row(getString(R.string.tc_pink), curStyle == ThemePrefs.STYLE_PINK, v -> {
-                ThemePrefs.setStyle(this, ThemePrefs.STYLE_PINK);
-                restart();
-            });
-        }
+        body.addView(previewCard());
+        section(R.string.tc_theme_pick, R.string.tc_theme_pick_desc);
+        body.addView(themeGrid());
 
-        header(R.string.tc_android, R.string.tc_android_desc);
-        String[] names = AndroidThemeManager.namesUnlocked(this);
-        int curTheme = AndroidThemeManager.get(this);
-        for (int i = 0; i < names.length; i++) {
-            final int idx = i;
-            row(names[i], curTheme == i, v -> {
-                AndroidThemeManager.set(this, idx);
-                restart();
-            });
-        }
+        section(R.string.tc_color, R.string.tc_color_desc);
+        body.addView(colorRow());
 
-        header(R.string.tc_hidden, R.string.tc_hidden_desc);
-        if (AppPrefs.isHorror(this)) {
-            row(AndroidThemeManager.namesUnlocked(this)[4], curTheme == AndroidThemeManager.THEME_HORROR, v -> {
-                AndroidThemeManager.set(this, AndroidThemeManager.THEME_HORROR);
-                restart();
-            });
-        } else {
-            row(getString(R.string.tc_locked), false, null);
-        }
+        section(R.string.tc_display, R.string.tc_display_desc);
+        body.addView(row(R.drawable.ic_dark_mode, getString(R.string.tc_dark_mode),
+                darkModeValue(), null, v -> pickDarkMode()));
 
-        header(R.string.tc_color, R.string.tc_color_desc);
-        String[] cnames = ThemePrefs.colorNames(this);
-        int curColor = ThemePrefs.getColorIndex(this);
-        for (int i = 0; i < cnames.length; i++) {
-            final int idx = i;
-            row(cnames[i], curColor == i, v -> {
-                ThemePrefs.setColorIndex(this, idx);
-                restart();
-            });
-        }
+        section(R.string.tc_personal, R.string.tc_personal_desc);
+        body.addView(row(R.drawable.ic_image, getString(R.string.j_050),
+                getString(R.string.j_051), null, v -> pickBackground()));
+        body.addView(row(R.drawable.ic_android, getString(R.string.h_070),
+                getString(R.string.h_071), null, v -> pickIcon()));
 
-        header(R.string.tc_personal, R.string.tc_personal_desc);
-        row(getString(R.string.j_050), false, v -> pickBackground());
-        row(getString(R.string.h_070), false, v -> pickIcon());
+        section(R.string.tc_text, R.string.tc_text_desc);
+        String q = AppPrefs.getCustomQuip(this);
+        body.addView(row(R.drawable.ic_n_palette, getString(R.string.tc_copy_quip),
+                TextUtils.isEmpty(q) ? getString(R.string.tc_copy_quip_desc) : q, null,
+                v -> editQuip()));
+        body.addView(row(R.drawable.ic_format_size, getString(R.string.tc_copy_pick),
+                getString(R.string.tc_copy_pick_desc), null, v -> pickBuiltinQuip()));
 
-        header(R.string.tc_text, R.string.tc_text_desc);
-        row(getString(R.string.quip_edit_title), false, v -> editQuip());
-        row(getString(R.string.tc_quip_pick), false, v -> pickBuiltinQuip());
-        row(getString(R.string.share_tpl_title), false, v -> pickShareTpl());
+        TextView reset = new TextView(this);
+        reset.setText(R.string.tc_reset);
+        reset.setTextColor(spec.accent);
+        reset.setTextSize(14);
+        reset.setGravity(Gravity.CENTER);
+        reset.setPadding(0, dp(24), 0, dp(4));
+        reset.setOnClickListener(v -> confirmReset());
+        body.addView(reset);
+
+        TextView about = new TextView(this);
+        about.setText(R.string.tc_about);
+        about.setTextColor(spec.textDisabled);
+        about.setTextSize(11);
+        about.setGravity(Gravity.CENTER);
+        about.setPadding(dp(12), dp(8), dp(12), 0);
+        body.addView(about);
     }
 
-    private void header(int title, int desc) {
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(dp(20), order == 0 ? dp(8) : dp(20), dp(20), dp(8));
-        TextView t = new TextView(this);
-        t.setText(getString(title));
-        t.setTextColor(ThemeUtils.accent(this));
-        t.setTextSize(12);
-        t.setTypeface(null, android.graphics.Typeface.BOLD);
-        t.setLetterSpacing(0.1f);
-        col.addView(t);
-        TextView d = new TextView(this);
-        d.setText(getString(desc));
-        d.setTextColor(ThemeUtils.textSecondary(this));
-        d.setTextSize(11);
-        d.setPadding(0, dp(2), 0, 0);
-        col.addView(d);
-        body.addView(col);
-        order++;
+    private View previewCard() {
+        LinearLayout card = card(spec.card, spec.outline, 1, 20);
+        card.setPadding(dp(14), dp(12), dp(14), dp(14));
+        card.setTag(R.id.tag_theme_skip, Boolean.TRUE);
+
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        TextView t = label(getString(R.string.tc_preview), 13, spec.textPrimary, true);
+        head.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView badge = label(getString(R.string.tc_applied), 11, spec.accent, true);
+        head.addView(badge);
+        card.addView(head);
+
+        TextView sub = label(getString(R.string.tc_preview_desc), 11, spec.textSecondary, false);
+        sub.setPadding(0, dp(2), 0, dp(10));
+        card.addView(sub);
+
+        LinearLayout phone = new LinearLayout(this);
+        phone.setOrientation(LinearLayout.VERTICAL);
+        phone.setPadding(dp(10), dp(8), dp(10), dp(10));
+        phone.setBackground(shape(spec.bg, 0, 0, 14));
+        card.addView(phone);
+
+        LinearLayout status = new LinearLayout(this);
+        status.setGravity(Gravity.CENTER_VERTICAL);
+        TextView time = label("9:41", 9, spec.textSecondary, false);
+        status.addView(time, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        status.addView(label("● ● ●", 8, spec.textDisabled, false));
+        phone.addView(status);
+
+        LinearLayout mini = new LinearLayout(this);
+        mini.setGravity(Gravity.CENTER_VERTICAL);
+        mini.setPadding(dp(10), dp(8), dp(10), dp(8));
+        mini.setBackground(shape(spec.surfaceVariant, spec.divider, 1, 10));
+        LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        mlp.topMargin = dp(6);
+        phone.addView(mini, mlp);
+        TextView provider = label("DeepSeek", 10, spec.textSecondary, false);
+        mini.addView(provider, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        mini.addView(label("¥ 128.66", 16, spec.accent, true));
+
+        LinearLayout buttons = new LinearLayout(this);
+        buttons.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        blp.topMargin = dp(8);
+        phone.addView(buttons, blp);
+
+        TextView primary = label("刷新余额", 10, spec.onAccent, true);
+        primary.setGravity(Gravity.CENTER);
+        primary.setPadding(dp(12), dp(6), dp(12), dp(6));
+        primary.setBackground(shape(spec.accent, 0, 0, 8));
+        buttons.addView(primary);
+
+        TextView ghost = label("详情", 10, spec.accent, false);
+        ghost.setGravity(Gravity.CENTER);
+        ghost.setPadding(dp(12), dp(6), dp(12), dp(6));
+        ghost.setBackground(shape(spec.card, spec.outline, 1, 8));
+        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        glp.leftMargin = dp(8);
+        buttons.addView(ghost, glp);
+
+        LinearLayout nav = new LinearLayout(this);
+        nav.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        nlp.topMargin = dp(10);
+        phone.addView(nav, nlp);
+        nav.addView(label("余额", 9, spec.accent, true),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        nav.addView(label("趋势", 9, spec.textSecondary, false),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        nav.addView(label("设置", 9, spec.textSecondary, false),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        return card;
     }
 
-    private void row(String title, final boolean selected, View.OnClickListener click) {
+    private View themeGrid() {
+        LinearLayout grid = new LinearLayout(this);
+        grid.setOrientation(LinearLayout.VERTICAL);
+        int[] ids = visibleThemes();
+        int current = ThemeManager.themeId(this);
+
+        LinearLayout line = null;
+        for (int i = 0; i < ids.length; i++) {
+            if (i % 2 == 0) {
+                line = new LinearLayout(this);
+                line.setOrientation(LinearLayout.HORIZONTAL);
+                grid.addView(line, new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            }
+            final int id = ids[i];
+            View cell = themeCell(id, current == id);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            lp.topMargin = dp(i < 2 ? 4 : 8);
+            lp.rightMargin = (i % 2 == 0) ? dp(4) : 0;
+            lp.leftMargin = (i % 2 == 0) ? 0 : dp(4);
+            line.addView(cell, lp);
+        }
+        if (ids.length % 2 == 1) {
+            View spacer = new View(this);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            lp.leftMargin = dp(4);
+            line.addView(spacer, lp);
+        }
+        return grid;
+    }
+
+    private View themeCell(final int id, boolean selected) {
+        ThemeSpec ts = ThemeCatalog.spec(id, ThemeCatalog.isDark(id, ThemeManager.isNight(this)));
+        LinearLayout card = card(spec.card, selected ? spec.accent : spec.divider,
+                selected ? 2 : 1, 16);
+        card.setPadding(dp(8), dp(8), dp(8), dp(10));
+        card.setClickable(true);
+        card.setFocusable(false);
+        card.setForeground(ripple(spec.accent, 16));
+
+        FrameLayout preview = new FrameLayout(this);
+        preview.setBackground(shape(ts.bg, 0, 0, 10));
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(56));
+        card.addView(preview, plp);
+
+        LinearLayout inner = new LinearLayout(this);
+        inner.setOrientation(LinearLayout.VERTICAL);
+        inner.setPadding(dp(8), dp(8), dp(8), dp(6));
+        preview.addView(inner, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        LinearLayout line1 = new LinearLayout(this);
+        line1.setGravity(Gravity.CENTER_VERTICAL);
+        TextView aa = label("Aa", 13, ts.textPrimary, true);
+        if (ts.font == ThemeSpec.FONT_SERIF) aa.setTypeface(Typeface.SERIF, Typeface.BOLD);
+        if (ts.font == ThemeSpec.FONT_MONO) aa.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        line1.addView(aa, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView dot = label("●", 9, ts.accent, false);
+        line1.addView(dot);
+        inner.addView(line1);
+
+        TextView bar = new TextView(this);
+        bar.setBackground(shape(ts.card, ts.borderWidthDp > 0 ? ts.borderColor : 0,
+                ts.borderWidthDp > 0 ? 1 : 0, Math.max(0, ts.cornerDp / 2)));
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(12));
+        blp.topMargin = dp(4);
+        inner.addView(bar, blp);
+
+        TextView stripe = new TextView(this);
+        stripe.setBackground(shape(ts.accent, 0, 0, 2));
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(4));
+        slp.topMargin = dp(4);
+        inner.addView(stripe, slp);
+
+        TextView name = label(ThemeManager.name(this, id), 12, spec.textPrimary, true);
+        name.setMaxLines(2);
+        name.setEllipsize(TextUtils.TruncateAt.END);
+        name.setPadding(dp(2), dp(7), dp(2), 0);
+        card.addView(name);
+
+        if (selected) {
+            TextView check = label("✓", 11, spec.onAccent, true);
+            check.setGravity(Gravity.CENTER);
+            check.setBackground(shape(spec.accent, 0, 0, 9));
+            FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(dp(18), dp(18));
+            clp.gravity = Gravity.END | Gravity.TOP;
+            clp.topMargin = dp(4);
+            clp.rightMargin = dp(4);
+            preview.addView(check, clp);
+        }
+
+        card.setOnClickListener(v -> {
+            ThemeManager.setTheme(this, id);
+            restart();
+        });
+        return card;
+    }
+
+    private View colorRow() {
+        HorizontalScrollView sc = new HorizontalScrollView(this);
+        sc.setHorizontalScrollBarEnabled(false);
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(0, dp(2), 0, dp(2));
+        sc.addView(row, new HorizontalScrollView.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        int current = ThemePrefs.getColorIndex(this);
+        row.addView(colorChip(0, current < 0, spec.accent, getString(R.string.tc_color_default), true));
+
+        int[] colors = ThemeCatalog.accents();
+        String[] names = ThemePrefs.colorNames(this);
+        for (int i = 0; i < colors.length; i++) {
+            row.addView(colorChip(i, current == i, colors[i],
+                    i < names.length ? names[i] : "", false));
+        }
+        return sc;
+    }
+
+    private View colorChip(final int index, boolean selected, int color, String name, boolean pill) {
+        LinearLayout wrap = new LinearLayout(this);
+        wrap.setOrientation(LinearLayout.VERTICAL);
+        wrap.setGravity(Gravity.CENTER);
+        wrap.setPadding(dp(5), 0, dp(5), 0);
+
+        FrameLayout dot = new FrameLayout(this);
+        int size = pill ? dp(40) : dp(36);
+        dot.setBackground(shape(pill ? spec.accentContainer : color,
+                selected ? spec.textPrimary : 0, selected ? 2 : 0, pill ? 12 : 18));
+        if (pill) dot.setMinimumWidth(dp(78));
+        wrap.addView(dot, pill
+                ? new LinearLayout.LayoutParams(dp(78), size)
+                : new LinearLayout.LayoutParams(size, size));
+
+        if (pill) {
+            TextView t = label(name, 10, spec.onAccentContainer, true);
+            t.setGravity(Gravity.CENTER);
+            dot.addView(t, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        } else if (selected) {
+            TextView check = label("✓", 14, ThemeSpec.bestOn(color), true);
+            check.setGravity(Gravity.CENTER);
+            dot.addView(check, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        }
+
+        TextView caption = label(pill ? "" : name, 9, spec.textSecondary, false);
+        caption.setGravity(Gravity.CENTER);
+        caption.setMaxLines(1);
+        caption.setPadding(0, dp(3), 0, 0);
+        wrap.addView(caption);
+
+        wrap.setClickable(true);
+        wrap.setFocusable(false);
+        wrap.setOnClickListener(v -> {
+            ThemePrefs.setColorIndex(this, pill ? -1 : index);
+            restart();
+        });
+        return wrap;
+    }
+
+    private View row(int iconRes, String title, String subtitle, String value,
+                     View.OnClickListener click) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setBackground(shape(spec.card, spec.divider, 1, 16));
+        card.setPadding(dp(14), dp(12), dp(14), dp(12));
         card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setPadding(dp(16), dp(14), dp(16), dp(14));
-        card.setBackgroundResource(R.drawable.bg_card_balance);
+        card.setClickable(true);
+        card.setFocusable(false);
+        card.setForeground(ripple(spec.accent, 16));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.topMargin = dp(8);
-        lp.leftMargin = dp(12);
-        lp.rightMargin = dp(12);
-        lp.topMargin = dp(6);
         card.setLayoutParams(lp);
 
-        TextView t = new TextView(this);
-        t.setText(title);
-        t.setTextColor(ThemeUtils.textPrimary(this));
-        t.setTextSize(15);
-        card.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-        TextView mk = new TextView(this);
-        mk.setText(selected ? "✓" : "");
-        mk.setTextColor(ThemeUtils.accent(this));
-        mk.setTextSize(17);
-        card.addView(mk);
-
-        if (click != null) {
-            card.setClickable(true);
-            card.setFocusable(false);
-            card.setForeground(getDrawable(R.drawable.bg_ripple_24));
-            card.setOnClickListener(click);
-        } else {
-            card.setAlpha(0.55f);
+        if (iconRes != 0) {
+            ImageView icon = new ImageView(this);
+            icon.setImageResource(iconRes);
+            icon.setColorFilter(spec.accent);
+            card.addView(icon, new LinearLayout.LayoutParams(dp(22), dp(22)));
         }
 
-        card.setAlpha(card.getAlpha() * 0f + 0f);
-        body.addView(card);
-        final float target = click != null ? 1f : 0.55f;
-        card.setTranslationY(dp(14));
-        card.animate().alpha(target).translationY(0f)
-                .setStartDelay(order * 45L).setDuration(230).start();
-        order++;
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        tlp.leftMargin = iconRes != 0 ? dp(12) : 0;
+        card.addView(texts, tlp);
+        texts.addView(label(title, 15, spec.textPrimary, false));
+        if (!TextUtils.isEmpty(subtitle)) {
+            TextView sub = label(subtitle, 11, spec.textSecondary, false);
+            sub.setPadding(0, dp(2), 0, 0);
+            sub.setMaxLines(1);
+            sub.setEllipsize(TextUtils.TruncateAt.END);
+            texts.addView(sub);
+        }
+
+        if (!TextUtils.isEmpty(value)) {
+            TextView v = label(value, 12, spec.textSecondary, false);
+            v.setPadding(dp(8), 0, 0, 0);
+            card.addView(v);
+        }
+        card.addView(label("›", 20, spec.textDisabled, false));
+        card.setOnClickListener(click);
+        return card;
     }
 
-    private static final int REQ_BG = 1001;
-    private static final int REQ_ICON = 1002;
+    private void section(int titleRes, int descRes) {
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setPadding(dp(4), dp(22), dp(4), dp(2));
+        TextView t = label(getString(titleRes), 12, spec.accent, true);
+        t.setLetterSpacing(0.08f);
+        col.addView(t);
+        TextView d = label(getString(descRes), 11, spec.textSecondary, false);
+        d.setPadding(0, dp(2), 0, 0);
+        col.addView(d);
+        body.addView(col);
+    }
 
-    /** 自定义背景：选图 / 恢复默认。 */
-    /** 自定义卡片文案。 */
+    private String darkModeValue() {
+        int mode = ThemeManager.getNightMode(this);
+        if (mode == 1) return getString(R.string.tc_dark_light);
+        if (mode == 2) return getString(R.string.tc_dark_dark);
+        return getString(R.string.tc_dark_follow);
+    }
+
+    private void pickDarkMode() {
+        String[] opts = {getString(R.string.tc_dark_follow), getString(R.string.tc_dark_light),
+                getString(R.string.tc_dark_dark)};
+        UiDialog.showPickerWithDesc(this, getString(R.string.tc_dark_mode),
+                getString(R.string.tc_display_desc), opts, ThemeManager.getNightMode(this), i -> {
+                    ThemeManager.setNightMode(this, i);
+                    if (ThemeManager.themeId(this) != ThemeCatalog.T_MATERIAL_YOU) {
+                        android.widget.Toast.makeText(this, getString(R.string.tc_dark_fixed),
+                                android.widget.Toast.LENGTH_SHORT).show();
+                    }
+                    restart();
+                });
+    }
+
+    private void confirmReset() {
+        UiDialog.showConfirm(this, getString(R.string.tc_reset), getString(R.string.tc_reset_desc),
+                getString(R.string.tc_reset), null, () -> {
+                    ThemeManager.setTheme(this, ThemeCatalog.T_MATERIAL_YOU);
+                    ThemePrefs.setColorIndex(this, -1);
+                    ThemeManager.setNightMode(this, 0);
+                    restart();
+                }, null);
+    }
+
     private void editQuip() {
         UiDialog.showInputWithDesc(this, getString(R.string.quip_edit_title),
                 getString(R.string.quip_edit_hint), getString(R.string.quip_edit_field),
@@ -178,10 +460,10 @@ public class ThemeCenterActivity extends Activity {
                     AppPrefs.setCustomQuip(this, t == null ? "" : t.trim());
                     android.widget.Toast.makeText(this, getString(R.string.tc_saved),
                             android.widget.Toast.LENGTH_SHORT).show();
+                    restart();
                 });
     }
 
-    /** 从内置文案里挑一句。 */
     private void pickBuiltinQuip() {
         final String[] q = PeakOffpeak.allQuips(this);
         UiDialog.showPickerWithDesc(this, getString(R.string.quip_edit_title),
@@ -189,17 +471,7 @@ public class ThemeCenterActivity extends Activity {
                     AppPrefs.setCustomQuip(this, q[i]);
                     android.widget.Toast.makeText(this, getString(R.string.tc_saved),
                             android.widget.Toast.LENGTH_SHORT).show();
-                });
-    }
-
-    /** 挑一套分享文案。 */
-    private void pickShareTpl() {
-        final String[] t = ShareFragment.TEMPLATES;
-        UiDialog.showPickerWithDesc(this, getString(R.string.share_tpl_title),
-                getString(R.string.tc_tpl_pick), t, AppPrefs.getShareTpl(this), i -> {
-                    AppPrefs.setShareTpl(this, i);
-                    android.widget.Toast.makeText(this, getString(R.string.tc_saved),
-                            android.widget.Toast.LENGTH_SHORT).show();
+                    restart();
                 });
     }
 
@@ -221,7 +493,6 @@ public class ThemeCenterActivity extends Activity {
                 });
     }
 
-    /** 更换应用图标：选图 / 恢复默认。 */
     private void pickIcon() {
         String[] opts = {getString(R.string.h_068), getString(R.string.h_069)};
         UiDialog.showPickerWithDesc(this, getString(R.string.h_070), getString(R.string.h_071),
@@ -241,6 +512,57 @@ public class ThemeCenterActivity extends Activity {
                     }
                 });
     }
+
+    private int[] visibleThemes() {
+        int[] all = {ThemeCatalog.T_MATERIAL_YOU, ThemeCatalog.T_KITKAT,
+                ThemeCatalog.T_LOLLIPOP, ThemeCatalog.T_OREO, ThemeCatalog.T_Y2K,
+                ThemeCatalog.T_CODE};
+        int extra = 0;
+        if (ThemeManager.isUnlocked(this, ThemeCatalog.T_PINK)) extra++;
+        if (ThemeManager.isUnlocked(this, ThemeCatalog.T_HORROR)) extra++;
+        int[] out = new int[all.length + extra];
+        System.arraycopy(all, 0, out, 0, all.length);
+        int p = all.length;
+        if (ThemeManager.isUnlocked(this, ThemeCatalog.T_PINK)) out[p++] = ThemeCatalog.T_PINK;
+        if (ThemeManager.isUnlocked(this, ThemeCatalog.T_HORROR)) out[p] = ThemeCatalog.T_HORROR;
+        return out;
+    }
+
+    private TextView label(String text, float size, int color, boolean bold) {
+        TextView t = new TextView(this);
+        t.setText(text);
+        t.setTextSize(size);
+        t.setTextColor(color);
+        if (bold) t.setTypeface(null, Typeface.BOLD);
+        return t;
+    }
+
+    private LinearLayout card(int fill, int stroke, int strokeDp, float corner) {
+        LinearLayout v = new LinearLayout(this);
+        v.setOrientation(LinearLayout.VERTICAL);
+        v.setBackground(shape(fill, stroke, strokeDp, corner));
+        return v;
+    }
+
+    private GradientDrawable shape(int fill, int stroke, int strokeDp, float corner) {
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.RECTANGLE);
+        g.setColor(fill);
+        g.setCornerRadius(dp(corner));
+        if (strokeDp > 0) g.setStroke(Math.max(1, dp(strokeDp)), stroke);
+        return g;
+    }
+
+    private Drawable ripple(int color, float corner) {
+        GradientDrawable mask = new GradientDrawable();
+        mask.setCornerRadius(dp(corner));
+        mask.setColor(0xFFFFFFFF);
+        return new RippleDrawable(ColorStateList.valueOf(ThemeSpec.withAlpha(color, 0x33)),
+                null, mask);
+    }
+
+    private static final int REQ_BG = 1001;
+    private static final int REQ_ICON = 1002;
 
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
@@ -282,13 +604,10 @@ public class ThemeCenterActivity extends Activity {
     }
 
     private void restart() {
-        // 只重建主题中心，保留任务栈；返回主界面时 MainActivity.onResume 会检测主题签名并重建。
-        // 以前这里 CLEAR_TASK 会把设置页/返回栈一起清掉，看起来就像“切个主题就被踢回桌面”。
         recreate();
     }
 
-    private int dp(int v) {
+    private int dp(float v) {
         return (int) (v * getResources().getDisplayMetrics().density + 0.5f);
     }
 }
-

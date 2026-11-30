@@ -128,14 +128,7 @@ public class OnboardingActivity extends Activity {
         cfg.uiMode = (cfg.uiMode & ~Configuration.UI_MODE_NIGHT_MASK) | nightFlag;
         getResources().updateConfiguration(cfg, getResources().getDisplayMetrics());
 
-        int androidTheme = AndroidThemeManager.get(this);
-        if (androidTheme != AndroidThemeManager.THEME_MATERIAL_YOU) {
-            setTheme(AndroidThemeManager.themeRes(androidTheme));
-        } else {
-            setTheme(nightFlag == Configuration.UI_MODE_NIGHT_YES
-                    ? R.style.RxHTheme_Dark
-                    : R.style.RxHTheme_FollowSystem);
-        }
+        setTheme(ThemeManager.themeRes(this));
     }
 
     private void gotoMain() {

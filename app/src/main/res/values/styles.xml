@@ -1,6 +1,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="RxHTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:colorPrimary">#6750A4</item>
+        <item name="android:colorControlNormal">#49454F</item>
         <item name="android:colorAccent">#6750A4</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowActionBar">false</item>
@@ -14,6 +15,7 @@
 
     <style name="RxHTheme.Dark" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:colorPrimary">#D0BCFF</item>
+        <item name="android:colorControlNormal">#CAC4D0</item>
         <item name="android:colorAccent">#D0BCFF</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowActionBar">false</item>
@@ -27,6 +29,7 @@
 
     <style name="RxHTheme.FollowSystem" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:colorPrimary">#6750A4</item>
+        <item name="android:colorControlNormal">#49454F</item>
         <item name="android:colorAccent">#6750A4</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowActionBar">false</item>
@@ -38,6 +41,7 @@
         <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
     </style>
     <style name="RxHTheme.KitKat" parent="@android:style/Theme.Holo.NoActionBar">
+        <item name="android:colorControlNormal">#B3B3B3</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowActionBar">false</item>
         <item name="android:statusBarColor">#FF000000</item>
@@ -47,6 +51,7 @@
     </style>
 
     <style name="RxHTheme.Lollipop" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorControlNormal">#B3B3B3</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowActionBar">false</item>
         <item name="android:statusBarColor">#FF21272B</item>
@@ -56,6 +61,7 @@
     </style>
 
     <style name="RxHTheme.Oreo" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorControlNormal">#757575</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowActionBar">false</item>
         <item name="android:statusBarColor">#FF21272B</item>
@@ -66,6 +72,7 @@
 
     <style name="RxHTheme.MaterialYou" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:colorPrimary">#6750A4</item>
+        <item name="android:colorControlNormal">#49454F</item>
         <item name="android:colorAccent">#6750A4</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowActionBar">false</item>
@@ -73,5 +80,57 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+    </style>
+
+    <style name="RxHTheme.Y2K" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">#000080</item>
+        <item name="android:colorAccent">#0000EE</item>
+        <item name="android:colorControlNormal">#000080</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowBackground">#C0C0C0</item>
+        <item name="android:statusBarColor">#000080</item>
+        <item name="android:navigationBarColor">#C0C0C0</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+    </style>
+
+    <style name="RxHTheme.Code" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">#00E676</item>
+        <item name="android:colorAccent">#00E676</item>
+        <item name="android:colorControlNormal">#66D9A0</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowBackground">#0D1117</item>
+        <item name="android:statusBarColor">#10151C</item>
+        <item name="android:navigationBarColor">#0D1117</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
+    </style>
+
+    <style name="RxHTheme.Pink" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">#C2185B</item>
+        <item name="android:colorAccent">#C2185B</item>
+        <item name="android:colorControlNormal">#8A4B68</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowBackground">#FFF0F6</item>
+        <item name="android:statusBarColor">#FFE3EF</item>
+        <item name="android:navigationBarColor">#FFF0F6</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+    </style>
+
+    <style name="RxHTheme.Horror" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">#EF5350</item>
+        <item name="android:colorAccent">#EF5350</item>
+        <item name="android:colorControlNormal">#B08A90</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowBackground">#0A0203</item>
+        <item name="android:statusBarColor">#1A0809</item>
+        <item name="android:navigationBarColor">#0A0203</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
     </style>
 </resources>
