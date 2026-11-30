@@ -22,7 +22,7 @@ public class UpdateDialogProbeActivity extends Activity {
         UiDialog.showConfirm(
                 this,
                 "发现新版本",
-                "发现新版本 v9.9.9，当前版本 v1.5.5\n\n"
+                "发现新版本 v9.9.9，当前版本 v" + BuildConfig.VERSION_NAME + "\n\n"
                         + "建议连接 Wi-Fi 下载；安装前请确认系统允许安装未知来源应用。",
                 "下载并安装",
                 "以后再说",
