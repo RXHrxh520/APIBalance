@@ -5,6 +5,7 @@ package asia.rxh.apibalance;
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
+import android.annotation.SuppressLint;
 import android.app.Fragment;
 import android.content.Context;
 import android.os.Build;
@@ -27,6 +28,7 @@ import java.util.List;
  *  - 权限与系统信息检查
  *  - 最近崩溃报告查看（脱敏：只显示代码位置）
  */
+@SuppressLint("SetTextI18n")
 public class DebugFragment extends Fragment {
 
     @Override
@@ -166,7 +168,25 @@ public class DebugFragment extends Fragment {
         View btnExportDiag = view.findViewById(R.id.btn_export_diag);
         if (btnExportDiag != null) btnExportDiag.setOnClickListener(v -> exportDiag());
         bindCloseButton(view);
+        bindBuildInfo(view);
         return view;
+    }
+
+    /** 老调试页顶部的构建数据：版本、构建时间、当前主题，打开即刷新。 */
+    private void bindBuildInfo(View view) {
+        TextView tv = view.findViewById(R.id.tv_debug_build);
+        if (tv == null) return;
+        try {
+            ThemeSpec spec = ThemeManager.spec(getActivity());
+            int ci = ThemePrefs.getColorIndex(getActivity());
+            tv.setText("v" + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")\n"
+                    + BuildConfig.BUILD_TIME + "\n"
+                    + ThemeManager.name(getActivity(), ThemeManager.themeId(getActivity()))
+                    + " · " + (spec.dark ? "深色" : "浅色")
+                    + " · " + (ci < 0 ? "强调色跟随主题" : "强调色 #" + ci));
+        } catch (Throwable t) {
+            tv.setText("v" + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")");
+        }
     }
 
     /** 进度提示：只更新页面文字，绝不弹窗（弹窗会挡住整个界面导致按钮点不动）。 */
@@ -291,8 +311,11 @@ public class DebugFragment extends Fragment {
         if (act == null) return;
         StringBuilder sb = new StringBuilder();
         sb.append("Provider: ").append(ProviderConfig.get(act.getCurrentProviderId()).name);
-        String[] st = ThemePrefs.styleNames(act);
-        sb.append(" | Theme: ").append(st[ThemePrefs.getStyle(act) % st.length]);
+        int themeId = ThemeManager.themeId(act);
+        int colorIndex = ThemePrefs.getColorIndex(act);
+        sb.append(" | Theme: ").append(ThemeManager.name(act, themeId)).append(" (#").append(themeId).append(")");
+        sb.append(" | Accent: ").append(colorIndex < 0 ? "跟随主题" : ThemePrefs.colorNames(act)[colorIndex % ThemePrefs.colorNames(act).length] + " (#" + colorIndex + ")");
+        sb.append(" | Mode: ").append(ThemeManager.isNight(act) ? "dark" : "light");
         sb.append(" | Timeout: ").append(AppPrefs.getTimeoutSec(act)).append("s");
         sb.append(" | Retry: ").append(AppPrefs.getRetryCount(act));
         sb.append(" | Proxy: ").append(AppPrefs.isProxyEnabled(act) ? AppPrefs.getProxyHost(act) + ":" + AppPrefs.getProxyPort(act) : "off");
@@ -465,6 +488,8 @@ public class DebugFragment extends Fragment {
         sb.append(getString(R.string.h_036)).append(Build.MANUFACTURER).append(" ").append(Build.MODEL).append("\n");
         sb.append(getString(R.string.h_037)).append(Build.VERSION.RELEASE).append(" (API ").append(Build.VERSION.SDK_INT).append(")\n");
         sb.append(getString(R.string.h_038)).append(BuildConfig.VERSION_NAME).append(" (code ").append(BuildConfig.VERSION_CODE).append(")\n");
+        sb.append("build: ").append(BuildConfig.BUILD_TIME).append("\n");
+        sb.append("theme: ").append(ThemeManager.name(ctx, ThemeManager.themeId(ctx))).append("\n");
         java.io.File data = ctx.getFilesDir();
         java.io.File cache = ctx.getCacheDir();
         sb.append(getString(R.string.h_039)).append(data.getPath()).append("\n");
@@ -523,7 +548,9 @@ public class DebugFragment extends Fragment {
             sb.append(getString(R.string.e_002)).append(dm.widthPixels).append("x").append(dm.heightPixels).append(" @").append(dm.density)
               .append(" (").append(getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE ? getString(R.string.e_003) : getString(R.string.e_004)).append(")").append("\n");
             sb.append(getString(R.string.e_005)).append(java.util.Locale.getDefault().toString()).append("\n");
-            sb.append(getString(R.string.e_006)).append(AndroidThemeManager.palette(getActivity()).dark ? getString(R.string.e_007) : getString(R.string.e_008)).append("\n");
+            ThemeSpec debugSpec = ThemeManager.spec(getActivity());
+            sb.append(getString(R.string.e_006)).append(debugSpec.dark ? getString(R.string.e_007) : getString(R.string.e_008))
+                    .append(" · ").append(ThemeManager.name(getActivity(), ThemeManager.themeId(getActivity()))).append("\n");
             showResult(sb.toString());
         } catch (Exception e) {
             showResult(getString(R.string.e_009) + e);
@@ -654,6 +681,9 @@ public class DebugFragment extends Fragment {
             sb.append(getString(R.string.e_040)).append(new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(new java.util.Date())).append("\n");
             sb.append("Android: ").append(android.os.Build.VERSION.RELEASE).append(" (API ").append(android.os.Build.VERSION.SDK_INT).append(")").append("\n");
             sb.append(getString(R.string.e_001)).append(android.os.Build.MANUFACTURER).append(" ").append(android.os.Build.MODEL).append("\n");
+            sb.append("app: ").append(BuildConfig.VERSION_NAME).append(" (").append(BuildConfig.VERSION_CODE).append(")\n");
+            sb.append("build: ").append(BuildConfig.BUILD_TIME).append("\n");
+            sb.append("theme: ").append(ThemeManager.name(getActivity(), ThemeManager.themeId(getActivity()))).append("\n");
             sb.append(getString(R.string.e_041)).append(PrivacyPrefs.isLockEnabled(getActivity()) ? getString(R.string.e_024) : getString(R.string.e_025)).append("\n");
             sb.append(getString(R.string.e_029)).append(AppPrefs.isProMode(getActivity()) ? getString(R.string.e_024) : getString(R.string.e_025)).append("\n");
             sb.append(getString(R.string.e_042)).append(ProviderConfig.count(getActivity())).append("\n");
