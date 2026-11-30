@@ -24,7 +24,7 @@ public class CustomProviderActivity extends Activity {
     private ThemeSpec spec;
     private EditText etName, etUrl, etPath;
     private Spinner spAuth, spCurrency, spMode;
-    private TextView tvError, tvOneApiHint, tvPathLabel;
+    private TextView tvError, tvOneApiHint, tvPathLabel, tvCurrencyLabel;
 
     @Override
     protected void attachBaseContext(android.content.Context base) {
@@ -60,6 +60,7 @@ public class CustomProviderActivity extends Activity {
         tvError = findViewById(R.id.cp_error);
         tvOneApiHint = findViewById(R.id.cp_oneapi_hint);
         tvPathLabel = findViewById(R.id.cp_path_label);
+        tvCurrencyLabel = findViewById(R.id.cp_currency_label);
 
         setupSpinners();
         etName.setText(AppPrefs.getCustomProviderName(this));
@@ -127,6 +128,8 @@ public class CustomProviderActivity extends Activity {
         if (etPath != null) etPath.setVisibility(pathVisibility);
         if (tvPathLabel != null) tvPathLabel.setVisibility(pathVisibility);
         if (tvOneApiHint != null) tvOneApiHint.setVisibility(oneApi ? View.VISIBLE : View.GONE);
+        if (tvCurrencyLabel != null) tvCurrencyLabel.setVisibility(oneApi ? View.GONE : View.VISIBLE);
+        if (spCurrency != null) spCurrency.setVisibility(oneApi ? View.GONE : View.VISIBLE);
     }
 
     private void save() {
@@ -135,10 +138,11 @@ public class CustomProviderActivity extends Activity {
         String path = etPath.getText().toString().trim();
         int auth = spAuth.getSelectedItemPosition() == 1
                 ? ProviderConfig.AUTH_X_API_KEY : ProviderConfig.AUTH_BEARER;
-        String currency = spCurrency.getSelectedItemPosition() == 1 ? "USD" : "CNY";
-
         int mode = spMode.getSelectedItemPosition() == 1
                 ? AppPrefs.CUSTOM_MODE_ONEAPI : AppPrefs.CUSTOM_MODE_SINGLE;
+        // One-API 的 hard_limit_usd / total_usage 固定美元，避免表单里显示一个无效的 CNY。
+        String currency = mode == AppPrefs.CUSTOM_MODE_ONEAPI
+                ? "USD" : (spCurrency.getSelectedItemPosition() == 1 ? "USD" : "CNY");
         String error = ProviderConfig.validateCustom(this, name, url, auth, path, currency, mode);
         if (error != null) {
             tvError.setText(error);
