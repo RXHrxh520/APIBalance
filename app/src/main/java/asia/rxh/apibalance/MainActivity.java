@@ -121,6 +121,9 @@ public class MainActivity extends Activity {
 
         // 自定义背景（fragment 根背景已透明，背景在此层显示）
         applyCustomBg();
+        // 底栏对比度由 highlightTab 按前景/分节色单独算，不让通用刷色器再覆盖。
+        View bottomNav = findViewById(R.id.bottom_nav);
+        if (bottomNav != null) bottomNav.setTag(R.id.tag_theme_skip, Boolean.TRUE);
         applyBottomNavTheme();
         mainHandler = new Handler(Looper.getMainLooper());
 

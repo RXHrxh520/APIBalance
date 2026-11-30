@@ -239,7 +239,10 @@ public class ScreenshotActivity extends Activity {
 
     private void highlight(int tab) {
         LinearLayout nav = findViewById(R.id.bottom_nav);
-        if (nav != null) nav.setBackgroundColor(ThemeUtils.sectionBg(this));
+        if (nav != null) {
+            nav.setBackgroundColor(ThemeUtils.sectionBg(this));
+            nav.setTag(R.id.tag_theme_skip, Boolean.TRUE);
+        }
         TextView[] texts = new TextView[]{
                 findViewById(R.id.nav_balance_text),
                 findViewById(R.id.nav_trend_text),
