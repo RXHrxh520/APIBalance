@@ -79,6 +79,17 @@ public final class ThemeUtils {
         return ThemeSpec.isLight(color);
     }
 
+    /** 底栏选中色：强调色压在分节底色上太糊时，退回分节前景色。 */
+    public static int navActive(Context c) {
+        ThemeSpec s = spec(c);
+        return ThemeSpec.contrast(s.accent, s.section) >= 3.0f ? s.accent : s.sectionText;
+    }
+
+    /** 底栏未选中色：用分节前景色降一点透明度，深浅主题都不至于消失。 */
+    public static int navInactive(Context c) {
+        return ThemeSpec.withAlpha(spec(c).sectionText, 0xCC);
+    }
+
     /** 把当前主题刷到整棵树。 */
     public static void apply(View root) {
         if (root == null) return;
@@ -387,6 +398,17 @@ public final class ThemeUtils {
             color = forced;
         } else {
             role = ThemeColorMap.textRole(original, bgRole);
+            if (role == ThemeColorMap.NONE
+                    && (bgRole == ThemeColorMap.PRIMARY
+                    || bgRole == ThemeColorMap.ACCENT
+                    || bgRole == ThemeColorMap.ERROR)) {
+                // 强调色卡片上的浅色标签（如 #E8DEF8 / #CCC2DC）不一定是纯白，
+                // 认不出时统一按「强调色上的前景」处理，避免换黄色/绿色后文字糊成一片。
+                role = ThemeColorMap.ON_PRIMARY;
+            }
+            if (role == ThemeColorMap.NONE && bgRole == ThemeColorMap.SECTION) {
+                role = ThemeColorMap.ON_SECTION;
+            }
             if (role == ThemeColorMap.NONE) {
                 // 认不出的文字颜色原样保留，不强行刷成灰色
                 applyTypeface(tv, s);
@@ -452,7 +474,16 @@ public final class ThemeUtils {
                 original = tint.getDefaultColor();
                 iv.setTag(R.id.tag_theme_orig_tint, original);
             }
-            int role = ThemeColorMap.textRole(original, ancestorRole(iv));
+            int bg = ancestorRole(iv);
+            int role = ThemeColorMap.textRole(original, bg);
+            if (role == ThemeColorMap.NONE
+                    && (bg == ThemeColorMap.PRIMARY || bg == ThemeColorMap.ACCENT
+                    || bg == ThemeColorMap.ERROR)) {
+                role = ThemeColorMap.ON_PRIMARY;
+            }
+            if (role == ThemeColorMap.NONE && bg == ThemeColorMap.SECTION) {
+                role = ThemeColorMap.ON_SECTION;
+            }
             if (role != ThemeColorMap.NONE) {
                 try {
                     iv.setImageTintList(ColorStateList.valueOf(ThemeColorMap.colorFor(s, role)));

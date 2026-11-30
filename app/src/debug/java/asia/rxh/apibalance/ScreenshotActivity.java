@@ -248,8 +248,8 @@ public class ScreenshotActivity extends Activity {
                 findViewById(R.id.nav_trend_icon),
                 findViewById(R.id.nav_settings_icon)
         };
-        int accent = ThemeUtils.accent(this);
-        int secondary = ThemeUtils.textSecondary(this);
+        int accent = ThemeUtils.navActive(this);
+        int secondary = ThemeUtils.navInactive(this);
         for (int i = 0; i < texts.length; i++) {
             boolean active = i == tab;
             if (texts[i] != null) {

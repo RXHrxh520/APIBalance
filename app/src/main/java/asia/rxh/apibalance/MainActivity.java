@@ -586,8 +586,8 @@ public class MainActivity extends Activity {
         if (icons[2] != null) {
             icons[2].setImageResource(legacy ? R.drawable.ic_settings : R.drawable.ic_person);
         }
-        int accent = ThemeUtils.accent(this);
-        int secondary = ThemeUtils.textSecondary(this);
+        int accent = ThemeUtils.navActive(this);
+        int secondary = ThemeUtils.navInactive(this);
         for (int i = 0; i < texts.length; i++) {
             boolean active = i == tab;
             if (texts[i] != null) {
