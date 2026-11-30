@@ -1107,11 +1107,11 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="dep_svc_kimi">• Kimi          GET https://api.moonshot.cn/v1/users/me/balance (Bearer)\n</string>
     <string name="dep_svc_glm">• Zhipu GLM     GET https://open.bigmodel.cn/api/biz/account/query-customer-account-report (new key sent as-is / legacy id.secret signed as JWT)\n</string>
     <string name="dep_svc_anthropic">• Anthropic     GET https://api.anthropic.com/v1/organizations/cost_report (requires an Admin key; amounts in cents)\n</string>
-    <string name="dep_svc_volc">• Volcengine    POST https://billing.volcengineapi.com (AK|SK HMAC-SHA256 signature)\n</string>
+    <string name="dep_svc_volc">• Volcengine    GET https://billing.volcengineapi.com (AK|SK HMAC-SHA256 signature)\n</string>
     <string name="dep_svc_kimicode">• Kimi Code     GET https://api.kimi.com/coding/v1/usages (plan quota)\n</string>
     <string name="dep_svc_glmcode">• GLM Coding    GET https://open.bigmodel.cn/api/monitor/usage/quota/limit (plan quota)\n</string>
     <string name="dep_svc_codex">• Codex         GET https://chatgpt.com/backend-api/wham/usage (Bearer + Account-Id)\n</string>
-    <string name="dep_svc_openai">• OpenAI        organization cost API needs an Admin key; not in the picker by default\n</string>
+    <string name="dep_svc_openai">• OpenAI        GET https://api.openai.com/v1/organization/costs (Admin Key, 30-day cost)\n</string>
     <string name="dep_svc_custom">• Custom provider: you supply the URL, auth method and balance field path\n</string>
     <string name="dep_license_bsd">• Distributed under BSD 3-Clause; source is public\n</string>
     <string name="dep_license_avatar">• Developer avatar comes from GitHub public avatar API github.com/RXHrxh520.png, display only\n</string>
@@ -1201,4 +1201,20 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="provider_center_kimi_intl">International .ai</string>
     <string name="provider_center_edit">Edit</string>
     <string name="provider_center_add">Add custom provider</string>
+    <string name="mode_credit">Magicube balance</string>
+    <string name="credit_available">Available Magicubes</string>
+    <string name="credit_total">Total Magicubes</string>
+    <string name="credit_frozen">Frozen Magicubes</string>
+    <string name="credit_summary_fmt">Total %1$s · frozen %2$s</string>
+    <string name="key_hint_modelscope">ModelScope access token (ms-…)</string>
+    <string name="custom_mode">API mode</string>
+    <string name="custom_mode_single">Single endpoint (GET + JSON path)</string>
+    <string name="custom_mode_oneapi">One-API two-step (subscription + usage)</string>
+    <string name="custom_oneapi_hint">For One-API enter the subscription URL; /usage is derived automatically and balance = hard_limit_usd - total_usage/100</string>
+    <string name="custom_remaining">Remaining</string>
+    <string name="custom_total">Total quota</string>
+    <string name="custom_used">Used</string>
+    <string name="dep_svc_modelscope">• ModelScope  GET https://modelscope.cn/openapi/v1/magicubes/balance (Bearer, ms- token)\n</string>
+    <string name="float_mode_credit">Magicube</string>
+    <string name="mode_oneapi">One-API two-step</string>
 </resources>

@@ -60,6 +60,7 @@ public class DependenciesFragment extends Fragment {
         sb.append(getString(R.string.dep_svc_glmcode));
         sb.append(getString(R.string.dep_svc_codex));
         sb.append(getString(R.string.dep_svc_openai));
+        sb.append(getString(R.string.dep_svc_modelscope));
         sb.append(getString(R.string.dep_svc_custom)).append("\n");
 
         // ===== 许可与合规 =====

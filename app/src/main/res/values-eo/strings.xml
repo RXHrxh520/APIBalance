@@ -1092,11 +1092,11 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="dep_svc_kimi">• Kimi          GET https://api.moonshot.cn/v1/users/me/balance (Bearer)\n</string>
     <string name="dep_svc_glm">• Zhipu GLM     GET https://open.bigmodel.cn/api/biz/account/query-customer-account-report (nova ŝlosilo sendata rekte / malnova id.secret subskribita kiel JWT)\n</string>
     <string name="dep_svc_anthropic">• Anthropic     GET https://api.anthropic.com/v1/organizations/cost_report (bezonas Admin Key; la mono estas en usonaj cendoj)\n</string>
-    <string name="dep_svc_volc">• Volcengine Ark POST https://billing.volcengineapi.com (AK|SK HMAC-SHA256 subskribo)\n</string>
+    <string name="dep_svc_volc">• Volcengine Ark GET https://billing.volcengineapi.com (AK|SK HMAC-SHA256 subskribo)\n</string>
     <string name="dep_svc_kimicode">• Kimi Code     GET https://api.kimi.com/coding/v1/usages (abona kvoto)\n</string>
     <string name="dep_svc_glmcode">• GLM Coding    GET https://open.bigmodel.cn/api/monitor/usage/quota/limit (abona kvoto)\n</string>
     <string name="dep_svc_codex">• Codex         GET https://chatgpt.com/backend-api/wham/usage (Bearer + Account-Id)\n</string>
-    <string name="dep_svc_openai">• OpenAI        la organiza kosta interfaco bezonas Admin Key; defaŭlte ĝi ne aperas en la elektebla listo\n</string>
+    <string name="dep_svc_openai">• OpenAI        GET https://api.openai.com/v1/organization/costs (Admin Key, 30-taga kosto)\n</string>
     <string name="dep_svc_custom">• Propra provizanto: la uzanto mem plenumas la adreson, aŭtentikan metodon kaj la padon al la salda kampo\n</string>
     <string name="dep_license_bsd">• Ĉi tiu projekto estas distribuata sub BSD 3-Clause; la fontkodo estas publike rigardebla\n</string>
     <string name="dep_license_avatar">• La avataro de la evoluiganto venas el la publika GitHub-avatara interfaco github.com/RXHrxh520.png, nur por montri\n</string>
@@ -1186,4 +1186,20 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="provider_center_kimi_intl">Internacia .ai</string>
     <string name="provider_center_edit">Redakti</string>
     <string name="provider_center_add">Aldoni propran provizanton</string>
+    <string name="mode_credit">Saldo de Magicube</string>
+    <string name="credit_available">Disponeblaj Magicube-oj</string>
+    <string name="credit_total">Sumaj Magicube-oj</string>
+    <string name="credit_frozen">Frostigitaj Magicube-oj</string>
+    <string name="credit_summary_fmt">Sumo %1$s · frostigita %2$s</string>
+    <string name="key_hint_modelscope">ModelScope alirilo (ms-…)</string>
+    <string name="custom_mode">Interfaca reĝimo</string>
+    <string name="custom_mode_single">Unu interfaco (GET + JSON-vojo)</string>
+    <string name="custom_mode_oneapi">One-API du paŝoj (abono + uzo)</string>
+    <string name="custom_oneapi_hint">Por One-API entajpu la abonan URL-on; /usage estas derivita kaj saldo = hard_limit_usd - total_usage/100</string>
+    <string name="custom_remaining">Restanta</string>
+    <string name="custom_total">Suma kvoto</string>
+    <string name="custom_used">Uzita</string>
+    <string name="dep_svc_modelscope">• ModelScope  GET https://modelscope.cn/openapi/v1/magicubes/balance (Bearer, ms- token)\n</string>
+    <string name="float_mode_credit">Magicube</string>
+    <string name="mode_oneapi">One-API du paŝoj</string>
 </resources>

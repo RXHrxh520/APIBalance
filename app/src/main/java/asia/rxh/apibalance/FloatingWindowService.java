@@ -180,6 +180,7 @@ public class FloatingWindowService extends Service {
         ProviderConfig.Provider cp = ProviderConfig.get(this, currentPid);
         if (cp.isQuotaMode()) return getString(R.string.float_mode_quota);
         if (cp.isCostMode()) return getString(R.string.float_mode_cost);
+        if (cp.isCreditMode()) return getString(R.string.float_mode_credit);
         List<BalanceHistoryStore.HistoryItem> items = BalanceHistoryStore.getAll(this);
         // 只认当前服务商的记录，切服务商后不能还挂着上一家的金额
         BalanceHistoryStore.HistoryItem last = null;

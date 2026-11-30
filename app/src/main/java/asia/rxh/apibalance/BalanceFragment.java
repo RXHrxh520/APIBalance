@@ -232,15 +232,15 @@ public class BalanceFragment extends Fragment {
             @Override
             public void onSuccess(int pid, ProviderConfig.BalanceResult result) {
                 if (getActivity() == null) return;
-                // 套餐配额没有金额，不写余额历史，避免趋势图被 0 污染。
-                if (!result.isQuota()) {
+                // 套餐配额、魔粒没有金额，不写余额历史，避免趋势图被 0 污染。
+                if (!result.isQuota() && !result.isCredit()) {
                     BalanceHistoryStore.add(getActivity().getApplicationContext(), pid, result);
                     BalanceWidgetProvider.updateAll(getActivity().getApplicationContext());
                 }
                 MainActivity act = (MainActivity) getActivity();
                 if (act != null && AppPrefs.isStickyNotify(act)) act.showStickyNotify();
                 // 余额提醒
-                if (!result.isQuota() && AppPrefs.isAlertEnabled(getActivity())) {
+                if (!result.isQuota() && !result.isCredit() && AppPrefs.isAlertEnabled(getActivity())) {
                     // 阈值统一按 CNY 保存；先换算到该服务商的币种再比较，避免 USD 账户被 CNY 阈值误判
                     double threshold = result.totalBalance;
                     double thresholdCny = AppPrefs.getAlertThreshold(getActivity());
@@ -279,6 +279,13 @@ public class BalanceFragment extends Fragment {
     /** 首次加载：根据余额、成本或套餐切换整块内容。 */
     private void updateUIFirst(ProviderConfig.BalanceResult result) {
         hideLoading();
+        if (result.isCredit()) {
+            showCredit(result);
+            animateLogo();
+            MainActivity activity = (MainActivity) getActivity();
+            if (activity != null) activity.animateCardEntrance(cardTotal, 100);
+            return;
+        }
         if (result.isQuota()) {
             showQuota(result);
             animateLogo();
@@ -287,11 +294,15 @@ public class BalanceFragment extends Fragment {
             return;
         }
         ProviderConfig.Provider provider = ProviderConfig.get(getActivity(), providerId);
+        boolean oneApi = isOneApiCustom();
         tvCurrencySymbol.setVisibility(View.VISIBLE);
         if (quotaProgress != null) quotaProgress.setVisibility(View.GONE);
-        tvTotalLabel.setText(provider.isCostMode() ? getString(R.string.cost_total_label) : getString(R.string.str_012));
-        tvGrantedLabel.setText(provider.isCostMode() ? getString(R.string.cost_note_label) : getString(R.string.str_018));
-        tvToppedLabel.setText(provider.isCostMode() ? getString(R.string.cost_note_label) : getString(R.string.str_019));
+        tvTotalLabel.setText(oneApi ? getString(R.string.custom_remaining)
+                : provider.isCostMode() ? getString(R.string.cost_total_label) : getString(R.string.str_012));
+        tvGrantedLabel.setText(oneApi ? getString(R.string.custom_total)
+                : provider.isCostMode() ? getString(R.string.cost_note_label) : getString(R.string.str_018));
+        tvToppedLabel.setText(oneApi ? getString(R.string.custom_used)
+                : provider.isCostMode() ? getString(R.string.cost_note_label) : getString(R.string.str_019));
         if (cardDetails != null) cardDetails.setVisibility(provider.isCostMode() ? View.GONE : View.VISIBLE);
         if (cardPeak != null && provider.isCostMode()) cardPeak.setVisibility(View.GONE);
 
@@ -343,17 +354,26 @@ public class BalanceFragment extends Fragment {
     /** 后续刷新：只更新该服务商真正有意义的数字。 */
     private void updateUIQuiet(ProviderConfig.BalanceResult result) {
         hideLoading();
+        if (result.isCredit()) {
+            showCredit(result);
+            hideError();
+            return;
+        }
         if (result.isQuota()) {
             showQuota(result);
             hideError();
             return;
         }
         ProviderConfig.Provider provider = ProviderConfig.get(getActivity(), providerId);
+        boolean oneApi = isOneApiCustom();
         tvCurrencySymbol.setVisibility(View.VISIBLE);
         if (quotaProgress != null) quotaProgress.setVisibility(View.GONE);
-        tvTotalLabel.setText(provider.isCostMode() ? getString(R.string.cost_total_label) : getString(R.string.str_012));
-        tvGrantedLabel.setText(provider.isCostMode() ? getString(R.string.cost_note_label) : getString(R.string.str_018));
-        tvToppedLabel.setText(provider.isCostMode() ? getString(R.string.cost_note_label) : getString(R.string.str_019));
+        tvTotalLabel.setText(oneApi ? getString(R.string.custom_remaining)
+                : provider.isCostMode() ? getString(R.string.cost_total_label) : getString(R.string.str_012));
+        tvGrantedLabel.setText(oneApi ? getString(R.string.custom_total)
+                : provider.isCostMode() ? getString(R.string.cost_note_label) : getString(R.string.str_018));
+        tvToppedLabel.setText(oneApi ? getString(R.string.custom_used)
+                : provider.isCostMode() ? getString(R.string.cost_note_label) : getString(R.string.str_019));
         if (cardDetails != null) {
             cardDetails.setVisibility(provider.isCostMode() ? View.GONE : View.VISIBLE);
         }
@@ -411,7 +431,7 @@ public class BalanceFragment extends Fragment {
         tvTotalLabel.setText(result.mainLabel == null ? getString(R.string.quota_left_label) : result.mainLabel);
         tvTotalBalance.setText(result.mainValue == null ? "—" : result.mainValue);
         tvCurrencySymbol.setVisibility(View.GONE);
-        updateQuotaProgress(result.mainValue);
+        updateQuotaProgress(result.mainValue, result.mainPercent);
         tvCurrency.setText(result.footer == null || result.footer.isEmpty()
                 ? getString(R.string.quota_footer_none) : result.footer);
         if (cardDetails != null) cardDetails.setVisibility(View.VISIBLE);
@@ -425,11 +445,11 @@ public class BalanceFragment extends Fragment {
         lastTopped = 0;
     }
 
-    /** 配额服务商把主值里的百分比画成进度条；没有百分比就隐藏，不硬凑。 */
-    private void updateQuotaProgress(String mainValue) {
+    /** 配额服务商用结构化百分比画进度条；旧字符串解析只作为兜底。 */
+    private void updateQuotaProgress(String mainValue, int structuredPercent) {
         if (quotaProgress == null) return;
-        int pct = -1;
-        if (mainValue != null) {
+        int pct = structuredPercent;
+        if (pct < 0 && mainValue != null) {
             java.util.regex.Matcher m = java.util.regex.Pattern
                     .compile("(\\d{1,3})\\%").matcher(mainValue);
             if (m.find()) {
@@ -442,6 +462,34 @@ public class BalanceFragment extends Fragment {
         }
         quotaProgress.setProgress(Math.max(0, Math.min(100, pct)));
         quotaProgress.setVisibility(View.VISIBLE);
+    }
+
+    /** 魔搭魔粒：不是货币，单独走一张积分卡，避免出现 ¥/$ 符号。 */
+    private void showCredit(ProviderConfig.BalanceResult result) {
+        ProviderConfig.Provider provider = ProviderConfig.get(getActivity(), providerId);
+        tvProviderTitle.setTextColor(ThemePrefs.getColor(getActivity()));
+        tvProviderTitle.setText(provider.name + " · " + provider.modeLabel);
+        tvTotalLabel.setText(result.mainLabel == null ? getString(R.string.credit_available) : result.mainLabel);
+        tvTotalBalance.setText(PrivacyPrefs.isHideBalance(getActivity())
+                ? "****" : formatBalance(result.totalBalance));
+        tvCurrencySymbol.setVisibility(View.GONE);
+        if (quotaProgress != null) quotaProgress.setVisibility(View.GONE);
+        tvCurrency.setText(getString(R.string.credit_summary_fmt,
+                formatBalance(result.grantedBalance), formatBalance(result.toppedUpBalance)));
+        if (cardDetails != null) cardDetails.setVisibility(View.VISIBLE);
+        if (tvGrantedLabel != null) tvGrantedLabel.setText(getString(R.string.credit_total));
+        if (tvGrantedBalance != null) tvGrantedBalance.setText(formatBalance(result.grantedBalance));
+        if (tvToppedLabel != null) tvToppedLabel.setText(getString(R.string.credit_frozen));
+        if (tvToppedUpBalance != null) tvToppedUpBalance.setText(formatBalance(result.toppedUpBalance));
+        if (cardPeak != null) cardPeak.setVisibility(View.GONE);
+        lastTotal = result.totalBalance;
+        lastGranted = result.grantedBalance;
+        lastTopped = result.toppedUpBalance;
+    }
+
+    private boolean isOneApiCustom() {
+        return providerId == ProviderConfig.PROVIDER_CUSTOM
+                && AppPrefs.getCustomProviderMode(getActivity()) == AppPrefs.CUSTOM_MODE_ONEAPI;
     }
 
     private void bindRemoteNotice() {

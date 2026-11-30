@@ -246,6 +246,7 @@ public class ScreenshotActivity extends Activity {
         CryptoManager.save(this, MainActivity.providerKeyName(ProviderConfig.PROVIDER_DEEPSEEK), "sk-demo-deepseek");
         CryptoManager.save(this, MainActivity.providerKeyName(ProviderConfig.PROVIDER_KIMI), "sk-demo-kimi");
         CryptoManager.save(this, MainActivity.providerKeyName(ProviderConfig.PROVIDER_GLM), "sk-demo-glm");
+        CryptoManager.save(this, MainActivity.providerKeyName(ProviderConfig.PROVIDER_MODELSCOPE), "ms-demo-modelscope");
         AppPrefs.setCustomProviderName(this, "公司中转");
         AppPrefs.setCustomProviderUrl(this, "https://relay.example.com/v1/dashboard/billing/subscription");
         AppPrefs.setCustomProviderAuth(this, ProviderConfig.AUTH_BEARER);

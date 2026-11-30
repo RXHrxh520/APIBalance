@@ -1092,11 +1092,11 @@
     <string name="dep_svc_kimi">• Kimi          GET https://api.moonshot.cn/v1/users/me/balance（Bearer）\n</string>
     <string name="dep_svc_glm">• 智譜 GLM      GET https://open.bigmodel.cn/api/biz/account/query-customer-account-report（新金鑰直傳／舊 id.secret 現場簽 JWT）\n</string>
     <string name="dep_svc_anthropic">• Anthropic     GET https://api.anthropic.com/v1/organizations/cost_report（需 Admin Key，金額單位為美分）\n</string>
-    <string name="dep_svc_volc">• 火山方舟      POST https://billing.volcengineapi.com（AK|SK HMAC-SHA256 簽章）\n</string>
+    <string name="dep_svc_volc">• 火山方舟      GET https://billing.volcengineapi.com（AK|SK HMAC-SHA256 簽章）\n</string>
     <string name="dep_svc_kimicode">• Kimi Code     GET https://api.kimi.com/coding/v1/usages（方案配額）\n</string>
     <string name="dep_svc_glmcode">• GLM Coding    GET https://open.bigmodel.cn/api/monitor/usage/quota/limit（方案配額）\n</string>
     <string name="dep_svc_codex">• Codex         GET https://chatgpt.com/backend-api/wham/usage（Bearer + Account-Id）\n</string>
-    <string name="dep_svc_openai">• OpenAI        需 Admin Key 的組織成本介面，預設不出現在可選清單\n</string>
+    <string name="dep_svc_openai">• OpenAI        GET https://api.openai.com/v1/organization/costs（Admin Key，近 30 天成本）\n</string>
     <string name="dep_svc_custom">• 自訂服務商：由使用者自行填寫位址、認證方式與餘額欄位路徑\n</string>
     <string name="dep_license_bsd">• 本專案以 BSD 3-Clause 發佈，原始碼公開可查\n</string>
     <string name="dep_license_avatar">• 開發者頭像取自 GitHub 公開頭像介面 github.com/RXHrxh520.png，僅作展示\n</string>
@@ -1186,4 +1186,20 @@
     <string name="provider_center_kimi_intl">國際 .ai</string>
     <string name="provider_center_edit">編輯</string>
     <string name="provider_center_add">新增自訂服務商</string>
+    <string name="mode_credit">魔粒餘額</string>
+    <string name="credit_available">可用魔粒</string>
+    <string name="credit_total">總魔粒</string>
+    <string name="credit_frozen">凍結魔粒</string>
+    <string name="credit_summary_fmt">總 %1$s · 凍結 %2$s</string>
+    <string name="key_hint_modelscope">魔搭存取權杖（ms-…）</string>
+    <string name="custom_mode">介面類型</string>
+    <string name="custom_mode_single">單一介面（GET + 欄位路徑）</string>
+    <string name="custom_mode_oneapi">One-API 兩段式（訂閱 + 用量）</string>
+    <string name="custom_oneapi_hint">One-API 填訂閱位址；用量位址自動換成 /usage，餘額 = hard_limit_usd - total_usage/100</string>
+    <string name="custom_remaining">剩餘額度</string>
+    <string name="custom_total">總額度</string>
+    <string name="custom_used">已用</string>
+    <string name="dep_svc_modelscope">• 魔搭 ModelScope  GET https://modelscope.cn/openapi/v1/magicubes/balance（Bearer，ms- token）\n</string>
+    <string name="float_mode_credit">魔粒</string>
+    <string name="mode_oneapi">One-API 兩段式</string>
 </resources>

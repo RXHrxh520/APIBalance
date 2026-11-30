@@ -349,6 +349,8 @@ public class ProviderCenterActivity extends Activity {
                 text = "GC"; color = 0xFF3B82F6; break;
             case ProviderConfig.PROVIDER_CODEX:
                 text = "C"; color = 0xFF10A37F; break;
+            case ProviderConfig.PROVIDER_MODELSCOPE:
+                text = "MS"; color = 0xFF7B61FF; break;
             default:
                 text = "自"; color = 0xFF6B7280; break;
         }

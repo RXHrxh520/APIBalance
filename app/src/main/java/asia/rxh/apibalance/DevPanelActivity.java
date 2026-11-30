@@ -174,7 +174,7 @@ public class DevPanelActivity extends Activity {
 
         section("网络与更新");
         action("网络连通性", "GitHub / Gitee / DeepSeek", this::runNetworkTest);
-        action("DNS 解析", "github.com / gitee.com / api.deepseek.com", this::runDnsTest);
+        action("DNS 解析", "github / gitee / 当前服务商端点", this::runDnsTest);
         action("检查更新", "走 UpdateChecker 的双源逻辑", () -> UpdateChecker.check(this, true));
         action("更新弹窗宽度测试", "验证 92% 宽度和 7dp 进度条", this::showDialogWidthTest);
 
@@ -495,7 +495,13 @@ public class DevPanelActivity extends Activity {
         toast("测试中…");
         new Thread(() -> {
             StringBuilder b = new StringBuilder();
-            String[] urls = {"https://github.com", "https://gitee.com", "https://api.deepseek.com"};
+            java.util.LinkedHashSet<String> urlSet = new java.util.LinkedHashSet<>();
+            urlSet.add("https://github.com");
+            urlSet.add("https://gitee.com");
+            for (ProviderConfig.Provider p : ProviderConfig.list()) {
+                urlSet.add(NetworkClient.endpointFor(this, p));
+            }
+            String[] urls = urlSet.toArray(new String[0]);
             for (String u : urls) {
                 long t0 = System.currentTimeMillis();
                 try {
@@ -520,7 +526,17 @@ public class DevPanelActivity extends Activity {
         toast("解析中…");
         new Thread(() -> {
             StringBuilder b = new StringBuilder();
-            String[] hosts = {"github.com", "gitee.com", "api.deepseek.com", "www.baidu.com"};
+            java.util.LinkedHashSet<String> hostSet = new java.util.LinkedHashSet<>();
+            hostSet.add("github.com");
+            hostSet.add("gitee.com");
+            hostSet.add("www.baidu.com");
+            for (ProviderConfig.Provider p : ProviderConfig.list()) {
+                try {
+                    hostSet.add(new java.net.URL(NetworkClient.endpointFor(this, p)).getHost());
+                } catch (Throwable ignored) {
+                }
+            }
+            String[] hosts = hostSet.toArray(new String[0]);
             for (String h : hosts) {
                 try {
                     InetAddress[] all = InetAddress.getAllByName(h);

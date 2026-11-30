@@ -546,6 +546,10 @@ public final class AppPrefs {
     private static final String KEY_CUSTOM_AUTH = "custom_provider_auth"; // 0=Bearer 1=x-api-key
     private static final String KEY_CUSTOM_CURRENCY = "custom_provider_currency";
     private static final String KEY_CUSTOM_PATH = "custom_provider_path"; // 余额字段 JSON 路径
+    private static final String KEY_CUSTOM_MODE = "custom_provider_mode"; // 0=单接口 1=One-API 两段式
+
+    public static final int CUSTOM_MODE_SINGLE = 0;
+    public static final int CUSTOM_MODE_ONEAPI = 1;
 
     public static String getCustomProviderName(Context c) {
         return sp(c).getString(KEY_CUSTOM_NAME, "");
@@ -585,6 +589,15 @@ public final class AppPrefs {
 
     public static void setCustomProviderPath(Context c, String v) {
         sp(c).edit().putString(KEY_CUSTOM_PATH, v).apply();
+    }
+
+    public static int getCustomProviderMode(Context c) {
+        return sp(c).getInt(KEY_CUSTOM_MODE, CUSTOM_MODE_SINGLE);
+    }
+
+    public static void setCustomProviderMode(Context c, int v) {
+        sp(c).edit().putInt(KEY_CUSTOM_MODE, v == CUSTOM_MODE_ONEAPI
+                ? CUSTOM_MODE_ONEAPI : CUSTOM_MODE_SINGLE).apply();
     }
 
     /** 是否已配置自定义供应商（名称与 URL 均非空）。 */

@@ -35,6 +35,7 @@ public final class ProviderConfig {
     public static final int PROVIDER_KIMI_CODE = 7;
     public static final int PROVIDER_GLM_CODE = 8;
     public static final int PROVIDER_CODEX = 9;
+    public static final int PROVIDER_MODELSCOPE = 10;
 
     public static final int AUTH_BEARER = 0;
     public static final int AUTH_X_API_KEY = 1;
@@ -51,6 +52,8 @@ public final class ProviderConfig {
     public static final int TYPE_COST = 1;
     public static final int TYPE_UNSUPPORTED = 2;
     public static final int TYPE_QUOTA = 3;
+    /** 魔粒/积分类余额：数值不是货币，单独一套展示。 */
+    public static final int TYPE_CREDIT = 4;
 
     public static final String ANTHROPIC_VERSION = "2023-06-01";
     public static final String VOLC_BILLING_HOST = "billing.volcengineapi.com";
@@ -84,6 +87,9 @@ public final class ProviderConfig {
         new Provider(PROVIDER_CODEX, "Codex", new String[]{},
                 "https://chatgpt.com/backend-api/wham/usage", AUTH_CODEX, "QUOTA", TYPE_QUOTA,
                 null, "@quota"),
+        new Provider(PROVIDER_MODELSCOPE, "魔搭 ModelScope", new String[]{"ms-"},
+                "https://modelscope.cn/openapi/v1/magicubes/balance", AUTH_BEARER, "魔粒",
+                TYPE_CREDIT, null, "@credit"),
     };
 
     private ProviderConfig() {
@@ -132,15 +138,17 @@ public final class ProviderConfig {
         String currency = AppPrefs.getCustomProviderCurrency(ctx).trim();
         if (currency.isEmpty()) currency = "CNY";
         String path = AppPrefs.getCustomProviderPath(ctx).trim();
+        String mode = AppPrefs.getCustomProviderMode(ctx) == AppPrefs.CUSTOM_MODE_ONEAPI
+                ? "@oneapi" : "@custom";
         return new Provider(PROVIDER_CUSTOM, name, new String[]{}, url, auth, currency,
-                TYPE_BALANCE, path, "@custom");
+                TYPE_BALANCE, path, mode);
     }
 
     /** 界面上可选的服务商。OpenAI 需要组织 Admin Key，查询的是近 30 天成本而不是余额。 */
     public static int[] pickableIds() {
         return new int[]{PROVIDER_DEEPSEEK, PROVIDER_KIMI, PROVIDER_GLM, PROVIDER_OPENAI,
                 PROVIDER_ANTHROPIC, PROVIDER_VOLCENGINE, PROVIDER_KIMI_CODE,
-                PROVIDER_GLM_CODE, PROVIDER_CODEX};
+                PROVIDER_GLM_CODE, PROVIDER_CODEX, PROVIDER_MODELSCOPE};
     }
 
     public static int count() {
@@ -167,16 +175,23 @@ public final class ProviderConfig {
 
     public static String validateCustom(Context ctx, String name, String url, int auth,
                                         String path, String currency) {
+        return validateCustom(ctx, name, url, auth, path, currency, AppPrefs.CUSTOM_MODE_SINGLE);
+    }
+
+    public static String validateCustom(Context ctx, String name, String url, int auth,
+                                        String path, String currency, int mode) {
         if (name == null || name.trim().isEmpty()) return ctx.getString(R.string.g_003);
         if (name.trim().length() > 20) return ctx.getString(R.string.g_004);
         if (url == null || url.trim().isEmpty()) return ctx.getString(R.string.g_005);
         String u = url.trim();
         if (!u.startsWith("https://")) return ctx.getString(R.string.g_006);
         if (auth != AUTH_BEARER && auth != AUTH_X_API_KEY) return ctx.getString(R.string.g_007);
-        if (path == null || path.trim().isEmpty()) return ctx.getString(R.string.g_008);
-        String p = path.trim();
-        if (!p.matches("[A-Za-z0-9_\\[\\].]+")) return ctx.getString(R.string.g_009);
-        if (p.startsWith(".") || p.startsWith("[")) return ctx.getString(R.string.g_010);
+        if (mode != AppPrefs.CUSTOM_MODE_ONEAPI) {
+            if (path == null || path.trim().isEmpty()) return ctx.getString(R.string.g_008);
+            String p = path.trim();
+            if (!p.matches("[A-Za-z0-9_\\[\\].]+")) return ctx.getString(R.string.g_009);
+            if (p.startsWith(".") || p.startsWith("[")) return ctx.getString(R.string.g_010);
+        }
         if (currency == null || currency.trim().isEmpty()) return ctx.getString(R.string.g_011);
         return null;
     }
@@ -233,7 +248,9 @@ public final class ProviderConfig {
             else if ("@cost30".equals(m)) m = c.getString(R.string.mode_cost_30d);
             else if ("@costmonth".equals(m)) m = c.getString(R.string.mode_cost_month);
             else if ("@quota".equals(m)) m = c.getString(R.string.mode_quota);
+            else if ("@credit".equals(m)) m = c.getString(R.string.mode_credit);
             else if ("@custom".equals(m)) m = c.getString(R.string.mode_custom);
+            else if ("@oneapi".equals(m)) m = c.getString(R.string.mode_oneapi);
             else if ("@unknown".equals(m)) m = c.getString(R.string.mode_unknown);
             return new Provider(id, name, keyPrefixes, balanceUrl, authType,
                     defaultCurrency, type, balancePath, m);
@@ -249,6 +266,10 @@ public final class ProviderConfig {
 
         public boolean isQuotaMode() {
             return type == TYPE_QUOTA;
+        }
+
+        public boolean isCreditMode() {
+            return type == TYPE_CREDIT;
         }
 
         public BalanceResult parse(Context ctx, String json) throws Exception {
@@ -267,9 +288,27 @@ public final class ProviderConfig {
                 case PROVIDER_KIMI_CODE: return parseKimiCode(ctx, root);
                 case PROVIDER_GLM_CODE: return parseGlmCode(ctx, root);
                 case PROVIDER_CODEX: return parseCodex(ctx, root);
+                case PROVIDER_MODELSCOPE: return parseModelScope(ctx, root);
                 default:
                     throw new IllegalStateException(ctx.getString(R.string.g_012));
             }
+        }
+
+        private BalanceResult parseModelScope(Context ctx, JsonObject root) throws Exception {
+            if (root.has("success") && root.get("success").isJsonPrimitive()
+                    && !root.get("success").getAsBoolean()) {
+                throw new IllegalStateException(str(root, "message", ctx.getString(R.string.err_provider_response)));
+            }
+            JsonObject data = root.has("data") && root.get("data").isJsonObject()
+                    ? root.getAsJsonObject("data") : root;
+            if (!data.has("available_balance") && !data.has("total_balance")) {
+                throw new IllegalStateException(ctx.getString(R.string.err_provider_response));
+            }
+            double available = num(data, "available_balance");
+            double total = num(data, "total_balance");
+            double frozen = num(data, "frozen_amount");
+            return BalanceResult.credit(ctx.getString(R.string.credit_available),
+                    available, total, frozen);
         }
 
         private BalanceResult parseDeepSeek(Context ctx, JsonObject root) throws Exception {
@@ -415,6 +454,7 @@ public final class ProviderConfig {
             }
             String main = quotaText(five, true);
             String sub = quotaText(weekly, true);
+            int mainPct = quotaPercent(five, true);
             String reset = resetText(five != null ? str(five, "resetTime", "") : "");
             String weeklyReset = resetText(weekly != null ? str(weekly, "resetTime", "") : "");
             String membership = "";
@@ -422,7 +462,7 @@ public final class ProviderConfig {
             JsonObject membershipObj = user == null ? null : object(user, "membership");
             if (membershipObj != null) membership = str(membershipObj, "level", "");
             String footer = joinFooter(ctx, reset, weeklyReset, membership);
-            return BalanceResult.quota(ctx.getString(R.string.quota_5h_left), main,
+            return BalanceResult.quota(ctx.getString(R.string.quota_5h_left), main, mainPct,
                     ctx.getString(R.string.quota_weekly_left), sub, footer);
         }
 
@@ -465,9 +505,10 @@ public final class ProviderConfig {
             }
             String main = quotaTextGlm(five);
             String sub = quotaTextGlm(weekly);
+            int mainPct = quotaPercentGlm(five);
             String reset = resetText(five != null ? str(five, "nextResetTime", "") : "");
             String weeklyReset = resetText(weekly != null ? str(weekly, "nextResetTime", "") : "");
-            return BalanceResult.quota(ctx.getString(R.string.quota_5h_left), main,
+            return BalanceResult.quota(ctx.getString(R.string.quota_5h_left), main, mainPct,
                     ctx.getString(R.string.quota_weekly_left), sub,
                     joinFooter(ctx, reset, weeklyReset, ""));
         }
@@ -485,9 +526,10 @@ public final class ProviderConfig {
             String subLabel = codexWindowLabel(ctx, secondary);
             String main = quotaTextCodex(primary);
             String sub = quotaTextCodex(secondary);
+            int mainPct = quotaPercentCodex(primary);
             String reset = resetText(primary != null ? str(primary, "reset_at", "") : "");
             String weeklyReset = resetText(secondary != null ? str(secondary, "reset_at", "") : "");
-            return BalanceResult.quota(mainLabel, main, subLabel, sub,
+            return BalanceResult.quota(mainLabel, main, mainPct, subLabel, sub,
                     joinFooter(ctx, reset, weeklyReset, ""));
         }
     }
@@ -504,9 +546,21 @@ public final class ProviderConfig {
         public final String subLabel;
         public final String subValue;
         public final String footer;
+        /** 主进度百分比；-1 表示接口没给可画的百分比。 */
+        public final int mainPercent;
+        /** 魔粒/积分余额，不按货币符号展示。 */
+        public final boolean credit;
 
         private BalanceResult(String currency, double total, double granted, double topped,
                               boolean quota, String mainLabel, String mainValue,
+                              String subLabel, String subValue, String footer) {
+            this(currency, total, granted, topped, quota, false, -1,
+                    mainLabel, mainValue, subLabel, subValue, footer);
+        }
+
+        private BalanceResult(String currency, double total, double granted, double topped,
+                              boolean quota, boolean credit, int mainPercent,
+                              String mainLabel, String mainValue,
                               String subLabel, String subValue, String footer) {
             this.currency = currency;
             this.totalBalance = total;
@@ -518,6 +572,8 @@ public final class ProviderConfig {
             this.subLabel = subLabel;
             this.subValue = subValue;
             this.footer = footer;
+            this.credit = credit;
+            this.mainPercent = mainPercent;
         }
 
         static BalanceResult balance(String currency, double total, double granted, double topped) {
@@ -527,12 +583,26 @@ public final class ProviderConfig {
 
         static BalanceResult quota(String mainLabel, String mainValue, String subLabel,
                                    String subValue, String footer) {
-            return new BalanceResult("QUOTA", 0, 0, 0, true,
+            return quota(mainLabel, mainValue, -1, subLabel, subValue, footer);
+        }
+
+        static BalanceResult quota(String mainLabel, String mainValue, int mainPercent,
+                                   String subLabel, String subValue, String footer) {
+            return new BalanceResult("QUOTA", 0, 0, 0, true, false, mainPercent,
                     mainLabel, mainValue, subLabel, subValue, footer);
+        }
+
+        static BalanceResult credit(String mainLabel, double available, double total, double frozen) {
+            return new BalanceResult("CREDIT", available, total, frozen, false, true, -1,
+                    mainLabel, null, null, null, null);
         }
 
         public boolean isQuota() {
             return quota;
+        }
+
+        public boolean isCredit() {
+            return credit;
         }
     }
 
@@ -591,6 +661,30 @@ public final class ProviderConfig {
             for (JsonElement e : node.getAsJsonArray()) sum += sumAmounts(e);
         }
         return sum;
+    }
+
+    private static int quotaPercent(JsonObject o, boolean usedPercent) {
+        if (o == null) return -1;
+        double limit = num(o, "limit");
+        double remaining = num(o, "remaining");
+        if (limit > 0) return (int) Math.round(Math.max(0, Math.min(100, (remaining / limit) * 100)));
+        if (o.has("percentage")) {
+            double pct = num(o, "percentage");
+            return (int) Math.round(Math.max(0, Math.min(100, usedPercent ? 100 - pct : pct)));
+        }
+        return -1;
+    }
+
+    private static int quotaPercentGlm(JsonObject o) {
+        if (o == null) return -1;
+        double used = num(o, "percentage");
+        return (int) Math.round(Math.max(0, Math.min(100, 100 - used)));
+    }
+
+    private static int quotaPercentCodex(JsonObject o) {
+        if (o == null) return -1;
+        double used = num(o, "used_percent");
+        return (int) Math.round(Math.max(0, Math.min(100, 100 - used)));
     }
 
     private static String quotaText(JsonObject o, boolean usedPercent) {

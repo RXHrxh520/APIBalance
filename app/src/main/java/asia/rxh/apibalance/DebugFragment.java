@@ -364,7 +364,8 @@ public class DebugFragment extends Fragment {
             for (ProviderConfig.Provider p : ProviderConfig.list()) {
                 String status;
                 try {
-                    HttpURLConnection conn = (HttpURLConnection) new URL(p.balanceUrl).openConnection();
+                    HttpURLConnection conn = (HttpURLConnection) new URL(
+                            NetworkClient.endpointFor(getContext(), p)).openConnection();
                     conn.setRequestMethod("GET");
                     conn.setRequestProperty("Authorization", "Bearer test-invalid-key");
                     conn.setConnectTimeout(8000);
@@ -596,11 +597,11 @@ public class DebugFragment extends Fragment {
     }
 
     /** 全部真实服务商的基础地址（去重），网络测试用。 */
-    private static String[] providerBaseUrls() {
+    private String[] providerBaseUrls() {
         java.util.LinkedHashSet<String> set = new java.util.LinkedHashSet<>();
         for (ProviderConfig.Provider p : ProviderConfig.list()) {
             try {
-                java.net.URL u = new java.net.URL(p.balanceUrl);
+                java.net.URL u = new java.net.URL(NetworkClient.endpointFor(getContext(), p));
                 set.add(u.getProtocol() + "://" + u.getHost());
             } catch (Throwable ignored) {
             }
@@ -609,11 +610,11 @@ public class DebugFragment extends Fragment {
     }
 
     /** 全部真实服务商的主机名（去重），DNS 检查用。 */
-    private static String[] providerHosts() {
+    private String[] providerHosts() {
         java.util.LinkedHashSet<String> set = new java.util.LinkedHashSet<>();
         for (ProviderConfig.Provider p : ProviderConfig.list()) {
             try {
-                set.add(new java.net.URL(p.balanceUrl).getHost());
+                set.add(new java.net.URL(NetworkClient.endpointFor(getContext(), p)).getHost());
             } catch (Throwable ignored) {
             }
         }

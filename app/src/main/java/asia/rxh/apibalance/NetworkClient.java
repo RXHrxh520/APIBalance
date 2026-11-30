@@ -71,9 +71,18 @@ public final class NetworkClient {
     }
 
     public static ProviderConfig.BalanceResult fetch(Context ctx, int providerId, String apiKey) throws Exception {
-        ProviderConfig.Provider provider = ProviderConfig.get(ctx, providerId);
+        return fetchProvider(ctx, ProviderConfig.get(ctx, providerId), apiKey);
+    }
+
+    /** 内部入口：允许 One-API 两段式构造临时 Provider，但仍复用同一套网络/认证/重试。 */
+    static ProviderConfig.BalanceResult fetchProvider(Context ctx,
+            ProviderConfig.Provider provider, String apiKey) throws Exception {
         if (!provider.isQuerySupported()) {
             throw new UnsupportedException(ctx, provider.name);
+        }
+        if (provider.id == ProviderConfig.PROVIDER_CUSTOM
+                && AppPrefs.getCustomProviderMode(ctx) == AppPrefs.CUSTOM_MODE_ONEAPI) {
+            return OneApiBilling.fetch(ctx, provider, apiKey);
         }
         if (okHttpAvailable()) {
             try {
@@ -253,6 +262,11 @@ public final class NetworkClient {
                 break;
         }
         return rb.build();
+    }
+
+    /** 调试页/探测按钮统一拿当前生效的地址，避免 Kimi 区域或新端点仍走旧静态值。 */
+    public static String endpointFor(Context ctx, ProviderConfig.Provider provider) {
+        return buildUrl(ctx, provider);
     }
 
     private static String buildUrl(Context ctx, ProviderConfig.Provider provider) {

@@ -12,7 +12,7 @@ permalink: /features.html
 ## 功能总览
 
 ### 余额查询
-- 多服务商：DeepSeek / Kimi / 智谱GLM / Anthropic / 火山方舟 / Kimi Code / GLM Coding / Codex，统一查询界面
+- 多服务商：DeepSeek / Kimi / 智谱GLM / OpenAI / Anthropic / 火山方舟 / Kimi Code / GLM Coding / Codex / 魔搭 ModelScope，统一查询界面
 - 自适应展示：金额余额显示总额/赠金/充值；成本接口显示累计成本；套餐接口显示 5 小时与每周剩余，不把配额伪装成金额
 - 负余额：欠费显示真实负值，不再被四舍五入成 0.00 或 -0.00
 - 多币种显示：自动识别 / CNY / USD 切换（离线近似汇率换算，支持自定义汇率 JSON 地址）
@@ -87,7 +87,7 @@ permalink: /features.html
 
 ### 调试
 - 分级崩溃测试（6 种异常类型，脱敏堆栈报告查看）
-- 网络连通性测试（五家服务商域名）
+- 网络连通性测试（按当前区域与端点动态取域名）
 - 服务商 API 端点探测
 - 加密存储自检 / 历史自检 / 权限检查 / 系统信息
 - 强制重置彩蛋状态（一键清空彩蛋记录与隐藏主题标记）

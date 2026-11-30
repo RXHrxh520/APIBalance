@@ -254,6 +254,8 @@ public class LoginFragment extends Fragment {
                 return getString(R.string.key_hint_glm_code);
             case ProviderConfig.PROVIDER_ANTHROPIC:
                 return getString(R.string.key_hint_anthropic);
+            case ProviderConfig.PROVIDER_MODELSCOPE:
+                return getString(R.string.key_hint_modelscope);
             default:
                 return getString(R.string.key_hint_default);
         }

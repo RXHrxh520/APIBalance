@@ -45,10 +45,23 @@ public class ProviderConfigTest {
     }
 
     @Test
+    public void modelscopeAcceptsMsToken() {
+        assertTrue(ProviderConfig.isValidKey(ProviderConfig.PROVIDER_MODELSCOPE, "ms-abc"));
+        assertFalse(ProviderConfig.isValidKey(ProviderConfig.PROVIDER_MODELSCOPE, "sk-abc"));
+    }
+
+    @Test
+    public void oneApiUsageUrlIsDerivedFromSubscription() {
+        assertTrue(OneApiBilling.usageUrl("https://api.example.com/v1/dashboard/billing/subscription")
+                .startsWith("https://api.example.com/v1/dashboard/billing/usage?start_date="));
+    }
+
+    @Test
     public void providerIdsAreAlignedWithList() {
         // 回归：PROVIDER_CUSTOM 不在数组里，直接拿 ID 当下标会让火山方舟取到 Kimi Code 的配置。
-        assertEquals(9, ProviderConfig.list().length);
+        assertEquals(10, ProviderConfig.list().length);
         assertEquals("Codex", ProviderConfig.get(ProviderConfig.PROVIDER_CODEX).name);
         assertEquals("火山方舟", ProviderConfig.get(ProviderConfig.PROVIDER_VOLCENGINE).name);
+        assertEquals("魔搭 ModelScope", ProviderConfig.get(ProviderConfig.PROVIDER_MODELSCOPE).name);
     }
 }

@@ -23,8 +23,8 @@ public class CustomProviderActivity extends Activity {
 
     private ThemeSpec spec;
     private EditText etName, etUrl, etPath;
-    private Spinner spAuth, spCurrency;
-    private TextView tvError;
+    private Spinner spAuth, spCurrency, spMode;
+    private TextView tvError, tvOneApiHint, tvPathLabel;
 
     @Override
     protected void attachBaseContext(android.content.Context base) {
@@ -56,7 +56,10 @@ public class CustomProviderActivity extends Activity {
         etPath = findViewById(R.id.cp_path);
         spAuth = findViewById(R.id.cp_auth);
         spCurrency = findViewById(R.id.cp_currency);
+        spMode = findViewById(R.id.cp_mode);
         tvError = findViewById(R.id.cp_error);
+        tvOneApiHint = findViewById(R.id.cp_oneapi_hint);
+        tvPathLabel = findViewById(R.id.cp_path_label);
 
         setupSpinners();
         etName.setText(AppPrefs.getCustomProviderName(this));
@@ -77,6 +80,21 @@ public class CustomProviderActivity extends Activity {
         };
         spAuth.setAdapter(tintedAdapter(auths));
         spAuth.setSelection(AppPrefs.getCustomProviderAuth(this) == ProviderConfig.AUTH_X_API_KEY ? 1 : 0);
+
+        spMode.setAdapter(tintedAdapter(new String[]{
+                getString(R.string.custom_mode_single), getString(R.string.custom_mode_oneapi)}));
+        spMode.setSelection(AppPrefs.getCustomProviderMode(this) == AppPrefs.CUSTOM_MODE_ONEAPI ? 1 : 0);
+        spMode.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                updateModeFields(position == 1);
+            }
+
+            @Override
+            public void onNothingSelected(android.widget.AdapterView<?> parent) {
+            }
+        });
+        updateModeFields(AppPrefs.getCustomProviderMode(this) == AppPrefs.CUSTOM_MODE_ONEAPI);
 
         spCurrency.setAdapter(tintedAdapter(new String[]{"CNY", "USD"}));
         spCurrency.setSelection("USD".equals(AppPrefs.getCustomProviderCurrency(this)) ? 1 : 0);
@@ -103,6 +121,14 @@ public class CustomProviderActivity extends Activity {
         };
     }
 
+    /** One-API 模式不需要 JSON 字段路径，避免用户被必填项卡住。 */
+    private void updateModeFields(boolean oneApi) {
+        int pathVisibility = oneApi ? View.GONE : View.VISIBLE;
+        if (etPath != null) etPath.setVisibility(pathVisibility);
+        if (tvPathLabel != null) tvPathLabel.setVisibility(pathVisibility);
+        if (tvOneApiHint != null) tvOneApiHint.setVisibility(oneApi ? View.VISIBLE : View.GONE);
+    }
+
     private void save() {
         String name = etName.getText().toString().trim();
         String url = etUrl.getText().toString().trim();
@@ -111,7 +137,9 @@ public class CustomProviderActivity extends Activity {
                 ? ProviderConfig.AUTH_X_API_KEY : ProviderConfig.AUTH_BEARER;
         String currency = spCurrency.getSelectedItemPosition() == 1 ? "USD" : "CNY";
 
-        String error = ProviderConfig.validateCustom(this, name, url, auth, path, currency);
+        int mode = spMode.getSelectedItemPosition() == 1
+                ? AppPrefs.CUSTOM_MODE_ONEAPI : AppPrefs.CUSTOM_MODE_SINGLE;
+        String error = ProviderConfig.validateCustom(this, name, url, auth, path, currency, mode);
         if (error != null) {
             tvError.setText(error);
             tvError.setVisibility(View.VISIBLE);
@@ -123,6 +151,7 @@ public class CustomProviderActivity extends Activity {
         AppPrefs.setCustomProviderAuth(this, auth);
         AppPrefs.setCustomProviderCurrency(this, currency);
         AppPrefs.setCustomProviderPath(this, path);
+        AppPrefs.setCustomProviderMode(this, mode);
         android.widget.Toast.makeText(this,
                 getString(R.string.custom_saved) + name,
                 android.widget.Toast.LENGTH_SHORT).show();
