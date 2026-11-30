@@ -12,7 +12,6 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.text.format.DateUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -59,7 +58,7 @@ public class ProviderCenterActivity extends Activity {
         if (top != null) top.setBackgroundColor(spec.bg);
         TextView title = findViewById(R.id.pc_title);
         if (title != null) {
-            title.setText(R.string.select_provider);
+            title.setText(R.string.query_balance);
             title.setTextColor(spec.textPrimary);
             title.setTypeface(typeface(true));
         }
@@ -314,8 +313,8 @@ public class ProviderCenterActivity extends Activity {
             if (item.providerId != currentProviderId) continue;
             String amount = PrivacyPrefs.isHideBalance(this)
                     ? "****" : MoneyFmt.format(item.total) + " " + item.currency;
-            String when = DateUtils.getRelativeTimeSpanString(item.ts,
-                    System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString();
+            String when = new java.text.SimpleDateFormat("MM-dd HH:mm",
+                    java.util.Locale.getDefault()).format(new java.util.Date(item.ts));
             return getString(R.string.provider_center_last, amount + " · " + when);
         }
         return getString(R.string.provider_center_never);

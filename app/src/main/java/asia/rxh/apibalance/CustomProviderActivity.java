@@ -67,6 +67,7 @@ public class CustomProviderActivity extends Activity {
         if (save != null) save.setOnClickListener(v -> save());
 
         ThemeUtils.apply(root);
+        ThemeUtils.applySystemBars(this);
     }
 
     private void setupSpinners() {
