@@ -112,6 +112,8 @@ public class ScreenshotActivity extends Activity {
     }
 
     private void fillDemoAvatar() {
+        View fish = findViewById(R.id.fish_slot);
+        if (fish != null) fish.setVisibility(View.GONE);
         ImageView avatar = findViewById(R.id.iv_mine_avatar);
         if (avatar == null) return;
         int size = dp(50);

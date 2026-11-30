@@ -191,7 +191,7 @@ public class ThemeCenterActivity extends Activity {
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         nav.addView(label("趋势", 9, spec.textSecondary, false),
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        nav.addView(label("设置", 9, spec.textSecondary, false),
+        nav.addView(label(getString(R.string.mine_title), 9, spec.textSecondary, false),
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         return card;
     }
