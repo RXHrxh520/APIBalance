@@ -2,7 +2,7 @@
 # 触发方式统一为 push 到 main，避免使用 Gitee 尚未支持的高级触发器。
 version: '1.0'
 name: quality
-displayName: 构建配置与文案检查
+displayName: CI · 版本与文案
 
 triggers:
   push:

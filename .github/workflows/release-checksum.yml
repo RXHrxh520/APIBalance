@@ -1,4 +1,4 @@
-name: Release SHA256 校验文件
+name: Release · SHA256 校验
 
 on:
   release:

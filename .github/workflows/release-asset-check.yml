@@ -1,4 +1,4 @@
-name: 发布资产核验
+name: Release · 资产核验
 on:
   release:
     types: [published]

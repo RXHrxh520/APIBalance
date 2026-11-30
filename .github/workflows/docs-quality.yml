@@ -1,4 +1,4 @@
-name: 文档质量检查
+name: CI · 文档质量
 on:
   push:
     paths:

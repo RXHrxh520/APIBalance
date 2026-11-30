@@ -2,7 +2,7 @@
 # 触发方式统一为 push 到 main，避免使用 Gitee 尚未支持的高级触发器。
 version: '1.0'
 name: android-build
-displayName: Android 构建探测
+displayName: CI · Android 构建探测
 
 triggers:
   push:

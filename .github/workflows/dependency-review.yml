@@ -1,4 +1,4 @@
-name: PR 依赖审查
+name: PR · 依赖审查
 on:
   pull_request:
     branches: [ main ]

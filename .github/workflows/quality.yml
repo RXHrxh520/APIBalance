@@ -1,4 +1,4 @@
-name: 构建配置与文案检查
+name: CI · 版本与文案
 
 on:
   push:

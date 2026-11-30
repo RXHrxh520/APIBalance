@@ -117,7 +117,7 @@ git clone https://github.com/RXHrxh520/APIBalance.wiki.git /tmp/wiki
 3. Release 里必须带 APK，否则 `release-asset-check` 工作流会自动开 Issue。
 4. `release-checksum` 工作流会在发布后（以及每天定时）生成并上传 `SHA256SUMS.txt`，包含 APK 与源码压缩包。
 5. 发布后确认：
-   - `Actions` 里 `quality`、`android-build`、`docs-quality` 是绿的；
+   - `Actions` 里「CI · 版本与文案」「CI · Android 构建矩阵」「CI · 文档质量」是绿的；
    - Release 附件能下载；
    - 文档站首页能打开。
 

@@ -1,12 +1,7 @@
-name: Android 12 截图
+name: UI · Android 12 截图
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'app/src/debug/**'
-      - '.github/workflows/android12-screenshots.yml'
 
 permissions:
   contents: read

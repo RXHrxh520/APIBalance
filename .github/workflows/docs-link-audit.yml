@@ -1,4 +1,4 @@
-name: 文档链接巡检
+name: CI · 文档外链巡检
 on:
   schedule:
     - cron: '30 1 * * 1'

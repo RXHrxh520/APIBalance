@@ -1,4 +1,4 @@
-name: Android 构建矩阵
+name: CI · Android 构建矩阵
 
 on:
   push:

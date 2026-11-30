@@ -1,4 +1,4 @@
-name: 线上站点可用性监测
+name: CI · 站点可用性
 on:
   schedule:
     - cron: '0 22 * * *'

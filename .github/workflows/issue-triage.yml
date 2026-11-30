@@ -1,4 +1,4 @@
-name: Issue 自动分流
+name: CI · Issue 分流
 on:
   issues:
     types: [opened]
