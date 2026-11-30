@@ -77,6 +77,10 @@ jobs:
             sleep 3
             adb exec-out screencap -p > custom-provider.png
             adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen custom --ei custom_mode 1
+            sleep 3
+            adb exec-out screencap -p > custom-oneapi.png
+            adb shell am force-stop asia.rxh.apibalance
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen trend
             sleep 2
             adb exec-out screencap -p > trend.png
@@ -138,6 +142,7 @@ jobs:
             provider-y2k.png
             provider-dark.png
             custom-provider.png
+            custom-oneapi.png
             trend.png
             mine.png
             balance-y2k.png

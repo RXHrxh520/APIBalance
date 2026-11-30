@@ -39,6 +39,7 @@ public class ScreenshotActivity extends Activity {
     private static final String SCREEN_CUSTOM = "custom";
     private static final String EXTRA_THEME_ID = "theme_id";
     private static final String EXTRA_COLOR_INDEX = "color_index";
+    private static final String EXTRA_CUSTOM_MODE = "custom_mode";
 
     @Override
     protected void attachBaseContext(Context base) {
@@ -252,6 +253,9 @@ public class ScreenshotActivity extends Activity {
         AppPrefs.setCustomProviderAuth(this, ProviderConfig.AUTH_BEARER);
         AppPrefs.setCustomProviderCurrency(this, "CNY");
         AppPrefs.setCustomProviderPath(this, "data.total_available");
+        int customMode = getIntent() != null && getIntent().getIntExtra(EXTRA_CUSTOM_MODE, 0) == 1
+                ? AppPrefs.CUSTOM_MODE_ONEAPI : AppPrefs.CUSTOM_MODE_SINGLE;
+        AppPrefs.setCustomProviderMode(this, customMode);
         CryptoManager.save(this, MainActivity.providerKeyName(ProviderConfig.PROVIDER_CUSTOM), "sk-demo-relay");
         BalanceHistoryStore.add(this, ProviderConfig.PROVIDER_DEEPSEEK,
                 ProviderConfig.BalanceResult.balance("CNY", 128.66, 20.00, 108.66));
