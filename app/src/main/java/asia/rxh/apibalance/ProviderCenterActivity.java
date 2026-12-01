@@ -34,6 +34,7 @@ public class ProviderCenterActivity extends Activity {
     private static final int REQ_CUSTOM = 3101;
 
     private int currentProviderId = ProviderConfig.PROVIDER_DEEPSEEK;
+    private int filterType = -1;
     private LinearLayout body;
     private ThemeSpec spec;
 
@@ -96,6 +97,7 @@ public class ProviderCenterActivity extends Activity {
         body.addView(currentCard());
 
         section(getString(R.string.select_provider));
+        body.addView(typeFilterRow());
         body.addView(providerGrid());
 
         section(getString(R.string.provider_center_kimi_region));
@@ -142,11 +144,53 @@ public class ProviderCenterActivity extends Activity {
         return card;
     }
 
+    /** 服务商分类：按查询形态过滤，避免 15 家混在同一个网格里。 */
+    private View typeFilterRow() {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(0, 0, 0, dp(10));
+        int[] types = {-1, ProviderConfig.TYPE_BALANCE, ProviderConfig.TYPE_COST,
+                ProviderConfig.TYPE_QUOTA, ProviderConfig.TYPE_CREDIT};
+        int[] labels = {R.string.pc_type_all, R.string.pc_type_balance,
+                R.string.pc_type_cost, R.string.pc_type_quota, R.string.pc_type_credit};
+        for (int i = 0; i < types.length; i++) {
+            final int type = types[i];
+            boolean selected = filterType == type;
+            TextView chip = label(getString(labels[i]), 11,
+                    selected ? spec.onAccent : spec.textSecondary, selected);
+            chip.setGravity(Gravity.CENTER);
+            chip.setPadding(dp(9), dp(7), dp(9), dp(7));
+            chip.setBackground(shape(selected ? spec.accent : spec.surfaceVariant,
+                    selected ? 0 : spec.outline, selected ? 0 : 1, 10));
+            chip.setOnClickListener(v -> {
+                filterType = type;
+                build();
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
+                    ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            if (i > 0) lp.leftMargin = dp(6);
+            row.addView(chip, lp);
+        }
+        return row;
+    }
+
     private View providerGrid() {
         LinearLayout grid = new LinearLayout(this);
         grid.setOrientation(LinearLayout.VERTICAL);
 
-        int[] ids = ProviderConfig.pickableIds();
+        List<Integer> filtered = new java.util.ArrayList<>();
+        for (int id : ProviderConfig.pickableIds()) {
+            ProviderConfig.Provider p = ProviderConfig.get(this, id);
+            if (filterType < 0 || p.type == filterType) filtered.add(id);
+        }
+        int[] ids = new int[filtered.size()];
+        for (int i = 0; i < ids.length; i++) ids[i] = filtered.get(i);
+        if (ids.length == 0) {
+            TextView empty = label(getString(R.string.pc_type_empty), 12, spec.textSecondary, false);
+            empty.setPadding(dp(4), dp(10), dp(4), dp(10));
+            grid.addView(empty);
+            return grid;
+        }
         LinearLayout line = null;
         for (int i = 0; i < ids.length; i++) {
             if (i % 2 == 0) {
@@ -327,37 +371,8 @@ public class ProviderCenterActivity extends Activity {
         return getString(R.string.provider_center_never);
     }
 
-    private TextView badge(ProviderConfig.Provider p) {
-        String text;
-        int color;
-        switch (p.id) {
-            case ProviderConfig.PROVIDER_DEEPSEEK:
-                text = "DS"; color = 0xFF4D6BFE; break;
-            case ProviderConfig.PROVIDER_KIMI:
-                text = "K"; color = 0xFF7C5CFF; break;
-            case ProviderConfig.PROVIDER_GLM:
-                text = "智"; color = 0xFF3B82F6; break;
-            case ProviderConfig.PROVIDER_OPENAI:
-                text = "OA"; color = 0xFF10A37F; break;
-            case ProviderConfig.PROVIDER_ANTHROPIC:
-                text = "A"; color = 0xFFD97757; break;
-            case ProviderConfig.PROVIDER_VOLCENGINE:
-                text = "火"; color = 0xFF1664FF; break;
-            case ProviderConfig.PROVIDER_KIMI_CODE:
-                text = "KC"; color = 0xFF7C5CFF; break;
-            case ProviderConfig.PROVIDER_GLM_CODE:
-                text = "GC"; color = 0xFF3B82F6; break;
-            case ProviderConfig.PROVIDER_CODEX:
-                text = "C"; color = 0xFF10A37F; break;
-            case ProviderConfig.PROVIDER_MODELSCOPE:
-                text = "MS"; color = 0xFF7B61FF; break;
-            default:
-                text = "自"; color = 0xFF6B7280; break;
-        }
-        TextView b = label(text, text.length() > 1 ? 9 : 12, Color.WHITE, true);
-        b.setGravity(Gravity.CENTER);
-        b.setBackground(shape(color, 0, 0, 16));
-        return b;
+    private View badge(ProviderConfig.Provider p) {
+        return ProviderVisuals.badge(this, p.id, 32);
     }
 
     private TextView badgeForCustom() {

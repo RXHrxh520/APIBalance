@@ -26,12 +26,16 @@ public class LockFragment extends Fragment {
     private final StringBuilder input = new StringBuilder();
     private String firstPass = "";
     private boolean autoTried;
+    private boolean checking;
     private android.os.CancellationSignal biometricCancel;
 
     private TextView tvTitle;
     private TextView tvError;
     private TextView tvFinger;
     private LinearLayout dotRow;
+    private View keypad;
+    private TextView tvSystem;
+    private static final int REQ_SYSTEM_AUTH = 7101;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -40,6 +44,8 @@ public class LockFragment extends Fragment {
         tvError = view.findViewById(R.id.tv_lock_error);
         tvFinger = view.findViewById(R.id.tv_lock_finger);
         dotRow = view.findViewById(R.id.dot_row);
+        keypad = view.findViewById(R.id.lock_keypad);
+        tvSystem = view.findViewById(R.id.tv_lock_system);
         TextView tvForgot = view.findViewById(R.id.tv_forgot);
 
         int[] digits = {R.id.btn_key_1, R.id.btn_key_2, R.id.btn_key_3, R.id.btn_key_4,
@@ -58,10 +64,18 @@ public class LockFragment extends Fragment {
         if (tvForgot != null) tvForgot.setOnClickListener(v -> showForgot());
         if (tvFinger != null) tvFinger.setOnClickListener(v -> tryBiometric());
 
-        mode = PrivacyPrefs.hasPassword(getActivity()) ? MODE_VERIFY : MODE_SET_FIRST;
+        boolean systemMode = isSystemMode();
+        mode = (PrivacyPrefs.hasPassword(getActivity()) || systemMode)
+                ? MODE_VERIFY : MODE_SET_FIRST;
+        if (tvSystem != null) {
+            tvSystem.setOnClickListener(v -> showSystemAuth());
+            tvSystem.setTextColor(ThemeUtils.accent(getActivity()));
+        }
         updateTitle();
         renderDots();
+        updateMethodUi();
         ThemeUtils.apply(view);
+        styleKeypad(view);
         if (tvFinger != null) tvFinger.setTextColor(ThemeUtils.accent(getActivity()));
         if (tvForgot != null) tvForgot.setTextColor(ThemeUtils.textSecondary(getActivity()));
         if (tvError != null) tvError.setTextColor(0xFFEF4444);
@@ -73,10 +87,47 @@ public class LockFragment extends Fragment {
         super.onResume();
         if (mode != MODE_VERIFY || autoTried) return;
         autoTried = true;
-        tryBiometric();
+        if (isSystemMode()) {
+            showSystemAuth();
+        } else {
+            tryBiometric();
+        }
+    }
+
+    /** 密码键盘统一成圆角胶囊，避免默认 TextView 的方角/灰底显得廉价。 */
+    private void styleKeypad(View view) {
+        int[] ids = {R.id.btn_key_1, R.id.btn_key_2, R.id.btn_key_3, R.id.btn_key_4,
+                R.id.btn_key_5, R.id.btn_key_6, R.id.btn_key_7, R.id.btn_key_8,
+                R.id.btn_key_9, R.id.btn_key_0, R.id.btn_key_del, R.id.btn_key_ok};
+        for (int id : ids) {
+            View key = view.findViewById(id);
+            if (key == null) continue;
+            boolean ok = id == R.id.btn_key_ok;
+            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+            bg.setColor(ok ? ThemeUtils.accent(getActivity()) : ThemeUtils.inputBg(getActivity()));
+            bg.setCornerRadius(dp(26));
+            bg.setStroke(Math.max(1, (int) (0.8f * getResources().getDisplayMetrics().density)),
+                    ThemeUtils.spec(getActivity()).outline);
+            key.setBackground(bg);
+            key.setElevation(dp(1));
+            if (key instanceof TextView) {
+                ((TextView) key).setTextColor(ok
+                        ? ThemeUtils.spec(getActivity()).onAccent
+                        : ThemeUtils.textPrimary(getActivity()));
+                ((TextView) key).setTypeface(null, android.graphics.Typeface.BOLD);
+            }
+        }
+    }
+
+    private int dp(int v) {
+        return (int) (v * getResources().getDisplayMetrics().density + 0.5f);
     }
 
     private void onKey(String d) {
+        if (isSystemMode()) {
+            showSystemAuth();
+            return;
+        }
         if (input.length() >= 16) return;
         input.append(d);
         hideError();
@@ -118,6 +169,8 @@ public class LockFragment extends Fragment {
             tvTitle.setText(getString(R.string.j_lock_set_title) + " · " + getString(R.string.j_lock_set_hint));
         } else if (mode == MODE_SET_CONFIRM) {
             tvTitle.setText(getString(R.string.lock_confirm_title));
+        } else if (PrivacyPrefs.getLockMethod(getActivity()) == 1) {
+            tvTitle.setText(getString(R.string.lock_enter_system));
         } else {
             tvTitle.setText(getString(R.string.lock_enter));
         }
@@ -164,6 +217,10 @@ public class LockFragment extends Fragment {
     }
 
     private void submit() {
+        if (isSystemMode()) {
+            showSystemAuth();
+            return;
+        }
         String pw = input.toString();
         long remain = lockRemainMs();
         if (remain > 0) {
@@ -194,33 +251,133 @@ public class LockFragment extends Fragment {
                 renderDots();
                 return;
             }
-            PrivacyPrefs.setPassword(getActivity(), pw);
-            LockToken.provision(getActivity()); // 新密码 → 新钥匙，重建指纹绑定
-            if (!PrivacyPrefs.hasPassword(getActivity())) {
-                showError(getString(R.string.lock_wrong));
-                input.setLength(0);
-                return;
-            }
-            PrivacyPrefs.setLockEnabled(getActivity(), true);
-            Toast.makeText(getActivity(), getString(R.string.lock_set_done), Toast.LENGTH_SHORT).show();
-            unlock();
+            if (checking) return;
+            checking = true;
+            setCheckingUi(true);
+            final android.app.Activity act = getActivity();
+            if (act == null) { checking = false; return; }
+            new Thread(() -> {
+                PrivacyPrefs.setPassword(act, pw);
+                act.runOnUiThread(() -> {
+                    checking = false;
+                    if (getActivity() == null) return;
+                    setCheckingUi(false);
+                    LockToken.provision(getActivity()); // 新密码 → 新钥匙，重建指纹绑定
+                    if (!PrivacyPrefs.hasPassword(getActivity())) {
+                        showError(getString(R.string.lock_set_failed));
+                        input.setLength(0);
+                        return;
+                    }
+                    PrivacyPrefs.setLockEnabled(getActivity(), true);
+                    Toast.makeText(getActivity(), getString(R.string.lock_set_done), Toast.LENGTH_SHORT).show();
+                    unlock();
+                });
+            }, "lock-set").start();
             return;
         }
-        if (PrivacyPrefs.checkPassword(getActivity(), pw)) {
-            clearFailures();
-            if (!LockToken.isAvailable(getActivity())) LockToken.provision(getActivity());
-            unlock();
-        } else {
-            registerFailure();
-            showError(getString(R.string.lock_wrong));
-            input.setLength(0);
-            renderDots();
+        if (checking) return;
+        checking = true;
+        setCheckingUi(true);
+        final android.app.Activity act = getActivity();
+        if (act == null) { checking = false; setCheckingUi(false); return; }
+        // PBKDF2 放在后台线程：600k 次迭代在低端机/模拟器上会明显等待，先给用户一个“正在校验”的反馈。
+        new Thread(() -> {
+            final boolean ok = PrivacyPrefs.checkPassword(act, pw);
+            act.runOnUiThread(() -> {
+                checking = false;
+                if (getActivity() == null) return;
+                setCheckingUi(false);
+                if (ok) {
+                    clearFailures();
+                    if (!LockToken.isAvailable(getActivity())) LockToken.provision(getActivity());
+                    unlock();
+                } else {
+                    registerFailure();
+                    showError(getString(R.string.lock_wrong));
+                    input.setLength(0);
+                    renderDots();
+                }
+            });
+        }, "lock-verify").start();
+    }
+
+    /** 校验期间给出明确反馈，避免低端机 PBKDF2 计算时看起来“点了没反应”。 */
+    private void setCheckingUi(boolean on) {
+        if (tvTitle != null) {
+            if (on) tvTitle.setText(R.string.lock_checking);
+            else updateTitle();
+        }
+        if (keypad != null) {
+            keypad.setAlpha(on ? 0.45f : 1f);
+            keypad.setEnabled(!on);
+            for (int i = 0; i < ((android.view.ViewGroup) keypad).getChildCount(); i++) {
+                android.view.View row = ((android.view.ViewGroup) keypad).getChildAt(i);
+                if (row instanceof android.view.ViewGroup) {
+                    row.setEnabled(!on);
+                    for (int j = 0; j < ((android.view.ViewGroup) row).getChildCount(); j++) {
+                        ((android.view.ViewGroup) row).getChildAt(j).setEnabled(!on);
+                    }
+                }
+            }
         }
     }
 
     private void unlock() {
         MainActivity act = (MainActivity) getActivity();
         if (act != null) act.onLockPassed();
+    }
+
+    /** 系统锁屏模式：隐藏数字键盘，只保留系统确认入口，避免用户误以为还要输 App 密码。 */
+    private void updateMethodUi() {
+        boolean system = isSystemMode();
+        if (tvSystem != null) tvSystem.setVisibility(system && mode == MODE_VERIFY ? View.VISIBLE : View.GONE);
+        if (keypad != null) keypad.setVisibility(system ? View.GONE : View.VISIBLE);
+        if (dotRow != null) dotRow.setVisibility(system ? View.GONE : View.VISIBLE);
+        if (tvFinger != null) tvFinger.setVisibility(system ? View.GONE : View.VISIBLE);
+        if (system && tvTitle != null) tvTitle.setText(R.string.lock_enter_system);
+    }
+
+    /** 只有“选了系统验证”且设备确实设了安全锁屏时才进入系统模式；否则回退到 App 密码，避免卡死。 */
+    private boolean isSystemMode() {
+        return mode == MODE_VERIFY
+                && PrivacyPrefs.getLockMethod(getActivity()) == 1
+                && SystemAuth.isDeviceSecure(getActivity());
+    }
+
+    private void showSystemAuth() {
+        if (getActivity() == null) return;
+        if (mode != MODE_VERIFY) return;
+        if (!SystemAuth.isDeviceSecure(getActivity())) {
+            Toast.makeText(getActivity(), getString(R.string.lock_system_unavailable),
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+        android.content.Intent intent = SystemAuth.confirmIntent(getActivity(),
+                getString(R.string.lock_enter_system), getString(R.string.lock_method_desc));
+        if (intent == null) {
+            Toast.makeText(getActivity(), getString(R.string.lock_system_unavailable),
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+        try {
+            startActivityForResult(intent, REQ_SYSTEM_AUTH);
+        } catch (Throwable t) {
+            Toast.makeText(getActivity(), getString(R.string.lock_system_unavailable),
+                    Toast.LENGTH_LONG).show();
+        }
+    }
+
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQ_SYSTEM_AUTH) return;
+        if (resultCode == android.app.Activity.RESULT_OK) {
+            clearFailures();
+            unlock();
+        } else {
+            // 用户取消：留在锁屏页，不要反复拉起系统弹窗造成“卡死”的错觉。
+            showError(getString(R.string.lock_enter_system));
+        }
     }
 
     /**

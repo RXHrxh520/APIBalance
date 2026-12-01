@@ -1,7 +1,7 @@
 ---
 layout: default
 title: APIBalance 文档 · 安卓多服务商 AI API 余额查询
-description: APIBalance 使用文档：支持 DeepSeek / Kimi / 智谱 GLM / Anthropic / 火山方舟 / Kimi Code / GLM Coding / Codex 的余额与套餐配额查询，密钥本地加密。
+description: APIBalance 使用文档：支持 15+ 家 AI 服务商的余额、成本与套餐配额查询，密钥本地加密。
 permalink: /
 ---
 
@@ -34,7 +34,7 @@ permalink: /
 
 # APIBalance 文档
 
-**一个安卓 App，查完 10 家 AI 的余额和套餐配额。** 密钥只存在你自己的手机里，查询时只发给对应服务商，不经过作者服务器。
+**一个安卓 App，查完 15+ 家 AI 的余额和套餐配额。** 密钥只存在你自己的手机里，查询时只发给对应服务商，不经过作者服务器。
 
 <div class="hero-actions">
   <a class="btn" href="https://github.com/RXHrxh520/APIBalance/releases/latest">下载最新版 APK</a>
@@ -46,7 +46,7 @@ permalink: /
 
 | 文档 | 内容 |
 |---|---|
-| **[完整功能清单](features.html)** | 10 个分类、57 项功能的逐条说明 |
+| **[完整功能清单](features.html)** | 8 个设置分类、60+ 项功能的逐条说明 |
 | **[安装与常见问题](faq.html)** | 装不上、报 401/429、后台不提醒、换手机迁移 |
 | **[隐私与安全](security.html)** | 密钥怎么存、请求发到哪、备份怎么加密 |
 | **[构建与源码结构](build.html)** | 自己编译、签名说明、目录结构 |
@@ -58,9 +58,9 @@ permalink: /
 
 ## 它解决什么问题
 
-你在 DeepSeek 充过钱、在 Kimi 充过钱、在 Claude 也充过钱。想看还剩多少，得一个个登录后台翻——10 家就是 10 个后台。
+你在 DeepSeek 充过钱、在 Kimi 充过钱、在 Claude 也充过钱。想看还剩多少，得一个个登录后台翻——15 家就是 15 个后台。
 
-APIBalance 把这 10 家放进一个界面：打开就看完所有余额、赠金、套餐剩余，还能看趋势、设提醒、放桌面小组件。它只读余额，不转发请求、不做代理、不碰对话内容。
+APIBalance 把这 15+ 家放进一个界面：打开就看完所有余额、赠金、套餐剩余，还能看趋势、设提醒、放桌面小组件。它只读余额，不转发请求、不做代理、不碰对话内容。
 
 ## 支持的服务商
 
@@ -74,6 +74,11 @@ APIBalance 把这 10 家放进一个界面：打开就看完所有余额、赠�
 | 火山方舟 | 账户余额（AK/SK 签名） |
 | Kimi Code / GLM Coding / Codex | 5 小时 · 每周剩余配额 |
 | 魔搭 ModelScope | 魔粒余额（可用 / 总额 / 冻结） |
+| 硅基流动 SiliconFlow | 总额 / 赠金 / 充值余额 |
+| OpenRouter | Credits 余额（总额 − 已用） |
+| 阶跃星辰 StepFun | 现金 / 代金券余额 |
+| PPIO 派欧云 | 可用余额 / 现金 / 信用额度（1/10000 元） |
+| Novita AI | 可用余额 / 现金 / 信用额度（1/10000 USD） |
 
 金额类显示"还剩多少钱"，成本类显示"已经花了多少"，套餐类显示"这个周期还剩多少"——按接口真实含义展示，不把配额伪装成金额。
 
@@ -87,7 +92,7 @@ APIBalance 把这 10 家放进一个界面：打开就看完所有余额、赠�
 
 ## 功能亮点
 
-- 10 家一个界面，统一查询与展示
+- 15+ 家一个界面，统一查询与展示
 - 负余额显示真实欠费值；套餐显示周期剩余；多币种自动识别 CNY / USD
 - 密钥用 Android Keystore + AES/GCM 加密，明文不落盘
 - 余额低于阈值就提醒，可设静音时段

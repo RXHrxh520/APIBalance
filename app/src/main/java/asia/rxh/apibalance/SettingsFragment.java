@@ -23,12 +23,19 @@ public class SettingsFragment extends Fragment {
     public static final String[] GROUPS = SettingsCatalog.GROUPS;
 
     private String groupFilter;
+    private String scrollRow;
     private boolean proEnabled;
+    private static final int REQ_PICK_PROVIDER = 3201;
 
     public static SettingsFragment newInstance(String group) {
+        return newInstance(group, null);
+    }
+
+    public static SettingsFragment newInstance(String group, String row) {
         SettingsFragment f = new SettingsFragment();
         Bundle b = new Bundle();
         b.putString("group", group);
+        if (row != null) b.putString("row", row);
         f.setArguments(b);
         return f;
     }
@@ -37,7 +44,10 @@ public class SettingsFragment extends Fragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Bundle args = getArguments();
-        if (args != null) groupFilter = args.getString("group");
+        if (args != null) {
+            groupFilter = args.getString("group");
+            scrollRow = args.getString("row");
+        }
     }
 
 
@@ -67,11 +77,22 @@ public class SettingsFragment extends Fragment {
         if (btnMethod != null) {
             showMethod(tvMethod);
             btnMethod.setOnClickListener(v -> {
-                // 系统原生验证已下线，验证方式里只保留软件密码
-                String[] opts = {getString(R.string.lock_method_app)};
-                UiDialog.showPicker(getActivity(), getString(R.string.lock_method_title), opts,
-                        0, which -> {
-                            PrivacyPrefs.setLockMethod(getActivity(), 0);
+                String[] opts = {getString(R.string.lock_method_app),
+                        getString(R.string.lock_method_system)};
+                int cur = PrivacyPrefs.getLockMethod(getActivity()) == 1 ? 1 : 0;
+                UiDialog.showPickerWithDesc(getActivity(), getString(R.string.lock_method_title),
+                        getString(R.string.lock_method_desc), opts, cur, which -> {
+                            if (which == 1 && !SystemAuth.isDeviceSecure(getActivity())) {
+                                android.widget.Toast.makeText(getActivity(),
+                                        getString(R.string.lock_method_no_system),
+                                        android.widget.Toast.LENGTH_LONG).show();
+                                return;
+                            }
+                            PrivacyPrefs.setLockMethod(getActivity(), which);
+                            if (which == 1) {
+                                // 系统验证不需要再让用户记一套 App 密码；保留旧密码作为兜底。
+                                PrivacyPrefs.setLockEnabled(getActivity(), true);
+                            }
                             showMethod(tvMethod);
                         });
             });
@@ -137,7 +158,7 @@ public class SettingsFragment extends Fragment {
     private void showMethod(TextView tv) {
         if (tv == null) return;
         tv.setText(PrivacyPrefs.getLockMethod(getActivity()) == 1
-                ? getString(R.string.lock_method_app) : getString(R.string.lock_method_app));
+                ? getString(R.string.lock_method_system) : getString(R.string.lock_method_app));
     }
 
     private void showF2a(TextView tv) {
@@ -201,6 +222,10 @@ public class SettingsFragment extends Fragment {
             if (v == null) continue;
             boolean visible = keepSet.contains(name) || always.contains(name);
             if ("row_broken".equals(name)) visible = "about".equals(groupFilter);
+            if ("btn_debug".equals(name)) {
+                android.app.Activity a = getActivity();
+                visible = visible && a instanceof MainActivity && ((MainActivity) a).isDebugEnabled();
+            }
             v.setVisibility(visible ? View.VISIBLE : View.GONE);
         }
         // 分节标题和页脚不属于任何分类，进分类页时一起藏掉
@@ -327,11 +352,11 @@ public class SettingsFragment extends Fragment {
 
         MainActivity activity = (MainActivity) getActivity();
         if (activity != null) {
-            if (activity.isDebugEnabled()) {
-                btnDebug.setVisibility(View.VISIBLE);
+            if (btnDebug != null) {
+                btnDebug.setVisibility(activity.isDebugEnabled() ? View.VISIBLE : View.GONE);
             }
             if (tvCurrentProvider != null) {
-                tvCurrentProvider.setText(getString(R.string.j_001) + ProviderConfig.get(activity.getCurrentProviderId()).name);
+                tvCurrentProvider.setText(getString(R.string.current_provider, ProviderConfig.get(activity.getCurrentProviderId()).name));
             }
             if (tvTimeoutDesc != null) {
                 tvTimeoutDesc.setText(getString(R.string.j_002) + AppPrefs.getTimeoutSec(getActivity()) + getString(R.string.j_003) + AppPrefs.getRetryCount(getActivity()) + getString(R.string.j_004));
@@ -458,6 +483,13 @@ public class SettingsFragment extends Fragment {
             swLock.setChecked(PrivacyPrefs.isLockEnabled(getActivity()));
             swLock.setOnCheckedChangeListener((b, isChecked) -> {
                 if (isChecked) {
+                    // 系统锁屏模式不需要再设一套 App 密码，直接启用，避免“设完密码又卡在验证页”。
+                    if (PrivacyPrefs.getLockMethod(getActivity()) == 1) {
+                        PrivacyPrefs.setLockEnabled(getActivity(), true);
+                        MainActivity a2 = (MainActivity) getActivity();
+                        if (a2 != null) a2.showLockFragment();
+                        return;
+                    }
                     // 打开开关立刻生效：没设过密码的先引导设置，然后马上弹锁界面，不必等重启
                     if (!PrivacyPrefs.hasPassword(getActivity())) {
                         UiDialog.showInput(getActivity(), getString(R.string.j_lock_set_title),
@@ -466,13 +498,25 @@ public class SettingsFragment extends Fragment {
                                         swLock.setChecked(false);
                                         return;
                                     }
-                                    PrivacyPrefs.setPassword(getActivity(), pw);
-                                    // 密码没真正落盘时不要开锁，否则会退化成「无密码可设新密码」
-                                    if (PrivacyPrefs.hasPassword(getActivity())) {
-                                        PrivacyPrefs.setLockEnabled(getActivity(), true);
-                                    }
-                                    MainActivity a2 = (MainActivity) getActivity();
-                                    if (a2 != null) a2.showLockFragment();
+                                    final android.app.Activity act = getActivity();
+                                    if (act == null) return;
+                                    // 600k 次 PBKDF2 放后台，避免设置密码时整页卡住。
+                                    new Thread(() -> {
+                                        PrivacyPrefs.setPassword(act, pw);
+                                        act.runOnUiThread(() -> {
+                                            if (getActivity() == null) return;
+                                            if (!PrivacyPrefs.hasPassword(getActivity())) {
+                                                swLock.setChecked(false);
+                                                android.widget.Toast.makeText(getActivity(),
+                                                        getString(R.string.lock_set_failed),
+                                                        android.widget.Toast.LENGTH_SHORT).show();
+                                                return;
+                                            }
+                                            PrivacyPrefs.setLockEnabled(getActivity(), true);
+                                            MainActivity a2 = (MainActivity) getActivity();
+                                            if (a2 != null) a2.showLockFragment();
+                                        });
+                                    }, "settings-lock-set").start();
                                 });
                     } else {
                         PrivacyPrefs.setLockEnabled(getActivity(), true);
@@ -945,59 +989,9 @@ public class SettingsFragment extends Fragment {
             });
         }
 
-        // 高级网络设置
+        // 高级网络设置：普通设置行，不再伪装成一组「选择项」
         if (btnAdvancedNet != null) {
-            btnAdvancedNet.setOnClickListener(v -> {
-                MainActivity act = (MainActivity) getActivity();
-                if (act == null) return;
-                String[] opts = {
-                    getString(R.string.j_052),
-                    getString(R.string.j_053) + (AppPrefs.isReqLog(act) ? getString(R.string.j_037) : getString(R.string.j_038)),
-                    getString(R.string.j_054)
-                };
-                UiDialog.showPicker(act, getString(R.string.j_055), opts, 0, w -> {
-                    switch (w) {
-                        case 0:
-                            UiDialog.showInput(act, "User-Agent", getString(R.string.j_056), AppPrefs.getUserAgent(act),
-                                    ua -> AppPrefs.setUserAgent(act, ua));
-                            break;
-                        case 1:
-                            AppPrefs.setReqLog(act, !AppPrefs.isReqLog(act));
-                            break;
-                        case 2:
-                            String[] intervals = {getString(R.string.j_057), getString(R.string.j_058), getString(R.string.j_059), getString(R.string.j_060), getString(R.string.j_061), getString(R.string.j_062), getString(R.string.j_063)};
-                            UiDialog.showPickerWithDesc(act, getString(R.string.j_064),
-                                    getString(R.string.j_065), intervals, 0, i2 -> {
-                                MainActivity ma = (MainActivity) getActivity();
-                                if (i2 == 6) {
-                                    // 自定义秒数
-                                    UiDialog.showInput(act, getString(R.string.j_066), getString(R.string.j_067),
-                                            String.valueOf(AppPrefs.getRefreshIntervalSec(act)), s -> {
-                                        try {
-                                            int sec = Math.max(60, Integer.parseInt(s));
-                                            if (sec > 0) {
-                                                AppPrefs.setRefreshIntervalSec(act, sec);
-                                                AppPrefs.setAutoRefresh(act, true);
-                                                if (ma != null) ma.scheduleAutoRefresh(true);
-                                            }
-                                        } catch (Exception ignored) {
-                                        }
-                                    });
-                                } else if (i2 == 0) {
-                                    // “手动”模式：关闭自动刷新并取消已注册的定时任务
-                                    AppPrefs.setAutoRefresh(act, false);
-                                    if (ma != null) ma.scheduleAutoRefresh(false);
-                                } else {
-                                    int sec = i2 == 1 ? 60 : i2 == 2 ? 300 : i2 == 3 ? 900 : i2 == 4 ? 1800 : i2 == 5 ? 3600 : 0;
-                                    AppPrefs.setAutoRefresh(act, true);
-                                    AppPrefs.setRefreshIntervalSec(act, sec);
-                                    if (ma != null) ma.scheduleAutoRefresh(true);
-                                }
-                            });
-                            break;
-                    }
-                });
-            });
+            btnAdvancedNet.setOnClickListener(v -> AdvancedNetworkPanel.show(getActivity()));
         }
 
         // Token 估算器
@@ -1057,7 +1051,31 @@ public class SettingsFragment extends Fragment {
 
         btnChangeKey.setOnClickListener(v -> {
             MainActivity act = (MainActivity) getActivity();
-            if (act != null) act.onChangeKey();
+            if (act == null) return;
+            String[] opts = {getString(R.string.settings_update_key_inline),
+                    getString(R.string.settings_back_to_login)};
+            UiDialog.showPickerWithDesc(act, getString(R.string.settings_change_key_title),
+                    getString(R.string.settings_change_key_desc), opts, -1, w -> {
+                        if (w == 1) {
+                            act.onChangeKey();
+                            return;
+                        }
+                        String current = CryptoManager.read(act, MainActivity.providerKeyName(act.getCurrentProviderId()));
+                        UiDialog.showInputWithDesc(act, getString(R.string.settings_update_key_inline),
+                                getString(R.string.settings_update_key_desc), keyHintFor(act.getCurrentProviderId()),
+                                current == null ? "" : current, key -> {
+                                    if (key == null || key.trim().isEmpty()) return;
+                                    if (!ProviderConfig.isValidKey(act.getCurrentProviderId(), key.trim())) {
+                                        android.widget.Toast.makeText(act, getString(R.string.err_bad_key),
+                                                android.widget.Toast.LENGTH_SHORT).show();
+                                        return;
+                                    }
+                                    CryptoManager.save(act, MainActivity.providerKeyName(act.getCurrentProviderId()), key.trim());
+                                    act.updateCurrentKey(key.trim());
+                                    android.widget.Toast.makeText(act, getString(R.string.settings_key_updated),
+                                            android.widget.Toast.LENGTH_SHORT).show();
+                                });
+                    });
         });
 
         // 账户管理：选择账户后可切换 / 重命名 / 删除
@@ -1118,11 +1136,14 @@ public class SettingsFragment extends Fragment {
             });
         }
 
-        // 切换服务商：清掉当前 key，回登录页重新选择
+        // 切换服务商：直接进服务商中心，不再强制清空 Key / 回登录页
         if (btnSwitchProvider != null) {
             btnSwitchProvider.setOnClickListener(v -> {
                 MainActivity act = (MainActivity) getActivity();
-                if (act != null) act.onChangeKey();
+                if (act == null) return;
+                Intent it = new Intent(act, ProviderCenterActivity.class);
+                it.putExtra(ProviderCenterActivity.EXTRA_CURRENT, act.getCurrentProviderId());
+                startActivityForResult(it, REQ_PICK_PROVIDER);
             });
         }
 
@@ -1131,48 +1152,64 @@ public class SettingsFragment extends Fragment {
             if (act != null) act.showDebugFragment();
         });
 
-        // 入场动画：仅在首次进入时播放，避免每次打开设置重复弹跳
-        if (savedInstanceState == null) {
-            btnChangeKey.setAlpha(0f);
-            btnChangeKey.setTranslationY(60f);
-            btnChangeKey.animate()
-                    .alpha(1f)
-                    .translationY(0f)
-                    .setDuration(400)
-                    .setStartDelay(150)
-                    .setInterpolator(new OvershootInterpolator(0.6f))
-                    .start();
-
-            if (btnSwitchProvider != null) {
-                btnSwitchProvider.setAlpha(0f);
-                btnSwitchProvider.setTranslationY(60f);
-                btnSwitchProvider.animate()
-                        .alpha(1f)
-                        .translationY(0f)
-                        .setDuration(400)
-                        .setStartDelay(220)
-                        .setInterpolator(new OvershootInterpolator(0.6f))
-                        .start();
-            }
-        }
-
-
-        // 内容入场动画：淡入 + 上滑
-        view.setAlpha(0f);
-        view.setTranslationY(24f);
-        view.animate()
-                .alpha(1f)
-                .translationY(0f)
-                .setDuration(420)
-                .setInterpolator(android.view.animation.AnimationUtils.loadInterpolator(getActivity(), android.R.interpolator.decelerate_cubic))
-                .start();
-
         bindExtraRows(view);
+        bindStaggerRow(view);
+        bindBackGuardRow(view);
         applyGroupFilter(view);
+        scrollToRequestedRow(view);
+        // 统一入场动画：要么整页淡入，要么分类内逐项滑入；绝不单独给某两个按钮补动画
+        SettingsMotion.enter(view, groupFilter);
         ThemeUtils.apply(view);
         // q9: 设置项图标统一跟随主题强调色
         applyIconAccent(view, ThemePrefs.getColor(getActivity()));
         return view;
+    }
+
+    private void bindStaggerRow(View view) {
+        Switch sw = view.findViewById(R.id.sw_cat_animation);
+        View row = view.findViewById(R.id.row_cat_animation);
+        if (sw == null) return;
+        sw.setChecked(AppPrefs.isSettingsStagger(getActivity()));
+        sw.setOnCheckedChangeListener((b, on) -> AppPrefs.setSettingsStagger(getActivity(), on));
+        if (row != null) row.setOnClickListener(v -> sw.setChecked(!sw.isChecked()));
+    }
+
+    private void bindBackGuardRow(View view) {
+        Switch sw = view.findViewById(R.id.sw_back_guard);
+        View row = view.findViewById(R.id.row_back_guard);
+        if (sw == null) return;
+        sw.setChecked(AppPrefs.isBackGuard(getActivity()));
+        sw.setOnCheckedChangeListener((b, on) -> AppPrefs.setBackGuard(getActivity(), on));
+        if (row != null) row.setOnClickListener(v -> sw.setChecked(!sw.isChecked()));
+    }
+
+    private void scrollToRequestedRow(View root) {
+        if (scrollRow == null || scrollRow.isEmpty() || getActivity() == null) return;
+        final int id = getResources().getIdentifier(scrollRow, "id", getActivity().getPackageName());
+        if (id == 0) return;
+        final View target = root.findViewById(id);
+        if (target == null) return;
+        target.post(() -> target.requestFocus());
+        View parent = (View) target.getParent();
+        if (parent != null) parent.post(() -> {
+            try {
+                target.requestRectangleOnScreen(new android.graphics.Rect(0, 0, target.getWidth(),
+                        target.getHeight()), true);
+            } catch (Throwable ignored) {
+            }
+        });
+    }
+
+    private String keyHintFor(int pid) {
+        switch (pid) {
+            case ProviderConfig.PROVIDER_VOLCENGINE: return getString(R.string.key_hint_volc);
+            case ProviderConfig.PROVIDER_CODEX: return getString(R.string.key_hint_codex);
+            case ProviderConfig.PROVIDER_MODELSCOPE: return getString(R.string.key_hint_modelscope);
+            case ProviderConfig.PROVIDER_SILICONFLOW: return getString(R.string.key_hint_siliconflow);
+            case ProviderConfig.PROVIDER_OPENROUTER: return getString(R.string.key_hint_openrouter);
+            case ProviderConfig.PROVIDER_STEPFUN: return getString(R.string.key_hint_stepfun);
+            default: return getString(R.string.key_hint_default);
+        }
     }
 
     /** 递归给设置项图标着色（跟随主题强调色）。 */
@@ -1190,8 +1227,27 @@ public class SettingsFragment extends Fragment {
 
     /** 自定义背景选图结果：复制到应用私有目录后应用（B2 修复）。 */
     @Override
+    public void onResume() {
+        super.onResume();
+        View v = getView();
+        if (v == null || getActivity() == null) return;
+        android.widget.Switch sw = v.findViewById(R.id.sw_lock);
+        // 弹窗被返回键/点外部取消时，开关可能停在“开”但偏好没落盘；以实际状态为准。
+        if (sw != null && sw.isChecked() && !PrivacyPrefs.isLockEnabled(getActivity())) {
+            sw.setChecked(false);
+        }
+    }
+
+    @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_PICK_PROVIDER && resultCode == android.app.Activity.RESULT_OK
+                && data != null) {
+            MainActivity act = (MainActivity) getActivity();
+            if (act != null) act.onProviderPicked(
+                    data.getIntExtra(ProviderCenterActivity.EXTRA_PICK, act.getCurrentProviderId()));
+            return;
+        }
         // 更换应用图标选图结果
         if (requestCode == 1002) {
             handleIconResult(resultCode, data);

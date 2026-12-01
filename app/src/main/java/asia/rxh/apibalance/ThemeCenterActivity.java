@@ -166,13 +166,13 @@ public class ThemeCenterActivity extends Activity {
         blp.topMargin = dp(8);
         phone.addView(buttons, blp);
 
-        TextView primary = label("刷新余额", 10, spec.onAccent, true);
+        TextView primary = label(getString(R.string.theme_preview_refresh), 10, spec.onAccent, true);
         primary.setGravity(Gravity.CENTER);
         primary.setPadding(dp(12), dp(6), dp(12), dp(6));
         primary.setBackground(shape(spec.accent, 0, 0, 8));
         buttons.addView(primary);
 
-        TextView ghost = label("详情", 10, spec.accent, false);
+        TextView ghost = label(getString(R.string.theme_preview_details), 10, spec.accent, false);
         ghost.setGravity(Gravity.CENTER);
         ghost.setPadding(dp(12), dp(6), dp(12), dp(6));
         ghost.setBackground(shape(spec.card, spec.outline, 1, 8));
@@ -187,9 +187,9 @@ public class ThemeCenterActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         nlp.topMargin = dp(10);
         phone.addView(nav, nlp);
-        nav.addView(label("余额", 9, spec.accent, true),
+        nav.addView(label(getString(R.string.nav_tab_balance), 9, spec.accent, true),
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        nav.addView(label("趋势", 9, spec.textSecondary, false),
+        nav.addView(label(getString(R.string.nav_tab_trend), 9, spec.textSecondary, false),
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         nav.addView(label(getString(R.string.mine_title), 9, spec.textSecondary, false),
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));

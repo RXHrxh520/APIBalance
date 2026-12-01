@@ -83,7 +83,10 @@ public final class ThemeManager {
         int ci = ThemePrefs.getColorIndex(c);
         if (ci >= 0) {
             int[] colors = ThemeCatalog.accents();
-            if (ci < colors.length) return base.withAccent(colors[ci]);
+            if (ci < colors.length) base = base.withAccent(colors[ci]);
+        }
+        if (AppPrefs.isExperimentalMd3(c) && !base.bevelButtons) {
+            base = base.withMd3();
         }
         return base;
     }

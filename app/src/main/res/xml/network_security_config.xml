@@ -7,4 +7,14 @@
             <certificates src="system" />
         </trust-anchors>
     </base-config>
+
+    <!-- 少数旧系统缺少 GlobalSign Root R46，访问模型站会握手失败。
+         只为 modelscope.cn 追加该根证书，其他域名仍只信任系统证书。 -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">modelscope.cn</domain>
+        <trust-anchors>
+            <certificates src="@raw/modelscope_r46" />
+            <certificates src="system" />
+        </trust-anchors>
+    </domain-config>
 </network-security-config>

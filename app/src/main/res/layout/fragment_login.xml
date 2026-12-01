@@ -76,6 +76,21 @@
                 android:drawablePadding="8dp" />
 
             <TextView
+                android:id="@+id/tv_saved_accounts"
+                android:layout_width="match_parent"
+                android:layout_height="36dp"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/bg_input_field"
+                android:gravity="center_vertical"
+                android:paddingLeft="16dp"
+                android:paddingRight="12dp"
+                android:textColor="@color/primary"
+                android:textSize="12sp"
+                android:visibility="gone"
+                android:clickable="true"
+                android:focusable="false" />
+
+            <TextView
                 android:id="@+id/row_kimi_region"
                 android:layout_width="match_parent"
                 android:layout_height="44dp"

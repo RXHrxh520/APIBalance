@@ -502,7 +502,7 @@ public final class AppPrefs {
     }
 
     public static void setOnboardingDone(Context c, boolean b) {
-        sp(c).edit().putBoolean(KEY_ONBOARDING_DONE, b).apply();
+        sp(c).edit().putBoolean(KEY_ONBOARDING_DONE, b).commit();
     }
 
     /**
@@ -518,7 +518,7 @@ public final class AppPrefs {
 
     /** 记录用户已同意当前版本协议。 */
     public static void acceptLegal(Context c) {
-        sp(c).edit().putString("legal_version", LEGAL_VERSION).apply();
+        sp(c).edit().putString("legal_version", LEGAL_VERSION).commit();
     }
 
     public static boolean isProMode(Context c) {
@@ -762,6 +762,15 @@ public final class AppPrefs {
 
     public static void setSettingsNavPosition(Context c, int pos) {
         sp(c).edit().putInt("settings_nav_position", pos).apply();
+    }
+
+    /** 设置分类进入时的逐项滑入动画；关闭后沿用整体淡入。 */
+    public static boolean isSettingsStagger(Context c) {
+        return sp(c).getBoolean("settings_stagger", true);
+    }
+
+    public static void setSettingsStagger(Context c, boolean on) {
+        sp(c).edit().putBoolean("settings_stagger", on).apply();
     }
 
     /** 返回二次确认：默认开启，避免侧滑一次就退出桌面。 */

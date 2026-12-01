@@ -172,12 +172,12 @@ public class BackupActivity extends Activity {
     /** 主 Key 和多账户 Key 都写入 keys.txt；账户名用 Base64，避免分隔符冲突。 */
     private void addKeys(ZipOutputStream zos) throws Throwable {
         StringBuilder sb = new StringBuilder();
-        for (int pid = 0; pid <= 9; pid++) {
+        for (int pid = 0; pid <= ProviderConfig.PROVIDER_NOVITA; pid++) {
             String v = safeRead("provider_" + pid + "_api_key");
             if (v == null || v.isEmpty()) continue;
             sb.append("P\t").append(pid).append('\t').append(b64(v)).append('\n');
         }
-        for (int pid = 0; pid <= 9; pid++) {
+        for (int pid = 0; pid <= ProviderConfig.PROVIDER_NOVITA; pid++) {
             List<AccountManager.Account> accounts = AccountManager.getAccounts(this, pid);
             for (AccountManager.Account a : accounts) {
                 if (a == null || a.key == null || a.key.isEmpty()) continue;
@@ -352,15 +352,15 @@ public class BackupActivity extends Activity {
             try {
                 if ("P".equals(parts[0]) && parts.length >= 3) {
                     int pid = Integer.parseInt(parts[1]);
-                    if (pid < 0 || pid > 9) continue;
+                    if (pid < 0 || pid > ProviderConfig.PROVIDER_NOVITA) continue;
                     CryptoManager.save(this, "provider_" + pid + "_api_key", unb64(parts[2]));
                 } else if ("A".equals(parts[0]) && parts.length >= 4) {
                     int pid = Integer.parseInt(parts[1]);
-                    if (pid < 0 || pid > 9) continue;
+                    if (pid < 0 || pid > ProviderConfig.PROVIDER_NOVITA) continue;
                     AccountManager.saveAccount(this, pid, unb64(parts[2]), unb64(parts[3]));
                 } else if (parts.length >= 2) {
                     int pid = Integer.parseInt(parts[0]);
-                    if (pid < 0 || pid > 9) continue;
+                    if (pid < 0 || pid > ProviderConfig.PROVIDER_NOVITA) continue;
                     CryptoManager.save(this, "provider_" + pid + "_api_key", unb64(parts[1]));
                 }
             } catch (Throwable ignored) {
@@ -390,12 +390,12 @@ public class BackupActivity extends Activity {
 
     private static void addKeysStatic(android.content.Context ctx, ZipOutputStream zos) throws Throwable {
         StringBuilder sb = new StringBuilder();
-        for (int pid = 0; pid <= 9; pid++) {
+        for (int pid = 0; pid <= ProviderConfig.PROVIDER_NOVITA; pid++) {
             String v = safeReadStatic(ctx, "provider_" + pid + "_api_key");
             if (v == null || v.isEmpty()) continue;
             sb.append("P\t").append(pid).append('\t').append(b64(v)).append('\n');
         }
-        for (int pid = 0; pid <= 9; pid++) {
+        for (int pid = 0; pid <= ProviderConfig.PROVIDER_NOVITA; pid++) {
             List<AccountManager.Account> accounts = AccountManager.getAccounts(ctx, pid);
             for (AccountManager.Account a : accounts) {
                 if (a == null || a.key == null || a.key.isEmpty()) continue;

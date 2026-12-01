@@ -36,7 +36,7 @@ public final class PrivacyPrefs {
     }
 
     public static void setLockEnabled(Context c, boolean b) {
-        sp(c).edit().putBoolean(KEY_LOCK, b).apply();
+        sp(c).edit().putBoolean(KEY_LOCK, b).commit();
     }
 
     public static boolean isHideBalance(Context c) {
@@ -67,7 +67,7 @@ public final class PrivacyPrefs {
         sp(c).edit()
                 .putString(KEY_SALT, toHex(salt))
                 .putString(KEY_PASSWORD, "pbkdf2:" + PBKDF2_ITERATIONS + ":" + hash)
-                .apply();
+                .commit();
     }
 
     public static boolean checkPassword(Context c, String pw) {

@@ -3,12 +3,12 @@
   "_format": 2,
   "notices": [
     {
-      "id": "v155-2026-11",
+      "id": "v156-2026-12",
       "enabled": true,
-      "text": "v1.5.5 已发布：代理设置合并为单个弹窗（HTTP/HTTPS/SOCKS5 + 账号密码），应用内更新优先 GitHub、Gitee 兜底。",
+      "text": "v1.5.6 更新：新增硅基流动、OpenRouter、阶跃星辰、PPIO、Novita AI；服务商中心支持分类筛选与真实图标；设置页新增搜索、系统锁屏认证与动画开关；主题与趋势页修复。",
       "url": "https://gitee.com/RXHrxh520/APIBalance/releases",
-      "start": "2026-11-26",
-      "end": "2026-11-27"
+      "start": "2026-12-01",
+      "end": "2026-12-15"
     }
   ],
   "notice_url": "https://gitee.com/RXHrxh520/APIBalance/releases"

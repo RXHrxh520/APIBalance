@@ -10,6 +10,13 @@
     android:paddingTop="24dp"
     android:paddingBottom="16dp">
 
+    <LinearLayout
+        android:id="@+id/onboarding_steps"
+        android:layout_width="match_parent"
+        android:layout_height="38dp"
+        android:gravity="center"
+        android:orientation="horizontal" />
+
     <FrameLayout
         android:id="@+id/onboarding_content"
         android:layout_width="match_parent"

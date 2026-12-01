@@ -51,6 +51,14 @@ public final class ThemeUtils {
         return isDark(c);
     }
 
+    public static int accentContainer(Context c) {
+        return spec(c).accentContainer;
+    }
+
+    public static int textDisabled(Context c) {
+        return spec(c).textDisabled;
+    }
+
     public static int accent(Context c) {
         return spec(c).accent;
     }
@@ -360,8 +368,9 @@ public final class ThemeUtils {
     }
 
     private static float specCorner(ThemeSpec s) {
-        // 只给「年代感」明显的主题改圆角；Material You 保留原布局自己的 24/28dp 节奏
+        // 只给「年代感」明显的主题改圆角；Material You 只有在实验性 MD3 打开时才用 32dp。
         if (s.id == ThemeCatalog.T_Y2K || s.id == ThemeCatalog.T_KITKAT) return s.cornerDp;
+        if (s.id == ThemeCatalog.T_MATERIAL_YOU && s.cornerDp >= 32f) return s.cornerDp;
         return -1f;
     }
 

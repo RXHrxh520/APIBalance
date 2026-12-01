@@ -32,24 +32,38 @@ public class TrendChartView extends View {
 
     public TrendChartView(Context context, AttributeSet attrs) {
         super(context, attrs);
-        int primary = 0xFF6750A4;
-        linePaint.setColor(primary);
         linePaint.setStyle(Paint.Style.STROKE);
         linePaint.setStrokeWidth(dp(2.5f));
         linePaint.setStrokeCap(Paint.Cap.ROUND);
-
-        dotPaint.setColor(primary);
         dotPaint.setStyle(Paint.Style.FILL);
-
-        fillPaint.setColor(0x336750A4);
         fillPaint.setStyle(Paint.Style.FILL);
-
-        textPaint.setColor(0xFF49454F);
         textPaint.setTextSize(dp(11f));
+        applyTheme();
+    }
+
+    /** 主题切换/清重复后重新取色，避免固定紫色和浅色文字在深色页里“发光”。 */
+    public void applyTheme() {
+        if (getContext() == null) return;
+        int accent = ThemeUtils.accent(getContext());
+        linePaint.setColor(accent);
+        dotPaint.setColor(accent);
+        fillPaint.setColor(ThemeSpec.withAlpha(accent, 0x33));
+        textPaint.setColor(ThemeUtils.textSecondary(getContext()));
+        if (getParent() instanceof View) {
+            setBackgroundColor(ThemeUtils.cardBg(getContext()));
+        }
+        invalidate();
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        applyTheme();
     }
 
     public void setValues(List<Double> vals) {
         this.values = vals;
+        applyTheme();
         invalidate();
     }
 

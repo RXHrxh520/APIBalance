@@ -76,6 +76,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         // 只有带 dev_key 启动才打开隐藏的 Dev 入口，平时完全不可见
         DevGate.tryEnable(this, getIntent());
+        DevGate.refresh(this);
         // 主题：0=跟随系统 1=浅色 2=深色
         // 关键：Android 的 @color/* 资源（values-night）跟随"系统"uiMode，而非 App 主题。
         // 所以必须手动覆盖 Configuration.uiMode，强制资源按所选模式解析，浅色/深色才能真正生效。
@@ -217,9 +218,6 @@ public class MainActivity extends Activity {
         // 夜深了提醒（每天最多一次）
         maybeNightGreeting();
 
-        // 从主题中心跳回来时直接打开对应分类
-        handleOpenGroup();
-
         // 长按桌面图标「卸载软件」
         String startAction = getIntent() != null ? getIntent().getAction() : null;
         if ("asia.rxh.apibalance.UNINSTALL".equals(startAction)) {
@@ -263,17 +261,23 @@ public class MainActivity extends Activity {
             return;
         }
 
+        // 有锁时任何入口都先验证；不能因为没开自动登录就绕过锁屏。
+        if (PrivacyPrefs.isLockEnabled(this) && !sessionUnlocked) {
+            if (autoLogin && savedKey != null && !savedKey.isEmpty()) {
+                currentApiKey = savedKey;
+            }
+            showLockFragment();
+            return;
+        }
+
         if (autoLogin && savedKey != null && !savedKey.isEmpty()) {
             currentApiKey = savedKey;
-            if (PrivacyPrefs.isLockEnabled(this) && !sessionUnlocked) {
-                // 有锁且本进程还没解锁：先显示锁屏，解锁后进入余额页
-                showLockFragment();
-            } else {
-                showBalanceFragment(savedKey, currentProviderId, false);
-            }
+            showBalanceFragment(savedKey, currentProviderId, false);
         } else {
             showLoginFragment(false);
         }
+        // 主题中心/外部入口指定的设置分类放在初始页之后，避免被登录页覆盖。
+        handleOpenGroup();
     }
 
     /** 协议更新后向已安装用户重新征得同意；不同意直接退出。 */
@@ -398,7 +402,7 @@ public class MainActivity extends Activity {
         }
         // 定时自动锁：离开超过设定分钟数后，回来需重新验证
         int minutes = AppPrefs.getAutoLockMinutes(this);
-        if (PrivacyPrefs.isLockEnabled(this) && pausedAt > 0) {
+        if (PrivacyPrefs.isLockEnabled(this) && pausedAt > 0 && !unlocked) {
             // minutes <= 0 表示「每次离开都重新验证」（0 为默认值，也是安全预期的行为）。
             // 留 2 秒容错，避免系统弹窗、文件选择这类瞬时暂停也触发锁屏。
             long elapsed = System.currentTimeMillis() - pausedAt;
@@ -466,10 +470,33 @@ public class MainActivity extends Activity {
                 .commitAllowingStateLoss();
     }
 
+    /** 设置页原地更新当前服务商 Key，不跳登录页。 */
+    public void updateCurrentKey(String key) {
+        currentApiKey = key;
+    }
+
+    /** 服务商中心返回：有存档 Key 就直接查余额，没有 Key 再回登录页补录。 */
+    public void onProviderPicked(int providerId) {
+        currentProviderId = providerId;
+        getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit()
+                .putInt(KEY_PROVIDER, providerId).apply();
+        String key = CryptoManager.read(this, providerKeyName(providerId));
+        if (key != null && !key.trim().isEmpty()) {
+            currentApiKey = key;
+            showBalanceFragment(key, providerId, true);
+        } else {
+            currentApiKey = null;
+            showLoginFragment(true);
+        }
+    }
+
     /** 锁屏验证通过：进入余额页。 */
     public void onLockPassed() {
         unlocked = true;
         sessionUnlocked = true;
+        // 系统认证界面返回会走一次 onResume；这里清零计时，否则“刚解锁又被判定离开超时”
+        // 会立刻重新弹锁屏，形成用户看到的卡死循环。
+        pausedAt = 0;
         updateBottomNavVisibility();
         if (currentApiKey != null && !currentApiKey.isEmpty()) {
             showBalanceFragment(currentApiKey, currentProviderId, true);
@@ -530,6 +557,7 @@ public class MainActivity extends Activity {
         }
         updateBottomNavVisibility();
         currentTab = tab;
+        lastBackAt = 0; // 换页后重新计算“连按两次”，避免上一页的计时误退出
         highlightTab(nav, tab);
         android.app.Fragment f;
         if (tab == 0) {
@@ -643,12 +671,19 @@ public class MainActivity extends Activity {
 
     /** 打开某个大分类下的设置项。 */
     public void showSettingsGroup(String group) {
+        showSettingsGroup(group, null);
+    }
+
+    /** 打开分类并滚动到指定功能行（设置搜索使用）。 */
+    public void showSettingsGroup(String group, String row) {
 
         if (!unlocked) {
             showLockFragment();
             return;
         }
-        SettingsFragment frag = SettingsFragment.newInstance(group);
+        SettingsFragment frag = row == null
+                ? SettingsFragment.newInstance(group)
+                : SettingsFragment.newInstance(group, row);
         getFragmentManager()
                 .beginTransaction()
                 .setCustomAnimations(R.animator.slide_in_right, R.animator.slide_out_left)
@@ -1155,7 +1190,9 @@ public class MainActivity extends Activity {
             String g = getIntent() == null ? null : getIntent().getStringExtra("open_group");
             if (g != null && !g.isEmpty()) {
                 getIntent().removeExtra("open_group");
-                showSettingsGroup(g);
+                if ("home".equals(g)) showSettingsHome();
+                else if ("donate".equals(g)) showDonateFragment();
+                else showSettingsGroup(g);
             }
         } catch (Throwable ignored) {
         }
@@ -1175,6 +1212,9 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         android.app.FragmentManager fm = getFragmentManager();
+        // 锁屏页绝不响应返回退出，否则未解锁也能把 App 关掉/重开绕过锁屏。
+        android.app.Fragment current = fm.findFragmentById(R.id.container);
+        if (current instanceof LockFragment) return;
         if (fm.getBackStackEntryCount() > 0) {
             fm.popBackStack();
             return;
@@ -1191,6 +1231,7 @@ public class MainActivity extends Activity {
         }
         long now = System.currentTimeMillis();
         if (now - lastBackAt < 2000L) {
+            lastBackAt = 0;
             super.onBackPressed();
             return;
         }

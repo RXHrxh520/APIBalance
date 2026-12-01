@@ -17,6 +17,14 @@
         android:textColor="@color/text_primary" android:textSize="18sp"
         android:textStyle="bold" />
 
+    <TextView android:id="@+id/tv_lock_system" android:layout_width="wrap_content"
+        android:layout_height="48dp" android:layout_marginTop="10dp"
+        android:background="@drawable/bg_input_field" android:gravity="center"
+        android:paddingLeft="22dp" android:paddingRight="22dp"
+        android:text="@string/lock_use_system" android:textColor="@color/primary"
+        android:textSize="15sp" android:textStyle="bold"
+        android:clickable="true" android:focusable="false" android:visibility="gone" />
+
     <LinearLayout android:id="@+id/dot_row" android:layout_width="wrap_content"
         android:layout_height="18dp" android:layout_marginTop="14dp"
         android:gravity="center" android:orientation="horizontal" />
@@ -26,7 +34,7 @@
         android:textColor="#FFEF4444" android:textSize="13sp"
         android:visibility="gone" />
 
-    <LinearLayout android:layout_width="300dp" android:layout_height="wrap_content"
+    <LinearLayout android:id="@+id/lock_keypad" android:layout_width="300dp" android:layout_height="wrap_content"
         android:layout_marginTop="18dp" android:orientation="vertical">
             <LinearLayout android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:orientation="horizontal">

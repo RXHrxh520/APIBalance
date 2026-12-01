@@ -1,18 +1,19 @@
 ---
 layout: default
 title: 完整功能清单 · APIBalance
-description: APIBalance 全部功能逐条说明：余额查询、趋势统计、主题中心、安全中心、小组件等 10 类 57 项。
+description: APIBalance 全部功能逐条说明：余额查询、趋势统计、主题中心、安全中心、小组件等 8 类 60+ 项。
 permalink: /features.html
 ---
 
 # 完整功能清单
 
-> 本页按当前正式版本的实际界面整理，按 10 个分类、共 57 项。只写**已经能在安装包里用到**的功能；尚未发布的计划统一写在[路线图](roadmap.html)，不混进本页。不同版本之间可能有个别界面差异。
+> 本页按当前正式版本的实际界面整理，按 15+ 服务商、分类展示。只写**已经能在安装包里用到**的功能；尚未发布的计划统一写在[路线图](roadmap.html)，不混进本页。不同版本之间可能有个别界面差异。
 
 ## 功能总览
 
 ### 余额查询
-- 多服务商：DeepSeek / Kimi / 智谱GLM / OpenAI / Anthropic / 火山方舟 / Kimi Code / GLM Coding / Codex / 魔搭 ModelScope，统一查询界面
+- 多服务商：DeepSeek / Kimi / 智谱GLM / OpenAI / Anthropic / 火山方舟 / Kimi Code / GLM Coding / Codex / 魔搭 ModelScope / 硅基流动 / OpenRouter / 阶跃星辰 / PPIO / Novita AI，统一查询界面
+- 服务商分类：全部 / 余额 / 成本 / 套餐·资源包 / Token·积分，按查询形态筛选，不把 15+ 家混在一个长列表里
 - 自适应展示：金额余额显示总额/赠金/充值；成本接口显示累计成本；套餐接口显示 5 小时与每周剩余，不把配额伪装成金额
 - 负余额：欠费显示真实负值，不再被四舍五入成 0.00 或 -0.00
 - 多币种显示：自动识别 / CNY / USD 切换（离线近似汇率换算，支持自定义汇率 JSON 地址）

@@ -36,7 +36,7 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:src="@drawable/ic_wallet"
-                android:contentDescription="余额" />
+                android:contentDescription="@string/nav_tab_balance" />
             <TextView
                 android:id="@+id/nav_balance_text"
                 android:layout_width="wrap_content"
@@ -62,7 +62,7 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:src="@drawable/ic_trending_up"
-                android:contentDescription="趋势" />
+                android:contentDescription="@string/nav_tab_trend" />
             <TextView
                 android:id="@+id/nav_trend_text"
                 android:layout_width="wrap_content"

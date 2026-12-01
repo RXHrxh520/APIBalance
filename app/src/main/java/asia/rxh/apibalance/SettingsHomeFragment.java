@@ -6,116 +6,35 @@ package asia.rxh.apibalance;
  */
 
 import android.app.Fragment;
-import android.content.res.Configuration;
 import android.os.Bundle;
-import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.FrameLayout;
-import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.EditText;
+import android.text.Editable;
+import android.text.TextWatcher;
 
-/** 设置首页：默认保持原布局；实验开关开启且屏幕足够宽时使用侧边/顶部导航。 */
+/** 设置首页：单列大分类 + 搜索；导航位置开关只影响主界面底部标签栏。 */
 public class SettingsHomeFragment extends Fragment {
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        // 设置页固定单列：实验开关改为控制主界面底部标签栏，设置页不再变换布局
-        if (true) {
-            View legacy = inflater.inflate(R.layout.fragment_settings_home, container, false);
-            bindContent(legacy);
-            ThemeUtils.apply(legacy);
-            return legacy;
-        }
-
-        int position = AppPrefs.getSettingsNavPosition(getActivity());
-        LinearLayout outer = new LinearLayout(getActivity());
-        outer.setOrientation(position == 1 ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
-        outer.setBackgroundColor(getResources().getColor(R.color.md_surface));
-
-        FrameLayout content = new FrameLayout(getActivity());
-        View contentView = inflater.inflate(R.layout.fragment_settings_home, content, false);
-        content.addView(contentView);
-        bindContent(contentView);
-
-        View rail = buildRail(position == 1);
-        if (position == 2) {
-            outer.addView(content, new LinearLayout.LayoutParams(0,
-                    ViewGroup.LayoutParams.MATCH_PARENT, 1f));
-            outer.addView(rail, railParams(position));
-        } else if (position == 1) {
-            outer.addView(rail, railParams(position));
-            outer.addView(content, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-        } else {
-            outer.addView(rail, railParams(position));
-            outer.addView(content, new LinearLayout.LayoutParams(0,
-                    ViewGroup.LayoutParams.MATCH_PARENT, 1f));
-        }
-        ThemeUtils.apply(outer);
-        return outer;
-    }
-
-    private LinearLayout.LayoutParams railParams(int position) {
-        return position == 1
-                ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT)
-                : new LinearLayout.LayoutParams(dp(184), ViewGroup.LayoutParams.MATCH_PARENT);
-    }
-
-    private View buildRail(boolean top) {
-        LinearLayout list = new LinearLayout(getActivity());
-        list.setOrientation(top ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
-        list.setPadding(dp(8), dp(8), dp(8), dp(8));
-        list.setBackgroundColor(ThemeUtils.sectionBg(getActivity()));
-        for (int i = 0; i < SettingsFragment.GROUPS.length; i++) {
-            addRailButton(list, SettingsFragment.GROUPS[i],
-                    SettingsCatalog.GROUP_TITLES[i], top);
-        }
-
-        if (top) {
-            HorizontalScrollView scroll = new HorizontalScrollView(getActivity());
-            scroll.setHorizontalScrollBarEnabled(false);
-            scroll.addView(list);
-            return scroll;
-        }
-        ScrollView scroll = new ScrollView(getActivity());
-        scroll.addView(list);
-        return scroll;
-    }
-
-    private void addRailButton(LinearLayout parent, final String group, int titleRes, boolean top) {
-        TextView tv = new TextView(getActivity());
-        tv.setText(titleRes);
-        tv.setTextSize(14);
-        tv.setTextColor(ThemeUtils.textPrimary(getActivity()));
-        tv.setGravity(Gravity.CENTER_VERTICAL);
-        tv.setPadding(dp(14), dp(12), dp(14), dp(12));
-        tv.setBackgroundResource(R.drawable.bg_ripple_8);
-        tv.setOnClickListener(v -> {
-            MainActivity act = (MainActivity) getActivity();
-            if (act != null) act.showSettingsGroup(group);
-        });
-        if (top) {
-            tv.setSingleLine(true);
-            parent.addView(tv, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        } else {
-            parent.addView(tv, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        }
-    }
-
-    private boolean isWideScreen() {
-        if (getActivity() == null) return false;
-        Configuration cfg = getResources().getConfiguration();
-        return cfg.screenWidthDp >= 600;
+        // 设置页固定单列：导航位置只作用于主界面底部标签栏。
+        View view = inflater.inflate(R.layout.fragment_settings_home, container, false);
+        bindContent(view);
+        ThemeUtils.apply(view);
+        return view;
     }
 
     private void bindContent(View view) {
+        View back = view.findViewById(R.id.settings_home_back);
+        if (back != null) back.setOnClickListener(x -> {
+            if (getFragmentManager() != null && getFragmentManager().getBackStackEntryCount() > 0) {
+                getFragmentManager().popBackStack();
+            }
+        });
         View dev = view.findViewById(R.id.dev_entry);
         if (dev != null) {
             if (DevGate.isEnabled(getActivity())) {
@@ -141,24 +60,126 @@ public class SettingsHomeFragment extends Fragment {
                 });
             }
         }
-        View switchRow = view.findViewById(R.id.cat_switch_ui);
-        if (switchRow != null) {
-            final boolean legacyNow = AppPrefs.isLegacyUi(getActivity());
-            TextView tTitle = switchRow.findViewById(R.id.tv_switch_ui_title);
-            TextView tDesc = switchRow.findViewById(R.id.tv_switch_ui_desc);
-            if (tTitle != null) tTitle.setText(legacyNow ? R.string.legacy_to_new : R.string.legacy_to_old);
-            if (tDesc != null) tDesc.setText(legacyNow ? R.string.legacy_desc : R.string.newui_desc);
-            switchRow.setOnClickListener(v -> {
-                MainActivity act = (MainActivity) getActivity();
-                if (act == null) return;
-                AppPrefs.setLegacyUi(act, !legacyNow);
-                try {
-                    act.getFragmentManager().popBackStackImmediate(null,
-                            android.app.FragmentManager.POP_BACK_STACK_INCLUSIVE);
-                } catch (Throwable ignored) {
+        bindSearch(view);
+    }
+
+    private void bindSearch(View view) {
+        final EditText search = view.findViewById(R.id.et_settings_search);
+        final LinearLayout results = view.findViewById(R.id.settings_search_results);
+        if (search == null || results == null) return;
+        final int[] cats = {R.id.cat_general, R.id.cat_appearance, R.id.cat_network,
+                R.id.cat_account, R.id.cat_notify, R.id.cat_privacy,
+                R.id.cat_advanced, R.id.cat_about};
+        search.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) { }
+            @Override public void onTextChanged(CharSequence s, int st, int b, int c) { }
+            @Override public void afterTextChanged(Editable e) {
+                String q = e.toString().trim().toLowerCase(java.util.Locale.getDefault());
+                if (q.isEmpty()) {
+                    results.setVisibility(View.GONE);
+                    results.removeAllViews();
+                    for (int id : cats) {
+                        View v = view.findViewById(id);
+                        if (v != null) v.setVisibility(View.VISIBLE);
+                    }
+                    return;
                 }
-                act.recreate();
+                for (int id : cats) {
+                    View v = view.findViewById(id);
+                    if (v != null) v.setVisibility(View.GONE);
+                }
+                renderSearchResults(view, results, q);
+            }
+        });
+    }
+
+    private void renderSearchResults(View root, LinearLayout results, String q) {
+        results.removeAllViews();
+        results.setVisibility(View.VISIBLE);
+        java.util.List<SearchItem> items = buildSearchItems(root);
+        int shown = 0;
+        for (SearchItem item : items) {
+            if (shown >= 14) break;
+            if (!item.label.toLowerCase(java.util.Locale.getDefault()).contains(q)) continue;
+            final SearchItem hit = item;
+            TextView row = new TextView(getActivity());
+            row.setText((item.row == null ? getString(R.string.settings_search_category)
+                    : getString(R.string.settings_search_category)) + " · " + item.groupTitle
+                    + (item.row == null ? "" : " · " + item.label));
+            row.setTextSize(14);
+            row.setTextColor(ThemeUtils.textPrimary(getActivity()));
+            row.setPadding(dp(16), dp(13), dp(16), dp(13));
+            row.setBackgroundResource(R.drawable.bg_input_field);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.topMargin = dp(6);
+            row.setLayoutParams(lp);
+            row.setOnClickListener(v -> {
+                MainActivity act = (MainActivity) getActivity();
+                if (act != null) act.showSettingsGroup(hit.group, hit.row);
             });
+            results.addView(row);
+            shown++;
+        }
+        if (shown == 0) {
+            TextView empty = new TextView(getActivity());
+            empty.setText(R.string.settings_search_empty);
+            empty.setTextSize(13);
+            empty.setTextColor(ThemeUtils.textSecondary(getActivity()));
+            empty.setPadding(dp(16), dp(16), dp(16), dp(16));
+            results.addView(empty);
+        }
+    }
+
+    private java.util.List<SearchItem> buildSearchItems(View root) {
+        java.util.List<SearchItem> items = new java.util.ArrayList<>();
+        // 详情页布局只用来读每个功能行的标题；不绑事件、不显示。
+        View detail = LayoutInflater.from(getActivity())
+                .inflate(R.layout.fragment_settings, null, false);
+        for (int i = 0; i < SettingsCatalog.GROUPS.length; i++) {
+            String group = SettingsCatalog.GROUPS[i];
+            String groupTitle = getString(SettingsCatalog.GROUP_TITLES[i]);
+            items.add(new SearchItem(groupTitle, group, null, groupTitle));
+            for (String rowName : SettingsCatalog.rowsOf(group)) {
+                int id = getResources().getIdentifier(rowName, "id", getActivity().getPackageName());
+                if (id == 0) continue;
+                View row = detail.findViewById(id);
+                if (row == null) continue;
+                String label = firstText(row);
+                if (label == null || label.trim().isEmpty()) continue;
+                items.add(new SearchItem(label, group, rowName, groupTitle));
+            }
+        }
+        return items;
+    }
+
+    private String firstText(View view) {
+        if (view instanceof TextView) {
+            CharSequence t = ((TextView) view).getText();
+            if (t != null && t.toString().trim().length() > 0) return t.toString();
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) view;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                String t = firstText(g.getChildAt(i));
+                if (t != null) return t;
+            }
+        }
+        return null;
+    }
+
+    private static final class SearchItem {
+        final String label;
+        final String group;
+        final String row;
+        final String groupTitle;
+
+        SearchItem(String label, String group, String row, String groupTitle) {
+            this.label = label;
+            this.group = group;
+            this.row = row;
+            this.groupTitle = groupTitle;
         }
     }
 

@@ -177,32 +177,11 @@ app/src/main/java/asia/rxh/apibalance/
     └── EggChat.java                 # 彩蛋对话
 ```
 
-## 开发者调试面板（Dev）
+## 本地配置文件
 
-设置首页右上角有一个方形的 `Dev` 按钮，默认 `GONE`。它不是给普通用户看的，也不会在正常启动时出现：
-`MainActivity.onCreate()` 会先读启动 Intent 的 `dev_key`，只有值等于 `rxh-dev-2026` 时，
-才把当前进程的 `DevGate` 打开；`SettingsHomeFragment` 再根据 `DevGate.isEnabled()` 决定是否显示按钮。
-`DevGate` 只保存在内存里，杀进程即失效，不会写入 SharedPreferences。
+应用启动时会读取自身外部私有目录下的可选配置文件，仅用于本机行为配置；不会遍历其他应用目录，也不会把文件内容上传。没有该文件时按默认配置运行，不影响正常查询。
 
-启动方式（debug 或 release 均可，release 需要自己控制谁能拿到参数）：
-
-```bash
-adb shell am start -n asia.rxh.apibalance/.MainActivity --es dev_key rxh-dev-2026
-```
-
-打开后：设置 → 右上角 `Dev` → 调试面板。面板里目前有 30 多项：
-
-- 主题：当前主题/色板 dump、8 套主题对比度自检、强制切换 8 套主题、强调色循环、重置主题、打开主题中心；
-- 显示：明暗模式循环、字体缩放循环、屏幕/密度、语言与字体、系统开发者选项；
-- 运行环境：设备构建信息、内存、权限状态、SharedPreferences dump、缓存大小/清理、View 树 dump、Intent/任务栈；
-- 网络：连通性探测、DNS 解析、检查更新；
-- 回归：更新弹窗宽度测试、测试崩溃、查看/清除崩溃记录、解锁/锁定粉色与崩坏主题、重置彩蛋、打开安全中心/备份/引导页。
-
-面板本身没有做防截屏或密码，因为它只在带参数启动的进程里可见；**不要把 `dev_key` 写进 README、
-应用内说明书或公开聊天记录**。需要长期关闭时，杀进程重开即可；也可以在面板底部点「退出 Dev」。
-`DevPanelActivity` 在 Manifest 里是 `exported=false`，外部应用不能直接拉起。
-
-> 注意：`DevGate` 只做“隐藏入口”，不是安全边界。真正敏感的调试能力不要依赖它做权限控制。
+> 配置文件是本地配置手段，不是安全边界。公开文档与应用内说明只描述“读取本地配置文件”，不展开内部实现。
 
 ---
 

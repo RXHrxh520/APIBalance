@@ -6,6 +6,9 @@ package asia.rxh.apibalance;
  */
 
 import android.app.Fragment;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.RippleDrawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -17,6 +20,8 @@ import android.widget.Toast;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -73,12 +78,14 @@ public class HistoryFragment extends Fragment {
                         getString(R.string.hist_dedupe_done) + " " + n,
                         android.widget.Toast.LENGTH_SHORT).show();
                 refresh();
+                styleHeader(getView());
             });
         }
 
         btnClear.setOnClickListener(v -> {
             BalanceHistoryStore.clear(getActivity().getApplicationContext());
             refresh();
+            styleHeader(getView());
             Toast.makeText(getActivity(), getString(R.string.j_150), Toast.LENGTH_SHORT).show();
         });
 
@@ -121,6 +128,7 @@ public class HistoryFragment extends Fragment {
                 .start();
 
         ThemeUtils.apply(view);
+        styleHeader(view);
         return view;
     }
 
@@ -204,13 +212,26 @@ public class HistoryFragment extends Fragment {
         return b.toString();
     }
 
+    /** 图表统一成一种计价单位；单服务商筛选时保留自动币种，避免 USD 账户被强行显示成 CNY。 */
     private double toDisplayTotal(BalanceHistoryStore.HistoryItem it) {
+        return toDisplayTotal(it, filterProvider == FILTER_ALL_PROVIDER);
+    }
+
+    private double toDisplayTotal(BalanceHistoryStore.HistoryItem it, boolean unify) {
         int mode = AppPrefs.getDisplayCurrency(getActivity());
         double rate = AppPrefs.getUsdCnyRate(getActivity());
         double v = it.total;
-        if (mode == 1 && "USD".equals(it.currency)) v *= rate;
-        else if (mode == 2 && "CNY".equals(it.currency)) v /= rate;
+        if ("USD".equals(it.currency)) {
+            // 自动币种 + 单服务商：保留 USD；汇总全部服务商时必须换算成同一单位。
+            if (mode == 1 || (mode == 0 && unify)) v *= rate;
+        } else if ("CNY".equals(it.currency) && mode == 2) {
+            v /= rate;
+        }
         return v;
+    }
+
+    private boolean isMoneyRecord(BalanceHistoryStore.HistoryItem it) {
+        return "CNY".equals(it.currency) || "USD".equals(it.currency);
     }
 
     private void refresh() {
@@ -229,6 +250,52 @@ public class HistoryFragment extends Fragment {
                 if (limit > 0 && now - it.ts > limit) continue;
                 items.add(it);
             }
+            // 备份导入或旧数据不保证顺序；趋势、月度分组和“最近 N 个月”都依赖时间升序。
+            Collections.sort(items, new Comparator<BalanceHistoryStore.HistoryItem>() {
+                @Override
+                public int compare(BalanceHistoryStore.HistoryItem a,
+                                   BalanceHistoryStore.HistoryItem b) {
+                    return Long.compare(a.ts, b.ts);
+                }
+            });
+            // 趋势图只统计货币余额。全部服务商时按“天”聚合：每天取每个服务商最后一条记录，
+            // 再换算成同一币种求和。之前直接把不同服务商的余额连成一条线，会在 5.5 和 22.4
+            // 之间来回折返，看起来像余额暴跌，实际只是换了服务商。
+            List<Point> points = new ArrayList<>();
+            if (filterProvider == FILTER_ALL_PROVIDER) {
+                java.util.LinkedHashMap<String, java.util.LinkedHashMap<Integer, BalanceHistoryStore.HistoryItem>> byDay =
+                        new java.util.LinkedHashMap<>();
+                SimpleDateFormat dayFmt = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+                for (BalanceHistoryStore.HistoryItem it : items) {
+                    if (!isMoneyRecord(it)) continue;
+                    String day = dayFmt.format(new Date(it.ts));
+                    java.util.LinkedHashMap<Integer, BalanceHistoryStore.HistoryItem> dayMap = byDay.get(day);
+                    if (dayMap == null) {
+                        dayMap = new java.util.LinkedHashMap<>();
+                        byDay.put(day, dayMap);
+                    }
+                    // items 已按时间升序，同一天同一服务商后写入的会覆盖前一条。
+                    dayMap.put(it.providerId, it);
+                }
+                // 某个服务商当天没查询时，沿用上一次已知余额；否则“全部服务商”会在有数据和没数据
+                // 的服务商之间来回跳，仍是一条没有意义的折线。
+                java.util.LinkedHashMap<Integer, BalanceHistoryStore.HistoryItem> latest =
+                        new java.util.LinkedHashMap<>();
+                for (java.util.Map.Entry<String, java.util.LinkedHashMap<Integer, BalanceHistoryStore.HistoryItem>> e : byDay.entrySet()) {
+                    latest.putAll(e.getValue());
+                    double sum = 0;
+                    long lastTs = 0;
+                    for (BalanceHistoryStore.HistoryItem it : latest.values()) {
+                        sum += toDisplayTotal(it, true);
+                        lastTs = Math.max(lastTs, it.ts);
+                    }
+                    points.add(new Point(lastTs, sum));
+                }
+            } else {
+                for (BalanceHistoryStore.HistoryItem it : items) {
+                    if (isMoneyRecord(it)) points.add(new Point(it.ts, toDisplayTotal(it, false)));
+                }
+            }
 
             btnFilterProvider.setText(filterProvider == FILTER_ALL_PROVIDER ? getString(R.string.j_151)
                     : ProviderConfig.get(filterProvider).name);
@@ -236,37 +303,35 @@ public class HistoryFragment extends Fragment {
                     : filterTime == FILTER_7D ? getString(R.string.j_154) : filterTime == FILTER_30D ? getString(R.string.j_155) : getString(R.string.j_156));
 
             List<Double> totals = new ArrayList<>();
-            for (BalanceHistoryStore.HistoryItem it : items) totals.add(toDisplayTotal(it));
+            for (Point p : points) totals.add(p.value);
             if (totals.size() >= 2) {
+                chart.applyTheme();
                 chart.setValues(totals);
                 chart.setVisibility(View.VISIBLE);
                 tvEmpty.setVisibility(View.GONE);
             } else {
                 chart.setVisibility(View.GONE);
+                if (items.isEmpty()) tvEmpty.setText(R.string.str_083);
+                else if (points.isEmpty()) tvEmpty.setText(R.string.trend_money_only);
+                else tvEmpty.setText(R.string.trend_need_two);
                 tvEmpty.setVisibility(View.VISIBLE);
             }
 
+            // 月度柱状图：每个月的最后一个点代表月末余额；全部服务商时该点已经是当日汇总。
+            java.util.LinkedHashMap<String, Double> byMonth = new java.util.LinkedHashMap<>();
+            SimpleDateFormat monthFmt = new SimpleDateFormat("yyyy-MM", Locale.getDefault());
+            for (Point p : points) {
+                byMonth.put(monthFmt.format(new Date(p.ts)), p.value);
+            }
+            while (byMonth.size() > MAX_MONTHS) {
+                String first = byMonth.keySet().iterator().next();
+                byMonth.remove(first);
+            }
             if (barChart != null) {
-                java.util.LinkedHashMap<String, List<Double>> byMonth2 = new java.util.LinkedHashMap<>();
-                SimpleDateFormat mf = new SimpleDateFormat("yy-MM", Locale.getDefault());
-                for (BalanceHistoryStore.HistoryItem it : items) {
-                    String mk = mf.format(new Date(it.ts));
-                    List<Double> lst = byMonth2.get(mk);
-                    if (lst == null) { lst = new ArrayList<>(); byMonth2.put(mk, lst); }
-                    lst.add(toDisplayTotal(it));
-                }
-                while (byMonth2.size() > MAX_MONTHS) {
-                    String first = byMonth2.keySet().iterator().next();
-                    byMonth2.remove(first);
-                }
-                if (byMonth2.size() >= 2) {
-                    List<Double> monthlyValues = new ArrayList<>();
-                    List<String> monthLabels = new ArrayList<>();
-                    for (java.util.Map.Entry<String, List<Double>> e : byMonth2.entrySet()) {
-                        monthLabels.add(e.getKey());
-                        List<Double> vals = e.getValue();
-                        monthlyValues.add(vals.get(vals.size() - 1));
-                    }
+                if (byMonth.size() >= 2) {
+                    List<Double> monthlyValues = new ArrayList<>(byMonth.values());
+                    List<String> monthLabels = new ArrayList<>(byMonth.keySet());
+                    barChart.applyTheme();
                     barChart.setData(monthlyValues, monthLabels);
                     barChart.setVisibility(View.VISIBLE);
                 } else {
@@ -274,28 +339,11 @@ public class HistoryFragment extends Fragment {
                 }
             }
 
-            if (!items.isEmpty()) {
-                java.util.LinkedHashMap<String, List<Double>> byMonth = new java.util.LinkedHashMap<>();
-                SimpleDateFormat monthFmt = new SimpleDateFormat("yyyy-MM", Locale.getDefault());
-                for (BalanceHistoryStore.HistoryItem it : items) {
-                    String mk = monthFmt.format(new Date(it.ts));
-                    List<Double> lst = byMonth.get(mk);
-                    if (lst == null) { lst = new ArrayList<>(); byMonth.put(mk, lst); }
-                    lst.add(toDisplayTotal(it));
-                }
-                while (byMonth.size() > MAX_MONTHS) {
-                    String first = byMonth.keySet().iterator().next();
-                    byMonth.remove(first);
-                }
-                StringBuilder stats = new StringBuilder();
-                for (java.util.Map.Entry<String, List<Double>> e : byMonth.entrySet()) {
-                    List<Double> vals = e.getValue();
-                    double last = vals.get(vals.size() - 1);
-                    stats.append(e.getKey()).append(" x").append(vals.size())
-                         .append(" end ").append(String.format(Locale.getDefault(), "%.2f", last)).append(" | ");
-                }
-                stats.append("total ").append(items.size()).append(" records / ").append(byMonth.size()).append(" months");
-                tvStats.setText(stats.toString());
+            if (!points.isEmpty()) {
+                double latest = points.get(points.size() - 1).value;
+                String latestMonth = byMonth.isEmpty() ? "" : new ArrayList<>(byMonth.keySet()).get(byMonth.size() - 1);
+                tvStats.setText(getString(R.string.trend_stats_fmt, points.size(), latestMonth,
+                        String.format(Locale.getDefault(), "%.2f", latest)));
                 tvStats.setVisibility(View.VISIBLE);
             } else {
                 tvStats.setVisibility(View.GONE);
@@ -309,7 +357,10 @@ public class HistoryFragment extends Fragment {
                 LinearLayout row = new LinearLayout(getActivity());
                 row.setOrientation(LinearLayout.VERTICAL);
                 row.setPadding(dp(16), dp(12), dp(16), dp(12));
-                row.setBackgroundResource(R.drawable.bg_card_balance);
+                android.graphics.drawable.GradientDrawable card = new android.graphics.drawable.GradientDrawable();
+                card.setColor(ThemeUtils.cardBg(getActivity()));
+                card.setCornerRadius(dp(18));
+                row.setBackground(card);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
                         LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -318,7 +369,7 @@ public class HistoryFragment extends Fragment {
 
                 TextView tvProvider = new TextView(getActivity());
                 tvProvider.setText(ProviderConfig.get(it.providerId).name + "  ·  " + sdf.format(new Date(it.ts)));
-                tvProvider.setTextColor(ThemePrefs.getColor(getActivity()));
+                tvProvider.setTextColor(ThemeUtils.accent(getActivity()));
                 tvProvider.setTextSize(12);
                 tvProvider.setTypeface(null, android.graphics.Typeface.BOLD);
                 row.addView(tvProvider);
@@ -327,7 +378,7 @@ public class HistoryFragment extends Fragment {
                 tvBalance.setText(String.format(Locale.getDefault(),
                         getString(R.string.j_158),
                         it.total, it.currency, it.granted, it.topped));
-                tvBalance.setTextColor(dark ? 0xFFE8E6F0 : 0xFF1C1B1F);
+                tvBalance.setTextColor(ThemeUtils.textPrimary(getActivity()));
                 tvBalance.setTextSize(14);
                 tvBalance.setPadding(0, dp(4), 0, 0);
                 row.addView(tvBalance);
@@ -338,6 +389,66 @@ public class HistoryFragment extends Fragment {
             tvEmpty.setText(getString(R.string.j_159) + (e.getMessage() == null ? "" : e.getMessage()));
             tvEmpty.setVisibility(View.VISIBLE);
         }
+    }
+
+    /** 趋势图上的一个点：ts 用于按月分组，value 已换算到当前展示币种。 */
+    private static class Point {
+        final long ts;
+        final double value;
+
+        Point(long ts, double value) {
+            this.ts = ts;
+            this.value = value;
+        }
+    }
+
+    /** 趋势页顶部的筛选按钮不要被主题刷色器反复改色；这里按当前主题一次性重设。 */
+    private void styleHeader(View view) {
+        if (view == null || getActivity() == null) return;
+        int accent = ThemeUtils.accent(getActivity());
+        int onAccent = ThemeUtils.spec(getActivity()).onAccent;
+        java.util.List<TextView> primary = new java.util.ArrayList<>();
+        java.util.List<TextView> secondary = new java.util.ArrayList<>();
+        TextView p = view.findViewById(R.id.btn_filter_provider);
+        TextView t = view.findViewById(R.id.btn_filter_time);
+        if (p != null) primary.add(p);
+        if (t != null) secondary.add(t);
+        for (TextView v : primary) {
+            v.setTextColor(onAccent);
+            v.setBackground(round(accent, 12));
+            v.setForeground(ripple(onAccent));
+        }
+        for (TextView v : secondary) {
+            v.setTextColor(ThemeUtils.textPrimary(getActivity()));
+            v.setBackground(round(ThemeUtils.inputBg(getActivity()), 12));
+            v.setForeground(ripple(accent));
+        }
+        int[] accentIds = {R.id.btn_clear, R.id.btn_dedupe, R.id.btn_export};
+        for (int id : accentIds) {
+            TextView v = view.findViewById(id);
+            if (v != null) {
+                v.setTextColor(accent);
+                v.setBackground(round(ThemeUtils.sectionBg(getActivity()), 12));
+                v.setForeground(ripple(accent));
+            }
+        }
+        if (tvStats != null) {
+            tvStats.setTextColor(ThemeUtils.textSecondary(getActivity()));
+            tvStats.setBackground(round(ThemeUtils.sectionBg(getActivity()), 14));
+        }
+    }
+
+    /** 用主题强调色生成水波纹，避免系统默认波纹在深色主题下闪出诡异的紫色块。 */
+    private Drawable ripple(int color) {
+        return new RippleDrawable(ColorStateList.valueOf(ThemeSpec.withAlpha(color, 0x2E)),
+                null, null);
+    }
+
+    private android.graphics.drawable.GradientDrawable round(int color, int radiusDp) {
+        android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(dp(radiusDp));
+        return d;
     }
 
     private int dp(int v) {

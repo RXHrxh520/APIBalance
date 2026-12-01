@@ -37,10 +37,6 @@ public class ExperimentalFragment extends Fragment {
                 AppPrefs.isResponsiveSettings(getActivity()),
                 v -> AppPrefs.setResponsiveSettings(getActivity(), v));
 
-        bindSwitch(view.findViewById(R.id.sw_back_guard),
-                AppPrefs.isBackGuard(getActivity()),
-                v -> AppPrefs.setBackGuard(getActivity(), v));
-
         navRow = view.findViewById(R.id.row_nav_position);
         updateNavRow();
         if (navRow != null) {
@@ -89,6 +85,9 @@ public class ExperimentalFragment extends Fragment {
                         suppress = true;
                         button.setChecked(true);
                         suppress = false;
+                        if (button.getId() == R.id.sw_md3) {
+                            ThemeUtils.apply(getView());
+                        }
                         if (button.getId() == R.id.sw_responsive) {
                             updateNavRow();
                             // 打开后重建界面，平板/折叠屏立刻切到侧边或顶部导航

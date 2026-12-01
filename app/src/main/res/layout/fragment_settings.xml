@@ -67,6 +67,14 @@
         </LinearLayout>
         <TextView android:id="@+id/sec_hdr_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="4dp" android:layout_marginBottom="8dp" android:text="@string/str_022" android:textColor="@color/primary" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.1" />
     </LinearLayout>
+    <LinearLayout android:id="@+id/row_back_guard" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_arrow_back" android:contentDescription="@string/back_guard_title" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/back_guard_title" android:textColor="@color/text_primary" android:textSize="15sp" />
+            <TextView android:id="@+id/tv_back_guard_desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/back_guard_desc" android:textColor="@color/text_hint" android:textSize="12sp" />
+        </LinearLayout>
+        <Switch android:id="@+id/sw_back_guard" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
     <LinearLayout android:id="@+id/btn_theme" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
         <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_palette" android:contentDescription="主题中心" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
@@ -136,6 +144,14 @@
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/settings_android_title" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:id="@+id/tv_android_desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/settings_android_desc" android:textColor="@color/text_hint" android:textSize="12sp" />
         </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/row_cat_animation" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_anim" android:contentDescription="@string/settings_stagger_title" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/settings_stagger_title" android:textColor="@color/text_primary" android:textSize="15sp" />
+            <TextView android:id="@+id/tv_cat_animation_desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/settings_stagger_desc" android:textColor="@color/text_hint" android:textSize="12sp" />
+        </LinearLayout>
+        <Switch android:id="@+id/sw_cat_animation" android:layout_width="wrap_content" android:layout_height="wrap_content" />
     </LinearLayout>
     <LinearLayout android:id="@+id/btn_font_size" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
         <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_format_size" android:contentDescription="字体大小" />
@@ -319,7 +335,7 @@
         <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_pro_mode" android:contentDescription="@string/exp_title" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/exp_title" android:textColor="@color/text_primary" android:textSize="15sp" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/exp_md3_desc" android:textColor="@color/text_hint" android:textSize="12sp" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/exp_summary" android:textColor="@color/text_hint" android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
     <LinearLayout android:id="@+id/btn_about" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
@@ -336,7 +352,7 @@
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_076" android:textColor="@color/text_hint" android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
-    <LinearLayout android:id="@+id/btn_debug" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:visibility="gone" android:clickable="true" android:focusable="false">
+    <LinearLayout android:id="@+id/btn_debug" android:layout_width="match_parent" android:visibility="gone" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
         <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_bug" android:contentDescription="调试" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_077" android:textColor="@color/text_primary" android:textSize="15sp" />

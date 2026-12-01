@@ -28,6 +28,7 @@ public class LoginFragment extends Fragment {
     private Switch swAutoLogin;
     private TextView tvProvider;
     private TextView tvKimiRegion;
+    private TextView tvSavedAccounts;
     private TextView btnQuery;
     private TextView tvError;
     private ImageView ivLogo;
@@ -39,6 +40,7 @@ public class LoginFragment extends Fragment {
     private int providerId = ProviderConfig.PROVIDER_DEEPSEEK;
     private Random random = new Random();
     private static final int REQ_CUSTOM_PROVIDER = 3101;
+    private static final int REQ_PROVIDER_CENTER = 3102;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -48,6 +50,7 @@ public class LoginFragment extends Fragment {
         etCaptcha = view.findViewById(R.id.et_captcha);
         tvProvider = view.findViewById(R.id.row_provider);
         tvKimiRegion = view.findViewById(R.id.row_kimi_region);
+        tvSavedAccounts = view.findViewById(R.id.tv_saved_accounts);
         swAutoLogin = view.findViewById(R.id.sw_auto_login);
         btnQuery = view.findViewById(R.id.btn_query);
         tvError = view.findViewById(R.id.tv_error);
@@ -63,7 +66,7 @@ public class LoginFragment extends Fragment {
         if (activity0 != null) {
             providerId = activity0.getCurrentProviderId();
         }
-        setupProviderSpinner();
+        setupProviderRow();
         if (tvKimiRegion != null) {
             tvKimiRegion.setOnClickListener(v -> {
                 int next = AppPrefs.getKimiRegion(getActivity()) == 0 ? 1 : 0;
@@ -141,6 +144,7 @@ public class LoginFragment extends Fragment {
     }
 
     private void showCaptcha() {
+        hideError();
         setRandomCaptcha();
         cardCaptcha.setVisibility(View.VISIBLE);
         cardCaptcha.setAlpha(0f);
@@ -256,56 +260,74 @@ public class LoginFragment extends Fragment {
                 return getString(R.string.key_hint_anthropic);
             case ProviderConfig.PROVIDER_MODELSCOPE:
                 return getString(R.string.key_hint_modelscope);
+            case ProviderConfig.PROVIDER_SILICONFLOW:
+                return getString(R.string.key_hint_siliconflow);
+            case ProviderConfig.PROVIDER_OPENROUTER:
+                return getString(R.string.key_hint_openrouter);
+            case ProviderConfig.PROVIDER_STEPFUN:
+                return getString(R.string.key_hint_stepfun);
+            case ProviderConfig.PROVIDER_PPIO:
+                return getString(R.string.key_hint_ppio);
+            case ProviderConfig.PROVIDER_NOVITA:
+                return getString(R.string.key_hint_novita);
             default:
                 return getString(R.string.key_hint_default);
         }
     }
 
-    /** 下拉选择器：列出可选服务商，末尾带「配置自定义服务商」入口。 */
-    private void setupProviderSpinner() {
-        final int[] ids = ProviderConfig.pickableIds();
-        final String[] opts = new String[ids.length + 1];
-        for (int i = 0; i < ids.length; i++) {
-            opts[i] = ProviderConfig.get(getActivity(), ids[i]).name;
-        }
-        opts[ids.length] = AppPrefs.hasCustomProvider(getActivity())
-                ? AppPrefs.getCustomProviderName(getActivity())
-                : getString(R.string.onb_custom_entry);
-        int cur = 0;
-        for (int i = 0; i < ids.length; i++) {
-            if (ids[i] == providerId) cur = i;
-        }
-        if (providerId == ProviderConfig.PROVIDER_CUSTOM && AppPrefs.hasCustomProvider(getActivity())) {
-            cur = ids.length;
-        }
-        final int init = cur;
-        if (init < ids.length) providerId = ids[init];
-        final int[] sel = { init };
+    /** 服务商入口：不再把 15 家塞进下拉框，统一跳到服务商中心挑选。 */
+    private void setupProviderRow() {
         if (tvProvider == null) return;
-        tvProvider.setText(opts[init]);
+        ProviderConfig.Provider p = ProviderConfig.get(getActivity(), providerId);
+        tvProvider.setText(p.name);
         applyKeyHint();
+        updateAccountsHint();
         android.graphics.drawable.Drawable chev = getResources().getDrawable(R.drawable.ic_chevron_down);
         if (chev != null) chev.setTint(ThemeUtils.textSecondary(getActivity()));
         tvProvider.setCompoundDrawablesWithIntrinsicBounds(null, null, chev, null);
         tvProvider.setCompoundDrawablePadding((int) (8 * getResources().getDisplayMetrics().density));
-        tvProvider.setOnClickListener(v -> UiDialog.showPicker(getActivity(),
-                getString(R.string.onb_provider_title), opts, sel[0], pos -> {
-                    if (pos == ids.length) {
-                        if (!AppPrefs.hasCustomProvider(getActivity())) {
-                            showCustomProviderEditor();
+        tvProvider.setOnClickListener(v -> {
+            android.content.Intent it = new android.content.Intent(getActivity(), ProviderCenterActivity.class);
+            it.putExtra(ProviderCenterActivity.EXTRA_CURRENT, providerId);
+            startActivityForResult(it, REQ_PROVIDER_CENTER);
+        });
+    }
+
+    private void applyProvider(int pid) {
+        providerId = pid;
+        ProviderConfig.Provider p = ProviderConfig.get(getActivity(), pid);
+        if (tvProvider != null) tvProvider.setText(p.name);
+        applyKeyHint();
+        updateAccountsHint();
+        maybeShowCostHint(pid);
+    }
+
+    /** 多账户不再只藏在设置里：当前服务商有存档时，登录页直接给出入口。 */
+    private void updateAccountsHint() {
+        if (tvSavedAccounts == null || getActivity() == null) return;
+        final java.util.List<AccountManager.Account> accounts =
+                AccountManager.getAccounts(getActivity(), providerId);
+        if (accounts.isEmpty()) {
+            tvSavedAccounts.setVisibility(View.GONE);
+            return;
+        }
+        tvSavedAccounts.setVisibility(View.VISIBLE);
+        tvSavedAccounts.setText(getString(R.string.login_saved_accounts, accounts.size()));
+        tvSavedAccounts.setOnClickListener(v -> {
+            String[] names = new String[accounts.size()];
+            for (int i = 0; i < accounts.size(); i++) names[i] = accounts.get(i).name;
+            UiDialog.showPicker(getActivity(), getString(R.string.login_saved_accounts_title),
+                    names, -1, w -> {
+                        AccountManager.Account a = accounts.get(w);
+                        if (a.key == null || a.key.isEmpty()) {
+                            showError(getString(R.string.login_saved_account_empty));
                             return;
                         }
-                        sel[0] = pos;
-                        providerId = ProviderConfig.PROVIDER_CUSTOM;
-                        tvProvider.setText(opts[pos]);
-                        return;
-                    }
-                    sel[0] = pos;
-                    providerId = ids[pos];
-                    tvProvider.setText(opts[pos]);
-                    applyKeyHint();
-                    maybeShowCostHint(providerId);
-                }));
+                        // 选择已保存账户 = 直接登录，而不是只把 Key 填进输入框。
+                        MainActivity act = (MainActivity) getActivity();
+                        if (act != null) act.onLoginSuccess(a.key, providerId, true);
+                    });
+        });
     }
 
     /**
@@ -343,9 +365,12 @@ public class LoginFragment extends Fragment {
     @Override
     public void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == REQ_CUSTOM_PROVIDER && resultCode == android.app.Activity.RESULT_OK) {
-            providerId = ProviderConfig.PROVIDER_CUSTOM;
-            setupProviderSpinner();
+        if (resultCode != android.app.Activity.RESULT_OK || data == null) return;
+        if (requestCode == REQ_CUSTOM_PROVIDER) {
+            applyProvider(ProviderConfig.PROVIDER_CUSTOM);
+        } else if (requestCode == REQ_PROVIDER_CENTER) {
+            int pid = data.getIntExtra(ProviderCenterActivity.EXTRA_PICK, providerId);
+            applyProvider(pid);
         }
     }
 

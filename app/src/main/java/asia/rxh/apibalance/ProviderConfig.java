@@ -36,6 +36,11 @@ public final class ProviderConfig {
     public static final int PROVIDER_GLM_CODE = 8;
     public static final int PROVIDER_CODEX = 9;
     public static final int PROVIDER_MODELSCOPE = 10;
+    public static final int PROVIDER_SILICONFLOW = 11;
+    public static final int PROVIDER_OPENROUTER = 12;
+    public static final int PROVIDER_STEPFUN = 13;
+    public static final int PROVIDER_PPIO = 14;
+    public static final int PROVIDER_NOVITA = 15;
 
     public static final int AUTH_BEARER = 0;
     public static final int AUTH_X_API_KEY = 1;
@@ -90,6 +95,21 @@ public final class ProviderConfig {
         new Provider(PROVIDER_MODELSCOPE, "魔搭 ModelScope", new String[]{"ms-"},
                 "https://modelscope.cn/openapi/v1/magicubes/balance", AUTH_BEARER, "魔粒",
                 TYPE_CREDIT, null, "@credit"),
+        new Provider(PROVIDER_SILICONFLOW, "硅基流动", new String[]{"sk-"},
+                "https://api.siliconflow.cn/v1/user/info", AUTH_BEARER, "CNY",
+                TYPE_BALANCE, null, "@balance"),
+        new Provider(PROVIDER_OPENROUTER, "OpenRouter", new String[]{"sk-or-"},
+                "https://openrouter.ai/api/v1/credits", AUTH_BEARER, "USD",
+                TYPE_BALANCE, null, "@credits"),
+        new Provider(PROVIDER_STEPFUN, "阶跃星辰", new String[]{"sk-"},
+                "https://api.stepfun.com/v1/accounts", AUTH_BEARER, "CNY",
+                TYPE_BALANCE, null, "@balance"),
+        new Provider(PROVIDER_PPIO, "PPIO 派欧云", new String[]{},
+                "https://api.ppio.com/openapi/v1/billing/balance/detail", AUTH_BEARER, "CNY",
+                TYPE_BALANCE, null, "@balance"),
+        new Provider(PROVIDER_NOVITA, "Novita AI", new String[]{},
+                "https://api.novita.ai/openapi/v1/billing/balance/detail", AUTH_BEARER, "USD",
+                TYPE_BALANCE, null, "@balance"),
     };
 
     private ProviderConfig() {
@@ -148,7 +168,9 @@ public final class ProviderConfig {
     public static int[] pickableIds() {
         return new int[]{PROVIDER_DEEPSEEK, PROVIDER_KIMI, PROVIDER_GLM, PROVIDER_OPENAI,
                 PROVIDER_ANTHROPIC, PROVIDER_VOLCENGINE, PROVIDER_KIMI_CODE,
-                PROVIDER_GLM_CODE, PROVIDER_CODEX, PROVIDER_MODELSCOPE};
+                PROVIDER_GLM_CODE, PROVIDER_CODEX, PROVIDER_MODELSCOPE,
+                PROVIDER_SILICONFLOW, PROVIDER_OPENROUTER, PROVIDER_STEPFUN,
+                PROVIDER_PPIO, PROVIDER_NOVITA};
     }
 
     public static int count() {
@@ -249,6 +271,7 @@ public final class ProviderConfig {
             else if ("@costmonth".equals(m)) m = c.getString(R.string.mode_cost_month);
             else if ("@quota".equals(m)) m = c.getString(R.string.mode_quota);
             else if ("@credit".equals(m)) m = c.getString(R.string.mode_credit);
+            else if ("@credits".equals(m)) m = c.getString(R.string.mode_credits);
             else if ("@custom".equals(m)) m = c.getString(R.string.mode_custom);
             else if ("@oneapi".equals(m)) m = c.getString(R.string.mode_oneapi);
             else if ("@unknown".equals(m)) m = c.getString(R.string.mode_unknown);
@@ -289,6 +312,11 @@ public final class ProviderConfig {
                 case PROVIDER_GLM_CODE: return parseGlmCode(ctx, root);
                 case PROVIDER_CODEX: return parseCodex(ctx, root);
                 case PROVIDER_MODELSCOPE: return parseModelScope(ctx, root);
+                case PROVIDER_SILICONFLOW: return parseSiliconFlow(ctx, root);
+                case PROVIDER_OPENROUTER: return parseOpenRouter(ctx, root);
+                case PROVIDER_STEPFUN: return parseStepFun(ctx, root);
+                case PROVIDER_PPIO: return parsePpio(ctx, root);
+                case PROVIDER_NOVITA: return parseNovita(ctx, root);
                 default:
                     throw new IllegalStateException(ctx.getString(R.string.g_012));
             }
@@ -309,6 +337,72 @@ public final class ProviderConfig {
             double frozen = num(data, "frozen_amount");
             return BalanceResult.credit(ctx.getString(R.string.credit_available),
                     available, total, frozen);
+        }
+
+        private BalanceResult parseSiliconFlow(Context ctx, JsonObject root) throws Exception {
+            int code = (int) num(root, "code");
+            if (code != 0 && code != 20000) {
+                throw new IllegalStateException(str(root, "message", ctx.getString(R.string.err_provider_response)));
+            }
+            JsonObject data = object(root, "data");
+            if (data == null) throw new IllegalStateException(ctx.getString(R.string.err_provider_response));
+            double total = num(data, "totalBalance");
+            double gift = num(data, "balance");
+            double cash = num(data, "chargeBalance");
+            if (total == 0 && gift == 0 && cash == 0 && !data.has("totalBalance")) {
+                throw new IllegalStateException(ctx.getString(R.string.err_provider_response));
+            }
+            return BalanceResult.balance("CNY", total, gift, cash);
+        }
+
+        /** OpenRouter credits：total_credits - total_usage；管理 Key 才能读账户总额。 */
+        private BalanceResult parseOpenRouter(Context ctx, JsonObject root) throws Exception {
+            JsonObject data = object(root, "data");
+            if (data == null) throw new IllegalStateException(ctx.getString(R.string.err_provider_response));
+            if (data.has("total_credits")) {
+                double total = num(data, "total_credits");
+                double used = num(data, "total_usage");
+                return BalanceResult.balance("USD", total - used, total, used);
+            }
+            // 普通 Key 的 /api/v1/key：limit / limit_remaining / usage；limit 可能为 null（无上限）
+            double used = num(data, "usage");
+            double remaining = num(data, "limit_remaining");
+            double limit = data.has("limit") && !data.get("limit").isJsonNull()
+                    ? num(data, "limit") : remaining + used;
+            return BalanceResult.balance("USD", remaining, limit, used);
+        }
+
+        private BalanceResult parseStepFun(Context ctx, JsonObject root) throws Exception {
+            if (!root.has("balance") && !root.has("total_cash_balance")) {
+                throw new IllegalStateException(str(root, "message", ctx.getString(R.string.err_provider_response)));
+            }
+            double total = num(root, "balance");
+            double cash = num(root, "total_cash_balance");
+            double voucher = num(root, "total_voucher_balance");
+            return BalanceResult.balance("CNY", total, voucher, cash);
+        }
+
+        /** PPIO/Novita 的金额单位是 1/10000 元/美元。 */
+        private BalanceResult parsePpio(Context ctx, JsonObject root) throws Exception {
+            return parseTenThousand(root, "CNY", ctx);
+        }
+
+        private BalanceResult parseNovita(Context ctx, JsonObject root) throws Exception {
+            return parseTenThousand(root, "USD", ctx);
+        }
+
+        private BalanceResult parseTenThousand(JsonObject root, String currency, Context ctx) throws Exception {
+            if (!root.has("availableBalance") && !root.has("cashBalance")) {
+                throw new IllegalStateException(str(root, "message", ctx.getString(R.string.err_provider_response)));
+            }
+            double available = num(root, "availableBalance") / 10000.0;
+            double cash = num(root, "cashBalance") / 10000.0;
+            double credit = num(root, "creditLimit") / 10000.0;
+            double pending = num(root, "pendingCharges") / 10000.0;
+            double outstanding = num(root, "outstandingInvoices") / 10000.0;
+            BalanceResult r = BalanceResult.balance(currency, available, cash, credit);
+            return r.withFooter(currency + " · " + ctx.getString(R.string.billing_pending_fmt,
+                    String.format(Locale.US, "%.2f", pending + outstanding)));
         }
 
         private BalanceResult parseDeepSeek(Context ctx, JsonObject root) throws Exception {
@@ -595,6 +689,11 @@ public final class ProviderConfig {
         static BalanceResult credit(String mainLabel, double available, double total, double frozen) {
             return new BalanceResult("CREDIT", available, total, frozen, false, true, -1,
                     mainLabel, null, null, null, null);
+        }
+
+        public BalanceResult withFooter(String footerText) {
+            return new BalanceResult(currency, totalBalance, grantedBalance, toppedUpBalance,
+                    quota, credit, mainPercent, mainLabel, mainValue, subLabel, subValue, footerText);
         }
 
         public boolean isQuota() {

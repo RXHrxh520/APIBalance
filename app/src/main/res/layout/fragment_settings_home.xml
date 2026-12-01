@@ -8,6 +8,11 @@
         <!-- v1.5：设置首页是根页面，移除左上角返回入口 -->
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:gravity="center_vertical" android:orientation="horizontal">
+            <ImageView android:id="@+id/settings_home_back"
+                android:layout_width="40dp" android:layout_height="40dp"
+                android:layout_marginRight="4dp" android:background="@drawable/bg_ripple_24"
+                android:contentDescription="@string/settings_title"
+                android:padding="8dp" android:src="@drawable/ic_arrow_back" />
             <TextView android:layout_width="0dp" android:layout_height="wrap_content"
                 android:layout_marginTop="6dp" android:layout_weight="1"
                 android:text="@string/settings_home_title"
@@ -20,6 +25,17 @@
                 android:textSize="11sp" android:textStyle="bold"
                 android:visibility="gone" />
         </LinearLayout>
+        <EditText android:id="@+id/et_settings_search"
+            android:layout_width="match_parent" android:layout_height="48dp"
+            android:layout_marginTop="12dp" android:background="@drawable/bg_input_field"
+            android:hint="@string/settings_search_hint" android:inputType="text"
+            android:maxLines="1" android:paddingLeft="16dp" android:paddingRight="16dp"
+            android:textColor="@color/text_primary" android:textColorHint="@color/text_hint"
+            android:textSize="14sp" android:drawableLeft="@drawable/ic_search"
+            android:drawablePadding="10dp" />
+        <LinearLayout android:id="@+id/settings_search_results"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:visibility="gone" />
         <LinearLayout android:id="@+id/cat_general"
             android:layout_width="match_parent" android:layout_height="56dp"
             android:layout_marginTop="8dp" android:background="@drawable/bg_card_balance"
@@ -40,30 +56,6 @@
                     android:textSize="11sp" />
             </LinearLayout>
                 </LinearLayout>
-<LinearLayout android:id="@+id/cat_switch_ui"
-            android:layout_width="match_parent" android:layout_height="56dp"
-            android:layout_marginTop="8dp" android:background="@drawable/bg_card_balance"
-            android:foreground="@drawable/bg_ripple_24"
-            android:gravity="center_vertical" android:orientation="horizontal"
-            android:paddingLeft="16dp" android:paddingRight="16dp"
-            android:clickable="true" android:focusable="false">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp"
-                android:src="@drawable/ic_refresh" android:contentDescription="@string/legacy_to_new" />
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:layout_marginLeft="16dp"
-                android:orientation="vertical">
-                <TextView android:id="@+id/tv_switch_ui_title"
-                    android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="@string/legacy_to_new" android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
-                <TextView android:id="@+id/tv_switch_ui_desc"
-                    android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="@string/legacy_desc" android:textColor="@color/text_secondary"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-        </LinearLayout>
-
         <LinearLayout android:id="@+id/cat_privacy"
             android:layout_width="match_parent" android:layout_height="56dp"
             android:layout_marginTop="8dp" android:background="@drawable/bg_card_balance"

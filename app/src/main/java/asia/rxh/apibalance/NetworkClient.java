@@ -115,6 +115,7 @@ public final class NetworkClient {
         Request request = buildRequest(ctx, provider, apiKey);
         int attempt = 0;
         boolean proxyFallbackDone = false;
+        boolean openRouterKeyFallback = false;
 
         while (true) {
             try (Response resp = client.newCall(request).execute()) {
@@ -128,6 +129,12 @@ public final class NetworkClient {
                                 ? "unknown" : parseEx.getMessage());
                     }
                 } else if (code == 401) {
+                    if (provider.id == ProviderConfig.PROVIDER_OPENROUTER && !openRouterKeyFallback) {
+                        openRouterKeyFallback = true;
+                        request = request.newBuilder()
+                                .url("https://openrouter.ai/api/v1/key").build();
+                        continue;
+                    }
                     throw new HttpException(401, null);
                 } else if (code == 429) {
                     if (attempt < retryCount) {

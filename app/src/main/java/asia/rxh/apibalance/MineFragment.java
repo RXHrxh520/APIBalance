@@ -14,7 +14,7 @@ import android.widget.TextView;
 
 /**
  * 「我的」页面：顶部个人信息，下方捐赠 / 设置 / 贡献者 / 开发人员 / 检查更新 / 构建信息。
- * 头像在用户未设置时使用损坏图标占位，昵称未设置时显示 NULL。
+ * 头像在用户未设置时回退到应用图标，昵称未设置时显示默认名称。
  */
 public class MineFragment extends Fragment {
 
@@ -163,7 +163,11 @@ public class MineFragment extends Fragment {
         View v = getView().findViewById(avatarId);
         if (!(v instanceof android.widget.ImageView)) return;
         String uri = AppPrefs.getAvatarUri(getActivity());
-        if (uri == null || uri.isEmpty()) return;
+        if (uri == null || uri.isEmpty()) {
+            ((android.widget.ImageView) v).setImageResource(R.drawable.ic_app_logo);
+            ((android.widget.ImageView) v).setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+            return;
+        }
         try {
             java.io.InputStream in = getActivity().getContentResolver().openInputStream(android.net.Uri.parse(uri));
             android.graphics.Bitmap bm = android.graphics.BitmapFactory.decodeStream(in);
@@ -203,12 +207,12 @@ public class MineFragment extends Fragment {
         applyAvatar();
     }
 
-    /** 昵称为空时显示 NULL，符合「用户自己设的账户，没有就用默认 NULL」。 */
+    /** 昵称为空时显示默认名称，避免把内部空值直接暴露成 NULL。 */
     private void refreshAccount() {
         if (tvName == null || getActivity() == null) return;
         String nick = AppPrefs.getNickname(getActivity());
         if (nick == null || nick.trim().isEmpty()) {
-            tvName.setText(getString(R.string.mine_account_null));
+            tvName.setText(getString(R.string.mine_default_name));
             if (tvSub != null) tvSub.setText(getString(R.string.mine_account_hint));
         } else {
             tvName.setText(nick);
@@ -219,7 +223,7 @@ public class MineFragment extends Fragment {
     private void editNickname() {
         if (getActivity() == null) return;
         UiDialog.showInputWithDesc(getActivity(), getString(R.string.mine_account_hint),
-                getString(R.string.mine_account_desc), getString(R.string.mine_account_null),
+                getString(R.string.mine_account_desc), getString(R.string.mine_default_name),
                 AppPrefs.getNickname(getActivity()), value -> {
                     AppPrefs.setNickname(getActivity(), value == null ? "" : value.trim());
                     refreshAccount();

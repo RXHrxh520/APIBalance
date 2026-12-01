@@ -37,10 +37,12 @@ public class OnboardingActivity extends Activity {
     private static final String KEY_PROVIDER = "provider_id";
     private static final String KEY_AUTO_LOGIN = "auto_login";
     private static final String KEY_API_KEY = "api_key";
+    private static final int REQ_PROVIDER_CENTER = 3103;
 
     private FrameLayout content;
     private TextView btnSkip, btnNext;
     private TextView tvStep;
+    private LinearLayout stepBar;
 
     private int step = 0;
     private int providerId = ProviderConfig.PROVIDER_DEEPSEEK;
@@ -102,6 +104,7 @@ public class OnboardingActivity extends Activity {
         btnSkip = findViewById(R.id.btn_onboard_skip);
         btnNext = findViewById(R.id.btn_onboard_next);
         tvStep = findViewById(R.id.tv_onboard_step);
+        stepBar = findViewById(R.id.onboarding_steps);
 
         btnSkip.setOnClickListener(v -> skip());
         btnNext.setOnClickListener(v -> next());
@@ -204,9 +207,10 @@ public class OnboardingActivity extends Activity {
         if (v != null) content.addView(v);
         animateIn(v);
         if (tvStep != null) tvStep.setText(getString(R.string.onb_step_fmt, s + 1, 7));
+        syncStepBar(s);
 
-        // 第 2 屏要填密钥、第 3 屏要跑测试，这两屏不能跳过；最后一屏也没有跳过
-        boolean canSkip = (s == 0 || s == 1 || s == 4 || s == 5);
+        // 引导全程允许跳过：设置密钥不是使用 App 的前置条件，用户可以先看看再回来填。
+        boolean canSkip = s < 6;
         if (s == 6) {
             btnSkip.setVisibility(View.GONE);
             btnNext.setText(getString(R.string.onb_done_btn));
@@ -244,7 +248,13 @@ public class OnboardingActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER_HORIZONTAL);
         int pad = dp(8);
-        root.setPadding(pad, dp(20), pad, pad);
+        root.setPadding(pad, dp(12), pad, pad);
+
+        if (step > 0) {
+            root.addView(iconTile(stepIcon(step)), new LinearLayout.LayoutParams(dp(54), dp(54)));
+            View spacer = new View(this);
+            root.addView(spacer, new LinearLayout.LayoutParams(1, dp(12)));
+        }
 
         TextView tvTitle = new TextView(this);
         tvTitle.setText(title);
@@ -280,6 +290,82 @@ public class OnboardingActivity extends Activity {
     }
 
     // ---- 6 个步骤 ----
+
+    private void syncStepBar(int current) {
+        if (stepBar == null) return;
+        stepBar.removeAllViews();
+        for (int i = 0; i < 7; i++) {
+            boolean active = i == current;
+            boolean done = i < current;
+            TextView dot = new TextView(this);
+            dot.setText(done ? "✓" : String.valueOf(i + 1));
+            dot.setTextSize(11);
+            dot.setTypeface(null, android.graphics.Typeface.BOLD);
+            dot.setGravity(Gravity.CENTER);
+            int size = dp(active ? 28 : 24);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
+            lp.leftMargin = dp(3);
+            lp.rightMargin = dp(3);
+            dot.setLayoutParams(lp);
+            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+            bg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            bg.setColor(active ? ThemeUtils.accent(this)
+                    : done ? ThemeUtils.accentContainer(this) : ThemeUtils.inputBg(this));
+            dot.setBackground(bg);
+            dot.setTextColor(active ? ThemeUtils.spec(this).onAccent
+                    : done ? ThemeUtils.spec(this).onAccentContainer : ThemeUtils.textDisabled(this));
+            stepBar.addView(dot);
+        }
+    }
+
+    private View iconTile(int res) {
+        FrameLayout tile = new FrameLayout(this);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(ThemeUtils.accentContainer(this));
+        bg.setCornerRadius(dp(17));
+        tile.setBackground(bg);
+        ImageView icon = new ImageView(this);
+        icon.setImageResource(res);
+        icon.setColorFilter(ThemeUtils.accent(this));
+        tile.addView(icon, new FrameLayout.LayoutParams(dp(28), dp(28), Gravity.CENTER));
+        return tile;
+    }
+
+    private int stepIcon(int step) {
+        switch (step) {
+            case 1: return R.drawable.ic_n_globe;
+            case 2: return R.drawable.ic_shield;
+            case 3: return R.drawable.ic_n_tune;
+            case 4: return R.drawable.ic_permission;
+            case 5: return R.drawable.ic_n_palette;
+            default: return R.drawable.ic_check_circle;
+        }
+    }
+
+    private View featureRow(int iconRes, String title, String desc) {
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(dp(12), dp(10), dp(12), dp(10));
+        row.addView(iconTile(iconRes), new LinearLayout.LayoutParams(dp(38), dp(38)));
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        texts.setPadding(dp(12), 0, 0, 0);
+        TextView t = new TextView(this);
+        t.setText(title);
+        t.setTextSize(14);
+        t.setTypeface(null, android.graphics.Typeface.BOLD);
+        t.setTextColor(ThemeUtils.textPrimary(this));
+        texts.addView(t);
+        TextView d = new TextView(this);
+        d.setText(desc);
+        d.setTextSize(12);
+        d.setTextColor(ThemeUtils.textSecondary(this));
+        texts.addView(d);
+        row.addView(texts, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        return row;
+    }
 
     private View buildStep(int s) {
         switch (s) {
@@ -317,51 +403,110 @@ public class OnboardingActivity extends Activity {
     private View buildWelcome() {
         LinearLayout root = page(getString(R.string.onb_welcome_title), getString(R.string.onb_welcome_sub));
 
+        FrameLayout hero = new FrameLayout(this);
+        android.graphics.drawable.GradientDrawable heroBg = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                new int[]{ThemeUtils.accentContainer(this), ThemeUtils.cardBg(this)});
+        heroBg.setCornerRadius(dp(34));
+        hero.setBackground(heroBg);
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(dp(126), dp(126));
+        hlp.bottomMargin = dp(20);
+        root.addView(hero, hlp);
         ImageView logo = new ImageView(this);
-        // 欢迎页直接用应用图标，比通用 sparkle 更像“这个应用”
         logo.setImageResource(R.mipmap.ic_launcher);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(96), dp(96));
-        lp.bottomMargin = dp(24);
-        root.addView(logo, lp);
-        animatePop(logo, 60);
+        hero.addView(logo, new FrameLayout.LayoutParams(dp(82), dp(82), Gravity.CENTER));
+        animatePop(hero, 60);
+
+        root.addView(featureRow(R.drawable.ic_n_tune, getString(R.string.onb_welcome_f1_title),
+                getString(R.string.onb_welcome_f1_desc)));
+        root.addView(featureRow(R.drawable.ic_n_shield, getString(R.string.onb_welcome_f2_title),
+                getString(R.string.onb_welcome_f2_desc)));
+        root.addView(featureRow(R.drawable.ic_n_palette, getString(R.string.onb_welcome_f3_title),
+                getString(R.string.onb_welcome_f3_desc)));
         return root;
     }
 
     private View buildProvider() {
         LinearLayout root = page(getString(R.string.onb_provider_title), getString(R.string.onb_provider_sub));
 
-        int[] ids = ProviderConfig.pickableIds();
-        String[] names = new String[ids.length + 1];
-        for (int i = 0; i < ids.length; i++) {
-            names[i] = ProviderConfig.get(this, ids[i]).name;
-        }
-        names[ids.length] = getString(R.string.onb_custom_entry);
+        LinearLayout card = new LinearLayout(this);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setPadding(dp(16), dp(16), dp(16), dp(16));
+        card.setBackgroundResource(R.drawable.bg_card_balance);
+        card.setOnClickListener(v -> {
+            android.content.Intent it = new android.content.Intent(this, ProviderCenterActivity.class);
+            it.putExtra(ProviderCenterActivity.EXTRA_CURRENT, providerId);
+            startActivityForResult(it, REQ_PROVIDER_CENTER);
+        });
+        card.addView(ProviderVisuals.badge(this, providerId, 48));
 
-        final String[] opts = names;
-        final int finalCount = ids.length;
-        int cur = 0;
-        for (int i = 0; i < ids.length; i++) {
-            if (ids[i] == providerId) cur = i;
-        }
-        final int initSel = cur;
-        final TextView tvProvider = pickRow(root, opts, initSel);
-        tvProvider.setOnClickListener(v -> UiDialog.showPicker(this,
-                getString(R.string.onb_provider_title), opts, initSel, pos -> {
-                    if (pos == finalCount) {
-                        showCustomProviderEditor();
-                        return;
-                    }
-                    providerId = ids[pos];
-                    tvProvider.setText(opts[pos]);
-                }));
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        texts.setPadding(dp(14), 0, 0, 0);
+        TextView name = new TextView(this);
+        name.setText(ProviderConfig.get(this, providerId).name);
+        name.setTextSize(16);
+        name.setTypeface(null, android.graphics.Typeface.BOLD);
+        name.setTextColor(ThemeUtils.textPrimary(this));
+        texts.addView(name);
+        TextView hint = new TextView(this);
+        hint.setText(getString(R.string.onb_provider_pick_hint));
+        hint.setTextSize(12);
+        hint.setTextColor(ThemeUtils.textSecondary(this));
+        texts.addView(hint);
+        card.addView(texts, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        TextView arrow = new TextView(this);
+        arrow.setText("›");
+        arrow.setTextSize(26);
+        arrow.setTextColor(ThemeUtils.textSecondary(this));
+        card.addView(arrow);
+        root.addView(card, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        TextView note = new TextView(this);
+        note.setText(getString(R.string.onb_provider_note));
+        note.setTextSize(12);
+        note.setTextColor(ThemeUtils.textSecondary(this));
+        note.setPadding(0, dp(14), 0, 0);
+        root.addView(note);
         return root;
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_PROVIDER_CENTER && resultCode == RESULT_OK && data != null) {
+            providerId = data.getIntExtra(ProviderCenterActivity.EXTRA_PICK, providerId);
+            // 选完服务商直接进入填 Key，避免又回到“选择服务商”让用户再点一次 Next。
+            showStep(2);
+        }
+    }
+
+    /** 与服务商匹配的 Key 提示，避免选了魔搭还显示 sk-。 */
+    private String keyHintFor(int pid) {
+        switch (pid) {
+            case ProviderConfig.PROVIDER_VOLCENGINE: return getString(R.string.key_hint_volc);
+            case ProviderConfig.PROVIDER_CODEX: return getString(R.string.key_hint_codex);
+            case ProviderConfig.PROVIDER_KIMI_CODE: return getString(R.string.key_hint_kimi_code);
+            case ProviderConfig.PROVIDER_GLM_CODE: return getString(R.string.key_hint_glm_code);
+            case ProviderConfig.PROVIDER_ANTHROPIC: return getString(R.string.key_hint_anthropic);
+            case ProviderConfig.PROVIDER_MODELSCOPE: return getString(R.string.key_hint_modelscope);
+            case ProviderConfig.PROVIDER_SILICONFLOW: return getString(R.string.key_hint_siliconflow);
+            case ProviderConfig.PROVIDER_OPENROUTER: return getString(R.string.key_hint_openrouter);
+            case ProviderConfig.PROVIDER_STEPFUN: return getString(R.string.key_hint_stepfun);
+            case ProviderConfig.PROVIDER_PPIO: return getString(R.string.key_hint_ppio);
+            case ProviderConfig.PROVIDER_NOVITA: return getString(R.string.key_hint_novita);
+            default: return getString(R.string.key_hint_default);
+        }
     }
 
     private View buildKey() {
         LinearLayout root = page(getString(R.string.onb_key_title), getString(R.string.onb_key_sub));
 
         etKey = new EditText(this);
-        etKey.setHint("sk-…");
+        etKey.setHint(keyHintFor(providerId));
         etKey.setSingleLine(true);
         etKey.setTextSize(15);
         etKey.setBackgroundResource(R.drawable.bg_input_field);

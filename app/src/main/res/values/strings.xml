@@ -18,7 +18,7 @@
     <string name="query_balance">查询余额</string>
     <string name="querying">正在查询...</string>
     <string name="captcha_question">3 + 7 = ?</string>
-    <string name="login_footer">支持 DeepSeek / Kimi / 智谱GLM 余额查询，\n仅调用各家官方余额API，无任何私人服务器，\n密钥经系统级加密保存在您的设备本地。\n我们会尽最大努力保护您的安全！</string>
+    <string name="login_footer">支持 15+ 服务商的余额、成本、套餐配额、资源包与 Token 包查询，可按类型筛选。\n仅调用各家官方 API，无私人服务器；密钥经系统级加密保存在本机。</string>
 
     <!-- 错误提示 -->
     <string name="err_empty_key">请输入 API 密钥</string>
@@ -75,7 +75,7 @@
     <string name="str_005">自动登录</string>
     <string name="str_006">下次打开直接使用此密钥</string>
     <string name="str_007">查询余额</string>
-    <string name="str_008">支持 DeepSeek / Kimi / 智谱GLM 余额查询，\n仅调用各家官方余额API，无任何私人服务器，\n密钥经系统级加密保存在您的设备本地。\n我们会尽最大努力保护您的安全！</string>
+    <string name="str_008">支持 15+ 服务商的余额、成本、套餐配额、资源包与 Token 包查询，可按类型筛选。\n仅调用各家官方 API，无私人服务器；密钥经系统级加密保存在本机。</string>
     <string name="str_009">本程序基于 BSD 3-Clause 许可证发布 · 仅供学习交流</string>
     <string name="str_010">重载</string>
     <string name="str_011">DeepSeek 账户余额</string>
@@ -693,6 +693,7 @@
     <string name="perm_manual_title">需要手动授权</string>
     <string name="perm_manual_hint">本机无法自动跳转授权页：请到「系统设置 → 应用 → APIBalance → 权限」中手动开启「显示在其他应用上层」，然后回到应用重试。</string>
     <string name="mine_title">我的</string>
+    <string name="mine_default_name">APIBalance 用户</string>
     <string name="mine_account_null">NULL</string>
     <string name="mine_account_hint">点击设置昵称</string>
     <string name="mine_account_none">还没有设置账户</string>
@@ -716,7 +717,7 @@
     <string name="cat_notify">通知与悬浮窗</string>
     <string name="cat_advanced">进阶</string>
     <string name="cat_about">关于</string>
-    <string name="cat_general_desc">语言、主题与提醒</string>
+    <string name="cat_general_desc">语言、字体、币种与提醒</string>
     <string name="cat_privacy_desc">密码锁、隐藏余额与权限</string>
     <string name="cat_network_desc">代理与网络诊断</string>
     <string name="cat_appearance_desc">主题风格、配色与图标</string>
@@ -744,6 +745,7 @@
     <string name="lock_fp_fail">指纹验证未完成，请重试或使用密码</string>
     <string name="debug_rate_http">允许汇率使用 HTTP</string>
     <string name="debug_rate_http_desc">仅调试：只对汇率请求放行明文，其他接口仍强制 HTTPS</string>
+    <string name="lock_checking">验证中…</string>
     <string name="lock_enter">请输入密码</string>
     <string name="lock_confirm_title">确认密码</string>
     <string name="lock_confirm_hint">请再次输入</string>
@@ -1055,8 +1057,8 @@
 
     <string name="exp_emergency_title">允许紧急备份</string>
     <string name="exp_emergency_desc">忘记密码、进不了应用时，用一次性口令导出加密备份；文件里有密钥，拿到文件和口令的人都能恢复。</string>
-    <string name="exp_responsive_title">响应式设置导航</string>
-    <string name="exp_responsive_desc">开启后可把设置页导航放到底部、顶部、左侧或右侧；小屏建议用底部，侧边栏按钮已适配窄屏。</string>
+    <string name="exp_responsive_title">主界面导航位置</string>
+    <string name="exp_responsive_desc">把余额/趋势/设置三个标签放到底部、顶部、左侧或右侧；小屏建议底部，侧边栏按钮已适配窄屏。</string>
     <string name="exp_nav_bottom">底部</string>
     <string name="exp_nav_position_title">设置页导航位置</string>
     <string name="exp_nav_left">左侧</string>
@@ -1237,4 +1239,60 @@
     <string name="dep_svc_modelscope">• 魔搭 ModelScope  GET https://modelscope.cn/openapi/v1/magicubes/balance（Bearer，ms- token）\n</string>
     <string name="float_mode_credit">魔粒</string>
     <string name="mode_oneapi">One-API 两段式</string>
+    <string name="mode_credits">Credits 余额</string>
+    <string name="billing_pending_fmt">待结 %1$s</string>
+    <string name="dep_svc_siliconflow">• 硅基流动      GET https://api.siliconflow.cn/v1/user/info（Bearer）\n</string>
+    <string name="dep_svc_openrouter">• OpenRouter    GET https://openrouter.ai/api/v1/credits（管理 Key）\n</string>
+    <string name="dep_svc_stepfun">• 阶跃星辰      GET https://api.stepfun.com/v1/accounts（Bearer）\n</string>
+    <string name="dep_svc_ppio">• PPIO 派欧云   GET https://api.ppio.com/openapi/v1/billing/balance/detail（1/10000 元）\n</string>
+    <string name="dep_svc_novita">• Novita AI     GET https://api.novita.ai/openapi/v1/billing/balance/detail（1/10000 USD）\n</string>
+    <string name="pc_type_all">全部</string>
+    <string name="pc_type_balance">余额</string>
+    <string name="pc_type_cost">成本</string>
+    <string name="pc_type_quota">套餐 / 资源包</string>
+    <string name="pc_type_credit">Token / 积分</string>
+    <string name="pc_type_empty">这个分类下暂无服务商</string>
+    <string name="login_saved_accounts">已保存 %1$d 个账户 · 点击切换</string>
+    <string name="login_saved_accounts_title">选择已保存账户</string>
+    <string name="login_saved_account_empty">这个账户的密钥已失效，请重新输入</string>
+    <string name="key_hint_siliconflow">sk-...（硅基流动 API Key）</string>
+    <string name="key_hint_openrouter">sk-or-v1-...（OpenRouter Key）</string>
+    <string name="key_hint_stepfun">sk-...（阶跃星辰 API Key）</string>
+    <string name="key_hint_ppio">PPIO API Key</string>
+    <string name="key_hint_novita">Novita API Key</string>
+    <string name="settings_search_hint">搜索设置项，例如“锁定”“代理”“主题”</string>
+    <string name="settings_stagger_title">分类滑入动画</string>
+    <string name="settings_stagger_desc">进入分类时逐项滑入；关闭后使用整体淡入</string>
+    <string name="back_guard_title">返回二次确认</string>
+    <string name="back_guard_desc">首页返回需连按两次，避免侧滑误触退出</string>
+    <string name="settings_search_empty">没有找到相关设置</string>
+    <string name="settings_search_category">分类</string>
+    <string name="advanced_net_hint">User-Agent、请求日志与刷新间隔都是独立设置，不会互相替换。</string>
+    <string name="req_log_desc">把网络请求写入调试页，便于排查响应格式</string>
+    <string name="lock_method_desc">选择用应用密码，或调用手机自身的锁屏密码/生物识别；系统密码不会交给 App</string>
+    <string name="lock_method_no_system">请先在系统设置里设置锁屏密码</string>
+    <string name="settings_update_key_inline">原地更新当前密钥</string>
+    <string name="settings_back_to_login">返回登录页重新登录</string>
+    <string name="settings_change_key_title">切换密钥</string>
+    <string name="settings_change_key_desc">可以只换当前服务商的 Key，也可以回登录页换账户</string>
+    <string name="settings_update_key_desc">输入新的 API Key，保存后立即用于当前服务商</string>
+    <string name="settings_key_updated">密钥已更新</string>
+    <string name="lock_use_system">使用系统锁屏密码</string>
+    <string name="lock_enter_system">请用系统锁屏密码解锁</string>
+    <string name="lock_system_unavailable">系统锁屏不可用，请先在系统设置里设置密码</string>
+    <string name="onb_welcome_f1_title">一处看尽余额</string>
+    <string name="onb_welcome_f1_desc">15+ 服务商，余额、成本、配额分开看</string>
+    <string name="onb_welcome_f2_title">Key 只留本机</string>
+    <string name="onb_welcome_f2_desc">系统 Keystore 加密，不上传服务器</string>
+    <string name="onb_welcome_f3_title">按你的习惯来</string>
+    <string name="onb_welcome_f3_desc">主题、语言、明暗模式随时切换</string>
+    <string name="onb_provider_pick_hint">点这里从服务商中心选择，图标和状态一目了然</string>
+    <string name="onb_provider_note">选择后下一步填写对应服务的 API Key；Key 只保存在本机。</string>
+    <string name="lock_set_failed">密码保存失败，请重试</string>
+    <string name="exp_summary">MD3 圆角与色调、主界面导航位置等实验开关；可能影响布局与配色。</string>
+    <string name="trend_need_two">至少两次查询才能生成趋势图</string>
+    <string name="theme_preview_refresh">刷新余额</string>
+    <string name="theme_preview_details">详情</string>
+    <string name="trend_stats_fmt">%1$d 个数据点 · %2$s · 最新 %3$s</string>
+    <string name="trend_money_only">当前筛选只有配额或积分记录，趋势图只统计货币余额</string>
 </resources>

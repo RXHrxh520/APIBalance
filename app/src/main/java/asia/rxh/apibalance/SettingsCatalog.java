@@ -44,22 +44,24 @@ public final class SettingsCatalog {
             "btn_custom_bg", "btn_icon", "btn_android_theme", "btn_font_size", "row_auto_dark",
             "btn_currency", "btn_accounts", "btn_change_key", "btn_switch_provider", "btn_token_est",
             "row_alert", "row_auto_refresh", "row_quiet", "row_sticky", "row_float",
-            "row_lock", "row_auto_lock", "row_hide_balance", "row_no_screenshot", "row_no_notify",
+            "row_lock", "row_lock_limit", "row_auto_lock", "row_hide_balance", "row_no_screenshot", "row_no_notify",
             "btn_timeout", "btn_proxy", "btn_advanced_net", "btn_update", "btn_deps",
             "btn_about", "btn_clear_data", "btn_debug", "row_pro_mode",
             "btn_lock_delay", "btn_lock_method", "btn_f2a", "btn_legacy_toggle",
-            "btn_security_center", "btn_backup", "btn_experimental"};
+            "btn_security_center", "btn_backup", "btn_experimental",
+            "row_cat_animation", "row_back_guard"};
 
     private static final Map<String, String[]> GROUP_MAP = new HashMap<String, String[]>();
     private static final Set<String> PRO_IDS = new HashSet<String>();
 
     static {
-        // 通用：语言、字体、货币、超时、自动深色
+        // 通用：语言、字体、货币、超时、自动深色、返回确认
         GROUP_MAP.put("general", new String[]{"btn_lang", "btn_font_size", "btn_currency",
-                "btn_timeout", "row_auto_dark"});
+                "btn_timeout", "row_auto_dark", "row_back_guard"});
         // 外观：主题中心、背景、图标、系统主题联动
         GROUP_MAP.put("appearance", new String[]{"btn_theme", "btn_custom_bg", "btn_icon",
-                "btn_android_theme", "row_hide_balance"});
+                "btn_android_theme", "btn_legacy_toggle",
+                "row_cat_animation"});
         // 网络：代理与高级网络
         GROUP_MAP.put("network", new String[]{"btn_proxy", "btn_advanced_net"});
         // 账号：多账号、切换密钥、服务商、Token 估算
@@ -69,15 +71,15 @@ public final class SettingsCatalog {
         GROUP_MAP.put("notify", new String[]{"row_auto_refresh", "row_alert", "row_sticky",
                 "row_quiet", "row_float"});
         // 隐私与安全：锁、截屏、通知隐藏、权限中心、安全中心、数据清理
-        GROUP_MAP.put("privacy", new String[]{"row_lock", "row_auto_lock", "btn_lock_delay",
+        GROUP_MAP.put("privacy", new String[]{"row_lock", "row_lock_limit", "row_auto_lock", "btn_lock_delay",
                 "btn_lock_method", "btn_f2a", "row_no_screenshot", "row_no_notify",
                 "btn_permission_center", "btn_security_center", "btn_clear_data"});
         // 进阶：Pro、调试、依赖声明、实验性功能、数据备份
         GROUP_MAP.put("advanced", new String[]{"row_pro_mode", "btn_experimental", "btn_deps",
                 "btn_debug", "btn_backup"});
-        // 关于：关于本应用、检查更新、历史记录、引导页、新旧版切换
+        // 关于：关于本应用、检查更新、历史记录、引导页
         GROUP_MAP.put("about", new String[]{"btn_about", "btn_update", "btn_history",
-                "btn_onboarding", "btn_legacy_toggle"});
+                "btn_onboarding"});
 
         PRO_IDS.add("btn_advanced_net");
         PRO_IDS.add("btn_proxy");

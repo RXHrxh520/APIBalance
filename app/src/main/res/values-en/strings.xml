@@ -16,7 +16,7 @@
     <string name="query_balance">Check balance</string>
     <string name="querying">Checking…</string>
     <string name="captcha_question">3 + 7 = ?</string>
-    <string name="login_footer">Supports DeepSeek / Kimi / Zhipu GLM balance query.\nUses official balance APIs only, no private servers.\nAPI keys are encrypted and stored locally.</string>
+    <string name="login_footer">Query balance, cost, plan quota, resource packs and token packs across 15+ providers, with type filters.\nOfficial APIs only, no private servers. Keys stay encrypted on this device.</string>
 
     <string name="err_empty_key">Enter an API key first</string>
     <string name="err_bad_key">That key doesn\'t look right — have another look</string>
@@ -68,7 +68,7 @@
     <string name="str_005">Auto Login</string>
     <string name="str_006">Use this key on next launch</string>
     <string name="str_007">Query Balance</string>
-    <string name="str_008">Supports DeepSeek / Kimi / Zhipu GLM balance checks.\nOnly official balance APIs are called, no private server.\nYour key is encrypted with system-level crypto and stays on this device.\nWe do our best to keep you safe.</string>
+    <string name="str_008">Query balance, cost, plan quota, resource packs and token packs across 15+ providers, with type filters.\nOfficial APIs only, no private servers. Keys stay encrypted on this device.</string>
     <string name="str_009">Licensed under BSD 3-Clause · For learning only</string>
     <string name="str_010">Reload</string>
     <string name="str_011">DeepSeek balance</string>
@@ -686,6 +686,7 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="perm_manual_title">Manual permission needed</string>
     <string name="perm_manual_hint">This device cannot open the permission page automatically. Go to System Settings &gt; Apps &gt; APIBalance &gt; Permissions, enable "Display over other apps", then come back and retry.</string>
     <string name="mine_title">Mine</string>
+    <string name="mine_default_name">APIBalance User</string>
     <string name="mine_account_null">NULL</string>
     <string name="mine_account_hint">Tap to set a nickname</string>
     <string name="mine_account_none">No account yet</string>
@@ -709,7 +710,7 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="cat_notify">Notifications &amp; floating ball</string>
     <string name="cat_advanced">Advanced</string>
     <string name="cat_about">About</string>
-    <string name="cat_general_desc">Language, theme, reminders</string>
+    <string name="cat_general_desc">Language, font, currency, alerts</string>
     <string name="cat_privacy_desc">Lock, hidden balance, permissions</string>
     <string name="cat_network_desc">Proxy and network checks</string>
     <string name="cat_appearance_desc">Theme style, colors, icons</string>
@@ -734,6 +735,7 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="lock_method_system">System credential</string>
     <string name="lock_fp_start">Unlock with fingerprint</string>
     <string name="lock_fp_none">No fingerprint enrolled or unavailable</string>
+    <string name="lock_checking">Verifying…</string>
     <string name="lock_enter">Enter password</string>
     <string name="lock_confirm_title">Confirm password</string>
     <string name="lock_confirm_hint">Enter it again</string>
@@ -988,8 +990,8 @@ For learning only. Author is not liable for API misuse.</string>
 
     <string name="exp_emergency_title">Allow emergency backup</string>
     <string name="exp_emergency_desc">Export an encrypted backup with a one-time passphrase when you cannot unlock the app. The file contains keys; anyone with the file and passphrase can restore them.</string>
-    <string name="exp_responsive_title">Responsive settings navigation</string>
-    <string name="exp_responsive_desc">Move settings navigation to the bottom, top, left or right. Bottom is recommended on small screens; the side rail now fits narrow widths.</string>
+    <string name="exp_responsive_title">Main navigation position</string>
+    <string name="exp_responsive_desc">Move the Balance / Trend / Settings tabs to the bottom, top, left or right. Bottom is recommended on small screens; the side rail now fits narrow widths.</string>
     <string name="exp_nav_bottom">Bottom</string>
     <string name="exp_nav_position_title">Settings navigation position</string>
     <string name="exp_nav_left">Left</string>
@@ -1217,4 +1219,60 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="dep_svc_modelscope">• ModelScope  GET https://modelscope.cn/openapi/v1/magicubes/balance (Bearer, ms- token)\n</string>
     <string name="float_mode_credit">Magicube</string>
     <string name="mode_oneapi">One-API two-step</string>
+    <string name="mode_credits">Credits</string>
+    <string name="billing_pending_fmt">Pending %1$s</string>
+    <string name="dep_svc_siliconflow">• SiliconFlow   GET https://api.siliconflow.cn/v1/user/info (Bearer)\n</string>
+    <string name="dep_svc_openrouter">• OpenRouter    GET https://openrouter.ai/api/v1/credits (management key)\n</string>
+    <string name="dep_svc_stepfun">• StepFun       GET https://api.stepfun.com/v1/accounts (Bearer)\n</string>
+    <string name="dep_svc_ppio">• PPIO          GET https://api.ppio.com/openapi/v1/billing/balance/detail (1/10000 CNY)\n</string>
+    <string name="dep_svc_novita">• Novita AI     GET https://api.novita.ai/openapi/v1/billing/balance/detail (1/10000 USD)\n</string>
+    <string name="pc_type_all">All</string>
+    <string name="pc_type_balance">Balance</string>
+    <string name="pc_type_cost">Cost</string>
+    <string name="pc_type_quota">Plans / packs</string>
+    <string name="pc_type_credit">Tokens / credits</string>
+    <string name="pc_type_empty">No providers in this category yet.</string>
+    <string name="login_saved_accounts">%1$d saved accounts · tap to switch</string>
+    <string name="login_saved_accounts_title">Choose a saved account</string>
+    <string name="login_saved_account_empty">This saved key is unavailable; enter it again.</string>
+    <string name="key_hint_siliconflow">sk-... (SiliconFlow API key)</string>
+    <string name="key_hint_openrouter">sk-or-v1-... (OpenRouter key)</string>
+    <string name="key_hint_stepfun">sk-... (StepFun API key)</string>
+    <string name="key_hint_ppio">PPIO API key</string>
+    <string name="key_hint_novita">Novita API key</string>
+    <string name="settings_search_hint">Search settings, e.g. lock, proxy, theme</string>
+    <string name="settings_stagger_title">Staggered category motion</string>
+    <string name="settings_stagger_desc">Rows slide in one by one; turn off for a single fade</string>
+    <string name="back_guard_title">Confirm before exit</string>
+    <string name="back_guard_desc">Press Back twice on the home page to avoid accidental exits</string>
+    <string name="settings_search_empty">No matching settings</string>
+    <string name="settings_search_category">Category</string>
+    <string name="advanced_net_hint">User-Agent, request log and refresh interval are independent settings.</string>
+    <string name="req_log_desc">Write requests to the debug page for response-format troubleshooting</string>
+    <string name="lock_method_desc">Choose an app password, or use your phone\'s lock screen / biometrics; the system password is never given to the app</string>
+    <string name="lock_method_no_system">Set a screen lock in system settings first</string>
+    <string name="settings_update_key_inline">Update current key</string>
+    <string name="settings_back_to_login">Back to sign-in</string>
+    <string name="settings_change_key_title">Switch key</string>
+    <string name="settings_change_key_desc">Update only this provider key, or return to sign-in</string>
+    <string name="settings_update_key_desc">Enter a new API key; it is used immediately for the current provider</string>
+    <string name="settings_key_updated">Key updated</string>
+    <string name="lock_use_system">Use system screen lock</string>
+    <string name="lock_enter_system">Unlock with your screen lock</string>
+    <string name="lock_system_unavailable">Screen lock unavailable. Set one in system settings.</string>
+    <string name="onb_welcome_f1_title">All balances in one place</string>
+    <string name="onb_welcome_f1_desc">15+ providers, with balance, cost and quota kept apart</string>
+    <string name="onb_welcome_f2_title">Keys stay on device</string>
+    <string name="onb_welcome_f2_desc">Encrypted with the system keystore; never uploaded</string>
+    <string name="onb_welcome_f3_title">Make it yours</string>
+    <string name="onb_welcome_f3_desc">Switch theme, language and light/dark anytime</string>
+    <string name="onb_provider_pick_hint">Open the provider center to choose with icons and status</string>
+    <string name="onb_provider_note">Enter the matching API key next; it stays on this device.</string>
+    <string name="lock_set_failed">Could not save the password. Try again.</string>
+    <string name="exp_summary">MD3 radii/tonal surfaces, main navigation position and other experiments; layouts or colors may shift.</string>
+    <string name="trend_need_two">At least two queries are needed to draw a trend.</string>
+    <string name="theme_preview_refresh">Refresh</string>
+    <string name="theme_preview_details">Details</string>
+    <string name="trend_stats_fmt">%1$d data points · %2$s · latest %3$s</string>
+    <string name="trend_money_only">This filter only contains quota or credit records; the trend charts currency balances only.</string>
 </resources>

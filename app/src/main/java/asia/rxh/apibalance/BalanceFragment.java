@@ -69,6 +69,12 @@ public class BalanceFragment extends Fragment {
         tvTotalBalance = view.findViewById(R.id.tv_total_balance);
         tvCurrency = view.findViewById(R.id.tv_currency);
         quotaProgress = view.findViewById(R.id.quota_progress);
+        if (quotaProgress != null) {
+            ThemeSpec ts = ThemeUtils.spec(getActivity());
+            quotaProgress.setProgressTintList(android.content.res.ColorStateList.valueOf(ts.onAccent));
+            quotaProgress.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                    ThemeSpec.withAlpha(ts.onAccent, 0x33)));
+        }
         tvGrantedBalance = view.findViewById(R.id.tv_granted_balance);
         tvToppedUpBalance = view.findViewById(R.id.tv_topped_up_balance);
         tvTotalLabel = view.findViewById(R.id.tv_total_label);
@@ -104,6 +110,7 @@ public class BalanceFragment extends Fragment {
             if (cardDetails != null) cardDetails.setVisibility(View.GONE);
             if (cardPeak != null) cardPeak.setVisibility(View.GONE);
         }
+        applyBreakdownVisibility(startProvider);
         bindRemoteNotice();
 
         // 峰谷卡片：仅 DeepSeek 展示（其它服务商无此定价规则）
@@ -305,6 +312,7 @@ public class BalanceFragment extends Fragment {
                 : provider.isCostMode() ? getString(R.string.cost_note_label) : getString(R.string.str_019));
         if (cardDetails != null) cardDetails.setVisibility(provider.isCostMode() ? View.GONE : View.VISIBLE);
         if (cardPeak != null && provider.isCostMode()) cardPeak.setVisibility(View.GONE);
+        applyBreakdownVisibility(provider);
 
         double[] conv = convertBalance(result);
         lastCurrency = currencyLabel(result.currency);
@@ -335,6 +343,13 @@ public class BalanceFragment extends Fragment {
         }
         tvGrantedBalance.setText(formatBalance(lastGranted));
         tvToppedUpBalance.setText(formatBalance(lastTopped));
+    }
+
+    /** OpenAI / Anthropic 的成本接口没有“赠送/充值”两栏，隐藏两张空卡，避免两个 0.00 占位。 */
+    private void applyBreakdownVisibility(ProviderConfig.Provider provider) {
+        boolean show = provider != null && !provider.isCostMode();
+        if (cardGranted != null) cardGranted.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (cardTopped != null) cardTopped.setVisibility(show ? View.VISIBLE : View.GONE);
     }
 
     private void animateLogo() {
@@ -377,6 +392,7 @@ public class BalanceFragment extends Fragment {
         if (cardDetails != null) {
             cardDetails.setVisibility(provider.isCostMode() ? View.GONE : View.VISIBLE);
         }
+        applyBreakdownVisibility(provider);
         double[] conv = convertBalance(result);
         tvCurrency.setText(provider.isCostMode() ? getString(R.string.cost_since_month) + " · " + currencyLabel(result.currency)
                 : currencyLabel(result.currency));

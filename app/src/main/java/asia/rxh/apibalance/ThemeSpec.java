@@ -100,6 +100,16 @@ public final class ThemeSpec {
                 borderWidthDp, borderColor, cornerDp, font, bevelButtons);
     }
 
+    /** 实验性 MD3：更明显的色调表面 + 32dp 圆角；不改布局结构。 */
+    public ThemeSpec withMd3() {
+        int tonalCard = blend(surface, accent, dark ? 0.16f : 0.10f);
+        int tonalInput = blend(input, accent, dark ? 0.12f : 0.07f);
+        return new ThemeSpec(id, dark, bg, surface, surfaceVariant, tonalCard, tonalInput,
+                section, sectionText, textPrimary, textSecondary, textDisabled, accent,
+                onAccent, accentContainer, onAccentContainer, divider, outline, error, onError,
+                errorContainer, success, warning, 0, borderColor, 32f, font, bevelButtons);
+    }
+
     /** 白/黑里选一个和背景对比更高的前景色。 */
     public static int bestOn(int color) {
         return contrast(0xFFFFFFFF, color) >= contrast(0xFF000000, color)
