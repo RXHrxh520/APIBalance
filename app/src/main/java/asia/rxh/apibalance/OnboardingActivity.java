@@ -99,6 +99,8 @@ public class OnboardingActivity extends Activity {
         }
 
         setContentView(R.layout.activity_onboarding);
+        findViewById(R.id.onboarding_root).setBackgroundColor(ThemeUtils.sectionBg(this));
+        ThemeUtils.tintPrimaryButtons(findViewById(R.id.onboarding_root));
         showAgreementOnce();
         content = findViewById(R.id.onboarding_content);
         btnSkip = findViewById(R.id.btn_onboard_skip);
@@ -510,6 +512,9 @@ public class OnboardingActivity extends Activity {
         etKey.setSingleLine(true);
         etKey.setTextSize(15);
         etKey.setBackgroundResource(R.drawable.bg_input_field);
+        etKey.setTextColor(ThemeUtils.textPrimary(this));
+        etKey.setHintTextColor(ThemeUtils.textSecondary(this));
+        ThemeUtils.tintEditCursor(etKey, ThemeUtils.accent(this));
         etKey.setPadding(dp(14), 0, dp(14), 0);
         LinearLayout.LayoutParams klp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(52));
@@ -532,6 +537,9 @@ public class OnboardingActivity extends Activity {
         etCaptcha.setSingleLine(true);
         etCaptcha.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
         etCaptcha.setBackgroundResource(R.drawable.bg_input_field);
+        etCaptcha.setTextColor(ThemeUtils.textPrimary(this));
+        etCaptcha.setHintTextColor(ThemeUtils.textSecondary(this));
+        ThemeUtils.tintEditCursor(etCaptcha, ThemeUtils.accent(this));
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(dp(100), dp(52));
         clp.leftMargin = dp(12);
         capRow.addView(etCaptcha, clp);
@@ -788,6 +796,7 @@ public class OnboardingActivity extends Activity {
         swLegacy.setText(getString(R.string.onb_ui_legacy));
         uiRow.addView(swLegacy);
         root.addView(uiRow);
+        ThemeUtils.tintSwitches(root);
         return root;
     }
 

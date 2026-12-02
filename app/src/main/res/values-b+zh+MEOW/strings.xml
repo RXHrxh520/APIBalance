@@ -1347,4 +1347,7 @@
     <string name="env_sc_why_overlay">悬浮窗权限本身可以被恶意应用拿来伪造输入框，本应用只用于显示自己的悬浮球。喵</string>
     <string name="env_sc_why_device">只是记一下当前是什么机器，方便对照问题。喵</string>
     <string name="token_result">文本长度：%1$d 字符\n\n约 %2$d 个 token\n今天估了 %3$d 个 token 喵</string>
+    <string name="interval_min">%1$d 分钟</string>
+    <string name="interval_hour">%1$d 小时</string>
+    <string name="interval_sec">%1$d 秒</string>
 </resources>

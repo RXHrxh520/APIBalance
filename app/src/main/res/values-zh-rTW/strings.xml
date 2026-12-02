@@ -1353,4 +1353,7 @@
     <string name="env_sc_why_overlay">懸浮窗權限本身可以被恶意應用拿來伪造输入框，本應用只用于显示自己的懸浮球。</string>
     <string name="env_sc_why_device">只是記一下当前是什么機器，方便对照问题。</string>
     <string name="token_result">文字長度：%1$d 字元\n\n約 %2$d 個 token\n今日已估算 Token：%3$d</string>
+    <string name="interval_min">%1$d 分鐘</string>
+    <string name="interval_hour">%1$d 小時</string>
+    <string name="interval_sec">%1$d 秒</string>
 </resources>

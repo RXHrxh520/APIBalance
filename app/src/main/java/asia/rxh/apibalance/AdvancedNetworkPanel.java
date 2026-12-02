@@ -122,6 +122,7 @@ final class AdvancedNetworkPanel {
         sw.setChecked(AppPrefs.isReqLog(ctx));
         sw.setOnCheckedChangeListener((b, on) -> AppPrefs.setReqLog(ctx, on));
         row.addView(sw);
+        ThemeUtils.tintSwitches(row);
         row.setOnClickListener(v -> sw.setChecked(!sw.isChecked()));
         return row;
     }
@@ -178,10 +179,10 @@ final class AdvancedNetworkPanel {
     private static String intervalLabel(Context ctx) {
         if (!AppPrefs.isAutoRefresh(ctx)) return ctx.getString(R.string.j_057);
         int sec = AppPrefs.getRefreshIntervalSec(ctx);
-        if (sec < 60) return "1 h";
-        if (sec >= 3600) return (sec / 3600) + " h";
-        if (sec >= 60) return (sec / 60) + " min";
-        return sec + " s";
+        if (sec < 60) return ctx.getString(R.string.interval_hour, 1);
+        if (sec >= 3600) return ctx.getString(R.string.interval_hour, sec / 3600);
+        if (sec >= 60) return ctx.getString(R.string.interval_min, sec / 60);
+        return ctx.getString(R.string.interval_sec, sec);
     }
 
 

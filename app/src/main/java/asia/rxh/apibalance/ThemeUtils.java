@@ -121,6 +121,39 @@ public final class ThemeUtils {
         return spec(c).input;
     }
 
+
+    /** 把 XML 里写死的紫色主按钮替换为当前强调色渐变。 */
+    public static void tintPrimaryButtons(View root) {
+        if (root == null) return;
+        int accent = accent(root.getContext());
+        int accentEnd = ThemeSpec.blend(accent, 0xFF000000, 0.18f);
+        tintPrimaryButtonsInner(root, accent, accentEnd);
+    }
+
+    private static void tintPrimaryButtonsInner(View v, int accent, int accentEnd) {
+        if (v instanceof TextView) {
+            Drawable bg = v.getBackground();
+            if (bg instanceof GradientDrawable) {
+                GradientDrawable g = (GradientDrawable) bg;
+                int[] colors = g.getColors();
+                if (colors != null && colors.length >= 2
+                        && colors[0] == 0xFF6750A4 && colors[colors.length - 1] == 0xFF4F378B) {
+                    GradientDrawable ng = new GradientDrawable(
+                            GradientDrawable.Orientation.TL_BR, new int[]{accent, accentEnd});
+                    ng.setCornerRadius(g.getCornerRadius());
+                    v.setBackground(ng);
+                    ((TextView) v).setTextColor(ThemeSpec.bestOn(accent));
+                }
+            }
+        }
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                tintPrimaryButtonsInner(g.getChildAt(i), accent, accentEnd);
+            }
+        }
+    }
+
     public static boolean isLightColor(int color) {
         return ThemeSpec.isLight(color);
     }
@@ -141,6 +174,7 @@ public final class ThemeUtils {
         if (root == null) return;
         paint(root, spec(root.getContext()));
         tintSwitches(root);
+        tintPrimaryButtons(root);
     }
 
     /** 状态栏/导航栏跟着主题走。 */
@@ -436,7 +470,7 @@ public final class ThemeUtils {
     }
 
     /** 光标和选择手柄默认取主题 colorAccent（可能是紫色），这里统一改成当前强调色。 */
-    private static void tintEditCursor(EditText et, int accent) {
+    public static void tintEditCursor(EditText et, int accent) {
         if (Build.VERSION.SDK_INT < 29) return;
         try {
             Drawable cursor = et.getTextCursorDrawable();

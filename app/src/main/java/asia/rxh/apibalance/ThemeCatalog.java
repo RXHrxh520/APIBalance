@@ -74,12 +74,12 @@ public final class ThemeCatalog {
     /** Material You 亮色：近白底 + 紫强调，卡片用 1dp 描边代替阴影。 */
     private static ThemeSpec materialYouLight() {
         return new ThemeSpec(T_MATERIAL_YOU, false,
-                0xFFF6F1FA, 0xFFFFFBFE, 0xFFEDE6F4, 0xFFFFFFFF, 0xFFF2ECF8,
-                0xFFF6F1FA, 0xFF1C1B1F, 0xFF1C1B1F, 0xFF49454F, 0xFF7A757F,
+                0xFFF7F8FA, 0xFFFFFFFF, 0xFFEEF0F3, 0xFFFFFFFF, 0xFFF1F3F6,
+                0xFFF7F8FA, 0xFF1C1B1F, 0xFF1C1B1F, 0xFF49454F, 0xFF73777F,
                 0xFF6750A4, 0xFFFFFFFF, 0xFFEADDFF, 0xFF21005D,
-                0xFFD8D0E2, 0xFF79747E, 0xFFB3261E, 0xFFFFFFFF, 0xFFF9DEDC,
+                0xFFDDE1E6, 0xFF74777D, 0xFFB3261E, 0xFFFFFFFF, 0xFFF9DEDC,
                 0xFF2E7D32, 0xFFE65100,
-                1, 0xFFE3D9EE, 28f, ThemeSpec.FONT_SANS, false);
+                1, 0xFFDDE1E6, 28f, ThemeSpec.FONT_SANS, false);
     }
 
     private static ThemeSpec materialYouDark() {

@@ -262,12 +262,15 @@ public final class UiDialog {
         et.setHintTextColor(ThemeUtils.textSecondary(ctx));
         et.setTextSize(15);
         et.setPadding(dp(ctx, 14), dp(ctx, 10), dp(ctx, 14), dp(ctx, 10));
+        ThemeUtils.tintEditCursor(et, ThemeUtils.accent(ctx));
         // 固定输入区高度：大量文本时内部滚动，对话框永不超过屏幕
         et.setMaxLines(6);
         et.setMaxHeight(dp(ctx, 180));
         if (password) {
             et.setInputType(android.text.InputType.TYPE_CLASS_TEXT
-                    | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+                    | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+                    | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+            et.setSingleLine(true);
         } else {
             et.setInputType(et.getInputType() | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);
         }
@@ -412,6 +415,7 @@ public final class UiDialog {
         et.setHintTextColor(ThemeUtils.textSecondary(ctx));
         et.setTextSize(15);
         et.setPadding(dp(ctx, 14), dp(ctx, 10), dp(ctx, 14), dp(ctx, 10));
+        ThemeUtils.tintEditCursor(et, ThemeUtils.accent(ctx));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.topMargin = dp(ctx, 4);

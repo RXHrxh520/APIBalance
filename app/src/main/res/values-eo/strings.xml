@@ -1353,4 +1353,7 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="env_sc_why_overlay">Overlay permission can be abused for fake input boxes; this app only uses it for its floating ball.</string>
     <string name="env_sc_why_device">Recorded only to identify the device when troubleshooting.</string>
     <string name="token_result">Longo: %1$d signoj\n\nproksimume %2$d ĵetonoj\nHodiaŭe taksumitaj ĵetonoj: %3$d</string>
+    <string name="interval_min">%1$d min</string>
+    <string name="interval_hour">%1$d h</string>
+    <string name="interval_sec">%1$d s</string>
 </resources>
