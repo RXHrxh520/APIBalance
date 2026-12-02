@@ -8,6 +8,7 @@ package asia.rxh.apibalance;
 import android.app.Dialog;
 import android.content.Context;
 import android.graphics.drawable.GradientDrawable;
+import android.text.method.PasswordTransformationMethod;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -267,10 +268,11 @@ public final class UiDialog {
         et.setMaxLines(6);
         et.setMaxHeight(dp(ctx, 180));
         if (password) {
+            et.setSingleLine(true);
             et.setInputType(android.text.InputType.TYPE_CLASS_TEXT
                     | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
                     | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-            et.setSingleLine(true);
+            et.setTransformationMethod(PasswordTransformationMethod.getInstance());
         } else {
             et.setInputType(et.getInputType() | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);
         }
