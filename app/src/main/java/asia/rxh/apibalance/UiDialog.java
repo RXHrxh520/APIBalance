@@ -232,6 +232,18 @@ public final class UiDialog {
     /** 文本输入弹窗（带使用说明）。 */
     public static void showInputWithDesc(Context ctx, String title, String description,
                                          String hint, String initial, final OnInputListener l) {
+        showInputWithDesc(ctx, title, description, hint, initial, l, false);
+    }
+
+    /** 密码输入：与普通文本相同，但输入内容以圆点遮罩。 */
+    public static void showPasswordWithDesc(Context ctx, String title, String description,
+                                            String hint, String initial, final OnInputListener l) {
+        showInputWithDesc(ctx, title, description, hint, initial, l, true);
+    }
+
+    private static void showInputWithDesc(Context ctx, String title, String description,
+                                          String hint, String initial, final OnInputListener l,
+                                          boolean password) {
         Dialog d = baseDialog(ctx);
         TextView titleView = d.findViewById(R.id.dialog_title);
         TextView msg = d.findViewById(R.id.dialog_message);
@@ -253,7 +265,12 @@ public final class UiDialog {
         // 固定输入区高度：大量文本时内部滚动，对话框永不超过屏幕
         et.setMaxLines(6);
         et.setMaxHeight(dp(ctx, 180));
-        et.setInputType(et.getInputType() | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        if (password) {
+            et.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                    | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        } else {
+            et.setInputType(et.getInputType() | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        }
         et.setVerticalScrollBarEnabled(true);
         inputArea.addView(et);
         inputArea.setVisibility(View.VISIBLE);

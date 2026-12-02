@@ -31,7 +31,7 @@
                     android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:text="@string/backup_do" android:textColor="@color/text_primary" android:textSize="15sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    <TextView android:id="@+id/bk_backup_desc" android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:text="@string/backup_export_bin" android:textColor="@color/text_hint" android:textSize="12sp" />
                 </LinearLayout>
             </LinearLayout>
@@ -48,7 +48,7 @@
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:text="@string/backup_restore" android:textColor="@color/text_primary" android:textSize="15sp" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="@string/backup_need_pwd_desc" android:textColor="@color/text_hint" android:textSize="12sp" />
+                        android:text="@string/backup_restore_desc" android:textColor="@color/text_hint" android:textSize="12sp" />
                 </LinearLayout>
             </LinearLayout>
     </LinearLayout>

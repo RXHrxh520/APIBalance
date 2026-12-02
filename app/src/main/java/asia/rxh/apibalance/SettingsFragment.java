@@ -504,8 +504,8 @@ public class SettingsFragment extends Fragment {
                     }
                     // 打开开关立刻生效：没设过密码的先引导设置，然后马上弹锁界面，不必等重启
                     if (!PrivacyPrefs.hasPassword(getActivity())) {
-                        UiDialog.showInput(getActivity(), getString(R.string.j_lock_set_title),
-                                getString(R.string.j_lock_set_hint), "", pw -> {
+                        UiDialog.showPasswordWithDesc(getActivity(), getString(R.string.j_lock_set_title),
+                                null, getString(R.string.j_lock_set_hint), "", pw -> {
                                     if (pw == null || pw.length() < 4) {
                                         swLock.setChecked(false);
                                         return;

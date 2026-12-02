@@ -899,10 +899,12 @@
     <string name="backup_title">备份与恢复</string>
     <string name="backup_do">备份数据</string>
     <string name="backup_restore">恢复数据</string>
+    <string name="backup_restore_desc">从备份文件恢复数据</string>
     <string name="backup_export_bin">导出为 BIN（加密）</string>
     <string name="backup_export_zip">导出为 ZIP（加密）</string>
-    <string name="backup_need_pwd">还没有设置加密密码</string>
-    <string name="backup_need_pwd_desc">备份会用你设置的加密密码保护，现在去设置一个？</string>
+    <string name="backup_need_pwd">备份密码</string>
+    <string name="backup_need_pwd_desc">用于加密或解密备份文件，至少 4 位。</string>
+    <string name="backup_pwd_hint">输入备份密码</string>
     <string name="backup_saved">备份已导出</string>
     <string name="backup_failed">备份失败</string>
     <string name="backup_restoring">正在恢复，请稍候…</string>

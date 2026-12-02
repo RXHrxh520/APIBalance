@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.TextView;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -64,6 +65,10 @@ public class BackupActivity extends Activity {
         if (doBackup != null) doBackup.setOnClickListener(v -> pickFormat());
         View doRestore = findViewById(R.id.bk_do_restore);
         if (doRestore != null) doRestore.setOnClickListener(v -> pickBackupFile());
+        TextView backupDesc = findViewById(R.id.bk_backup_desc);
+        if (backupDesc != null) {
+            backupDesc.setText(format == 0 ? R.string.backup_export_bin : R.string.backup_export_zip);
+        }
     }
 
     private void pickFormat() {
@@ -71,14 +76,16 @@ public class BackupActivity extends Activity {
                 new String[]{getString(R.string.backup_export_bin), getString(R.string.backup_export_zip)},
                 format, i -> {
                     format = i;
+                    TextView desc = findViewById(R.id.bk_backup_desc);
+                    if (desc != null) desc.setText(i == 0 ? R.string.backup_export_bin : R.string.backup_export_zip);
                     askPasswordThenBackup();
                 });
     }
 
     /** 口令不落盘，每次备份都重新输入。 */
     private void askPasswordThenBackup() {
-        UiDialog.showInputWithDesc(this, getString(R.string.backup_need_pwd),
-                getString(R.string.backup_need_pwd_desc), getString(R.string.f2a_row_hint), "", text -> {
+        UiDialog.showPasswordWithDesc(this, getString(R.string.backup_need_pwd),
+                getString(R.string.backup_need_pwd_desc), getString(R.string.backup_pwd_hint), "", text -> {
                     if (text == null || text.trim().length() < 4) {
                         toast(getString(R.string.backup_pwd_short));
                         return;
@@ -242,8 +249,8 @@ public class BackupActivity extends Activity {
         super.onActivityResult(req, res, data);
         if (req != REQ_RESTORE || res != RESULT_OK || data == null || data.getData() == null) return;
         pendingRestore = data.getData();
-        UiDialog.showInputWithDesc(this, getString(R.string.backup_need_pwd),
-                getString(R.string.backup_need_pwd_desc), getString(R.string.f2a_row_hint), "", text -> {
+        UiDialog.showPasswordWithDesc(this, getString(R.string.backup_need_pwd),
+                getString(R.string.backup_need_pwd_desc), getString(R.string.backup_pwd_hint), "", text -> {
                     if (text == null || text.trim().length() < 4) {
                         toast(getString(R.string.backup_pwd_short));
                         return;

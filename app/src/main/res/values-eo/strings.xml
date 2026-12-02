@@ -879,10 +879,12 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="backup_title">Savkopio kaj restarigo</string>
     <string name="backup_do">Konservi datumojn</string>
     <string name="backup_restore">Restarigi datumojn</string>
+    <string name="backup_restore_desc">Restauru datumojn el kopia dosiero</string>
     <string name="backup_export_bin">Eksporti kiel BIN (ĉifrita)</string>
     <string name="backup_export_zip">Eksporti kiel ZIP (ĉifrita)</string>
-    <string name="backup_need_pwd">Ankoraŭ ne estas agordita ĉifra pasvorto</string>
-    <string name="backup_need_pwd_desc">La savkopio estos protektita per la ĉifra pasvorto, kiun vi agordos. Ĉu agordi unu nun?</string>
+    <string name="backup_need_pwd">Kopia pasvorto</string>
+    <string name="backup_need_pwd_desc">Uzata por ĉifri aŭ malĉifri kopiojn (minimume 4 signoj).</string>
+    <string name="backup_pwd_hint">Enigu kopian pasvorton</string>
     <string name="backup_saved">Savkopio eksportita</string>
     <string name="backup_failed">Savkopio malsukcesis</string>
     <string name="backup_restoring">Restarigante, bonvolu atendi…</string>

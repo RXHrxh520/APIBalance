@@ -858,10 +858,12 @@
     <string name="backup_title">備份與恢復</string>
     <string name="backup_do">備份數據</string>
     <string name="backup_restore">恢復數據</string>
+    <string name="backup_restore_desc">從備份檔案還原資料</string>
     <string name="backup_export_bin">導出為 BIN（加密）</string>
     <string name="backup_export_zip">導出為 ZIP（加密）</string>
-    <string name="backup_need_pwd">還沒有設定加密密碼</string>
-    <string name="backup_need_pwd_desc">備份會用你設定的加密密碼保護，現在去設定一個？</string>
+    <string name="backup_need_pwd">備份密碼</string>
+    <string name="backup_need_pwd_desc">用於加密或解密備份檔案，至少 4 位。</string>
+    <string name="backup_pwd_hint">輸入備份密碼</string>
     <string name="backup_saved">備份已導出</string>
     <string name="backup_failed">備份失敗</string>
     <string name="backup_restored">恢復完成</string>

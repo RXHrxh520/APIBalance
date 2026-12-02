@@ -885,10 +885,12 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="backup_title">Backup &amp; restore</string>
     <string name="backup_do">Backup</string>
     <string name="backup_restore">Restore</string>
+    <string name="backup_restore_desc">Restore data from a backup file</string>
     <string name="backup_export_bin">Export as BIN (encrypted)</string>
     <string name="backup_export_zip">Export as ZIP (encrypted)</string>
-    <string name="backup_need_pwd">No encryption password yet</string>
-    <string name="backup_need_pwd_desc">Set one now to protect backups</string>
+    <string name="backup_need_pwd">Backup password</string>
+    <string name="backup_need_pwd_desc">Used to encrypt or decrypt backup files (at least 4 characters).</string>
+    <string name="backup_pwd_hint">Enter backup password</string>
     <string name="backup_saved">Backup exported</string>
     <string name="backup_failed">Backup failed</string>
     <string name="backup_restoring">Restoring, please wait…</string>
