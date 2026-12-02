@@ -56,6 +56,10 @@ public class BackupActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_backup);
+        ((android.widget.ImageView) findViewById(R.id.iv_backup))
+                .setColorFilter(ThemeUtils.accent(this));
+        ((android.widget.ImageView) findViewById(R.id.iv_restore))
+                .setColorFilter(ThemeUtils.accent(this));
         ThemeUtils.apply(findViewById(android.R.id.content));
 
         View back = findViewById(R.id.bk_back);
