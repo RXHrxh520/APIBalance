@@ -76,9 +76,9 @@ public class BackupActivity extends Activity {
     }
 
     private void pickFormat() {
-        UiDialog.showPicker(this, getString(R.string.backup_pick_format),
+        UiDialog.showActions(this, getString(R.string.backup_pick_format), null,
                 new String[]{getString(R.string.backup_export_bin), getString(R.string.backup_export_zip)},
-                format, i -> {
+                i -> {
                     format = i;
                     TextView desc = findViewById(R.id.bk_backup_desc);
                     if (desc != null) desc.setText(i == 0 ? R.string.backup_export_bin : R.string.backup_export_zip);
