@@ -49,7 +49,7 @@ public final class GhCache {
         if (body != null && body.length() > 1 && today().equals(date)) {
             return body;
         }
-        String fresh = fetch(url);
+        String fresh = fetch(app, url);
         sp.edit().putString(KEY_BODY + h, fresh).putString(KEY_DATE + h, today()).apply();
         return fresh;
     }
@@ -58,7 +58,7 @@ public final class GhCache {
     public static String refresh(Context ctx, String url) throws Exception {
         if (ctx == null) throw new java.io.IOException("no context");
         Context app = ctx.getApplicationContext();
-        String fresh = fetch(url);
+        String fresh = fetch(app, url);
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putString(KEY_BODY + hash(url), fresh)
                 .putString(KEY_DATE + hash(url), today())
@@ -66,13 +66,13 @@ public final class GhCache {
         return fresh;
     }
 
-    private static String fetch(String url) throws Exception {
+    private static String fetch(Context ctx, String url) throws Exception {
         okhttp3.Request req = new okhttp3.Request.Builder()
                 .url(url)
                 .header("Accept", "application/vnd.github+json")
                 .header("User-Agent", "APIBalance/" + BuildConfig.VERSION_NAME)
                 .build();
-        try (okhttp3.Response resp = NetworkClient.http().newCall(req).execute()) {
+        try (okhttp3.Response resp = NetworkClient.http(ctx).newCall(req).execute()) {
             if (resp.code() != 200 || resp.body() == null) {
                 throw new java.io.IOException("HTTP " + resp.code());
             }

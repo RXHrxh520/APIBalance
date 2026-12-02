@@ -210,7 +210,7 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="j_037">Ŝaltita</string>
     <string name="j_038">Malŝaltita</string>
     <string name="j_039">Prokseaj agordoj</string>
-    <string name="j_040">La prokseo estas uzata en retlimigitaj medioj (ekz. VPN); ĝi influas nur la petojn de saldokontrolo</string>
+    <string name="j_040">La prokseo estas uzata en retlimigitaj medioj (ekz. VPN); ĝi influas ĉiujn retpetojn de la aplikaĵo</string>
     <string name="j_041">ekz. 127.0.0.1</string>
     <string name="j_042">Proksea pordo</string>
     <string name="j_043">ekz. 7890</string>
@@ -251,7 +251,7 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="j_078">Forigi</string>
     <string name="j_079">Konta administrado</string>
     <string name="j_080">Ankoraŭ ne konservitaj kontoj de la nuna provizanto.\n\nPost sukcesa ensaluto oni demandos ĉu konservi kiel konton.</string>
-    <string name="j_081">Elekti konton (</string>
+    <string name="j_081">Elekti konton (%1$s)</string>
     <string name="j_082">Ŝanĝi al ĉi tiu konto</string>
     <string name="j_083">Renomi</string>
     <string name="j_084">Forigi</string>
@@ -1213,7 +1213,7 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="custom_total">Suma kvoto</string>
     <string name="custom_used">Uzita</string>
     <string name="dep_svc_modelscope">• ModelScope  GET https://modelscope.cn/openapi/v1/magicubes/balance (Bearer, ms- token)\n</string>
-    <string name="float_mode_credit">Magicube</string>
+    <string name="float_mode_credit">Credit</string>
     <string name="mode_oneapi">One-API du paŝoj</string>
     <string name="mode_credits">Kreditoj</string>
     <string name="billing_pending_fmt">Pritraktenda %1$s</string>
@@ -1356,4 +1356,6 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="interval_min">%1$d min</string>
     <string name="interval_hour">%1$d h</string>
     <string name="interval_sec">%1$d s</string>
+    <string name="hist_clear_title">Forigi historion</string>
+    <string name="hist_clear_msg">Ĉiuj saldaj historioj estos forigitaj. Ne eblas malfari.</string>
 </resources>

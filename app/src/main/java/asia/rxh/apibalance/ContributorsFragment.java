@@ -182,7 +182,7 @@ public class ContributorsFragment extends Fragment {
             try {
                 okhttp3.Request req = new okhttp3.Request.Builder().url(url)
                         .header("User-Agent", "APIBalance/" + BuildConfig.VERSION_NAME).build();
-                try (okhttp3.Response resp = NetworkClient.http().newCall(req).execute()) {
+                try (okhttp3.Response resp = NetworkClient.http(getContext()).newCall(req).execute()) {
                     if (resp.body() == null) return;
                     Bitmap bm = BitmapFactory.decodeStream(resp.body().byteStream());
                     if (bm != null && getActivity() != null) {

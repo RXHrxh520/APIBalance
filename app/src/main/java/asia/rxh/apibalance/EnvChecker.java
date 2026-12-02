@@ -565,10 +565,13 @@ public final class EnvChecker {
         String fp = Build.FINGERPRINT == null ? "" : Build.FINGERPRINT.toLowerCase();
         String model = Build.MODEL == null ? "" : Build.MODEL.toLowerCase();
         String hw = Build.HARDWARE == null ? "" : Build.HARDWARE.toLowerCase();
-        if (fp.startsWith("generic") || fp.contains("vbox") || fp.contains("emulator")
-                || model.contains("sdk") || model.contains("emulator")
+        // 注意风险键必须与展示层一致（"emulator"）；此前写入 "emu"，
+        // 导致安全中心永远显示“模拟器 traces · OK”，检测形同虚设。
+        if (fp.startsWith("generic") || fp.contains("generic_") || fp.contains("vbox")
+                || fp.contains("emulator") || fp.contains("sdk_")
+                || model.contains("sdk") || model.contains("emulator") || model.contains("atd")
                 || hw.contains("goldfish") || hw.contains("ranchu")) {
-            add(r, "emu");
+            add(r, "emulator");
         }
     }
 

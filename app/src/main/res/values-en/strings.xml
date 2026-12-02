@@ -222,7 +222,7 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="j_037">On</string>
     <string name="j_038">Off</string>
     <string name="j_039">Proxy settings</string>
-    <string name="j_040">For restricted networks (e.g. proxy/VPN). Only affects balance requests.</string>
+    <string name="j_040">For restricted networks (e.g. proxy/VPN). Applies to all app network requests.</string>
     <string name="j_041">e.g. 127.0.0.1</string>
     <string name="j_042">Proxy port</string>
     <string name="j_043">e.g. 7890</string>
@@ -263,7 +263,7 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="j_078">Clear</string>
     <string name="j_079">Account Manager</string>
     <string name="j_080">No saved account for this provider yet.\n\nYou will be asked to save one after a successful login.</string>
-    <string name="j_081">Select account (</string>
+    <string name="j_081">Select account (%1$s)</string>
     <string name="j_082">Switch to this account</string>
     <string name="j_083">Rename</string>
     <string name="j_084">Delete</string>
@@ -685,7 +685,7 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="icon_applied">Icon switched; some launchers take a few seconds to refresh</string>
     <string name="perm_manual_title">Manual permission needed</string>
     <string name="perm_manual_hint">This device cannot open the permission page automatically. Go to System Settings &gt; Apps &gt; APIBalance &gt; Permissions, enable "Display over other apps", then come back and retry.</string>
-    <string name="mine_title">Mine</string>
+    <string name="mine_title">Me</string>
     <string name="mine_default_name">APIBalance User</string>
     <string name="mine_account_null">NULL</string>
     <string name="mine_account_hint">Tap to set a nickname</string>
@@ -1228,7 +1228,7 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="custom_total">Total quota</string>
     <string name="custom_used">Used</string>
     <string name="dep_svc_modelscope">• ModelScope  GET https://modelscope.cn/openapi/v1/magicubes/balance (Bearer, ms- token)\n</string>
-    <string name="float_mode_credit">Magicube</string>
+    <string name="float_mode_credit">Credit</string>
     <string name="mode_oneapi">One-API two-step</string>
     <string name="mode_credits">Credits</string>
     <string name="billing_pending_fmt">Pending %1$s</string>
@@ -1371,4 +1371,6 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="interval_min">%1$d min</string>
     <string name="interval_hour">%1$d h</string>
     <string name="interval_sec">%1$d s</string>
+    <string name="hist_clear_title">Clear history</string>
+    <string name="hist_clear_msg">This will delete all balance history and cannot be undone.</string>
 </resources>

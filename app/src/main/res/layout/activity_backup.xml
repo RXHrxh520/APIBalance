@@ -8,10 +8,11 @@
         android:focusable="false">
         <ImageView android:layout_width="24dp" android:layout_height="24dp"
             android:src="@drawable/ic_arrow_back" android:contentDescription="@string/back_desc" />
+        <TextView android:id="@+id/bk_title" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:layout_marginLeft="8dp"
+            android:text="@string/backup_row_title" android:textColor="@color/text_primary"
+            android:textSize="20sp" android:textStyle="bold" />
     </LinearLayout>
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_marginLeft="16dp" android:layout_marginTop="8dp" android:text="@string/backup_row_title"
-        android:textColor="@color/text_primary" android:textSize="20sp" android:textStyle="bold" />
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginLeft="16dp" android:layout_marginRight="16dp" android:layout_marginTop="8dp"
         android:lineSpacingExtra="3dp" android:text="@string/backup_row_desc"

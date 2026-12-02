@@ -20,7 +20,7 @@
             android:layout_width="80dp"
             android:layout_height="80dp"
             android:src="@drawable/ic_app_logo"
-            android:contentDescription="DeepSeek Logo"
+            android:contentDescription="@string/app_name"
             android:scaleType="fitCenter" />
 
         <!-- 标题 -->

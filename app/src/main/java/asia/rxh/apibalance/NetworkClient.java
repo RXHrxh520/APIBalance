@@ -171,6 +171,8 @@ public final class NetworkClient {
     }
 
     private static volatile OkHttpClient GENERIC_HTTP;
+    private static volatile OkHttpClient GENERIC_HTTP_PROXY;
+    private static volatile String GENERIC_HTTP_PROXY_KEY;
 
     public static OkHttpClient http() {
         OkHttpClient c = GENERIC_HTTP;
@@ -188,6 +190,40 @@ public final class NetworkClient {
             }
         }
         return c;
+    }
+
+    /**
+     * 通用请求客户端（GitHub 公开接口、公告、头像下载）。
+     * 代理开关必须同样生效，否则用户开了代理也只能查余额，贡献者/更新仍然直连失败。
+     */
+    public static OkHttpClient http(Context ctx) {
+        if (ctx == null || !AppPrefs.isProxyEnabled(ctx)) return http();
+        boolean socks = AppPrefs.getProxyType(ctx) == 1;
+        final String user = AppPrefs.getProxyUser(ctx);
+        final String pass = AppPrefs.getProxyPass(ctx);
+        String key = AppPrefs.getProxyHost(ctx) + ":" + AppPrefs.getProxyPort(ctx)
+                + ":" + (socks ? 1 : 0) + ":" + user;
+        OkHttpClient cached = GENERIC_HTTP_PROXY;
+        if (cached != null && key.equals(GENERIC_HTTP_PROXY_KEY)) return cached;
+        synchronized (NetworkClient.class) {
+            if (GENERIC_HTTP_PROXY != null && key.equals(GENERIC_HTTP_PROXY_KEY)) {
+                return GENERIC_HTTP_PROXY;
+            }
+            OkHttpClient.Builder b = new OkHttpClient.Builder()
+                    .connectTimeout(15, TimeUnit.SECONDS)
+                    .readTimeout(15, TimeUnit.SECONDS)
+                    .writeTimeout(15, TimeUnit.SECONDS)
+                    .proxy(new Proxy(socks ? Proxy.Type.SOCKS : Proxy.Type.HTTP,
+                            new InetSocketAddress(AppPrefs.getProxyHost(ctx),
+                                    AppPrefs.getProxyPort(ctx))));
+            if (!socks && !user.isEmpty()) {
+                b.proxyAuthenticator((route, response) -> response.request().newBuilder()
+                        .header("Proxy-Authorization", okhttp3.Credentials.basic(user, pass)).build());
+            }
+            GENERIC_HTTP_PROXY = b.build();
+            GENERIC_HTTP_PROXY_KEY = key;
+            return GENERIC_HTTP_PROXY;
+        }
     }
 
     private static volatile OkHttpClient FETCH_HTTP;

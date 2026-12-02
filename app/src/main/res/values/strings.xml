@@ -229,7 +229,7 @@
     <string name="j_037">开启</string>
     <string name="j_038">关闭</string>
     <string name="j_039">代理设置</string>
-    <string name="j_040">代理用于网络受限环境（如科学上网），仅影响余额查询请求</string>
+    <string name="j_040">代理用于网络受限环境（如科学上网），作用于全部 App 网络请求</string>
     <string name="j_041">如 127.0.0.1</string>
     <string name="j_042">代理端口</string>
     <string name="j_043">如 7890</string>
@@ -270,7 +270,7 @@
     <string name="j_078">清除</string>
     <string name="j_079">账户管理</string>
     <string name="j_080">当前服务商暂无已保存账户。\n\n登录成功时会询问是否保存为账户。</string>
-    <string name="j_081">选择账户（</string>
+    <string name="j_081">选择账户（%1$s）</string>
     <string name="j_082">切换到此账户</string>
     <string name="j_083">重命名</string>
     <string name="j_084">删除</string>
@@ -1391,4 +1391,6 @@
     <string name="interval_min">%1$d 分钟</string>
     <string name="interval_hour">%1$d 小时</string>
     <string name="interval_sec">%1$d 秒</string>
+    <string name="hist_clear_title">清空历史记录</string>
+    <string name="hist_clear_msg">将删除全部余额历史，此操作无法撤销。</string>
 </resources>

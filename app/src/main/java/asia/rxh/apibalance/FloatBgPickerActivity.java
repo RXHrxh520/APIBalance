@@ -6,6 +6,7 @@ package asia.rxh.apibalance;
  */
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.BitmapFactory;
 import android.graphics.drawable.GradientDrawable;
@@ -28,6 +29,11 @@ import android.widget.Toast;
  * 什么也没发生。实体界面能稳定活到 onActivityResult。
  */
 public class FloatBgPickerActivity extends Activity {
+
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(AppPrefs.wrapLocale(base));
+    }
 
     private static final int REQ_PICK = 41;
     private ProgressBar progress;

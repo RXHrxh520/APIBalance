@@ -499,7 +499,10 @@ public class SettingsFragment extends Fragment {
                     if (PrivacyPrefs.getLockMethod(getActivity()) == 1) {
                         PrivacyPrefs.setLockEnabled(getActivity(), true);
                         MainActivity a2 = (MainActivity) getActivity();
-                        if (a2 != null) a2.showLockFragment();
+                        if (a2 != null) {
+                            a2.applyPrivacyFlags();
+                            a2.showLockFragment();
+                        }
                         return;
                     }
                     // 打开开关立刻生效：没设过密码的先引导设置，然后马上弹锁界面，不必等重启
@@ -526,17 +529,25 @@ public class SettingsFragment extends Fragment {
                                             }
                                             PrivacyPrefs.setLockEnabled(getActivity(), true);
                                             MainActivity a2 = (MainActivity) getActivity();
-                                            if (a2 != null) a2.showLockFragment();
+                                            if (a2 != null) {
+                                                a2.applyPrivacyFlags();
+                                                a2.showLockFragment();
+                                            }
                                         });
                                     }, "settings-lock-set").start();
                                 });
                     } else {
                         PrivacyPrefs.setLockEnabled(getActivity(), true);
                         MainActivity a2 = (MainActivity) getActivity();
-                        if (a2 != null) a2.showLockFragment();
+                        if (a2 != null) {
+                            a2.applyPrivacyFlags();
+                            a2.showLockFragment();
+                        }
                     }
                 } else {
                     PrivacyPrefs.setLockEnabled(getActivity(), false);
+                    MainActivity a2 = (MainActivity) getActivity();
+                    if (a2 != null) a2.applyPrivacyFlags();
                 }
             });
         }
@@ -1089,7 +1100,7 @@ public class SettingsFragment extends Fragment {
                 }
                 String[] names = new String[accounts.size()];
                 for (int i = 0; i < accounts.size(); i++) names[i] = accounts.get(i).name;
-                UiDialog.showPicker(act, getString(R.string.j_081) + ProviderConfig.get(pid).name + "）",
+                UiDialog.showPicker(act, getString(R.string.j_081, ProviderConfig.get(pid).name),
                         names, -1, w -> {
                             final AccountManager.Account acc = accounts.get(w);
                             String[] ops = {getString(R.string.j_082), getString(R.string.j_083), getString(R.string.j_084)};

@@ -6,6 +6,7 @@ package asia.rxh.apibalance;
  */
 
 import android.app.Service;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.PixelFormat;
 import android.os.Build;
@@ -23,6 +24,11 @@ import java.util.List;
 /** 桌面悬浮球：点击弹出最近余额。 */
 public class FloatingWindowService extends Service {
 
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(AppPrefs.wrapLocale(base));
+    }
+
     private WindowManager wm;
     private View floatBall;
     private View floatPanel;
@@ -31,6 +37,8 @@ public class FloatingWindowService extends Service {
     private int touchStartX, touchStartY;
     private int startX, startY;
     private boolean isDragging = false;
+    private ProviderConfig.BalanceResult lastPanelResult;
+    private int lastPanelPid = -1;
 
     /** 当前进程是否还有 Activity 在前台；前台时隐藏悬浮球，避免遮挡 App 自身内容。 */
     private static boolean appForeground;
@@ -151,6 +159,9 @@ public class FloatingWindowService extends Service {
         // 悬浮球直接显示余额数字（紧凑），点击即刷新
         ball.setText(compactBalance());
         ball.setTextSize(14);
+        ball.setSingleLine(true);
+        ball.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        ball.setIncludeFontPadding(false);
         ball.setGravity(Gravity.CENTER);
         ball.setPadding(dp(6), 0, dp(6), 0);
         ball.setAlpha(0.80f);
@@ -265,14 +276,17 @@ public class FloatingWindowService extends Service {
         AppExecutors.io().execute(() -> {
             try {
                 ProviderConfig.BalanceResult result = NetworkClient.fetch(this, pid, key);
-                if (!result.isQuota()) {
+                if (!result.isQuota() && !result.isCredit()) {
                     BalanceHistoryStore.add(this, pid, result);
                     BalanceWidgetProvider.updateAll(this);
                 }
                 new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                    lastPanelResult = result;
+                    lastPanelPid = pid;
                     if (floatBall != null) {
                         ((TextView) floatBall).setText(compactBalance());
                     }
+                    if (floatPanel != null) renderPanelResult(result);
                 });
             } catch (Exception ignored) {
                 new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
@@ -432,7 +446,7 @@ public class FloatingWindowService extends Service {
 
         View btnRefresh = floatPanel.findViewById(R.id.btn_float_refresh);
         if (btnRefresh != null) {
-            btnRefresh.setOnClickListener(v -> fillPanel());
+            btnRefresh.setOnClickListener(v -> refreshAndUpdate());
         }
         View btnClose = floatPanel.findViewById(R.id.btn_float_close);
         if (btnClose != null) {
@@ -467,18 +481,54 @@ public class FloatingWindowService extends Service {
         try {
             TextView tvBalance = floatPanel.findViewById(R.id.float_balance);
             TextView tvProvider = floatPanel.findViewById(R.id.float_provider);
+            int pid = getSharedPreferences("balance_prefs", 0)
+                    .getInt("provider_id", ProviderConfig.PROVIDER_DEEPSEEK);
+            ProviderConfig.Provider cp = ProviderConfig.get(this, pid);
+            tvProvider.setText(cp.name);
+            if (lastPanelPid == pid && lastPanelResult != null) {
+                renderPanelResult(lastPanelResult);
+                return;
+            }
+            // 只认当前服务商的历史，避免切换服务商后展示上一家的余额
             java.util.List<BalanceHistoryStore.HistoryItem> items = BalanceHistoryStore.getAll(this);
-            if (!items.isEmpty()) {
-                BalanceHistoryStore.HistoryItem last = items.get(items.size() - 1);
+            BalanceHistoryStore.HistoryItem last = null;
+            for (int i = items.size() - 1; i >= 0; i--) {
+                if (items.get(i).providerId == pid) {
+                    last = items.get(i);
+                    break;
+                }
+            }
+            if (last != null) {
                 String symbol = "CNY".equals(last.currency) ? "¥" : "$";
                 tvBalance.setText(PrivacyPrefs.maskBalance(this, MoneyFmt.withSymbol(symbol, last.total)));
-                tvProvider.setText(ProviderConfig.get(this, last.providerId).name);
+                return;
+            }
+            // 魔粒/配额没有金额历史，显示当前服务商对应的类型而不是英文 No data
+            if (cp.isCreditMode()) {
+                tvBalance.setText(getString(R.string.float_mode_credit));
+            } else if (cp.isQuotaMode()) {
+                tvBalance.setText(getString(R.string.float_mode_quota));
+            } else if (cp.isCostMode()) {
+                tvBalance.setText(getString(R.string.float_mode_cost));
             } else {
                 tvBalance.setText(PrivacyPrefs.maskBalance(this, getString(R.string.j_139)));
-                // 没有历史记录时这里不是“服务商名”，不能显示说明性长句。
-                tvProvider.setText(getString(R.string.app_name));
             }
         } catch (Throwable ignored) {
+        }
+    }
+
+    /** 把一次实时查询结果画到面板；金额、魔粒、配额分别处理。 */
+    private void renderPanelResult(ProviderConfig.BalanceResult result) {
+        if (floatPanel == null || result == null) return;
+        TextView tvBalance = floatPanel.findViewById(R.id.float_balance);
+        if (tvBalance == null) return;
+        if (result.isCredit() || result.isQuota()) {
+            String value = result.mainValue != null && !result.mainValue.trim().isEmpty()
+                    ? result.mainValue : MoneyFmt.format(result.totalBalance);
+            tvBalance.setText(PrivacyPrefs.maskBalance(this, value));
+        } else {
+            String symbol = "CNY".equals(result.currency) ? "¥" : "$";
+            tvBalance.setText(PrivacyPrefs.maskBalance(this, MoneyFmt.withSymbol(symbol, result.totalBalance)));
         }
     }
 

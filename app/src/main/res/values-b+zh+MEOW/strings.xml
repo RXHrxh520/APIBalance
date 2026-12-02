@@ -210,7 +210,7 @@
     <string name="j_037">打开</string>
     <string name="j_038">关掉</string>
     <string name="j_039">代理设置喵</string>
-    <string name="j_040">代理用于网络受限环境，只影响查钱钱</string>
+    <string name="j_040">代理用于网络受限环境，所有联网请求都走它喵</string>
     <string name="j_041">如 127.0.0.1</string>
     <string name="j_042">代理端口</string>
     <string name="j_043">如 7890</string>
@@ -251,7 +251,7 @@
     <string name="j_078">清除</string>
     <string name="j_079">账户管理</string>
     <string name="j_080">当前服务商还没存过账户。\n\n登录成功时会问你要不要存一个。</string>
-    <string name="j_081">挑个账户（</string>
+    <string name="j_081">挑个账户（%1$s）</string>
     <string name="j_082">切到这个账户</string>
     <string name="j_083">改个名</string>
     <string name="j_084">删掉掉</string>
@@ -1350,4 +1350,6 @@
     <string name="interval_min">%1$d 分钟</string>
     <string name="interval_hour">%1$d 小时</string>
     <string name="interval_sec">%1$d 秒</string>
+    <string name="hist_clear_title">清空历史记录</string>
+    <string name="hist_clear_msg">全部余额历史都会消失，无法恢复哦。</string>
 </resources>

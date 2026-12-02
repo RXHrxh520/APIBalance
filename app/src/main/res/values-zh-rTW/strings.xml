@@ -210,7 +210,7 @@
     <string name="j_037">開啟</string>
     <string name="j_038">關閉</string>
     <string name="j_039">代理設定</string>
-    <string name="j_040">代理用於網路受限環境（如科學上網），僅影響餘額查詢請求</string>
+    <string name="j_040">代理用於網路受限環境（如科學上網），作用於全部 App 網路請求</string>
     <string name="j_041">如 127.0.0.1</string>
     <string name="j_042">代理端口</string>
     <string name="j_043">如 7890</string>
@@ -251,7 +251,7 @@
     <string name="j_078">清除</string>
     <string name="j_079">賬戶管理</string>
     <string name="j_080">當前服務商暫無已儲存賬戶。\n\n登入成功時會詢問是否儲存為賬戶。</string>
-    <string name="j_081">選擇賬戶（</string>
+    <string name="j_081">選擇賬戶（%1$s）</string>
     <string name="j_082">切換到此賬戶</string>
     <string name="j_083">重命名</string>
     <string name="j_084">刪除</string>
@@ -1356,4 +1356,6 @@
     <string name="interval_min">%1$d 分鐘</string>
     <string name="interval_hour">%1$d 小時</string>
     <string name="interval_sec">%1$d 秒</string>
+    <string name="hist_clear_title">清空歷史記錄</string>
+    <string name="hist_clear_msg">將刪除全部餘額歷史，此操作無法復原。</string>
 </resources>

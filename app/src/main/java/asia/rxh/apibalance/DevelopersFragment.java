@@ -80,7 +80,7 @@ public class DevelopersFragment extends Fragment {
         AppExecutors.io().execute(() -> {
             final android.graphics.Bitmap bm;
             try {
-                bm = downloadGithubAvatar(cache);
+                bm = downloadGithubAvatar(cache, act);
             } catch (Throwable t) {
                 return;
             }
@@ -117,8 +117,17 @@ public class DevelopersFragment extends Fragment {
                 if (!isAdded() || getView() == null) return;
                 android.widget.TextView tvName = view.findViewById(R.id.tv_dev_name);
                 android.widget.TextView tvNote = view.findViewById(R.id.tv_dev_note);
+                android.widget.TextView tvIntro = view.findViewById(R.id.tv_dev_intro_title);
                 if (tvName != null && n != null && !n.trim().isEmpty()) tvName.setText(n.trim());
-                if (tvNote != null && b != null && !b.trim().isEmpty()) tvNote.setText(b.trim());
+                if (tvNote != null && b != null && !b.trim().isEmpty()) {
+                    tvNote.setText(b.trim());
+                    tvNote.setVisibility(View.VISIBLE);
+                    if (tvIntro != null) tvIntro.setVisibility(View.VISIBLE);
+                } else {
+                    // 网络不可用 / GitHub 没填简介时不要留一个空白卡片
+                    if (tvNote != null) tvNote.setVisibility(View.GONE);
+                    if (tvIntro != null) tvIntro.setVisibility(View.GONE);
+                }
             });
         });
     }
@@ -128,9 +137,9 @@ public class DevelopersFragment extends Fragment {
     }
 
     /** 从 GitHub 头像地址下载并写入缓存；任何失败都返回 null，不抛出。 */
-    private static android.graphics.Bitmap downloadGithubAvatar(java.io.File cache) {
+    private static android.graphics.Bitmap downloadGithubAvatar(java.io.File cache, android.content.Context ctx) {
         java.io.File tmp = new java.io.File(cache.getAbsolutePath() + ".tmp");
-        try (okhttp3.Response resp = NetworkClient.http().newCall(
+        try (okhttp3.Response resp = NetworkClient.http(ctx).newCall(
                 new okhttp3.Request.Builder()
                         .url(GH_AVATAR_URL)
                         .header("User-Agent", "APIBalance")

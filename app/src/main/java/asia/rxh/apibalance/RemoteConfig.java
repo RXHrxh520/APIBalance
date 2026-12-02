@@ -54,7 +54,7 @@ public final class RemoteConfig {
                         .url(URL)
                         .header("User-Agent", "APIBalance/" + BuildConfig.VERSION_NAME)
                         .build();
-                try (okhttp3.Response response = NetworkClient.http().newCall(request).execute()) {
+                try (okhttp3.Response response = NetworkClient.http(app).newCall(request).execute()) {
                     if (response.code() == 200 && response.body() != null) {
                         String text = response.body().string();
                         Config parsed = parse(text);
@@ -88,7 +88,7 @@ public final class RemoteConfig {
                             .url(URL)
                             .header("User-Agent", "APIBalance/" + BuildConfig.VERSION_NAME)
                             .build();
-                    try (okhttp3.Response response = NetworkClient.http().newCall(request).execute()) {
+                    try (okhttp3.Response response = NetworkClient.http(ctx).newCall(request).execute()) {
                         if (response.code() == 200 && response.body() != null) {
                             parsed = parse(response.body().string());
                             if (parsed != null) cached = parsed;

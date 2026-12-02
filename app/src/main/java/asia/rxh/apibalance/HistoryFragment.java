@@ -82,12 +82,18 @@ public class HistoryFragment extends Fragment {
             });
         }
 
-        btnClear.setOnClickListener(v -> {
-            BalanceHistoryStore.clear(getActivity().getApplicationContext());
-            refresh();
-            styleHeader(getView());
-            Toast.makeText(getActivity(), getString(R.string.j_150), Toast.LENGTH_SHORT).show();
-        });
+        btnClear.setOnClickListener(v -> UiDialog.showConfirm(
+                getActivity(),
+                getString(R.string.hist_clear_title),
+                getString(R.string.hist_clear_msg),
+                getString(R.string.history_clear),
+                getString(R.string.dlg_cancel),
+                () -> {
+                    BalanceHistoryStore.clear(getActivity().getApplicationContext());
+                    refresh();
+                    styleHeader(getView());
+                    Toast.makeText(getActivity(), getString(R.string.j_150), Toast.LENGTH_SHORT).show();
+                }, null));
 
         TextView btnExport = view.findViewById(R.id.btn_export);
         if (btnExport != null) {
@@ -151,9 +157,9 @@ public class HistoryFragment extends Fragment {
                     sb.append(sdf.format(new java.util.Date(it.ts))).append(',')
                       .append(csvEscape(ProviderConfig.get(it.providerId).name)).append(',')
                       .append(csvEscape(it.currency)).append(',')
-                      .append(it.total).append(',')
-                      .append(it.granted).append(',')
-                      .append(it.topped).append('\n');
+                      .append(fmtExport(it.total)).append(',')
+                      .append(fmtExport(it.granted)).append(',')
+                      .append(fmtExport(it.topped)).append('\n');
                 }
             } else {
                 sb.append("{\"history\":[");
@@ -163,9 +169,9 @@ public class HistoryFragment extends Fragment {
                     sb.append("{\"ts\":").append(it.ts)
                       .append(",\"provider\":").append(it.providerId)
                       .append(",\"currency\":\"").append(jsonEscape(it.currency))
-                      .append("\",\"total\":").append(it.total)
-                      .append(",\"granted\":").append(it.granted)
-                      .append(",\"topped\":").append(it.topped).append('}');
+                      .append("\",\"total\":").append(fmtExport(it.total))
+                      .append(",\"granted\":").append(fmtExport(it.granted))
+                      .append(",\"topped\":").append(fmtExport(it.topped)).append('}');
                 }
                 sb.append("]}");
             }
@@ -185,6 +191,12 @@ public class HistoryFragment extends Fragment {
                             : getString(R.string.export_saved) + "\n" + where,
                     Toast.LENGTH_LONG).show();
         });
+    }
+
+    /** 导出固定两位小数，避免 38.88 被写成 38.879999999999995 这类浮点噪声。 */
+    private static String fmtExport(double v) {
+        if (Math.abs(v) < 0.005) v = 0;
+        return String.format(Locale.US, "%.2f", v);
     }
 
     private static String csvEscape(String s) {

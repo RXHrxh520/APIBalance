@@ -122,15 +122,16 @@
             </LinearLayout>
 
             <!-- 简介 -->
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginTop="22dp" android:layout_marginBottom="8dp"
-                android:text="@string/dev_intro_title" android:textColor="@color/text_primary"
-                android:textSize="15sp" android:textStyle="bold" />
+            <TextView android:id="@+id/tv_dev_intro_title" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:layout_marginTop="22dp"
+                android:layout_marginBottom="8dp" android:text="@string/dev_intro_title"
+                android:textColor="@color/text_primary" android:textSize="15sp"
+                android:textStyle="bold" android:visibility="gone" />
 
             <TextView android:id="@+id/tv_dev_note" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:background="@drawable/bg_card_balance"
                 android:padding="16dp" android:textColor="@color/text_secondary"
-                android:textSize="13sp" android:lineSpacingExtra="5dp" />
+                android:textSize="13sp" android:lineSpacingExtra="5dp" android:visibility="gone" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>
