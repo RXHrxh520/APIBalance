@@ -99,7 +99,7 @@
     <string name="str_045">钱不够了喊我</string>
     <string name="str_046">低于阈值时喊你 · 阈值 ¥10</string>
     <string name="str_047">定时自个儿刷</string>
-    <string name="str_048">按间隔后台查并通知（默认 1 小时）</string>
+    <string name="str_048">按间隔后台查并通知</string>
     <string name="str_049">静音时段</string>
     <string name="str_050">23:00 - 07:00 不响铃</string>
     <string name="str_051">通知栏常驻钱钱</string>
@@ -235,7 +235,7 @@
     <string name="j_062">1 小时</string>
     <string name="j_063">自定义(秒)</string>
     <string name="j_064">刷新间隔</string>
-    <string name="j_065">后台自动刷钱钱的间隔（最短 30 秒）</string>
+    <string name="j_065">后台自动刷钱钱的间隔（最短 1 分钟）</string>
     <string name="j_066">自定义刷新间隔</string>
     <string name="j_067">填秒数，如 300</string>
     <string name="j_068">Token 估算器</string>
@@ -1344,4 +1344,5 @@
     <string name="env_sc_why_proxy">代理能把你的请求转到别人机器上，余额和 Key 都可能被看到。喵</string>
     <string name="env_sc_why_overlay">悬浮窗权限本身可以被恶意应用拿来伪造输入框，本应用只用于显示自己的悬浮球。喵</string>
     <string name="env_sc_why_device">只是记一下当前是什么机器，方便对照问题。喵</string>
+    <string name="token_result">文本长度：%1$d 字符\n\n约 %2$d 个 token\n今天估了 %3$d 个 token 喵</string>
 </resources>

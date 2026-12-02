@@ -99,7 +99,7 @@
     <string name="str_045">Sciigo pri malalta saldo</string>
     <string name="str_046">Sciigi kiam sub la sojlo · sojlo ¥10</string>
     <string name="str_047">Perioda aŭtomata refreŝigo</string>
-    <string name="str_048">Kontroli en fono je intervalo kaj sciigi (defaŭlte 1 horo)</string>
+    <string name="str_048">Kontroli en fono je elektita intervalo</string>
     <string name="str_049">Silenta periodo</string>
     <string name="str_050">23:00 - 07:00 sen sonorado</string>
     <string name="str_051">Konstanta saldo en la sciiga breto</string>
@@ -235,7 +235,7 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="j_062">1 horo</string>
     <string name="j_063">Propra (sek)</string>
     <string name="j_064">Refreŝiga intervalo</string>
-    <string name="j_065">Intervalo de aŭtomata fona refreŝigo de la saldo (minimume 30 sekundoj)</string>
+    <string name="j_065">Intervalo de aŭtomata fona refreŝigo de la saldo (minimume 1 minuto)</string>
     <string name="j_066">Propra refreŝiga intervalo</string>
     <string name="j_067">Enigi sekundojn, ekz. 300</string>
     <string name="j_068">Token-estimilo</string>
@@ -1350,4 +1350,5 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="env_sc_why_proxy">A proxy can redirect requests to another machine and expose balances and keys.</string>
     <string name="env_sc_why_overlay">Overlay permission can be abused for fake input boxes; this app only uses it for its floating ball.</string>
     <string name="env_sc_why_device">Recorded only to identify the device when troubleshooting.</string>
+    <string name="token_result">Longo: %1$d signoj\n\nproksimume %2$d ĵetonoj\nHodiaŭe taksumitaj ĵetonoj: %3$d</string>
 </resources>

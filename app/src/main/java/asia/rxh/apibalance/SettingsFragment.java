@@ -395,7 +395,17 @@ public class SettingsFragment extends Fragment {
         }
         if (swAutoRefresh != null) {
             swAutoRefresh.setChecked(AppPrefs.isAutoRefresh(getActivity()));
+            if (rowAutoRefresh != null) {
+                rowAutoRefresh.setOnClickListener(v -> AdvancedNetworkPanel.show(getActivity(), () -> {
+                    if (swAutoRefresh != null && getActivity() != null) {
+                        swAutoRefresh.setChecked(AppPrefs.isAutoRefresh(getActivity()));
+                    }
+                }));
+            }
             swAutoRefresh.setOnCheckedChangeListener((b, isChecked) -> {
+                if (isChecked && AppPrefs.getRefreshIntervalSec(getActivity()) < 60) {
+                    AppPrefs.setRefreshIntervalSec(getActivity(), 3600);
+                }
                 AppPrefs.setAutoRefresh(getActivity(), isChecked);
                 MainActivity act = (MainActivity) getActivity();
                 if (act != null) act.scheduleAutoRefresh(isChecked);
@@ -438,6 +448,7 @@ public class SettingsFragment extends Fragment {
         }
         if (swSticky != null) {
             swSticky.setChecked(AppPrefs.isStickyNotify(getActivity()));
+            if (rowSticky != null) rowSticky.setOnClickListener(v -> swSticky.setChecked(!swSticky.isChecked()));
             swSticky.setOnCheckedChangeListener((b, isChecked) -> {
                 AppPrefs.setStickyNotify(getActivity(), isChecked);
                 MainActivity act = (MainActivity) getActivity();
@@ -451,6 +462,7 @@ public class SettingsFragment extends Fragment {
         // 桌面悬浮球
         if (swFloat != null) {
             swFloat.setChecked(AppPrefs.isFloatWin(getActivity()));
+            if (rowFloat != null) rowFloat.setOnClickListener(v -> swFloat.setChecked(!swFloat.isChecked()));
             swFloat.setOnCheckedChangeListener((b, isChecked) -> {
                 MainActivity act = (MainActivity) getActivity();
                 if (act == null) return;
@@ -660,8 +672,10 @@ public class SettingsFragment extends Fragment {
                     installOk = ctx.getPackageManager().canRequestPackageInstalls();
                 }
                 StringBuilder sb = new StringBuilder();
-                sb.append(getString(R.string.h_065)).append(notifOk ? getString(R.string.h_031) : getString(R.string.h_063)).append("\n");
-                sb.append(getString(R.string.h_066)).append(overlayOk ? getString(R.string.h_031) : getString(R.string.h_063)).append("\n\n");
+                sb.append(getString(R.string.h_065)).append(' ')
+                        .append(notifOk ? getString(R.string.h_031) : getString(R.string.h_063)).append("\n");
+                sb.append(getString(R.string.h_066)).append(' ')
+                        .append(overlayOk ? getString(R.string.h_031) : getString(R.string.h_063)).append("\n\n");
                 sb.append(getString(R.string.h_067));
 
                 final java.util.List<String> labels = new java.util.ArrayList<String>();
@@ -670,12 +684,13 @@ public class SettingsFragment extends Fragment {
                 if (!overlayOk) { labels.add(getString(R.string.perm_overlay)); kinds.add(1); }
                 if (!installOk) { labels.add(getString(R.string.perm_install)); kinds.add(3); }
                 if (labels.isEmpty()) {
-                    UiDialog.showConfirm(ctx, getString(R.string.perm_center_title), sb.toString(),
-                            getString(R.string.h_004), null, null, null);
+                    UiDialog.showInfo(ctx, getString(R.string.perm_center_title), sb.toString());
                     return;
                 }
-                UiDialog.showPicker(ctx, getString(R.string.perm_center_title) + "\n" + sb.toString(),
-                        labels.toArray(new String[0]), -1, pos -> {
+                // 权限状态放在说明里用正文排，不要塞进标题；否则整段状态会变成
+                // 加粗大标题，看起来像页面坏了。未授予的权限作为操作列表，不预选。
+                UiDialog.showPickerWithDesc(ctx, getString(R.string.perm_center_title),
+                        sb.toString(), labels.toArray(new String[0]), -1, pos -> {
                             if (pos < 0 || pos >= kinds.size()) return;
                             try {
                                 switch (kinds.get(pos)) {
@@ -990,10 +1005,9 @@ public class SettingsFragment extends Fragment {
                         getString(R.string.j_069), getString(R.string.j_070), "", input -> {
                     int tokens = TokenEstimator.estimate(input);
                     TokenUsageStore.add(act, tokens); // 记录用量（按天累计）
-                    UiDialog.showConfirm(act, getString(R.string.j_071),
-                            getString(R.string.j_072) + input.length() + getString(R.string.j_073) + tokens + getString(R.string.j_074)
-                                    + "\n" + getString(R.string.usage_today) + TokenUsageStore.today(act),
-                            getString(R.string.j_075), null, null, null);
+                    UiDialog.showInfo(act, getString(R.string.j_071),
+                            getString(R.string.token_result, input.length(), tokens,
+                                    TokenUsageStore.today(act)));
                 });
             });
         }
@@ -1067,9 +1081,10 @@ public class SettingsFragment extends Fragment {
                 final java.util.List<AccountManager.Account> accounts =
                         AccountManager.getAccounts(act, pid);
                 if (accounts.isEmpty()) {
-                    UiDialog.showConfirm(act, getString(R.string.j_079),
-                            getString(R.string.j_080),
-                            getString(R.string.j_075), null, null, null);
+                    // 只是告知「还没有已保存账户」，给一个「知道了」即可；
+                    // 多出来的取消键和确定键行为完全一样。
+                    UiDialog.showInfo(act, getString(R.string.j_079),
+                            getString(R.string.j_080));
                     return;
                 }
                 String[] names = new String[accounts.size()];

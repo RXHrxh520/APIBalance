@@ -879,7 +879,9 @@ public class MainActivity extends Activity {
         android.app.PendingIntent pi = android.app.PendingIntent.getBroadcast(this, 0, i,
                 android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
         if (enable) {
-            long interval = Math.max(60, AppPrefs.getRefreshIntervalSec(this)) * 1000L;
+            int sec = AppPrefs.getRefreshIntervalSec(this);
+            if (sec < 60) sec = 3600; // 手动刷新模式下开启自动刷新，回落到默认 1 小时
+            long interval = sec * 1000L;
             long first = System.currentTimeMillis() + 60 * 1000L; // 1 分钟后首次
             am.setInexactRepeating(android.app.AlarmManager.RTC_WAKEUP, first, interval, pi);
         } else {

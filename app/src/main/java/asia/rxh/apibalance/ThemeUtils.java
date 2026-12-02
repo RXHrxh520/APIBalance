@@ -22,6 +22,7 @@ import android.view.ViewParent;
 import android.view.Window;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.Switch;
 import android.widget.TextView;
 
 /**
@@ -41,6 +42,34 @@ public final class ThemeUtils {
 
     public static ThemeSpec spec(Context c) {
         return ThemeManager.spec(c);
+    }
+
+    /** 统一开关的 thumb / track 着色，避免默认主题色在蓝色强调色下仍是紫色。 */
+    public static void tintSwitches(View root) {
+        if (root == null) return;
+        ThemeSpec sp = spec(root.getContext());
+        ColorStateList thumb = new ColorStateList(
+                new int[][]{new int[]{android.R.attr.state_checked}, new int[0]},
+                new int[]{sp.accent, ThemeSpec.blend(sp.card, sp.textSecondary, 0.28f)});
+        ColorStateList track = new ColorStateList(
+                new int[][]{new int[]{android.R.attr.state_checked}, new int[0]},
+                new int[]{sp.accentContainer, ThemeSpec.blend(sp.card, sp.textSecondary, 0.14f)});
+        tintSwitchesInner(root, thumb, track);
+    }
+
+    private static void tintSwitchesInner(View v, ColorStateList thumb, ColorStateList track) {
+        if (v == null) return;
+        if (v instanceof Switch) {
+            Switch sw = (Switch) v;
+            if (Build.VERSION.SDK_INT >= 23) {
+                sw.setThumbTintList(thumb);
+                sw.setTrackTintList(track);
+            }
+        }
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) tintSwitchesInner(g.getChildAt(i), thumb, track);
+        }
     }
 
     public static boolean isDark(Context c) {
@@ -111,6 +140,7 @@ public final class ThemeUtils {
     public static void apply(View root) {
         if (root == null) return;
         paint(root, spec(root.getContext()));
+        tintSwitches(root);
     }
 
     /** 状态栏/导航栏跟着主题走。 */
@@ -405,6 +435,26 @@ public final class ThemeUtils {
         return p == null || (p instanceof View && ((View) p).getId() == android.R.id.content);
     }
 
+    /** 光标和选择手柄默认取主题 colorAccent（可能是紫色），这里统一改成当前强调色。 */
+    private static void tintEditCursor(EditText et, int accent) {
+        if (Build.VERSION.SDK_INT < 29) return;
+        try {
+            Drawable cursor = et.getTextCursorDrawable();
+            if (cursor != null) {
+                cursor = cursor.mutate();
+                cursor.setTint(accent);
+                et.setTextCursorDrawable(cursor);
+            }
+            Drawable left = et.getTextSelectHandleLeft();
+            if (left != null) { left = left.mutate(); left.setTint(accent); et.setTextSelectHandleLeft(left); }
+            Drawable right = et.getTextSelectHandleRight();
+            if (right != null) { right = right.mutate(); right.setTint(accent); et.setTextSelectHandleRight(right); }
+            Drawable center = et.getTextSelectHandle();
+            if (center != null) { center = center.mutate(); center.setTint(accent); et.setTextSelectHandle(center); }
+        } catch (Throwable ignored) {
+        }
+    }
+
     private static void paintText(TextView tv, ThemeSpec s, int ownBgRole) {
         int bgRole = ownBgRole != ThemeColorMap.NONE ? ownBgRole : ancestorRole(tv);
         int original = originalTextColor(tv);
@@ -445,6 +495,7 @@ public final class ThemeUtils {
             tv.setTextColor(color);
             if (tv instanceof EditText) {
                 ((EditText) tv).setHintTextColor(s.textSecondary);
+                tintEditCursor((EditText) tv, s.accent);
             } else {
                 ColorStateList hint = (ColorStateList) tv.getTag(R.id.tag_theme_orig_hint);
                 if (hint != null) tv.setHintTextColor(hint);

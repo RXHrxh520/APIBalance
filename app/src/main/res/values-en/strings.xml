@@ -108,7 +108,7 @@
     <string name="str_045">Low balance alert</string>
     <string name="str_046">Notify when below threshold · threshold ¥10</string>
     <string name="str_047">Auto Refresh</string>
-    <string name="str_048">Background query (default 1 hour)</string>
+    <string name="str_048">Background query at the chosen interval</string>
     <string name="str_049">Quiet Hours</string>
     <string name="str_050">23:00 - 07:00 silent</string>
     <string name="str_051">Sticky Balance Notification</string>
@@ -247,7 +247,7 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="j_062">1 hour</string>
     <string name="j_063">Custom (sec)</string>
     <string name="j_064">Refresh interval</string>
-    <string name="j_065">Background balance refresh interval (min 30 sec)</string>
+    <string name="j_065">Background balance refresh interval (min 1 minute)</string>
     <string name="j_066">Custom interval</string>
     <string name="j_067">Enter seconds, e.g. 300</string>
     <string name="j_068">Token Estimator</string>
@@ -1365,4 +1365,5 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="env_sc_why_proxy">A proxy can redirect requests to another machine and expose balances and keys.</string>
     <string name="env_sc_why_overlay">Overlay permission can be abused for fake input boxes; this app only uses it for its floating ball.</string>
     <string name="env_sc_why_device">Recorded only to identify the device when troubleshooting.</string>
+    <string name="token_result">Length: %1$d chars\n\napprox. %2$d tokens\nTokens estimated today: %3$d</string>
 </resources>

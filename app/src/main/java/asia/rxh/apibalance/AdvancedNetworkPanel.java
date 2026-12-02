@@ -27,8 +27,13 @@ final class AdvancedNetworkPanel {
     }
 
     static void show(final Context ctx) {
+        show(ctx, null);
+    }
+
+    static void show(final Context ctx, final Runnable onDismiss) {
         if (ctx == null) return;
         final Dialog dialog = new Dialog(ctx);
+        if (onDismiss != null) dialog.setOnDismissListener(d -> onDismiss.run());
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout root = new LinearLayout(ctx);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -173,6 +178,7 @@ final class AdvancedNetworkPanel {
     private static String intervalLabel(Context ctx) {
         if (!AppPrefs.isAutoRefresh(ctx)) return ctx.getString(R.string.j_057);
         int sec = AppPrefs.getRefreshIntervalSec(ctx);
+        if (sec < 60) return "1 h";
         if (sec >= 3600) return (sec / 3600) + " h";
         if (sec >= 60) return (sec / 60) + " min";
         return sec + " s";

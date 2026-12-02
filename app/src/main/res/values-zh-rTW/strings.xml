@@ -99,7 +99,7 @@
     <string name="str_045">餘額不足提醒</string>
     <string name="str_046">低於閾值時通知 · 閾值 ¥10</string>
     <string name="str_047">定時自動重新整理</string>
-    <string name="str_048">按間隔後臺查詢並通知（預設 1 小時）</string>
+    <string name="str_048">按間隔後臺查詢並通知</string>
     <string name="str_049">靜音時段</string>
     <string name="str_050">23:00 - 07:00 不響鈴</string>
     <string name="str_051">通知欄常駐餘額</string>
@@ -235,7 +235,7 @@
     <string name="j_062">1 小時</string>
     <string name="j_063">自定義(秒)</string>
     <string name="j_064">重新整理間隔</string>
-    <string name="j_065">後臺自動重新整理餘額的間隔（最短 30 秒）</string>
+    <string name="j_065">後臺自動重新整理餘額的間隔（最短 1 分鐘）</string>
     <string name="j_066">自定義重新整理間隔</string>
     <string name="j_067">輸入秒數，如 300</string>
     <string name="j_068">Token 估算器</string>
@@ -1350,4 +1350,5 @@
     <string name="env_sc_why_proxy">代理能把你的请求转到別人機器上，余额和 Key 都可能被看到。</string>
     <string name="env_sc_why_overlay">懸浮窗權限本身可以被恶意應用拿來伪造输入框，本應用只用于显示自己的懸浮球。</string>
     <string name="env_sc_why_device">只是記一下当前是什么機器，方便对照问题。</string>
+    <string name="token_result">文字長度：%1$d 字元\n\n約 %2$d 個 token\n今日已估算 Token：%3$d</string>
 </resources>

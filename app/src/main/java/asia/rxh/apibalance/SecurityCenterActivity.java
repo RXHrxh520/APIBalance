@@ -123,7 +123,7 @@ public class SecurityCenterActivity extends Activity {
         t1.setTextColor(ThemeUtils.textPrimary(this));
         t1.setTextSize(15);
         t1.setTypeface(null, android.graphics.Typeface.BOLD);
-        t1.setText(label + "   " + EnvChecker.stateText(this, state));
+        t1.setText(label + " · " + EnvChecker.stateText(this, state));
         col.addView(t1);
 
         if (found != null && !found.isEmpty()) {

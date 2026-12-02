@@ -82,9 +82,9 @@ public final class UiDialog {
             android.widget.ScrollView sv = (android.widget.ScrollView) optionParent;
             android.view.ViewGroup.LayoutParams slp = sv.getLayoutParams();
             int rows = grid ? (options.length + gridCols - 1) / gridCols : options.length;
-            int rowH = grid ? dp(ctx, 42) : dp(ctx, 46);
-            slp.height = Math.min(dp(ctx, 360),
-                    Math.max(dp(ctx, 52), rows * rowH));
+            int rowH = grid ? dp(ctx, 42) : dp(ctx, 48);
+            slp.height = Math.min(dp(ctx, 420),
+                    Math.max(dp(ctx, 52), rows * rowH + dp(ctx, 16)));
             sv.setLayoutParams(slp);
         }
 

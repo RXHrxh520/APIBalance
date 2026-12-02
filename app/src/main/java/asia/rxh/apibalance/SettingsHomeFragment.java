@@ -7,6 +7,8 @@ package asia.rxh.apibalance;
 
 import android.app.Fragment;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -20,6 +22,17 @@ import android.text.TextWatcher;
 public class SettingsHomeFragment extends Fragment {
 
     private View content;
+    private java.util.List<SearchItem> searchItems;
+    private final Handler searchHandler = new Handler(Looper.getMainLooper());
+    private Runnable pendingSearch;
+
+    @Override
+    public void onDestroyView() {
+        if (pendingSearch != null) searchHandler.removeCallbacks(pendingSearch);
+        pendingSearch = null;
+        searchItems = null;
+        super.onDestroyView();
+    }
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -105,11 +118,13 @@ public class SettingsHomeFragment extends Fragment {
         final int[] cats = {R.id.cat_general, R.id.cat_appearance, R.id.cat_network,
                 R.id.cat_account, R.id.cat_notify, R.id.cat_privacy,
                 R.id.cat_advanced, R.id.cat_about};
+        searchItems = buildSearchItems();
         search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) { }
             @Override public void onTextChanged(CharSequence s, int st, int b, int c) { }
             @Override public void afterTextChanged(Editable e) {
-                String q = e.toString().trim().toLowerCase(java.util.Locale.getDefault());
+                final String q = e.toString().trim().toLowerCase(java.util.Locale.getDefault());
+                if (pendingSearch != null) searchHandler.removeCallbacks(pendingSearch);
                 if (q.isEmpty()) {
                     results.setVisibility(View.GONE);
                     results.removeAllViews();
@@ -123,15 +138,21 @@ public class SettingsHomeFragment extends Fragment {
                     View v = view.findViewById(id);
                     if (v != null) v.setVisibility(View.GONE);
                 }
-                renderSearchResults(view, results, q);
+                pendingSearch = () -> {
+                    if (!isAdded() || getActivity() == null) return;
+                    renderSearchResults(results, q);
+                };
+                // 每次按键都重建整页索引会拖慢主线程，合并输入后再过滤。
+                searchHandler.postDelayed(pendingSearch, 160);
             }
         });
     }
 
-    private void renderSearchResults(View root, LinearLayout results, String q) {
+    private void renderSearchResults(LinearLayout results, String q) {
         results.removeAllViews();
         results.setVisibility(View.VISIBLE);
-        java.util.List<SearchItem> items = buildSearchItems(root);
+        java.util.List<SearchItem> items = searchItems;
+        if (items == null) return;
         int shown = 0;
         for (SearchItem item : items) {
             if (shown >= 14) break;
@@ -169,7 +190,7 @@ public class SettingsHomeFragment extends Fragment {
         }
     }
 
-    private java.util.List<SearchItem> buildSearchItems(View root) {
+    private java.util.List<SearchItem> buildSearchItems() {
         java.util.List<SearchItem> items = new java.util.ArrayList<>();
         // 详情页布局只用来读每个功能行的标题；不绑事件、不显示。
         View detail = LayoutInflater.from(getActivity())
