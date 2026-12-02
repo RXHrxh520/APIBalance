@@ -257,7 +257,7 @@ public class ThemeCenterActivity extends Activity {
         if (ts.font == ThemeSpec.FONT_SERIF) aa.setTypeface(Typeface.SERIF, Typeface.BOLD);
         if (ts.font == ThemeSpec.FONT_MONO) aa.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
         line1.addView(aa, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        TextView dot = label("●", 9, ts.accent, false);
+        TextView dot = label("●", 9, spec.accent, false);
         line1.addView(dot);
         inner.addView(line1);
 
@@ -270,7 +270,7 @@ public class ThemeCenterActivity extends Activity {
         inner.addView(bar, blp);
 
         TextView stripe = new TextView(this);
-        stripe.setBackground(shape(ts.accent, 0, 0, 2));
+        stripe.setBackground(shape(spec.accent, 0, 0, 2));
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(4));
         slp.topMargin = dp(4);

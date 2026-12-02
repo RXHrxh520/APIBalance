@@ -12,6 +12,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -49,8 +50,11 @@ final class AdvancedNetworkPanel {
         hint.setPadding(0, dp(ctx, 6), 0, dp(ctx, 8));
         root.addView(hint);
 
+        // 三项属于同一组设置：用分隔线而不是三个独立胶囊，避免看起来像三张卡。
         root.addView(uaRow(ctx, dialog));
+        root.addView(divider(ctx));
         root.addView(logRow(ctx));
+        root.addView(divider(ctx));
         root.addView(intervalRow(ctx));
 
         TextView done = new TextView(ctx);
@@ -83,13 +87,14 @@ final class AdvancedNetworkPanel {
         LinearLayout row = row(ctx);
         LinearLayout texts = new LinearLayout(ctx);
         texts.setOrientation(LinearLayout.VERTICAL);
-        TextView title = text(ctx, R.string.j_052, 15, ThemeUtils.textPrimary(ctx), true);
+        TextView title = text(ctx, R.string.adv_ua_title, 15, ThemeUtils.textPrimary(ctx), true);
         final TextView value = text(ctx, 0, 12, ThemeUtils.textSecondary(ctx), false);
         value.setText(shortUa(AppPrefs.getUserAgent(ctx)));
         texts.addView(title);
         texts.addView(value);
         row.addView(texts, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        row.addView(chevron(ctx));
         row.setOnClickListener(v -> UiDialog.showInputWithDesc(ctx, ctx.getString(R.string.j_052),
                 ctx.getString(R.string.j_056), ctx.getString(R.string.j_056),
                 AppPrefs.getUserAgent(ctx), ua -> {
@@ -103,7 +108,7 @@ final class AdvancedNetworkPanel {
         LinearLayout row = row(ctx);
         LinearLayout texts = new LinearLayout(ctx);
         texts.setOrientation(LinearLayout.VERTICAL);
-        texts.addView(text(ctx, R.string.j_053, 15, ThemeUtils.textPrimary(ctx), true));
+        texts.addView(text(ctx, R.string.adv_log_title, 15, ThemeUtils.textPrimary(ctx), true));
         TextView desc = text(ctx, R.string.req_log_desc, 12, ThemeUtils.textSecondary(ctx), false);
         texts.addView(desc);
         row.addView(texts, new LinearLayout.LayoutParams(0,
@@ -120,12 +125,13 @@ final class AdvancedNetworkPanel {
         LinearLayout row = row(ctx);
         LinearLayout texts = new LinearLayout(ctx);
         texts.setOrientation(LinearLayout.VERTICAL);
-        texts.addView(text(ctx, R.string.j_054, 15, ThemeUtils.textPrimary(ctx), true));
+        texts.addView(text(ctx, R.string.adv_interval_title, 15, ThemeUtils.textPrimary(ctx), true));
         final TextView value = text(ctx, 0, 12, ThemeUtils.textSecondary(ctx), false);
         value.setText(intervalLabel(ctx));
         texts.addView(value);
         row.addView(texts, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        row.addView(chevron(ctx));
         row.setOnClickListener(v -> {
             String[] intervals = {ctx.getString(R.string.j_057), ctx.getString(R.string.j_058),
                     ctx.getString(R.string.j_059), ctx.getString(R.string.j_060),
@@ -172,6 +178,15 @@ final class AdvancedNetworkPanel {
         return sec + " s";
     }
 
+
+    private static ImageView chevron(Context ctx) {
+        ImageView iv = new ImageView(ctx);
+        iv.setImageResource(R.drawable.ic_chevron_right);
+        iv.setColorFilter(ThemeUtils.textSecondary(ctx));
+        iv.setLayoutParams(new LinearLayout.LayoutParams(dp(ctx, 20), dp(ctx, 20)));
+        return iv;
+    }
+
     private static String shortUa(String ua) {
         if (ua == null || ua.trim().isEmpty()) return "APIBalance";
         return ua.length() > 34 ? ua.substring(0, 31) + "…" : ua;
@@ -181,13 +196,22 @@ final class AdvancedNetworkPanel {
         LinearLayout row = new LinearLayout(ctx);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setPadding(dp(ctx, 14), dp(ctx, 13), dp(ctx, 12), dp(ctx, 13));
-        row.setBackground(round(ctx, ThemeUtils.inputBg(ctx), 14));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dp(ctx, 8);
-        row.setLayoutParams(lp);
+        row.setPadding(dp(ctx, 14), dp(ctx, 14), dp(ctx, 12), dp(ctx, 14));
+        row.setBackgroundResource(R.drawable.bg_ripple_24);
+        row.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         return row;
+    }
+
+    /** 同一张设置卡内的细分隔线，左侧留出文字对齐线。 */
+    private static View divider(Context ctx) {
+        View v = new View(ctx);
+        v.setBackgroundColor(ThemeUtils.divider(ctx));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, (int) ctx.getResources().getDisplayMetrics().density));
+        lp.leftMargin = dp(ctx, 14);
+        v.setLayoutParams(lp);
+        return v;
     }
 
     private static TextView text(Context ctx, int res, int size, int color, boolean bold) {

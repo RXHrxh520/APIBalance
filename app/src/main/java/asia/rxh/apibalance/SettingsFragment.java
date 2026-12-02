@@ -197,17 +197,6 @@ public class SettingsFragment extends Fragment {
      */
     private void applyGroupFilter(View root) {
         if (root == null) return;
-        // 崩坏入口必须强制只出现在「关于」里。
-        // 旧版会直接打开设置明细页，那时 groupFilter 是 null，原来这里直接 return，
-        // 于是崩坏那一行在每个设置页都露出来了。
-        String bpkg = getActivity() == null ? "asia.rxh.apibalance" : getActivity().getPackageName();
-        int brid = getResources().getIdentifier("row_broken", "id", bpkg);
-        if (brid != 0) {
-            View bv = root.findViewById(brid);
-            if (bv != null) {
-                bv.setVisibility("about".equals(groupFilter) ? View.VISIBLE : View.GONE);
-            }
-        }
         if (groupFilter == null) return;
         String[] keep = SettingsCatalog.rowsOf(groupFilter);
         java.util.Set<String> keepSet = keep == null
@@ -221,7 +210,6 @@ public class SettingsFragment extends Fragment {
             View v = root.findViewById(rid);
             if (v == null) continue;
             boolean visible = keepSet.contains(name) || always.contains(name);
-            if ("row_broken".equals(name)) visible = "about".equals(groupFilter);
             if ("btn_debug".equals(name)) {
                 android.app.Activity a = getActivity();
                 visible = visible && a instanceof MainActivity && ((MainActivity) a).isDebugEnabled();
@@ -418,24 +406,30 @@ public class SettingsFragment extends Fragment {
         if (swQuiet != null) {
             swQuiet.setChecked(AppPrefs.isQuietEnabled(getActivity()));
             if (tvQuietDesc != null) {
-                tvQuietDesc.setText(AppPrefs.getQuietStart(getActivity()) + ":00 - "
-                        + AppPrefs.getQuietEnd(getActivity()) + getString(R.string.j_009));
+                tvQuietDesc.setText(quietSummary(getActivity()));
             }
             swQuiet.setOnCheckedChangeListener((b, isChecked) -> AppPrefs.setQuietEnabled(getActivity(), isChecked));
             if (rowQuiet != null) {
                 rowQuiet.setOnClickListener(v -> {
                     MainActivity act = (MainActivity) getActivity();
                     if (act == null) return;
-                    String[] hours = new String[24];
-                    for (int i = 0; i < 24; i++) hours[i] = i + ":00";
+                    // 开始时间 00:00–23:00；结束时间 01:00–24:00。
+                    // 多出的 24:00 是完整的全天结束点，0:00–24:00 才真的覆盖 24 小时。
+                    String[] startHours = new String[24];
+                    String[] endHours = new String[24];
+                    for (int i = 0; i < 24; i++) {
+                        startHours[i] = hourLabel(i);
+                        endHours[i] = hourLabel(i + 1);
+                    }
+                    int endSel = Math.max(0, Math.min(23, AppPrefs.getQuietEnd(act) - 1));
                     UiDialog.showPickerWithDesc(act, getString(R.string.j_010),
-                            getString(R.string.j_011), hours, AppPrefs.getQuietStart(act), s -> {
-                        AppPrefs.setQuietStart(act, s);
+                            getString(R.string.j_011), startHours, AppPrefs.getQuietStart(act), start -> {
+                        AppPrefs.setQuietStart(act, start);
                         UiDialog.showPickerWithDesc(act, getString(R.string.j_012),
-                                getString(R.string.j_011), hours, AppPrefs.getQuietEnd(act), e -> {
-                            AppPrefs.setQuietEnd(act, e);
+                                getString(R.string.j_011), endHours, endSel, end -> {
+                            AppPrefs.setQuietEnd(act, end + 1);
                             if (tvQuietDesc != null) {
-                                tvQuietDesc.setText(s + ":00 - " + e + getString(R.string.j_009));
+                                tvQuietDesc.setText(quietSummary(act));
                             }
                         });
                     });
@@ -643,18 +637,6 @@ public class SettingsFragment extends Fragment {
 
         // 备份与恢复：独立界面
         View btnBackup = view.findViewById(R.id.btn_backup);
-        // 只在新版设置里露出的那一条：点下去会崩
-        View rowBroken = view.findViewById(R.id.row_broken);
-        if (rowBroken != null) {
-            if (AppPrefs.isLegacyUi(getActivity())) {
-                rowBroken.setVisibility(View.GONE);
-            } else {
-                rowBroken.setOnClickListener(v -> {
-                    AppPrefs.setBrokenTapped(getActivity(), true);
-                    throw new RuntimeException("broken");
-                });
-            }
-        }
         if (btnBackup != null) {
             btnBackup.setOnClickListener(v -> {
                 try {
@@ -1326,14 +1308,24 @@ public class SettingsFragment extends Fragment {
     private String timeoutSummary() {
         android.content.Context c = getActivity();
         if (c == null) return "";
-        return getString(R.string.j_002) + AppPrefs.getTimeoutSec(c)
-                + getString(R.string.j_003);
+        return getString(R.string.timeout_summary, AppPrefs.getTimeoutSec(c));
     }
 
     private String retrySummary() {
         android.content.Context c = getActivity();
         if (c == null) return "";
-        return AppPrefs.getRetryCount(c) + getString(R.string.j_004);
+        return getString(R.string.retry_summary, AppPrefs.getRetryCount(c));
+    }
+
+    /** 静音时段摘要：补齐前导零，并明确显示所选结束时间。 */
+    private String quietSummary(android.content.Context c) {
+        if (c == null) return "";
+        return getString(R.string.quiet_summary,
+                hourLabel(AppPrefs.getQuietStart(c)), hourLabel(AppPrefs.getQuietEnd(c)));
+    }
+
+    private static String hourLabel(int hour) {
+        return String.format(java.util.Locale.US, "%02d:00", Math.max(0, Math.min(24, hour)));
     }
 
     private String proxySummary() {

@@ -92,7 +92,7 @@ public final class ThemeSpec {
     /** 用户手选强调色后的副本。 */
     public ThemeSpec withAccent(int color) {
         int on = bestOn(color);
-        int container = blend(color, card, dark ? 0.26f : 0.14f);
+        int container = blend(card, color, dark ? 0.26f : 0.14f);
         int onContainer = contrast(textPrimary, container) >= 4.5f ? textPrimary : bestOn(container);
         return new ThemeSpec(id, dark, bg, surface, surfaceVariant, card, input, section,
                 sectionText, textPrimary, textSecondary, textDisabled, color, on, container,

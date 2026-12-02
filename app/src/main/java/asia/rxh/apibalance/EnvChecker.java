@@ -112,10 +112,12 @@ public final class EnvChecker {
     private static String installerName(Context c) {
         try {
             String p = c.getPackageManager().getInstallerPackageName(c.getPackageName());
-            if (p == null || p.trim().isEmpty()) return "系统没有提供安装来源（多见于侧载安装）";
-            return "安装来源：" + p;
+            if (p == null || p.trim().isEmpty()) {
+                return c.getString(R.string.env_sc_installer_none);
+            }
+            return c.getString(R.string.env_sc_installer_value, p);
         } catch (Throwable t) {
-            return "系统没有提供安装来源（多见于侧载安装）";
+            return c.getString(R.string.env_sc_installer_none);
         }
     }
 
@@ -189,83 +191,109 @@ public final class EnvChecker {
         // 结果是：一个被重新签名的仿冒包，第一次运行时照样把自己记成基准，永远显示正常。
         final boolean sigOk = signatureIsOfficial(c);
         final String curSig = currentCertSha256(c);
-        add(out, "应用签名", sigOk ? "ok" : "warn",
-                sigOk ? "与官方发布证书一致" :
-                        ("不是官方证书签名（实际：" + (curSig == null ? "读取失败" :
-                                curSig.substring(0, Math.min(17, curSig.length())) + "…") + "）"),
-                "只要不是官方证书签出来的包，就说明这个安装包被人重新打包过，可能被塞了东西。");
-        add(out, "硬件密钥库 TEE", risksHas(r, "tee") ? "warn" : "ok",
-                risksHas(r, "tee") ? "TEE 不可用或被绕过" : "TEE 可用",
-                "TEE 是芯片里的安全区，密钥在里面别人拿不到。");
-        add(out, "Root 痕迹", risksHas(r, "root") ? "warn" : "ok",
-                risksHas(r, "root") ? "检测到 su 或 root 管理应用" : "没发现 su 与常见 root 应用",
-                "设备有 Root 时，别的应用理论上能读到本应用的私有数据。");
-        add(out, "Hook / 注入框架", risksHas(r, "hook") ? "warn" : "ok",
-                risksHas(r, "hook") ? "发现 Xposed / Frida 之类框架" : "没发现常见 Hook 框架",
-                "Hook 框架能改运行中的代码，包括改掉余额显示。");
-        add(out, "模拟器特征", risksHas(r, "emulator") ? "warn" : "ok",
-                risksHas(r, "emulator") ? "硬件特征像模拟器" : "硬件特征像真机",
-                "模拟器上更容易被批量脚本抓包和改数据。");
+        add(out, c.getString(R.string.env_sc_sig),
+                sigOk ? "ok" : "warn",
+                sigOk ? c.getString(R.string.env_sc_sig_ok)
+                        : c.getString(R.string.env_sc_sig_warn,
+                        curSig == null ? c.getString(R.string.env_sc_read_failed)
+                                : curSig.substring(0, Math.min(17, curSig.length())) + "…"),
+                c.getString(R.string.env_sc_why_sig));
+        add(out, c.getString(R.string.env_sc_tee),
+                risksHas(r, "tee") ? "warn" : "ok",
+                c.getString(risksHas(r, "tee") ? R.string.env_sc_tee_warn : R.string.env_sc_tee_ok),
+                c.getString(R.string.env_sc_why_tee));
+        add(out, c.getString(R.string.env_sc_root),
+                risksHas(r, "root") ? "warn" : "ok",
+                c.getString(risksHas(r, "root") ? R.string.env_sc_root_warn : R.string.env_sc_root_ok),
+                c.getString(R.string.env_sc_why_root));
+        add(out, c.getString(R.string.env_sc_hook),
+                risksHas(r, "hook") ? "warn" : "ok",
+                c.getString(risksHas(r, "hook") ? R.string.env_sc_hook_warn : R.string.env_sc_hook_ok),
+                c.getString(R.string.env_sc_why_hook));
+        add(out, c.getString(R.string.env_sc_emu),
+                risksHas(r, "emulator") ? "warn" : "ok",
+                c.getString(risksHas(r, "emulator") ? R.string.env_sc_emu_warn : R.string.env_sc_emu_ok),
+                c.getString(R.string.env_sc_why_emu));
         final boolean dbgConn = android.os.Debug.isDebuggerConnected();
         final boolean dbgRisk = risksHas(r, "debug");
-        add(out, "调试器连接", (dbgConn || dbgRisk) ? "warn" : "ok",
-                dbgConn ? "当前有调试器挂着"
-                        : (dbgRisk ? "检测到调试相关痕迹（未在连接状态）" : "没有调试器连接"),
-                "挂着调试器就能随时暂停程序、查看和修改内存。");
-        add(out, "APK 完整性", apkIntact(c) ? "ok" : "warn",
-                apkIntact(c) ? "运行中的代码来自本安装包" : "代码来源与安装包不一致",
-                "有人会用外挂式补丁把代码从别的地方加载进来，这项就是查这个。");
-        add(out, "可调试标记", debuggableState(c),
-                "FLAG_DEBUGGABLE = " + ("warn".equals(debuggableState(c)) ? "已打开" : "未打开"),
-                "正式包打开这个标记，任何应用都能附加调试。");
-        add(out, "安装来源", installerState(c), installerName(c),
-                "从浏览器、聊天软件装来的包，来源不可信时风险更高。");
-        add(out, "开发者选项", globalFlag(c, "development_settings_enabled"),
+        add(out, c.getString(R.string.env_sc_debug),
+                (dbgConn || dbgRisk) ? "warn" : "ok",
+                c.getString(dbgConn ? R.string.env_sc_debug_warn
+                        : (dbgRisk ? R.string.env_sc_debug_trace : R.string.env_sc_debug_ok)),
+                c.getString(R.string.env_sc_why_debug));
+        add(out, c.getString(R.string.env_sc_apk),
+                apkIntact(c) ? "ok" : "warn",
+                c.getString(apkIntact(c) ? R.string.env_sc_apk_ok : R.string.env_sc_apk_warn),
+                c.getString(R.string.env_sc_why_apk));
+        String debuggable = debuggableState(c);
+        add(out, c.getString(R.string.env_sc_debuggable), debuggable,
+                c.getString("warn".equals(debuggable)
+                        ? R.string.env_sc_debuggable_on : R.string.env_sc_debuggable_off),
+                c.getString(R.string.env_sc_why_debuggable));
+        add(out, c.getString(R.string.env_sc_installer), installerState(c),
+                installerName(c),
+                c.getString(R.string.env_sc_why_installer));
+        add(out, c.getString(R.string.env_sc_devopt),
+                globalFlag(c, "development_settings_enabled"),
                 flagFound(c, "development_settings_enabled"),
-                "开了开发者选项才能用 ADB 之类工具直接操作这台机器。");
-        add(out, "USB 调试", globalFlag(c, "adb_enabled"),
+                c.getString(R.string.env_sc_why_devopt));
+        add(out, c.getString(R.string.env_sc_adb),
+                globalFlag(c, "adb_enabled"),
                 flagFound(c, "adb_enabled"),
-                "USB 调试开着，插上电脑就能读写这台手机。");
-        add(out, "未知来源安装", unknownSourcesState(c),
-                "warn".equals(unknownSourcesState(c)) ? "允许安装未知来源应用" : "不允许安装未知来源应用",
-                "关掉它，能减少误装流氓应用的机会。");
-        add(out, "无障碍服务", accessibilityState(c),
-                "warn".equals(accessibilityState(c)) ? "有应用开启了无障碍" : "没有应用开启无障碍",
-                "无障碍能读取屏幕上的一切文字，包括你的余额和 Key。");
-        add(out, "SELinux", selinuxState(),
-                "warn".equals(selinuxState()) ? "处于 Permissive" : ("unknown".equals(selinuxState()) ? "读不到状态文件" : "处于 Enforcing"),
-                "SELinux 是系统的第二道门，Permissive 等于没关门。");
-        add(out, "屏幕锁", lockState(c),
-                "warn".equals(lockState(c)) ? "设备没有设置锁屏密码" : "设备已设置锁屏",
-                "没锁屏的话，别人拿到手机就能直接打开本应用。");
-        add(out, "系统时间自动同步", autoTimeState(c),
+                c.getString(R.string.env_sc_why_adb));
+        String unknown = unknownSourcesState(c);
+        add(out, c.getString(R.string.env_sc_unknown_sources), unknown,
+                c.getString("warn".equals(unknown)
+                        ? R.string.env_sc_unknown_allow : R.string.env_sc_unknown_deny),
+                c.getString(R.string.env_sc_why_unknown));
+        String access = accessibilityState(c);
+        add(out, c.getString(R.string.env_sc_accessibility), access,
+                c.getString("warn".equals(access)
+                        ? R.string.env_sc_access_on : R.string.env_sc_access_off),
+                c.getString(R.string.env_sc_why_accessibility));
+        String selinux = selinuxState();
+        add(out, c.getString(R.string.env_sc_selinux), selinux,
+                c.getString("ok".equals(selinux) ? R.string.env_sc_selinux_enforcing
+                        : ("warn".equals(selinux) ? R.string.env_sc_selinux_permissive
+                        : R.string.env_sc_selinux_unknown)),
+                c.getString(R.string.env_sc_why_selinux));
+        String lock = lockState(c);
+        add(out, c.getString(R.string.env_sc_lock), lock,
+                c.getString("warn".equals(lock) ? R.string.env_sc_lock_none : R.string.env_sc_lock_set),
+                c.getString(R.string.env_sc_why_lock));
+        add(out, c.getString(R.string.env_sc_time),
+                autoTimeState(c),
                 flagFound(c, "auto_time"),
-                "时间被改过会让证书校验和记录时间对不上。");
-        add(out, "网络代理", proxyState(),
-                "warn".equals(proxyState()) ? "系统设置了 HTTP 代理" : "没有设置 HTTP 代理",
-                "代理能把你的请求转到别人机器上，余额和 Key 都可能被看到。");
+                c.getString(R.string.env_sc_why_time));
+        String proxy = proxyState();
+        add(out, c.getString(R.string.env_sc_proxy), proxy,
+                c.getString("warn".equals(proxy) ? R.string.env_sc_proxy_on : R.string.env_sc_proxy_off),
+                c.getString(R.string.env_sc_why_proxy));
         // 悬浮窗是本应用自己要用的（悬浮球），不能再把它当风险项报出来
         boolean ovl = false;
         try {
             ovl = android.provider.Settings.canDrawOverlays(c);
         } catch (Throwable ignored) {
         }
-        add(out, "悬浮窗权限", "ok",
-                ovl ? "本应用自己的悬浮球需要它，属于正常" : "未授予，悬浮球功能不可用",
-                "悬浮窗权限本身可以被恶意应用拿来伪造输入框，本应用只用于显示自己的悬浮球。");
-        add(out, "设备型号", deviceInfo(),
-                android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL,
-                "只是记一下当前是什么机器，方便对照问题。");
+        add(out, c.getString(R.string.env_sc_overlay), "ok",
+                c.getString(ovl ? R.string.env_sc_overlay_on : R.string.env_sc_overlay_off),
+                c.getString(R.string.env_sc_why_overlay));
+        String device = (android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL).trim();
+        add(out, c.getString(R.string.env_sc_device),
+                device.isEmpty() ? "unknown" : "ok",
+                device.isEmpty() ? c.getString(R.string.env_sc_read_failed) : device,
+                c.getString(R.string.env_sc_why_device));
         return out;
     }
 
     private static String flagFound(Context c, String key) {
         try {
             int v = android.provider.Settings.Global.getInt(c.getContentResolver(), key, -1);
-            if (v < 0) return "系统不允许读取这项";
-            return v == 0 ? "已关闭" : "已打开";
+            if (v < 0) return c.getString(R.string.env_sc_flag_unreadable);
+            return v == 0 ? c.getString(R.string.env_sc_flag_off)
+                    : c.getString(R.string.env_sc_flag_on);
         } catch (Throwable t) {
-            return "系统不允许读取这项";
+            return c.getString(R.string.env_sc_flag_unreadable);
         }
     }
 

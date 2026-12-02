@@ -8,23 +8,14 @@ package asia.rxh.apibalance;
 import android.app.Fragment;
 import android.content.Intent;
 import android.net.Uri;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.View;
-import android.view.animation.OvershootInterpolator;
 import android.widget.TextView;
-import android.widget.Toast;
 
 public class AboutFragment extends Fragment {
-
-    private static final String PREFS_DEBUG = "debug_prefs";
-    private static final String KEY_DEBUG = "debug_enabled";
-
-    private int clickCount = 0;
-    private long firstClick = 0;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -32,33 +23,16 @@ public class AboutFragment extends Fragment {
 
         TextView tvVersion = view.findViewById(R.id.tv_version);
         tvVersion.setText("v" + BuildConfig.VERSION_NAME);
+        tvVersion.setClickable(false);
 
-        tvVersion.setOnClickListener(v -> {
-            // Press animation
-            v.animate().scaleX(0.9f).scaleY(0.9f).setDuration(80)
-                    .withEndAction(() -> v.animate().scaleX(1f).scaleY(1f)
-                            .setDuration(200)
-                            .setInterpolator(new OvershootInterpolator(0.5f))
-                            .start())
-                    .start();
-
-            long now = System.currentTimeMillis();
-            if (now - firstClick > 3000) {
-                clickCount = 0;
-                firstClick = now;
-            }
-            clickCount++;
-            if (clickCount >= 8) {
-                clickCount = 0;
-                SharedPreferences prefs = getActivity().getSharedPreferences(PREFS_DEBUG, 0);
-                prefs.edit().putBoolean(KEY_DEBUG, true).apply();
-                Toast.makeText(getActivity(), getString(R.string.j_147), Toast.LENGTH_SHORT).show();
-                // Go back to settings so user can see the debug entry
-                getFragmentManager().popBackStack();
-            } else if (clickCount >= 5) {
-                Toast.makeText(getActivity(), getString(R.string.j_148) + (8 - clickCount) + getString(R.string.j_149), Toast.LENGTH_SHORT).show();
-            }
-        });
+        View top = view.findViewById(R.id.about_top);
+        if (top != null) WindowInsetsUtil.applyTopInset(top);
+        View back = view.findViewById(R.id.about_back);
+        if (back != null) {
+            back.setOnClickListener(v -> {
+                if (getFragmentManager() != null) getFragmentManager().popBackStack();
+            });
+        }
 
         TextView tvRepo = view.findViewById(R.id.tv_repo);
         tvRepo.setText("GitHub");
@@ -104,6 +78,13 @@ public class AboutFragment extends Fragment {
                 .start();
 
         ThemeUtils.apply(view);
+        ThemeSpec spec = ThemeUtils.spec(getActivity());
+        if (top != null) top.setBackgroundColor(spec.bg);
+        if (back instanceof android.widget.ImageView) {
+            ((android.widget.ImageView) back).setColorFilter(spec.textSecondary);
+        }
+        TextView title = view.findViewById(R.id.about_title);
+        if (title != null) title.setTextColor(spec.textPrimary);
         return view;
     }
 

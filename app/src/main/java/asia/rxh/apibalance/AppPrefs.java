@@ -224,7 +224,10 @@ public final class AppPrefs {
         int now = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
         int start = getQuietStart(c);
         int end = getQuietEnd(c);
-        if (start <= end) {
+        // 24:00 是合法的结束点：0:00–24:00 表示全天静音。
+        if (end >= 24) return now >= start;
+        if (start == end) return false;
+        if (start < end) {
             return now >= start && now < end;
         } else {
             return now >= start || now < end; // 跨午夜

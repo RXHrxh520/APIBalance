@@ -97,14 +97,14 @@
         </LinearLayout>
     </LinearLayout>
     <LinearLayout android:id="@+id/btn_lock_method" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_shield" android:contentDescription="@string/language_desc" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_person" android:contentDescription="@string/language_desc" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/lock_method_title" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:id="@+id/tv_lock_method_desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/cat_privacy_desc" android:textColor="@color/text_hint" android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
     <LinearLayout android:id="@+id/btn_f2a" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_verified" android:contentDescription="@string/language_desc" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_key" android:contentDescription="@string/language_desc" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/f2a_row_title" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:id="@+id/tv_f2a_desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/f2a_row_unset" android:textColor="@color/text_hint" android:textSize="12sp" />
@@ -241,7 +241,7 @@
         <android.widget.Switch android:id="@+id/sw_lock" android:layout_width="wrap_content" android:layout_height="wrap_content" />
     </LinearLayout>
     <LinearLayout android:id="@+id/row_lock_limit" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_lock_limit" android:contentDescription="@string/lock_limit_title" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_warn" android:contentDescription="@string/lock_limit_title" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/lock_limit_title" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/lock_limit_desc" android:textColor="@color/text_hint" android:textSize="12sp" />
@@ -369,7 +369,7 @@
                 <ImageView
                     android:layout_width="24dp"
                     android:layout_height="24dp"
-                    android:src="@drawable/ic_verified"
+                    android:src="@drawable/ic_search"
                     android:contentDescription="@string/sec_center_title" />
                 <LinearLayout
                     android:layout_width="0dp"
@@ -392,26 +392,7 @@
                         android:textSize="12sp" />
                 </LinearLayout>
             </LinearLayout>
-                    <LinearLayout android:id="@+id/row_broken"
-            android:layout_width="match_parent" android:layout_height="56dp"
-            android:layout_marginTop="8dp" android:background="@drawable/bg_card_balance"
-            android:foreground="@drawable/bg_ripple_24"
-            android:gravity="center_vertical" android:orientation="horizontal"
-            android:paddingLeft="16dp" android:paddingRight="16dp"
-            android:clickable="true" android:focusable="false">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp"
-                android:src="@drawable/ic_broken_image" android:contentDescription="@string/broken_item" />
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:layout_marginLeft="16dp"
-                android:orientation="vertical">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="@string/broken_item" android:textColor="#FF8B1A1A"
-                    android:textSize="15sp" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="@string/broken_item_desc" android:textColor="@color/text_secondary"
-                    android:textSize="11sp" />
-            </LinearLayout>
-        </LinearLayout>
+
 
 <LinearLayout
                 android:id="@+id/btn_backup"

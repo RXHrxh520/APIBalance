@@ -32,9 +32,32 @@ public class FloatingWindowService extends Service {
     private int startX, startY;
     private boolean isDragging = false;
 
+    /** 当前进程是否还有 Activity 在前台；前台时隐藏悬浮球，避免遮挡 App 自身内容。 */
+    private static boolean appForeground;
+    private static FloatingWindowService current;
+
+    public static void setAppForeground(boolean foreground) {
+        appForeground = foreground;
+        FloatingWindowService service = current;
+        if (service != null) service.applyForegroundVisibility();
+    }
+
     @Override
     public IBinder onBind(Intent intent) {
         return null;
+    }
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        current = this;
+    }
+
+    private void applyForegroundVisibility() {
+        if (floatBall != null) {
+            floatBall.setVisibility(appForeground ? View.GONE : View.VISIBLE);
+        }
+        if (appForeground) hidePanel();
     }
 
     @Override
@@ -119,8 +142,10 @@ public class FloatingWindowService extends Service {
             ballParams.flags |= WindowManager.LayoutParams.FLAG_SECURE;
         }
         ballParams.gravity = Gravity.TOP | Gravity.START;
-        ballParams.x = dp(20);
-        ballParams.y = dp(200);
+        // 默认停靠右侧，避免一开机就压住设置页的文字；用户仍可拖动。
+        int screenW = getResources().getDisplayMetrics().widthPixels;
+        ballParams.x = Math.max(dp(8), screenW - size - dp(12));
+        ballParams.y = dp(160);
 
         TextView ball = new TextView(this);
         // 悬浮球直接显示余额数字（紧凑），点击即刷新
@@ -128,7 +153,7 @@ public class FloatingWindowService extends Service {
         ball.setTextSize(14);
         ball.setGravity(Gravity.CENTER);
         ball.setPadding(dp(6), 0, dp(6), 0);
-        ball.setAlpha(0.92f);
+        ball.setAlpha(0.80f);
         floatBall = ball;
         applyBallTheme();
         try {
@@ -137,6 +162,7 @@ public class FloatingWindowService extends Service {
             stopSelf();
             return;
         }
+        applyForegroundVisibility();
         // 点击/拖动统一走 onTouch：未拖动且 <300ms 视为点击，触发刷新并展开面板；拖动只移动位置。
         // （原 onClick 会被 onTouch 消费事件导致永不触发，已移除。）
         floatBall.setOnTouchListener(new View.OnTouchListener() {
@@ -162,7 +188,7 @@ public class FloatingWindowService extends Service {
                             wm.updateViewLayout(floatBall, ballParams);
                             // 展开的面板跟随小球一起移动
                             if (floatPanel != null && panelParams != null) {
-                                panelParams.x = Math.max(8, ballParams.x - dp(30));
+                                panelParams.x = clampPanelX(ballParams.x);
                                 panelParams.y = ballParams.y + dp(56);
                                 wm.updateViewLayout(floatPanel, panelParams);
                             }
@@ -276,6 +302,7 @@ public class FloatingWindowService extends Service {
         String uri = AppPrefs.getFloatBgUri(this);
         if (uri == null || uri.trim().isEmpty()) {
             floatPanel.setBackground(defaultPanelBackground());
+            applyPanelForeground(false);
             return;
         }
         // 先挂默认背景，解码放到后台线程：大图在主线程解码会直接把悬浮窗卡住
@@ -286,12 +313,59 @@ public class FloatingWindowService extends Service {
             if (bmp == null) return;
             new android.os.Handler(getMainLooper()).post(() -> {
                 if (panel == floatPanel && floatPanel != null) {
-                    floatPanel.setBackground(new android.graphics.drawable.BitmapDrawable(getResources(), bmp));
+                    panel.setBackground(customPanelBackground(bmp));
+                    applyPanelForeground(true);
                 } else {
                     bmp.recycle();
                 }
             });
         });
+    }
+
+    /**
+     * 自定义背景必须铺满面板，但不能用图片的原始像素尺寸反过来撑大窗口。
+     * 这里把 BitmapDrawable 的内在尺寸压成 0，再叠一层深色遮罩保证文字可读。
+     */
+    private android.graphics.drawable.Drawable customPanelBackground(android.graphics.Bitmap bmp) {
+        FillBitmapDrawable image = new FillBitmapDrawable(getResources(), bmp);
+        image.setGravity(android.view.Gravity.FILL);
+        android.graphics.drawable.ColorDrawable scrim =
+                new android.graphics.drawable.ColorDrawable(0xB8000000);
+        return new android.graphics.drawable.LayerDrawable(
+                new android.graphics.drawable.Drawable[]{image, scrim});
+    }
+
+    /** 图片背景上统一用白色前景；恢复默认背景时再交还给主题刷色。 */
+    private void applyPanelForeground(boolean onImage) {
+        if (floatPanel == null) return;
+        int primary = onImage ? 0xFFFFFFFF : ThemeUtils.textPrimary(this);
+        int secondary = onImage ? 0xE6FFFFFF : ThemeUtils.textSecondary(this);
+        int accent = onImage ? 0xFFFFFFFF : ThemeUtils.accent(this);
+        setTextColor(R.id.float_provider, accent);
+        setTextColor(R.id.float_balance, primary);
+        setTextColor(R.id.float_hint, secondary);
+        setTextColor(R.id.btn_float_refresh, secondary);
+        setTextColor(R.id.btn_float_close, secondary);
+    }
+
+    private void setTextColor(int id, int color) {
+        try {
+            TextView tv = floatPanel.findViewById(id);
+            if (tv != null) tv.setTextColor(color);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** 没有内在尺寸的 BitmapDrawable，避免背景图把 wrap_content 面板撑成大图。 */
+    private static class FillBitmapDrawable extends android.graphics.drawable.BitmapDrawable {
+        FillBitmapDrawable(android.content.res.Resources res, android.graphics.Bitmap bmp) {
+            super(res, bmp);
+        }
+
+        @Override public int getIntrinsicWidth() { return -1; }
+        @Override public int getIntrinsicHeight() { return -1; }
+        @Override public int getMinimumWidth() { return 0; }
+        @Override public int getMinimumHeight() { return 0; }
     }
 
     /** 默认面板底色也走主题 token，不直接用静态 bg_dialog（否则换主题仍是紫色）。 */
@@ -350,7 +424,7 @@ public class FloatingWindowService extends Service {
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
                 PixelFormat.TRANSLUCENT);
         panelParams.gravity = Gravity.TOP | Gravity.START;
-        panelParams.x = Math.max(8, ballParams.x - dp(30));
+        panelParams.x = clampPanelX(ballParams.x);
         panelParams.y = ballParams.y + dp(56);
 
         floatPanel = LayoutInflater.from(this).inflate(R.layout.float_panel, null);
@@ -401,10 +475,19 @@ public class FloatingWindowService extends Service {
                 tvProvider.setText(ProviderConfig.get(this, last.providerId).name);
             } else {
                 tvBalance.setText(PrivacyPrefs.maskBalance(this, getString(R.string.j_139)));
-                tvProvider.setText(getString(R.string.j_184));
+                // 没有历史记录时这里不是“服务商名”，不能显示说明性长句。
+                tvProvider.setText(getString(R.string.app_name));
             }
         } catch (Throwable ignored) {
         }
+    }
+
+    /** 面板宽约 220dp；靠近右边缘时向左展开，避免被屏幕裁掉。 */
+    private int clampPanelX(int ballX) {
+        int screenW = getResources().getDisplayMetrics().widthPixels;
+        int maxX = Math.max(dp(8), screenW - dp(220) - dp(8));
+        int preferred = ballX - dp(30);
+        return Math.max(dp(8), Math.min(preferred, maxX));
     }
 
     private void hidePanel() {
@@ -419,6 +502,7 @@ public class FloatingWindowService extends Service {
 
     @Override
     public void onDestroy() {
+        if (current == this) current = null;
         if (floatBall != null) {
             try {
                 wm.removeView(floatBall);

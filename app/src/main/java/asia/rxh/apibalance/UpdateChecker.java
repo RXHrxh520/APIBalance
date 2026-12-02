@@ -97,9 +97,9 @@ public final class UpdateChecker {
                                 act.getString(R.string.update_download_install), act.getString(R.string.j_124),
                                 () -> downloadAndInstall(act, fu), null);
                     } else if (manual) {
-                        UiDialog.showConfirm(act, act.getString(R.string.j_125),
-                                act.getString(R.string.j_126) + current + ")",
-                                act.getString(R.string.j_075), null, null, null);
+                        // 已经是最新版本，只需要一个「知道了」；不要多出一个取消键。
+                        UiDialog.showInfo(act, act.getString(R.string.j_125),
+                                act.getString(R.string.j_126) + current + ")");
                     }
                 } else if (manual) {
                     if (rc == 1) {
@@ -176,7 +176,8 @@ public final class UpdateChecker {
         bar.setMax(100);
         bar.setProgress(0);
         final int dialogW = UiDialog.dialogWidth(act);
-        // 手搓 Dialog 的 content 是 wrap_content；给进度条一个明确宽度，
+        col.setMinimumWidth(dialogW);
+        // 手搓 Dialog 的 content 是 wrap_content；给进度条与内容根一个明确宽度，
         // 否则平板/大屏上 MATCH_PARENT 会先按 0 测量，最后塌成一条细缝。
         int barW = Math.max((int) (220 * density), dialogW - (int) (44 * density));
         bar.setMinimumWidth(barW);
@@ -197,7 +198,8 @@ public final class UpdateChecker {
 
         WindowInsetsUtil.applyBottomInset(col);
         col.setBackgroundColor(0x00000000);
-        dlg.setContentView(col);
+        dlg.setContentView(col, new android.view.ViewGroup.LayoutParams(
+                dialogW, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
         dlg.setCancelable(true);
         // 这个下载框是手搓的 Dialog，不走 UiDialog，必须自己设窗口宽度；
         // 否则默认 wrap_content 会让里面的 match_parent 进度条塌成一条细缝。

@@ -55,6 +55,11 @@ public final class ThemeUtils {
         return spec(c).accentContainer;
     }
 
+    /** 浅色强调容器上的前景色（选中项文字）。 */
+    public static int onAccentContainer(Context c) {
+        return spec(c).onAccentContainer;
+    }
+
     public static int textDisabled(Context c) {
         return spec(c).textDisabled;
     }
@@ -69,6 +74,10 @@ public final class ThemeUtils {
 
     public static int textPrimary(Context c) {
         return spec(c).textPrimary;
+    }
+
+    public static int divider(Context c) {
+        return spec(c).divider;
     }
 
     public static int textSecondary(Context c) {

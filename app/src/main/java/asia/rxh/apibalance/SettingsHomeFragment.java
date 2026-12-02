@@ -60,11 +60,16 @@ public class SettingsHomeFragment extends Fragment {
 
     private void bindContent(View view) {
         View back = view.findViewById(R.id.settings_home_back);
-        if (back != null) back.setOnClickListener(x -> {
-            if (getFragmentManager() != null && getFragmentManager().getBackStackEntryCount() > 0) {
-                getFragmentManager().popBackStack();
+        if (back != null) {
+            // 首页是根页面时没有可返回的栈，不能留一个点了没反应的箭头；
+            // 从其他页面推进来时仍然显示返回。
+            boolean canGoBack = getFragmentManager() != null
+                    && getFragmentManager().getBackStackEntryCount() > 0;
+            back.setVisibility(canGoBack ? View.VISIBLE : View.GONE);
+            if (canGoBack) {
+                back.setOnClickListener(x -> getFragmentManager().popBackStack());
             }
-        });
+        }
         View dev = view.findViewById(R.id.dev_entry);
         if (dev != null) {
             if (DevGate.isEnabled(getActivity())) {
@@ -133,13 +138,15 @@ public class SettingsHomeFragment extends Fragment {
             if (!item.label.toLowerCase(java.util.Locale.getDefault()).contains(q)) continue;
             final SearchItem hit = item;
             TextView row = new TextView(getActivity());
-            row.setText((item.row == null ? getString(R.string.settings_search_category)
-                    : getString(R.string.settings_search_category)) + " · " + item.groupTitle
-                    + (item.row == null ? "" : " · " + item.label));
+            row.setText(item.groupTitle + (item.row == null ? "" : " · " + item.label));
             row.setTextSize(14);
             row.setTextColor(ThemeUtils.textPrimary(getActivity()));
             row.setPadding(dp(16), dp(13), dp(16), dp(13));
-            row.setBackgroundResource(R.drawable.bg_input_field);
+            android.graphics.drawable.GradientDrawable bg =
+                    new android.graphics.drawable.GradientDrawable();
+            bg.setColor(ThemeUtils.inputBg(getActivity()));
+            bg.setCornerRadius(dp(14));
+            row.setBackground(bg);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT);

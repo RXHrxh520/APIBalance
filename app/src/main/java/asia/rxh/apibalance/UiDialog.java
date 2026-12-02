@@ -67,32 +67,49 @@ public final class UiDialog {
             msg.setVisibility(View.VISIBLE);
         }
         LinearLayout opts = d.findViewById(R.id.dialog_options);
+        // 最后一项滚到底时也要有下边距，否则 23:00/24:00 这类末项会被圆角裁掉。
+        opts.setPadding(0, 0, 0, dp(ctx, 12));
         titleView.setText(title);
 
         // ScrollView 本身没有 maxHeight；静音时段 24 项要手动限制高度，
         // 否则弹窗仍会被内容撑出屏幕，只看得到前 12:00。
+        // 超过 12 项的小时列表改成三列网格，24 个整点一屏可见，
+        // 不再需要用户猜“是不是只能选到 12:00”。
+        final boolean grid = options.length > 12;
+        final int gridCols = 3;
         android.view.ViewParent optionParent = opts.getParent();
         if (optionParent instanceof android.widget.ScrollView) {
             android.widget.ScrollView sv = (android.widget.ScrollView) optionParent;
             android.view.ViewGroup.LayoutParams slp = sv.getLayoutParams();
+            int rows = grid ? (options.length + gridCols - 1) / gridCols : options.length;
+            int rowH = grid ? dp(ctx, 42) : dp(ctx, 46);
             slp.height = Math.min(dp(ctx, 360),
-                    Math.max(dp(ctx, 52), options.length * dp(ctx, 46)));
+                    Math.max(dp(ctx, 52), rows * rowH));
             sv.setLayoutParams(slp);
         }
 
         View selectedRow = null;
+        LinearLayout gridLine = null;
         for (int i = 0; i < options.length; i++) {
             final int idx = i;
             LinearLayout row = new LinearLayout(ctx);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(dp(ctx, 14), dp(ctx, 12), dp(ctx, 14), dp(ctx, 12));
+            row.setPadding(dp(ctx, grid ? 8 : 14), dp(ctx, grid ? 8 : 12),
+                    dp(ctx, grid ? 8 : 14), dp(ctx, grid ? 8 : 12));
             // 未选中项只保留点击波纹，不再整行套一层淡紫 input_bg。
             // 这样“操作列表”与“当前值选择”在视觉上能区分开。
             row.setBackgroundResource(R.drawable.bg_ripple_24);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            if (i > 0) lp.topMargin = dp(ctx, 6);
+            LinearLayout.LayoutParams lp = grid
+                    ? new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                    : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            if (grid) {
+                if (i % gridCols != 0) lp.leftMargin = dp(ctx, 4);
+                if (i >= gridCols) lp.topMargin = dp(ctx, 4);
+            } else if (i > 0) {
+                lp.topMargin = dp(ctx, 6);
+            }
             row.setLayoutParams(lp);
 
             TextView tv = new TextView(ctx);
@@ -103,11 +120,14 @@ public final class UiDialog {
             LinearLayout.LayoutParams tvLp = new LinearLayout.LayoutParams(0,
                     ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             tv.setLayoutParams(tvLp);
+            if (grid) tv.setGravity(Gravity.CENTER);
             row.addView(tv);
 
             // 只有明确传入当前值时才高亮；-1 表示纯操作列表，不预选。
             if (selected >= 0 && i == selected) {
-                tv.setTextColor(ThemeUtils.accent(ctx));
+                // 选中行是浅色容器，文字必须用容器上的对比色；继续用 accent 会出现
+                // 粉字压粉底、紫字压紫底，实际不可读。
+                tv.setTextColor(ThemeUtils.onAccentContainer(ctx));
                 tv.setTypeface(null, android.graphics.Typeface.BOLD);
                 android.graphics.drawable.GradientDrawable sel =
                         new android.graphics.drawable.GradientDrawable();
@@ -122,7 +142,18 @@ public final class UiDialog {
                 if (l != null) l.onPick(idx);
                 fd.dismiss();
             });
-            opts.addView(row);
+            if (grid) {
+                if (i % gridCols == 0) {
+                    gridLine = new LinearLayout(ctx);
+                    gridLine.setOrientation(LinearLayout.HORIZONTAL);
+                    opts.addView(gridLine, new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT));
+                }
+                gridLine.addView(row);
+            } else {
+                opts.addView(row);
+            }
         }
 
         TextView neg = d.findViewById(R.id.dialog_negative);
@@ -310,6 +341,9 @@ public final class UiDialog {
         final EditText etPass = input(ctx, ctx.getString(R.string.proxy_pass), pass);
         etPass.setInputType(android.text.InputType.TYPE_CLASS_TEXT
                 | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        // 密码框默认会被系统换成等宽字体，和上面的用户名/主机不一致；
+        // 这里强制回正文字体，密码圆点仍由 InputType 控制。
+        etPass.setTypeface(android.graphics.Typeface.DEFAULT);
 
         area.addView(etHost);
         area.addView(etPort);
@@ -378,7 +412,7 @@ public final class UiDialog {
     }
 
     private static void styleChip(Context ctx, TextView chip, boolean selected) {
-        chip.setTextColor(selected ? ThemeUtils.accent(ctx) : ThemeUtils.textSecondary(ctx));
+        chip.setTextColor(selected ? ThemeUtils.onAccentContainer(ctx) : ThemeUtils.textSecondary(ctx));
         chip.setTypeface(null, selected ? android.graphics.Typeface.BOLD
                 : android.graphics.Typeface.NORMAL);
         GradientDrawable bg = new GradientDrawable();

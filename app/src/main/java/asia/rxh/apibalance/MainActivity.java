@@ -279,7 +279,34 @@ public class MainActivity extends Activity {
             showLoginFragment(false);
         }
         // 主题中心/外部入口指定的设置分类放在初始页之后，避免被登录页覆盖。
+        boolean hasDeepGroup = getIntent() != null && getIntent().hasExtra("open_group");
         handleOpenGroup();
+        // 切主题会重建 Activity；把当前设置分类带过重建，不能把用户丢回登录页。
+        if (!hasDeepGroup && savedInstanceState != null) {
+            String route = savedInstanceState.getString(STATE_SETTINGS_ROUTE);
+            if (route != null && !route.isEmpty()) {
+                if ("home".equals(route)) showSettingsHome();
+                else showSettingsGroup(route);
+            }
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(android.os.Bundle outState) {
+        super.onSaveInstanceState(outState);
+        try {
+            android.app.Fragment f = getFragmentManager().findFragmentById(R.id.container);
+            if (f instanceof SettingsHomeFragment) {
+                outState.putString(STATE_SETTINGS_ROUTE, "home");
+            } else if (f instanceof SettingsFragment) {
+                android.os.Bundle args = f.getArguments();
+                String group = args == null ? null : args.getString("group");
+                if (group != null && !group.isEmpty()) {
+                    outState.putString(STATE_SETTINGS_ROUTE, group);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
     }
 
     /** 协议更新后向已安装用户重新征得同意；不同意直接退出。 */
@@ -645,6 +672,7 @@ public class MainActivity extends Activity {
     }
 
     private int currentTab = 0;
+    private static final String STATE_SETTINGS_ROUTE = "settings_route";
     /** 密码锁是否已通过；未通过时任何跳转都必须先回锁屏。 */
     private static boolean sessionUnlocked = false;
     private boolean unlocked = true;
