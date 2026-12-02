@@ -58,6 +58,7 @@ public class BackupActivity extends Activity {
         ThemeUtils.apply(findViewById(android.R.id.content));
 
         View back = findViewById(R.id.bk_back);
+        WindowInsetsUtil.applyTopInset(back);
         if (back != null) back.setOnClickListener(v -> finish());
         View doBackup = findViewById(R.id.bk_do_backup);
         if (doBackup != null) doBackup.setOnClickListener(v -> pickFormat());

@@ -131,8 +131,8 @@ final class AdvancedNetworkPanel {
                     ctx.getString(R.string.j_059), ctx.getString(R.string.j_060),
                     ctx.getString(R.string.j_061), ctx.getString(R.string.j_062),
                     ctx.getString(R.string.j_063)};
-            UiDialog.showPickerWithDesc(ctx, ctx.getString(R.string.j_064),
-                    ctx.getString(R.string.j_065), intervals, 0, i -> {
+            UiDialog.showActions(ctx, ctx.getString(R.string.j_064),
+                    ctx.getString(R.string.j_065), intervals, i -> {
                         MainActivity ma = ctx instanceof MainActivity ? (MainActivity) ctx : null;
                         if (i == 0) {
                             AppPrefs.setAutoRefresh(ctx, false);

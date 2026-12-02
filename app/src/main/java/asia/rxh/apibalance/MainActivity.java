@@ -119,6 +119,8 @@ public class MainActivity extends Activity {
         // 页面底色统一由当前 ThemeSpec 给，自定义背景图会盖在上面
         View rootView = findViewById(R.id.container);
         if (rootView != null) rootView.setBackgroundColor(ThemeManager.spec(this).bg);
+        // edge-to-edge 下给内容区补状态栏高度：所有 Fragment 的返回栏不再压到状态栏里
+        WindowInsetsUtil.applyTopPadding(rootView);
 
         // 自定义背景（fragment 根背景已透明，背景在此层显示）
         applyCustomBg();
@@ -396,6 +398,9 @@ public class MainActivity extends Activity {
             recreate();
             return;
         }
+        // 从主题中心/设置页返回时没有 recreate，但强调色可能已经变了。
+        // 这里重新刷一次当前可见树，避免首页仍是旧的紫色、点进分类才变粉。
+        applyThemeToVisibleUi();
         try {
             highlightTab((android.widget.LinearLayout) findViewById(R.id.bottom_nav), currentTab);
         } catch (Throwable ignored) {
@@ -880,11 +885,33 @@ public class MainActivity extends Activity {
         ThemeUtils.applySystemBars(this);
     }
 
+    /** 主题变化但没有重建 Activity 时，就地刷新可见界面。 */
+    private void applyThemeToVisibleUi() {
+        View container = findViewById(R.id.container);
+        if (container == null) return;
+        ThemeUtils.apply(container);
+        // 背景图必须最后套，并且清掉刷色器缓存的旧原背景；
+        // 否则刚上传的新图会被 ThemeUtils 用旧背景覆盖，表现就是“上传了不显示”。
+        applyCustomBg();
+        applyBottomNavTheme();
+        applyThemeBars();
+        // 悬浮球是常驻服务，切主题时也要跟着换色，不能等下次重启。
+        if (AppPrefs.isFloatWin(this)) {
+            try {
+                startService(new android.content.Intent(this, FloatingWindowService.class)
+                        .setAction("theme"));
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
     /** 应用自定义背景图（无则恢复主题背景）。供选图后即时刷新调用。 */
     public void applyCustomBg() {
         View root = findViewById(R.id.container);
         if (root == null) return;
         String bgPath = AppPrefs.getBgPath(this);
+        // 背景换了，ThemeUtils 缓存的原背景也要失效，否则下一轮刷色会把旧图/旧色放回来。
+        root.setTag(R.id.tag_theme_orig_bg, null);
         if (bgPath == null) {
             root.setBackgroundColor(ThemeManager.spec(this).bg);
             return;

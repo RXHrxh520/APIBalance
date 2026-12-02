@@ -254,7 +254,7 @@ public class DebugFragment extends Fragment {
                 getString(R.string.h_009),
                 getString(R.string.h_010)
         };
-        UiDialog.showPicker(act, getString(R.string.h_011), types, 0, w -> {
+        UiDialog.showActions(act, getString(R.string.h_011), null, types, w -> {
             throwForType(w);
         });
     }

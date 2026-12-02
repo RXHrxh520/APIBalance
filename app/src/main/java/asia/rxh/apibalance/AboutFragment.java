@@ -62,7 +62,7 @@ public class AboutFragment extends Fragment {
 
         TextView tvRepo = view.findViewById(R.id.tv_repo);
         tvRepo.setText("GitHub");
-        tvRepo.setTextColor(0xFF6750A4);
+        tvRepo.setTextColor(ThemeUtils.accent(getActivity()));
         tvRepo.setClickable(true);
         tvRepo.setFocusable(true);
         tvRepo.setOnClickListener(v2 -> {

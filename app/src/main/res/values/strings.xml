@@ -845,6 +845,15 @@
     <string name="mins_always">每次返回都验证</string>
     <string name="mins_unit">分钟</string>
     <string name="dlg_cancel">取消</string>
+    <string name="dlg_save">保存</string>
+    <string name="proxy_type">代理类型</string>
+    <string name="proxy_host">主机地址</string>
+    <string name="proxy_port">端口</string>
+    <string name="proxy_user">用户名（可选）</string>
+    <string name="proxy_pass">密码（可选）</string>
+    <string name="proxy_invalid">请输入有效的主机地址和 1–65535 端口</string>
+    <string name="retry_title">失败重试次数</string>
+    <string name="retry_desc">网络请求失败或超时后自动重试的次数</string>
     <string name="egg_1">嘿嘿</string>
     <string name="egg_2">你怎么找到这的</string>
     <string name="egg_3">……</string>

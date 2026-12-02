@@ -825,6 +825,15 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="mins_always">Validigi ĉe ĉiu reveno</string>
     <string name="mins_unit">min.</string>
     <string name="dlg_cancel">Nuligi</string>
+    <string name="dlg_save">Konservi</string>
+    <string name="proxy_type">Prokura tipo</string>
+    <string name="proxy_host">Gastiganto</string>
+    <string name="proxy_port">Pordo</string>
+    <string name="proxy_user">Uzantnomo (nedeviga)</string>
+    <string name="proxy_pass">Pasvorto (nedeviga)</string>
+    <string name="proxy_invalid">Enigu validan gastiganton kaj pordon 1–65535</string>
+    <string name="retry_title">Nombro de reprovoj</string>
+    <string name="retry_desc">Aŭtomataj reprovoj post malsukcesa aŭ tempolima peto</string>
     <string name="egg_1">Hehe</string>
     <string name="egg_2">Kiel vi trovis ĉi tien</string>
     <string name="egg_3">……</string>

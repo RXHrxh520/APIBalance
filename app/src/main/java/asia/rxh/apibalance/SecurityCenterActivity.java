@@ -23,6 +23,8 @@ public class SecurityCenterActivity extends Activity {
     private LinearLayout list;
     private ProgressBar bar;
     private TextView status;
+    /** 每次扫描的代号：重复点刷新时，旧扫描的延迟任务必须失效，否则会往新列表里继续追加。 */
+    private int scanToken;
 
     @Override
     protected void attachBaseContext(android.content.Context base) {
@@ -34,6 +36,8 @@ public class SecurityCenterActivity extends Activity {
         setContentView(R.layout.activity_security_center);
         ThemeUtils.apply(findViewById(android.R.id.content));
 
+        View top = findViewById(R.id.sc_top);
+        WindowInsetsUtil.applyTopInset(top);
         View back = findViewById(R.id.sc_back);
         if (back != null) back.setOnClickListener(v -> finish());
         View rescan = findViewById(R.id.sc_rescan);
@@ -47,6 +51,7 @@ public class SecurityCenterActivity extends Activity {
 
     private void scan() {
         if (list == null) return;
+        final int token = ++scanToken;
         list.removeAllViews();
         if (status != null) status.setText(getString(R.string.sec_scanning));
         if (bar != null) {
@@ -60,11 +65,12 @@ public class SecurityCenterActivity extends Activity {
             if (status != null) status.setText(getString(R.string.sec_scan_failed));
             return;
         }
-        // 扫描进度条走一遍，再逐条淡入
+        // 扫描进度条走一遍，再逐条淡入；每个回调先验证代次，旧扫描不再写列表。
         final int total = Math.max(rows.size(), 1);
         for (int i = 0; i < total; i++) {
             final int n = i;
             list.postDelayed(() -> {
+                if (token != scanToken) return;
                 if (bar != null) bar.setProgress((int) ((n + 1) * 100f / total));
                 if (n < rows.size()) addRow(rows.get(n), n * 40);
                 if (n == total - 1) {

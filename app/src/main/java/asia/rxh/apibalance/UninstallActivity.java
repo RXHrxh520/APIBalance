@@ -34,6 +34,7 @@ public class UninstallActivity extends Activity {
         } catch (Throwable ignored) {
         }
         View back = findViewById(R.id.un_back);
+        WindowInsetsUtil.applyTopInset(back);
         if (back != null) back.setOnClickListener(v -> finish());
         View keep = findViewById(R.id.un_keep);
         if (keep != null) keep.setOnClickListener(v -> finish());

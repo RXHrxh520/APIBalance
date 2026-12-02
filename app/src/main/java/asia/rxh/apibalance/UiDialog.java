@@ -45,9 +45,15 @@ public final class UiDialog {
         void onConfirm();
     }
 
-    /** 单选列表弹窗（无说明）。 */
+    /** 单选项列表：当前值用 selected 标出；纯操作列表请用 showActions。 */
     public static void showPicker(Context ctx, String title, String[] options, int selected, OnPickListener l) {
         showPickerWithDesc(ctx, title, null, options, selected, l);
+    }
+
+    /** 纯操作列表：不默认选中任何一项，避免每个弹窗第一行都亮着。 */
+    public static void showActions(Context ctx, String title, String description,
+                                   String[] options, OnPickListener l) {
+        showPickerWithDesc(ctx, title, description, options, -1, l);
     }
 
     /** 单选列表弹窗（带使用说明：在标题下显示一行灰字）。 */
@@ -63,36 +69,52 @@ public final class UiDialog {
         LinearLayout opts = d.findViewById(R.id.dialog_options);
         titleView.setText(title);
 
+        // ScrollView 本身没有 maxHeight；静音时段 24 项要手动限制高度，
+        // 否则弹窗仍会被内容撑出屏幕，只看得到前 12:00。
+        android.view.ViewParent optionParent = opts.getParent();
+        if (optionParent instanceof android.widget.ScrollView) {
+            android.widget.ScrollView sv = (android.widget.ScrollView) optionParent;
+            android.view.ViewGroup.LayoutParams slp = sv.getLayoutParams();
+            slp.height = Math.min(dp(ctx, 360),
+                    Math.max(dp(ctx, 52), options.length * dp(ctx, 46)));
+            sv.setLayoutParams(slp);
+        }
+
+        View selectedRow = null;
         for (int i = 0; i < options.length; i++) {
             final int idx = i;
             LinearLayout row = new LinearLayout(ctx);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(dp(ctx, 14), dp(ctx, 12), dp(ctx, 14), dp(ctx, 12));
-            row.setBackgroundResource(R.drawable.bg_input_field);
+            // 未选中项只保留点击波纹，不再整行套一层淡紫 input_bg。
+            // 这样“操作列表”与“当前值选择”在视觉上能区分开。
+            row.setBackgroundResource(R.drawable.bg_ripple_24);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            if (i > 0) lp.topMargin = dp(ctx, 8);
+            if (i > 0) lp.topMargin = dp(ctx, 6);
             row.setLayoutParams(lp);
 
             TextView tv = new TextView(ctx);
             tv.setText(options[i]);
             tv.setTextSize(15);
-            tv.setTextColor(ctx.getColor(R.color.text_primary));
+            // 行是 baseDialog 之后动态加的，不能再取静态 @color，否则深色主题下会黑字黑底。
+            tv.setTextColor(ThemeUtils.textPrimary(ctx));
             LinearLayout.LayoutParams tvLp = new LinearLayout.LayoutParams(0,
                     ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             tv.setLayoutParams(tvLp);
             row.addView(tv);
 
-            // 选中态用整行高亮 + 主色文字表达，不再在行尾挂一个小勾号
-            if (i == selected && selected >= 0) {
-                tv.setTextColor(ctx.getColor(R.color.primary));
+            // 只有明确传入当前值时才高亮；-1 表示纯操作列表，不预选。
+            if (selected >= 0 && i == selected) {
+                tv.setTextColor(ThemeUtils.accent(ctx));
                 tv.setTypeface(null, android.graphics.Typeface.BOLD);
                 android.graphics.drawable.GradientDrawable sel =
                         new android.graphics.drawable.GradientDrawable();
-                sel.setColor(ctx.getColor(R.color.input_bg));
-                sel.setCornerRadius(10 * ctx.getResources().getDisplayMetrics().density);
+                sel.setColor(ThemeUtils.accentContainer(ctx));
+                sel.setCornerRadius(12 * ctx.getResources().getDisplayMetrics().density);
                 row.setBackground(sel);
+                selectedRow = row;
             }
 
             final Dialog fd = d;
@@ -106,6 +128,18 @@ public final class UiDialog {
         TextView neg = d.findViewById(R.id.dialog_negative);
         neg.setVisibility(View.GONE);
         d.findViewById(R.id.dialog_positive).setVisibility(View.GONE);
+        // 24 个整点的列表必须自动滚到当前值，否则默认 23:00 时打开看到的是 0:00–12:00，
+        // 会被误判成“最多只能选到 12:00”。
+        if (selectedRow != null) {
+            final View target = selectedRow;
+            opts.post(() -> {
+                android.view.ViewParent p = opts.getParent();
+                while (p != null && !(p instanceof android.widget.ScrollView)) p = p.getParent();
+                if (p instanceof android.widget.ScrollView) {
+                    ((android.widget.ScrollView) p).smoothScrollTo(0, target.getTop());
+                }
+            });
+        }
         showSafely(d);
     }
 
@@ -181,8 +215,8 @@ public final class UiDialog {
         et.setHint(hint);
         et.setText(initial == null ? "" : initial);
         et.setBackgroundResource(R.drawable.bg_input_field);
-        et.setTextColor(ctx.getColor(R.color.text_primary));
-        et.setHintTextColor(ctx.getColor(R.color.text_hint));
+        et.setTextColor(ThemeUtils.textPrimary(ctx));
+        et.setHintTextColor(ThemeUtils.textSecondary(ctx));
         et.setTextSize(15);
         et.setPadding(dp(ctx, 14), dp(ctx, 10), dp(ctx, 14), dp(ctx, 10));
         // 固定输入区高度：大量文本时内部滚动，对话框永不超过屏幕
@@ -211,6 +245,147 @@ public final class UiDialog {
 
     public interface OnInputListener {
         void onInput(String text);
+    }
+
+    public interface OnProxyListener {
+        void onSave(String host, int port, String user, String pass, int type);
+    }
+
+    /**
+     * 代理设置：主机、端口、类型、用户名、密码放在同一个弹窗里。
+     * 1.5.6 把它拆成两次输入，用户需要来回确认两次；这里恢复单页表单。
+     */
+    public static void showProxyEditor(Context ctx, String title, String description,
+                                       String host, int port, String user, String pass,
+                                       int type, final OnProxyListener l) {
+        Dialog d = baseDialog(ctx);
+        TextView titleView = d.findViewById(R.id.dialog_title);
+        TextView msg = d.findViewById(R.id.dialog_message);
+        titleView.setText(title);
+        if (description != null && !description.isEmpty()) {
+            msg.setText(description);
+            msg.setVisibility(View.VISIBLE);
+        }
+        LinearLayout area = d.findViewById(R.id.dialog_input_area);
+        area.setVisibility(View.VISIBLE);
+
+        final int[] selectedType = {type == 1 ? 1 : 0};
+
+        TextView typeLabel = smallLabel(ctx, ctx.getString(R.string.proxy_type));
+        area.addView(typeLabel);
+
+        LinearLayout typeRow = new LinearLayout(ctx);
+        typeRow.setOrientation(LinearLayout.HORIZONTAL);
+        typeRow.setPadding(0, dp(ctx, 6), 0, dp(ctx, 10));
+        final TextView http = typeChip(ctx, "HTTP");
+        final TextView socks = typeChip(ctx, "SOCKS5");
+        typeRow.addView(http, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        LinearLayout.LayoutParams socksLp = new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        socksLp.leftMargin = dp(ctx, 8);
+        typeRow.addView(socks, socksLp);
+        area.addView(typeRow);
+
+        final Runnable refreshType = () -> {
+            boolean isSocks = selectedType[0] == 1;
+            styleChip(ctx, http, !isSocks);
+            styleChip(ctx, socks, isSocks);
+        };
+        http.setOnClickListener(v -> {
+            selectedType[0] = 0;
+            refreshType.run();
+        });
+        socks.setOnClickListener(v -> {
+            selectedType[0] = 1;
+            refreshType.run();
+        });
+        refreshType.run();
+
+        final EditText etHost = input(ctx, ctx.getString(R.string.proxy_host), host);
+        final EditText etPort = input(ctx, ctx.getString(R.string.proxy_port),
+                port > 0 ? String.valueOf(port) : "7890");
+        etPort.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        final EditText etUser = input(ctx, ctx.getString(R.string.proxy_user), user);
+        final EditText etPass = input(ctx, ctx.getString(R.string.proxy_pass), pass);
+        etPass.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+
+        area.addView(etHost);
+        area.addView(etPort);
+        area.addView(etUser);
+        area.addView(etPass);
+
+        TextView posBtn = d.findViewById(R.id.dialog_positive);
+        TextView negBtn = d.findViewById(R.id.dialog_negative);
+        posBtn.setText(ctx.getString(R.string.dlg_save));
+        negBtn.setText(ctx.getString(R.string.dlg_cancel));
+        negBtn.setVisibility(View.VISIBLE);
+        negBtn.setOnClickListener(v -> d.dismiss());
+        posBtn.setOnClickListener(v -> {
+            String h = etHost.getText().toString().trim();
+            int p;
+            try {
+                p = Integer.parseInt(etPort.getText().toString().trim());
+            } catch (Exception e) {
+                p = -1;
+            }
+            if (h.isEmpty() || p < 1 || p > 65535) {
+                android.widget.Toast.makeText(ctx, ctx.getString(R.string.proxy_invalid),
+                        android.widget.Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (l != null) l.onSave(h, p, etUser.getText().toString().trim(),
+                    etPass.getText().toString(), selectedType[0]);
+            d.dismiss();
+        });
+        showSafely(d);
+    }
+
+    private static TextView smallLabel(Context ctx, String text) {
+        TextView label = new TextView(ctx);
+        label.setText(text);
+        label.setTextSize(12);
+        label.setTextColor(ThemeUtils.textSecondary(ctx));
+        label.setPadding(0, dp(ctx, 6), 0, dp(ctx, 2));
+        return label;
+    }
+
+    private static EditText input(Context ctx, String hint, String initial) {
+        EditText et = new EditText(ctx);
+        et.setHint(hint);
+        et.setText(initial == null ? "" : initial);
+        et.setSingleLine(true);
+        et.setBackgroundResource(R.drawable.bg_input_field);
+        et.setTextColor(ThemeUtils.textPrimary(ctx));
+        et.setHintTextColor(ThemeUtils.textSecondary(ctx));
+        et.setTextSize(15);
+        et.setPadding(dp(ctx, 14), dp(ctx, 10), dp(ctx, 14), dp(ctx, 10));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(ctx, 4);
+        et.setLayoutParams(lp);
+        return et;
+    }
+
+    private static TextView typeChip(Context ctx, String text) {
+        TextView chip = new TextView(ctx);
+        chip.setText(text);
+        chip.setGravity(Gravity.CENTER);
+        chip.setTextSize(13);
+        chip.setPadding(dp(ctx, 10), dp(ctx, 9), dp(ctx, 10), dp(ctx, 9));
+        return chip;
+    }
+
+    private static void styleChip(Context ctx, TextView chip, boolean selected) {
+        chip.setTextColor(selected ? ThemeUtils.accent(ctx) : ThemeUtils.textSecondary(ctx));
+        chip.setTypeface(null, selected ? android.graphics.Typeface.BOLD
+                : android.graphics.Typeface.NORMAL);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(selected ? ThemeUtils.accentContainer(ctx)
+                : ThemeUtils.inputBg(ctx));
+        bg.setCornerRadius(10 * ctx.getResources().getDisplayMetrics().density);
+        chip.setBackground(bg);
     }
 
     /** 弹窗安全显示：异步回调时 Activity 可能已销毁，捕获 BadTokenException。 */

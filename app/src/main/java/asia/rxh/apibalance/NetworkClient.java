@@ -202,7 +202,7 @@ public final class NetworkClient {
         boolean proxyOn = useProxy && AppPrefs.isProxyEnabled(ctx);
         String key = timeoutSec + "|" + proxyOn + "|" + (proxyOn
                 ? AppPrefs.getProxyHost(ctx) + ":" + AppPrefs.getProxyPort(ctx) + ":"
-                + AppPrefs.getProxyUser(ctx)
+                + AppPrefs.getProxyType(ctx) + ":" + AppPrefs.getProxyUser(ctx)
                 : "");
         OkHttpClient cached = FETCH_HTTP;
         if (cached != null && key.equals(FETCH_HTTP_KEY)) return cached;
@@ -212,9 +212,11 @@ public final class NetworkClient {
                 .readTimeout(timeoutSec, TimeUnit.SECONDS)
                 .writeTimeout(timeoutSec, TimeUnit.SECONDS);
         if (proxyOn) {
-            b.proxy(new Proxy(Proxy.Type.HTTP,
+            boolean socks = AppPrefs.getProxyType(ctx) == 1;
+            b.proxy(new Proxy(socks ? Proxy.Type.SOCKS : Proxy.Type.HTTP,
                     new InetSocketAddress(AppPrefs.getProxyHost(ctx), AppPrefs.getProxyPort(ctx))));
-            if (!AppPrefs.getProxyUser(ctx).isEmpty()) {
+            // SOCKS5 的账号密码由 JVM 的 SOCKS 认证器处理；HTTP 代理走 proxyAuthenticator。
+            if (!socks && !AppPrefs.getProxyUser(ctx).isEmpty()) {
                 final String pu = AppPrefs.getProxyUser(ctx);
                 final String pp = AppPrefs.getProxyPass(ctx);
                 b.proxyAuthenticator((route, response) -> response.request().newBuilder()
@@ -337,9 +339,16 @@ public final class NetworkClient {
             try {
                 URL url = new URL(buildUrl(ctx, provider));
                 if (AppPrefs.isProxyEnabled(ctx)) {
-                    Proxy proxy = new Proxy(Proxy.Type.HTTP,
+                    Proxy proxy = new Proxy(AppPrefs.getProxyType(ctx) == 1
+                            ? Proxy.Type.SOCKS : Proxy.Type.HTTP,
                             new InetSocketAddress(AppPrefs.getProxyHost(ctx), AppPrefs.getProxyPort(ctx)));
                     conn = (HttpURLConnection) url.openConnection(proxy);
+                    if (AppPrefs.getProxyType(ctx) == 0 && !AppPrefs.getProxyUser(ctx).isEmpty()) {
+                        String raw = AppPrefs.getProxyUser(ctx) + ":" + AppPrefs.getProxyPass(ctx);
+                        conn.setRequestProperty("Proxy-Authorization", "Basic "
+                                + android.util.Base64.encodeToString(raw.getBytes("UTF-8"),
+                                android.util.Base64.NO_WRAP));
+                    }
                 } else {
                     conn = (HttpURLConnection) url.openConnection();
                 }

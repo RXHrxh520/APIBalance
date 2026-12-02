@@ -24,10 +24,12 @@ public class MineFragment extends Fragment {
 
     private TextView tvName;
     private TextView tvSub;
+    private View content;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_mine, container, false);
+        content = view;
         tvName = view.findViewById(R.id.tv_mine_name);
         tvSub = view.findViewById(R.id.tv_mine_sub);
         TextView tvBuildTime = view.findViewById(R.id.tv_build_time);
@@ -110,9 +112,22 @@ public class MineFragment extends Fragment {
         if (avatarView != null) {
             avatarView.setOnClickListener(v -> pickAvatar(avatarId));
         }
-        // 新版「我的」来点颜色：每行图标一个色
-        final int[] PALETTE = {0xFF6750A4, 0xFF0EA5E9, 0xFF10B981, 0xFFF59E0B,
-                0xFFEF4444, 0xFF8B5CF6, 0xFFEC4899};
+        // 新版「我的」来点颜色：从当前强调色生成深浅阶梯，切主题时不残留紫色。
+        applyPalette(view);
+        ThemeUtils.apply(view);
+        return view;
+    }
+
+    private void applyPalette(View view) {
+        if (view == null || getActivity() == null) return;
+        int accentMine = ThemeUtils.accent(getActivity());
+        final int[] PALETTE = {accentMine,
+                ThemeSpec.blend(accentMine, 0xFFFFFFFF, 0.22f),
+                ThemeSpec.darker(accentMine),
+                ThemeSpec.blend(accentMine, 0xFF000000, 0.18f),
+                ThemeSpec.blend(accentMine, 0xFFFFFFFF, 0.38f),
+                ThemeSpec.blend(accentMine, 0xFF000000, 0.1f),
+                ThemeSpec.blend(accentMine, 0xFFFFFFFF, 0.12f)};
         final int[] ROWS = {R.id.row_donate, R.id.row_settings, R.id.row_contributors,
                 R.id.row_developers, R.id.row_update, R.id.row_build_time, R.id.row_build_version};
         for (int i = 0; i < ROWS.length; i++) {
@@ -127,8 +142,6 @@ public class MineFragment extends Fragment {
                 }
             }
         }
-        ThemeUtils.apply(view);
-        return view;
     }
 
     private static final int REQ_AVATAR = 8201;
@@ -205,6 +218,10 @@ public class MineFragment extends Fragment {
         super.onResume();
         refreshAccount();
         applyAvatar();
+        if (content != null) {
+            ThemeUtils.apply(content);
+            applyPalette(content);
+        }
     }
 
     /** 昵称为空时显示默认名称，避免把内部空值直接暴露成 NULL。 */

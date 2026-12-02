@@ -51,6 +51,7 @@ public class ThemeCenterActivity extends Activity {
         if (root != null) root.setBackgroundColor(spec.bg);
         View top = findViewById(R.id.tc_top);
         if (top != null) top.setBackgroundColor(spec.bg);
+        WindowInsetsUtil.applyTopInset(top);
 
         View back = findViewById(R.id.tc_back);
         if (back != null) {
@@ -477,8 +478,8 @@ public class ThemeCenterActivity extends Activity {
 
     private void pickBackground() {
         String[] opts = {getString(R.string.j_048), getString(R.string.j_049)};
-        UiDialog.showPickerWithDesc(this, getString(R.string.j_050), getString(R.string.j_051),
-                opts, 0, w -> {
+        UiDialog.showActions(this, getString(R.string.j_050), getString(R.string.j_051),
+                opts, w -> {
                     if (w == 0) {
                         Intent pick = new Intent(Intent.ACTION_GET_CONTENT);
                         pick.setType("image/*");

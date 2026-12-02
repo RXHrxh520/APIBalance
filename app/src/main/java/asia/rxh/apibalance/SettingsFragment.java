@@ -240,9 +240,19 @@ public class SettingsFragment extends Fragment {
             View fv = root.findViewById(fid);
             if (fv != null) fv.setVisibility(View.GONE);
         }
-        // 新版分类页里同样用五颜六色的图标
-        final int[] PALETTE_CAT = {0xFF6750A4, 0xFF0EA5E9, 0xFF10B981, 0xFFF59E0B,
-                0xFFEF4444, 0xFF8B5CF6, 0xFFEC4899, 0xFF14B8A6, 0xFFF97316, 0xFF6366F1};
+        // 分类图标不要再写死紫色；统一从当前主题强调色生成深浅阶梯，
+        // 这样切到粉色/蓝色时分类页和设置首页是同一套颜色。
+        int accentCat = ThemeUtils.accent(getActivity());
+        final int[] PALETTE_CAT = {accentCat,
+                ThemeSpec.blend(accentCat, 0xFFFFFFFF, 0.22f),
+                ThemeSpec.darker(accentCat),
+                ThemeSpec.blend(accentCat, 0xFF000000, 0.25f),
+                ThemeSpec.blend(accentCat, 0xFFFFFFFF, 0.38f),
+                ThemeSpec.blend(accentCat, 0xFF000000, 0.1f),
+                accentCat,
+                ThemeSpec.blend(accentCat, 0xFFFFFFFF, 0.12f),
+                ThemeSpec.darker(accentCat),
+                ThemeSpec.blend(accentCat, 0xFF000000, 0.18f)};
         String[] tint = SettingsCatalog.rowsOf(groupFilter);
         if (tint != null) {
             for (int i = 0; i < tint.length; i++) {
@@ -271,13 +281,14 @@ public class SettingsFragment extends Fragment {
         View btnChangeKey = view.findViewById(R.id.btn_change_key);
         View btnSwitchProvider = view.findViewById(R.id.btn_switch_provider);
         View btnAccounts = view.findViewById(R.id.btn_accounts);
-        View btnHistory = view.findViewById(R.id.btn_history);
         View btnTheme = view.findViewById(R.id.btn_theme);
         if (btnTheme != null) {
             btnTheme.setOnClickListener(v -> startActivity(
                     new android.content.Intent(getActivity(), ThemeCenterActivity.class)));
         }
         View btnTimeout = view.findViewById(R.id.btn_timeout);
+        View btnRetry = view.findViewById(R.id.btn_retry);
+        TextView tvRetryDesc = view.findViewById(R.id.tv_retry_desc);
         View btnCurrency = view.findViewById(R.id.btn_currency);
         View btnClearData = view.findViewById(R.id.btn_clear_data);
         View btnTokenEst = view.findViewById(R.id.btn_token_est);
@@ -297,11 +308,6 @@ public class SettingsFragment extends Fragment {
                     new android.content.Intent(getActivity(), ThemeCenterActivity.class)));
         }
         View btnIcon = view.findViewById(R.id.btn_icon);
-        View btnAndroidTheme = view.findViewById(R.id.btn_android_theme);
-        if (btnAndroidTheme != null) {
-            btnAndroidTheme.setOnClickListener(v -> startActivity(
-                    new android.content.Intent(getActivity(), ThemeCenterActivity.class)));
-        }
         TextView tvFontSize = view.findViewById(R.id.tv_font_size);
         TextView tvBgDesc = view.findViewById(R.id.tv_bg_desc);
         View btnProxy = view.findViewById(R.id.btn_proxy);
@@ -359,7 +365,7 @@ public class SettingsFragment extends Fragment {
                 tvCurrentProvider.setText(getString(R.string.current_provider, ProviderConfig.get(activity.getCurrentProviderId()).name));
             }
             if (tvTimeoutDesc != null) {
-                tvTimeoutDesc.setText(getString(R.string.j_002) + AppPrefs.getTimeoutSec(getActivity()) + getString(R.string.j_003) + AppPrefs.getRetryCount(getActivity()) + getString(R.string.j_004));
+                tvTimeoutDesc.setText(timeoutSummary());
             }
             if (tvCurrencyDesc != null) {
                 int cm = AppPrefs.getDisplayCurrency(getActivity());
@@ -580,7 +586,7 @@ public class SettingsFragment extends Fragment {
 
         // 专业模式：关闭后只保留账户与基础个性化，隐藏高级项
         if (rowProMode != null && swProMode != null) {
-            final View[] proViews = { btnAdvancedNet, btnProxy, btnDebug, btnDeps, btnAndroidTheme,
+            final View[] proViews = { btnAdvancedNet, btnProxy, btnDebug, btnDeps,
                     btnCustomBg, btnIcon, btnTokenEst, rowNoScreenshot, rowNoNotify, rowAutoDark, rowAutoLock };
             final View rootView = view;
             final java.util.function.Consumer<Boolean> applyPro = on -> {
@@ -802,16 +808,33 @@ public class SettingsFragment extends Fragment {
                 MainActivity act = (MainActivity) getActivity();
                 if (act == null) return;
                 final int cur = AppPrefs.getTimeoutSec(act);
-                final int curRetry = AppPrefs.getRetryCount(act);
                 String[] timeouts = {getString(R.string.j_029), getString(R.string.j_030), getString(R.string.j_031), getString(R.string.j_032)};
                 int sel = cur == 10 ? 0 : cur == 30 ? 2 : cur == 60 ? 3 : 1;
                 UiDialog.showPickerWithDesc(act, getString(R.string.j_033),
                         getString(R.string.j_034), timeouts, sel, w -> {
                     int sec = w == 0 ? 10 : w == 2 ? 30 : w == 3 ? 60 : 15;
                     AppPrefs.setTimeoutSec(act, sec);
-                    if (tvTimeoutDesc != null)
-                        tvTimeoutDesc.setText(getString(R.string.j_002) + sec + getString(R.string.j_003) + curRetry + getString(R.string.j_004));
+                    if (tvTimeoutDesc != null) tvTimeoutDesc.setText(timeoutSummary());
                 });
+            });
+        }
+        if (btnRetry != null) {
+            if (tvRetryDesc != null) tvRetryDesc.setText(retrySummary());
+            btnRetry.setOnClickListener(v -> {
+                MainActivity act = (MainActivity) getActivity();
+                if (act == null) return;
+                String[] retries = {"0", "1", "2", "3", "5"};
+                int curRetry = AppPrefs.getRetryCount(act);
+                int retrySel = 0;
+                for (int i = 0; i < retries.length; i++) {
+                    if (Integer.parseInt(retries[i]) == curRetry) retrySel = i;
+                }
+                UiDialog.showPickerWithDesc(act, getString(R.string.retry_title),
+                        getString(R.string.retry_desc), retries, retrySel, r -> {
+                            AppPrefs.setRetryCount(act, Integer.parseInt(retries[r]));
+                            if (tvRetryDesc != null) tvRetryDesc.setText(retrySummary());
+                            if (tvTimeoutDesc != null) tvTimeoutDesc.setText(timeoutSummary());
+                        });
             });
         }
 
@@ -880,32 +903,26 @@ public class SettingsFragment extends Fragment {
         // 网络代理
         if (btnProxy != null && swProxy != null) {
             swProxy.setChecked(AppPrefs.isProxyEnabled(getActivity()));
-            if (tvProxyDesc != null) {
-                tvProxyDesc.setText((AppPrefs.isProxyEnabled(getActivity()) ? getString(R.string.j_037) : getString(R.string.j_038))
-                        + " · " + AppPrefs.getProxyHost(getActivity()) + ":" + AppPrefs.getProxyPort(getActivity()));
-            }
+            if (tvProxyDesc != null) tvProxyDesc.setText(proxySummary());
             swProxy.setOnCheckedChangeListener((b, isChecked) -> {
                 AppPrefs.setProxyEnabled(getActivity(), isChecked);
-                if (tvProxyDesc != null) {
-                    tvProxyDesc.setText((isChecked ? getString(R.string.j_037) : getString(R.string.j_038))
-                            + " · " + AppPrefs.getProxyHost(getActivity()) + ":" + AppPrefs.getProxyPort(getActivity()));
-                }
+                if (tvProxyDesc != null) tvProxyDesc.setText(proxySummary());
             });
             btnProxy.setOnClickListener(v -> {
                 MainActivity act = (MainActivity) getActivity();
                 if (act == null) return;
-                UiDialog.showInputWithDesc(act, getString(R.string.j_039),
-                        getString(R.string.j_040), getString(R.string.j_041), AppPrefs.getProxyHost(act), host -> {
-                    AppPrefs.setProxyHost(act, host);
-                    UiDialog.showInputWithDesc(act, getString(R.string.j_042),
-                            getString(R.string.j_040), getString(R.string.j_043), String.valueOf(AppPrefs.getProxyPort(act)), portStr -> {
-                        try { AppPrefs.setProxyPort(act, Integer.parseInt(portStr)); } catch (Exception ignored) {}
-                        if (tvProxyDesc != null) {
-                            tvProxyDesc.setText((AppPrefs.isProxyEnabled(act) ? getString(R.string.j_037) : getString(R.string.j_038))
-                                    + " · " + AppPrefs.getProxyHost(act) + ":" + AppPrefs.getProxyPort(act));
-                        }
-                    });
-                });
+                UiDialog.showProxyEditor(act, getString(R.string.j_039),
+                        getString(R.string.j_040),
+                        AppPrefs.getProxyHost(act), AppPrefs.getProxyPort(act),
+                        AppPrefs.getProxyUser(act), AppPrefs.getProxyPass(act),
+                        AppPrefs.getProxyType(act), (host, port, user, pass, type) -> {
+                            AppPrefs.setProxyHost(act, host);
+                            AppPrefs.setProxyPort(act, port);
+                            AppPrefs.setProxyUser(act, user);
+                            AppPrefs.setProxyPass(act, pass);
+                            AppPrefs.setProxyType(act, type);
+                            if (tvProxyDesc != null) tvProxyDesc.setText(proxySummary());
+                        });
             });
         }
 
@@ -975,19 +992,7 @@ public class SettingsFragment extends Fragment {
             });
         }
 
-        // 安卓主题设置
-        if (btnAndroidTheme != null) {
-            if (false) btnAndroidTheme.setOnClickListener(v -> {
-                MainActivity act = (MainActivity) getActivity();
-                if (act == null) return;
-                UiDialog.showPickerWithDesc(act, getString(R.string.h_073),
-                        getString(R.string.h_074),
-                        AndroidThemeManager.namesUnlocked(act), AndroidThemeManager.get(act), w -> {
-                    AndroidThemeManager.set(act, w);
-                    act.recreate();
-                });
-            });
-        }
+        // 安卓主题设置已合并进主题中心，不再保留重复入口。
 
         // 高级网络设置：普通设置行，不再伪装成一组「选择项」
         if (btnAdvancedNet != null) {
@@ -1020,13 +1025,6 @@ public class SettingsFragment extends Fragment {
                         getString(R.string.j_077),
                         getString(R.string.j_078), getString(R.string.j_016),
                         () -> act.wipeAndRestart(), null);
-            });
-        }
-
-        if (btnHistory != null) {
-            btnHistory.setOnClickListener(v -> {
-                MainActivity act = (MainActivity) getActivity();
-                if (act != null) act.showHistoryFragment();
             });
         }
 
@@ -1323,6 +1321,28 @@ public class SettingsFragment extends Fragment {
         }
         UiDialog.showConfirm(act, getString(R.string.perm_manual_title), getString(R.string.perm_manual_hint),
                 getString(R.string.j_016), null, null, null);
+    }
+
+    private String timeoutSummary() {
+        android.content.Context c = getActivity();
+        if (c == null) return "";
+        return getString(R.string.j_002) + AppPrefs.getTimeoutSec(c)
+                + getString(R.string.j_003);
+    }
+
+    private String retrySummary() {
+        android.content.Context c = getActivity();
+        if (c == null) return "";
+        return AppPrefs.getRetryCount(c) + getString(R.string.j_004);
+    }
+
+    private String proxySummary() {
+        android.content.Context c = getActivity();
+        if (c == null) return "";
+        String state = AppPrefs.isProxyEnabled(c) ? getString(R.string.j_037) : getString(R.string.j_038);
+        String type = AppPrefs.getProxyType(c) == 1 ? "SOCKS5" : "HTTP";
+        return state + " · " + type + " " + AppPrefs.getProxyHost(c)
+                + ":" + AppPrefs.getProxyPort(c);
     }
 
     private void restartApp(android.app.Activity act) {

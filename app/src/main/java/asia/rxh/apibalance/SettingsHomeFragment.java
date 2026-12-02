@@ -19,13 +19,43 @@ import android.text.TextWatcher;
 /** 设置首页：单列大分类 + 搜索；导航位置开关只影响主界面底部标签栏。 */
 public class SettingsHomeFragment extends Fragment {
 
+    private View content;
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         // 设置页固定单列：导航位置只作用于主界面底部标签栏。
         View view = inflater.inflate(R.layout.fragment_settings_home, container, false);
+        content = view;
         bindContent(view);
-        ThemeUtils.apply(view);
+        applyTheme(view);
         return view;
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        // 主题中心返回后 Fragment 不一定重建；分类页会重刷，首页也必须一起刷。
+        if (content != null) applyTheme(content);
+    }
+
+    private void applyTheme(View view) {
+        ThemeUtils.apply(view);
+        int accent = ThemeUtils.accent(getActivity());
+        int[] rows = {R.id.cat_general, R.id.cat_privacy, R.id.cat_network,
+                R.id.cat_appearance, R.id.cat_account, R.id.cat_notify,
+                R.id.cat_advanced, R.id.cat_about};
+        for (int id : rows) {
+            View row = view.findViewById(id);
+            if (!(row instanceof ViewGroup)) continue;
+            ViewGroup group = (ViewGroup) row;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View child = group.getChildAt(i);
+                if (child instanceof android.widget.ImageView) {
+                    ((android.widget.ImageView) child).setColorFilter(accent);
+                    break;
+                }
+            }
+        }
     }
 
     private void bindContent(View view) {

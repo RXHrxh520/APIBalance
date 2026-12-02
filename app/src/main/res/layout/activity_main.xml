@@ -9,8 +9,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:background="@color/background"
-        android:fitsSystemWindows="true" />
+        android:background="@color/background" />
 
     <!-- 底部导航：余额 / 趋势 / 设置 -->
     <LinearLayout

@@ -57,6 +57,7 @@ public class ProviderCenterActivity extends Activity {
         if (root != null) root.setBackgroundColor(spec.bg);
         View top = findViewById(R.id.pc_top);
         if (top != null) top.setBackgroundColor(spec.bg);
+        WindowInsetsUtil.applyTopInset(top);
         TextView title = findViewById(R.id.pc_title);
         if (title != null) {
             title.setText(R.string.query_balance);

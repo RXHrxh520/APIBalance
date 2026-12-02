@@ -175,8 +175,13 @@ public final class UpdateChecker {
                 act, null, android.R.attr.progressBarStyleHorizontal);
         bar.setMax(100);
         bar.setProgress(0);
+        final int dialogW = UiDialog.dialogWidth(act);
+        // 手搓 Dialog 的 content 是 wrap_content；给进度条一个明确宽度，
+        // 否则平板/大屏上 MATCH_PARENT 会先按 0 测量，最后塌成一条细缝。
+        int barW = Math.max((int) (220 * density), dialogW - (int) (44 * density));
+        bar.setMinimumWidth(barW);
         android.widget.LinearLayout.LayoutParams blp = new android.widget.LinearLayout.LayoutParams(
-                android.view.ViewGroup.LayoutParams.MATCH_PARENT, (int) (7 * density));
+                barW, (int) (7 * density));
         blp.topMargin = (int) (16 * density);
         col.addView(bar, blp);
 
@@ -214,6 +219,16 @@ public final class UpdateChecker {
             dlg.show();
         } catch (Throwable ignored) {
         }
+        // show() 之后部分 ROM 会按 content 重新收紧窗口，这里再锁一次宽度。
+        try {
+            android.view.Window w = dlg.getWindow();
+            if (w != null) {
+                w.setGravity(android.view.Gravity.CENTER);
+                w.setLayout(dialogW, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            }
+            bar.requestLayout();
+        } catch (Throwable ignored) {
+        }
 
         AppExecutors.io().execute(() -> {
             File apk = new File(act.getCacheDir(), "update.apk");
@@ -222,7 +237,9 @@ public final class UpdateChecker {
                 HttpURLConnection conn;
                 // 尊重设置里的代理：国内用户配了代理才能下得动更新包
                 if (AppPrefs.isProxyEnabled(act) && !AppPrefs.getProxyHost(act).isEmpty()) {
-                    java.net.Proxy proxy = new java.net.Proxy(java.net.Proxy.Type.HTTP,
+                    java.net.Proxy proxy = new java.net.Proxy(
+                            AppPrefs.getProxyType(act) == 1
+                                    ? java.net.Proxy.Type.SOCKS : java.net.Proxy.Type.HTTP,
                             new java.net.InetSocketAddress(AppPrefs.getProxyHost(act), AppPrefs.getProxyPort(act)));
                     conn = (HttpURLConnection) target.openConnection(proxy);
                 } else {

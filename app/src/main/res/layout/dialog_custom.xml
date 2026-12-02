@@ -36,12 +36,21 @@
             android:paddingBottom="12dp" />
     </ScrollView>
 
-    <LinearLayout
-        android:id="@+id/dialog_options"
+    <!-- 选项区必须可滚动：静音时段有 24 个整点，直接铺开会把弹窗顶出屏幕，
+         用户只能看到前 12 项，看起来就像“最多只能选到 12:00”。 -->
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:orientation="vertical" />
+        android:maxHeight="420dp"
+        android:scrollbars="vertical">
+
+        <LinearLayout
+            android:id="@+id/dialog_options"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="vertical" />
+    </ScrollView>
 
     <!-- 输入区包在 ScrollView 里，长文本（如 Token 估算器粘贴大段文字）时
          按钮不会被顶出屏幕，且输入框可滚动 -->

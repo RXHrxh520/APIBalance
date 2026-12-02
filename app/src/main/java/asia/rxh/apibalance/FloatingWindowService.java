@@ -47,12 +47,25 @@ public class FloatingWindowService extends Service {
             return START_NOT_STICKY;
         }
         startForegroundCompat();
+        if (intent != null && "theme".equals(intent.getAction())) {
+            if (floatBall == null && AppPrefs.isFloatWin(this)) createFloatBall();
+            applyBallTheme();
+            if (floatPanel != null) {
+                ThemeUtils.apply(floatPanel);
+                applyPanelBackground();
+            }
+            return START_STICKY;
+        }
         if (intent != null && "float_bg".equals(intent.getAction())) {
+            if (floatBall == null) createFloatBall();
+            applyBallTheme();
             applyPanelBackground();
             return START_STICKY;
         }
         if (floatBall == null) {
             createFloatBall();
+        } else {
+            applyBallTheme();
         }
         return START_STICKY;
     }
@@ -94,7 +107,7 @@ public class FloatingWindowService extends Service {
 
     private void createFloatBall() {
         wm = (WindowManager) getSystemService(WINDOW_SERVICE);
-        int size = dp(48);
+        int size = dp(56);
         ballParams = new WindowManager.LayoutParams(
                 size, size,
                 Build.VERSION.SDK_INT >= 26
@@ -112,13 +125,12 @@ public class FloatingWindowService extends Service {
         TextView ball = new TextView(this);
         // 悬浮球直接显示余额数字（紧凑），点击即刷新
         ball.setText(compactBalance());
-        ball.setTextColor(0xFFFFFFFF);
-        ball.setTextSize(13);
+        ball.setTextSize(14);
         ball.setGravity(Gravity.CENTER);
-        ball.setPadding(dp(8), 0, dp(8), 0);
-        ball.setBackgroundResource(R.drawable.bg_gradient_button);
-        ball.setAlpha(0.9f);
+        ball.setPadding(dp(6), 0, dp(6), 0);
+        ball.setAlpha(0.92f);
         floatBall = ball;
+        applyBallTheme();
         try {
             wm.addView(floatBall, ballParams);
         } catch (Exception ignored) {
@@ -171,6 +183,23 @@ public class FloatingWindowService extends Service {
                 return false;
             }
         });
+    }
+
+    /** 悬浮球跟随主题色；服务常驻时切主题也要能刷新，不能只在创建时取一次静态 drawable。 */
+    private void applyBallTheme() {
+        if (!(floatBall instanceof TextView)) return;
+        TextView ball = (TextView) floatBall;
+        ThemeSpec spec = ThemeUtils.spec(this);
+        android.graphics.drawable.GradientDrawable bg =
+                new android.graphics.drawable.GradientDrawable(
+                        android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                        new int[]{spec.accent, ThemeSpec.darker(spec.accent)});
+        bg.setCornerRadius(dp(28));
+        try {
+            ball.setBackground(bg);
+            ball.setTextColor(spec.onAccent);
+        } catch (Throwable ignored) {
+        }
     }
 
     /** 从最近历史取余额，紧凑显示（如 ¥12.34）。 */
@@ -242,13 +271,15 @@ public class FloatingWindowService extends Service {
     /** 面板背景优先使用用户选的图片，数字和控件仍由原布局渲染。 */
     private void applyPanelBackground() {
         if (floatPanel == null) return;
+        // 用户背景是最终层，先让刷色器忘掉之前的卡片底色。
+        floatPanel.setTag(R.id.tag_theme_orig_bg, null);
         String uri = AppPrefs.getFloatBgUri(this);
         if (uri == null || uri.trim().isEmpty()) {
-            floatPanel.setBackgroundResource(R.drawable.bg_dialog);
+            floatPanel.setBackground(defaultPanelBackground());
             return;
         }
         // 先挂默认背景，解码放到后台线程：大图在主线程解码会直接把悬浮窗卡住
-        floatPanel.setBackgroundResource(R.drawable.bg_dialog);
+        floatPanel.setBackground(defaultPanelBackground());
         final View panel = floatPanel;
         AppExecutors.io().execute(() -> {
             android.graphics.Bitmap bmp = decodePanelBackground(uri);
@@ -261,6 +292,14 @@ public class FloatingWindowService extends Service {
                 }
             });
         });
+    }
+
+    /** 默认面板底色也走主题 token，不直接用静态 bg_dialog（否则换主题仍是紫色）。 */
+    private android.graphics.drawable.Drawable defaultPanelBackground() {
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(ThemeUtils.cardBg(this));
+        bg.setCornerRadius(dp(24));
+        return bg;
     }
 
     /** 背景图降采样解码；优先读应用私有文件，兼容旧的 content:// 记录。 */
@@ -315,7 +354,6 @@ public class FloatingWindowService extends Service {
         panelParams.y = ballParams.y + dp(56);
 
         floatPanel = LayoutInflater.from(this).inflate(R.layout.float_panel, null);
-        applyPanelBackground();
         fillPanel();
 
         View btnRefresh = floatPanel.findViewById(R.id.btn_float_refresh);
@@ -339,6 +377,9 @@ public class FloatingWindowService extends Service {
             ThemeUtils.apply(floatPanel);
         } catch (Throwable ignored) {
         }
+        // 必须最后套用户背景：ThemeUtils 会把根布局的 bg_dialog 重新刷成主题色，
+        // 如果先套图片，选完背景一展开面板就会被主题刷回去，表现就是“上传了不显示”。
+        applyPanelBackground();
 
         try {
             wm.addView(floatPanel, panelParams);
