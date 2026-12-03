@@ -93,17 +93,9 @@ public final class EggChat {
         root.addView(header);
 
         scroll = new ScrollView(act);
+        // 刚弹出的 700ms 内不允许点外面关闭：用户连点三下时，
+        // 第三下会顺手把刚出现的窗口点掉，看起来就是「刚打开就关」。
         dialog.setCanceledOnTouchOutside(false);
-        // 刚弹出来的 700ms 内不允许点外面关闭：
-        // 用户连点三下时，第三下会顺手把刚出现的窗口点掉，看起来就是「刚打开就关」。
-        handler.postDelayed(() -> {
-            try {
-                dialog.setCanceledOnTouchOutside(false);
-            } catch (Throwable ignored) {
-            }
-        }, 700L);
-        // 刚弹出来的 700ms 内不允许点外面关闭：
-        // 用户连点三下时，第三下会顺手把刚出现的窗口点掉，看起来就是「刚打开就关」。
         handler.postDelayed(() -> {
             try {
                 dialog.setCanceledOnTouchOutside(true);
