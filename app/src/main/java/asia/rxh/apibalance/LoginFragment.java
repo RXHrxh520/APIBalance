@@ -184,8 +184,7 @@ public class LoginFragment extends Fragment {
                 // 询问是否保存为账户（多账户）；用捕获的 act 而非 getActivity()，避免 NPE
                 final int fpid = pid;
                 final String fkey = apiKey;
-                // 关键：这里全部用 act.getString（捕获的 Activity 引用），
-                // 不能用 getString()——Fragment 在登录成功后已被替换（detach），会抛 IllegalStateException
+                // 关键：这里全部用 act.getString（捕获的 Activity 引用），不能用 getString()——Fragment 在登录成功后已被替换（detach），会抛 IllegalStateException
                 UiDialog.showInput(act, act.getString(R.string.j_099),
                         act.getString(R.string.j_100), "",
                         name -> {
@@ -330,11 +329,7 @@ public class LoginFragment extends Fragment {
         });
     }
 
-    /**
-     * 成本型服务商（Anthropic / OpenAI）只有「花了多少」，没有余额。
-     * 简体中文用户首次选到这类服务商时说明一次，避免把成本当成余额；
-     * 同时提醒需要 Admin Key，普通密钥必然 403。
-     */
+    /** 成本型服务商（Anthropic / OpenAI）只有「花了多少」，没有余额。 */
     private void maybeShowCostHint(int pid) {
         try {
             if (getActivity() == null) return;

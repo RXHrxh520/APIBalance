@@ -10,13 +10,7 @@ import android.provider.MediaStore;
 import java.io.File;
 import java.io.FileOutputStream;
 
-/**
- * 统一的「保存到下载目录」工具。
- * 走 MediaStore，失败再退回公共下载目录，让用户真的能在文件管理器里找到。
- *
- * Copyright (C) 2026 软小寒
- * SPDX-License-Identifier: BSD-3-Clause
- */
+/** 统一的「保存到下载目录」工具。 */
 public final class Exporter {
 
     private Exporter() {
@@ -57,7 +51,6 @@ public final class Exporter {
         return f.getAbsolutePath();
     }
 
-    /** 保存文本。 */
     public static String saveText(Context ctx, String text, String name, String mime) throws Throwable {
         return saveToDownloads(ctx, text.getBytes("UTF-8"), name, mime);
     }

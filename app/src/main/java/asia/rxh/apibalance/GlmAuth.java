@@ -12,15 +12,7 @@ import java.nio.charset.StandardCharsets;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
-/**
- * 智谱（GLM）鉴权，新旧两套密钥都要能用。
- *
- * · 新版 API Key 是一整串（形如 32 位十六进制），直接放进 Authorization 头；
- * · 旧版密钥是「{id}.{secret}」两段式，必须现场用 HS256 签一个 JWT，
- *   再把 JWT 放进 Authorization 头（不带 Bearer）。
- *
- * 以前只按 Bearer 处理，旧密钥一律 401；这里按密钥形态自动分流，不做任何裁剪。
- */
+/** 智谱（GLM）鉴权，新旧两套密钥都要能用。 */
 public final class GlmAuth {
 
     private GlmAuth() {

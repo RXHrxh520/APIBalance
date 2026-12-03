@@ -7,16 +7,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
-/**
- * 开启专业模式前的安全小测验。
- * 题库 20 道，每次随机抽 5 道；每道题的选项顺序也每次重新打乱。
- *
- * Copyright (C) 2026 软小寒
- * SPDX-License-Identifier: BSD-3-Clause
- */
+/** 开启专业模式前的安全小测验。 */
 public final class ProQuiz {
 
-    /** 每次抽几道。 */
     private static final int TOTAL = 5;
 
     /** 题库：{题干, 选项A, 选项B, 选项C, 正确项下标}。 */

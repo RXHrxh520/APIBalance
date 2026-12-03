@@ -25,16 +25,7 @@ import android.widget.ImageView;
 import android.widget.Switch;
 import android.widget.TextView;
 
-/**
- * 主题应用工具：把 ThemeSpec 的语义 token 刷到整棵视图树。
- *
- * 和旧实现的区别：
- *  - 每个 View 都保存「原始背景 / 原始文字色」，每次从原始状态重新算，反复切换不会越刷越偏；
- *  - 只改认得出的基色，认不出的品牌色、插画、头像原样保留，不再整棵树一刀切；
- *  - 支持 RippleDrawable / LayerDrawable，按钮本体和波纹一起换；
- *  - 描边保留（只改 fill，不重建 shape），不会出现「边框在、本体没」或反过来；
- *  - 图标 tint 跟着 onSurface / accent 走。
- */
+/** 主题应用工具：把 ThemeSpec 的语义 token 刷到整棵视图树。 */
 public final class ThemeUtils {
 
     private ThemeUtils() {
@@ -504,8 +495,7 @@ public final class ThemeUtils {
                     && (bgRole == ThemeColorMap.PRIMARY
                     || bgRole == ThemeColorMap.ACCENT
                     || bgRole == ThemeColorMap.ERROR)) {
-                // 强调色卡片上的浅色标签（如 #E8DEF8 / #CCC2DC）不一定是纯白，
-                // 认不出时统一按「强调色上的前景」处理，避免换黄色/绿色后文字糊成一片。
+                // 强调色卡片上的浅色标签（如 #E8DEF8 / #CCC2DC）不一定是纯白，认不出时统一按「强调色上的前景」处理，避免换黄色/绿色后文字糊成一片。
                 role = ThemeColorMap.ON_PRIMARY;
             }
             if (role == ThemeColorMap.NONE && bgRole == ThemeColorMap.SECTION) {

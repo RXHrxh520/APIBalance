@@ -378,7 +378,6 @@ public class CrashActivity extends Activity {
         finish();
     }
 
-    /** 一条会呼吸的血线。 */
     private View bloodLine() {
         View v = new View(this);
         android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();

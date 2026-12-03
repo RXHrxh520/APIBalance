@@ -15,17 +15,8 @@ public final class WindowInsetsUtil {
     private WindowInsetsUtil() {
     }
 
-    /**
-     * 只处理左右与底部，不处理顶部：弹窗通常居中，顶部状态栏不会压住内容。
-     * 对已有 padding 的根视图采用“原 padding + 系统栏 inset”的方式，不覆盖主题间距。
-     */
-    /**
-     * 给固定高度的顶部操作栏补状态栏高度。
-     *
-     * 应用开启了 edge-to-edge（内容绘制到状态栏下面），如果 56dp 的标题栏不补 inset，
-     * 返回键会正好落在状态栏图标中间。这里同时把栏高和顶部 padding 加上 inset，
-     * 背景仍然铺满状态栏区域，标题和返回键回到安全位置。
-     */
+    /** 只处理左右与底部，不处理顶部：弹窗通常居中，顶部状态栏不会压住内容。 */
+    /** 给固定高度的顶部操作栏补状态栏高度。 */
     public static void applyTopInset(View topBar) {
         if (topBar == null) return;
         final int basePaddingTop = topBar.getPaddingTop();

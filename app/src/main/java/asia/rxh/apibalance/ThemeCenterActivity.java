@@ -24,12 +24,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-/**
- * 主题中心：一套外观 = 主题 + 强调色 + 明暗模式。
- *
- * 顶部是实时预览，下面按「主题 / 强调色 / 显示 / 个性化 / 文案」分组。
- * 所有尺寸和颜色都用当前 ThemeSpec，切主题只重建一次，没有逐行动画。
- */
+/** 主题中心：一套外观 = 主题 + 强调色 + 明暗模式。 */
 public class ThemeCenterActivity extends Activity {
 
     private LinearLayout body;

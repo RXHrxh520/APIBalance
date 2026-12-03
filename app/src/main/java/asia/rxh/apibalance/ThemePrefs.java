@@ -8,11 +8,7 @@ package asia.rxh.apibalance;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-/**
- * 主题中心：
- *  - 主题风格：0=默认 1=复古2000 2=Code CLI
- *  - 每套风格下可选 accent 色（随心选色）
- */
+/** 主题中心：- 主题风格：0=默认 1=复古2000 2=Code CLI - 每套风格下可选 accent 色（随心选色） */
 public final class ThemePrefs {
 
     private static final String PREFS = "theme";
@@ -73,12 +69,10 @@ public final class ThemePrefs {
         sp(c).edit().putInt(KEY_COLOR, i).apply();
     }
 
-    /** 主题风格显示名（跟随语言）。 */
     public static String[] styleNames(Context c) {
         return c.getResources().getStringArray(R.array.theme_styles);
     }
 
-    /** 强调色显示名（跟随语言）。 */
     public static String[] colorNames(Context c) {
         return c.getResources().getStringArray(R.array.theme_colors);
     }
@@ -88,12 +82,10 @@ public final class ThemePrefs {
         return ThemeManager.spec(c).accent;
     }
 
-    /** 当前主题背景色。 */
     public static int getBackground(Context c) {
         return ThemeManager.spec(c).bg;
     }
 
-    /** 当前主题是否深色。 */
     public static boolean usesDarkBg(Context c) {
         return ThemeManager.spec(c).dark;
     }

@@ -10,23 +10,12 @@ import android.content.SharedPreferences;
 
 import java.util.Map;
 
-/**
- * 老版本用的是 ds_ 前缀的 SharedPreferences 文件，1.5.4 起统一换成不带前缀的名字。
- *
- * 迁移原则：**只补不覆盖**。
- * · 老文件里有、新文件没有的键，原样搬过去；
- * · 新文件里已有的键一律不动，避免把用户后来改过的设置冲掉；
- * · 老文件保留不删，万一新版本出问题还能回退；
- * · 加密值依赖 Keystore 别名，不依赖文件名，搬过去照样能解密。
- *
- * Application 启动时调用一次，所有进程都会走，重复执行也是安全的。
- */
+/** 老版本用的是 ds_ 前缀的 SharedPreferences 文件，1.5.4 起统一换成不带前缀的名字。 */
 public final class PrefsMigrator {
 
     private static final String MARKER = "migrated_v2";
     private static final String MARKER_FILE = "migration_meta";
 
-    /** 老文件名 → 新文件名。 */
     private static final String[][] MAP = {
             {"ds_settings", "settings"},
             {"ds_privacy", "privacy"},
@@ -56,8 +45,7 @@ public final class PrefsMigrator {
             if (meta.getBoolean(MARKER, false)) return;
             boolean ok = true;
             for (String[] pair : MAP) {
-                // 任何一个文件复制失败都不写完成标记，下次启动会重试。
-                // 原来无论成败都写标记，会让一次失败变成“设置静默丢失且永远不再迁移”。
+                // 任一文件复制失败就不写完成标记，下次启动重试。
                 if (!copy(app, pair[0], pair[1])) ok = false;
             }
             if (ok) {

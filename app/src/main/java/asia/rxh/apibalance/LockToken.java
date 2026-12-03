@@ -21,15 +21,7 @@ import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 
-/**
- * 指纹解锁的密码学绑定。
- *
- * 以前的做法是：BiometricPrompt 回调里拿到认证成功就直接放行，认证结果没有参与任何
- * 密码学运算（CodeQL: insecure local authentication）。现在改成：
- * Keystore 里存一把 AES-256-GCM 密钥，设置密码时用它加密一段固定标记（canary）；
- * 指纹通过后，必须用同一个 Cipher（通过 CryptoObject 传进去）真正把标记解出来并逐字节
- * 核对，核对通过才算解锁。指纹没通过，这个 Cipher 根本执行不了 doFinal。
- */
+/** 指纹解锁的密码学绑定。 */
 final class LockToken {
 
     private static final String ALIAS = "apibalance_lock_token";

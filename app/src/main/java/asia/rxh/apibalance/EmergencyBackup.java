@@ -11,10 +11,7 @@ import android.widget.Toast;
 import java.security.SecureRandom;
 import java.util.Locale;
 
-/**
- * 崩溃页紧急备份：有密码时必须验证密码；没有密码时只有实验开关开启才允许导出，
- * 并生成一次性口令，避免导出后无法恢复。
- */
+/** 崩溃页紧急备份：有密码时必须验证密码；没有密码时只有实验开关开启才允许导出，并生成一次性口令，避免导出后无法恢复。 */
 public final class EmergencyBackup {
 
     private static final String ALPHABET =

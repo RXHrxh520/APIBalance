@@ -191,10 +191,7 @@ public class SettingsFragment extends Fragment {
         }
     }
 
-    /**
-     * 按大分类过滤：只显示本分类的行，同时尊重专业模式的开关状态。
-     * 用 getIdentifier 取 id，避免因为个别 id 名称变化导致编译失败。
-     */
+    /** 按大分类过滤：只显示本分类的行，同时尊重专业模式的开关状态。 */
     private void applyGroupFilter(View root) {
         if (root == null) return;
         if (groupFilter == null) return;
@@ -216,7 +213,6 @@ public class SettingsFragment extends Fragment {
             }
             v.setVisibility(visible ? View.VISIBLE : View.GONE);
         }
-        // 分节标题和页脚不属于任何分类，进分类页时一起藏掉
         for (int i = 1; i <= 7; i++) {
             int sid = getResources().getIdentifier("sec_hdr_" + i, "id", pkg);
             if (sid == 0) continue;
@@ -228,8 +224,7 @@ public class SettingsFragment extends Fragment {
             View fv = root.findViewById(fid);
             if (fv != null) fv.setVisibility(View.GONE);
         }
-        // 分类图标不要再写死紫色；统一从当前主题强调色生成深浅阶梯，
-        // 这样切到粉色/蓝色时分类页和设置首页是同一套颜色。
+        // 分类图标不要再写死紫色；统一从当前主题强调色生成深浅阶梯，这样切到粉色/蓝色时分类页和设置首页是同一套颜色。
         int accentCat = ThemeUtils.accent(getActivity());
         final int[] PALETTE_CAT = {accentCat,
                 ThemeSpec.blend(accentCat, 0xFFFFFFFF, 0.22f),
@@ -282,7 +277,6 @@ public class SettingsFragment extends Fragment {
         View btnTokenEst = view.findViewById(R.id.btn_token_est);
         View btnAdvancedNet = view.findViewById(R.id.btn_advanced_net);
         View btnFontSize = view.findViewById(R.id.btn_font_size);
-        // v1.5：进阶分类下的实验性功能入口
         View btnExperimental = view.findViewById(R.id.btn_experimental);
         if (btnExperimental != null) {
             btnExperimental.setOnClickListener(v -> {
@@ -371,7 +365,6 @@ public class SettingsFragment extends Fragment {
             if (act != null) act.switchTab(0);
         });
 
-        // 提醒/刷新
         if (swAlert != null) {
             swAlert.setChecked(AppPrefs.isAlertEnabled(getActivity()));
             swAlert.setOnCheckedChangeListener((b, isChecked) -> AppPrefs.setAlertEnabled(getActivity(), isChecked));
@@ -412,7 +405,6 @@ public class SettingsFragment extends Fragment {
             });
         }
 
-        // 通知增强
         if (swQuiet != null) {
             swQuiet.setChecked(AppPrefs.isQuietEnabled(getActivity()));
             if (tvQuietDesc != null) {
@@ -423,8 +415,7 @@ public class SettingsFragment extends Fragment {
                 rowQuiet.setOnClickListener(v -> {
                     MainActivity act = (MainActivity) getActivity();
                     if (act == null) return;
-                    // 开始时间 00:00–23:00；结束时间 01:00–24:00。
-                    // 多出的 24:00 是完整的全天结束点，0:00–24:00 才真的覆盖 24 小时。
+                    // 开始时间 00:00–23:00；结束时间 01:00–24:00。多出的 24:00 是完整的全天结束点，0:00–24:00 才真的覆盖 24 小时。
                     String[] startHours = new String[24];
                     String[] endHours = new String[24];
                     for (int i = 0; i < 24; i++) {
@@ -459,7 +450,6 @@ public class SettingsFragment extends Fragment {
             });
         }
 
-        // 桌面悬浮球
         if (swFloat != null) {
             swFloat.setChecked(AppPrefs.isFloatWin(getActivity()));
             if (rowFloat != null) rowFloat.setOnClickListener(v -> swFloat.setChecked(!swFloat.isChecked()));
@@ -482,7 +472,6 @@ public class SettingsFragment extends Fragment {
             });
         }
 
-        // 隐私开关
         if (swLockLimit != null) {
             swLockLimit.setChecked(AppPrefs.isLockLimitEnabled(getActivity()));
             swLockLimit.setOnCheckedChangeListener((b, isChecked) ->
@@ -568,7 +557,6 @@ public class SettingsFragment extends Fragment {
             swNoNotify.setOnCheckedChangeListener((b, isChecked) -> AppPrefs.setNoNotify(getActivity(), isChecked));
         }
 
-        // 语言切换
         if (btnLang != null && tvLangDesc != null) {
             int lang0 = AppPrefs.getLanguage(getActivity());
             tvLangDesc.setText(lang0 == 1 ? getString(R.string.j_017) : lang0 == 2 ? "English"
@@ -588,12 +576,10 @@ public class SettingsFragment extends Fragment {
             });
         }
 
-        // 重新运行首次引导
         if (btnOnboarding != null) {
             btnOnboarding.setOnClickListener(v -> {
                 AppPrefs.setOnboardingDone(getActivity(), false);
                 android.content.Intent oi = new android.content.Intent(getActivity(), OnboardingActivity.class);
-                // 从头开始，别接着上次那一步
                 oi.putExtra("from_start", true);
                 oi.addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP
                         | android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -647,9 +633,7 @@ public class SettingsFragment extends Fragment {
             }
         }
 
-        // 权限中心：既能看状态，也能一键去申请
         if (btnPermissionCenter != null) {
-            // 安全中心：详细展示环境检测结果
         View btnSecurity = view.findViewById(R.id.btn_security_center);
         if (btnSecurity != null) {
             btnSecurity.setOnClickListener(v -> {
@@ -658,7 +642,6 @@ public class SettingsFragment extends Fragment {
             });
         }
 
-        // 备份与恢复：独立界面
         View btnBackup = view.findViewById(R.id.btn_backup);
         if (btnBackup != null) {
             btnBackup.setOnClickListener(v -> {
@@ -698,8 +681,7 @@ public class SettingsFragment extends Fragment {
                     UiDialog.showInfo(ctx, getString(R.string.perm_center_title), sb.toString());
                     return;
                 }
-                // 权限状态放在说明里用正文排，不要塞进标题；否则整段状态会变成
-                // 加粗大标题，看起来像页面坏了。未授予的权限作为操作列表，不预选。
+                // 权限状态用正文排版；未授予项列为操作，不预选。
                 UiDialog.showPickerWithDesc(ctx, getString(R.string.perm_center_title),
                         sb.toString(), labels.toArray(new String[0]), -1, pos -> {
                             if (pos < 0 || pos >= kinds.size()) return;
@@ -731,7 +713,6 @@ public class SettingsFragment extends Fragment {
             });
         }
 
-        // 定时自动深色
         if (rowAutoDark != null && swAutoDark != null) {
             swAutoDark.setChecked(AppPrefs.isAutoDark(getActivity()));
             if (tvAutoDarkDesc != null) {
@@ -754,7 +735,6 @@ public class SettingsFragment extends Fragment {
             });
         }
 
-        // 定时自动锁
         if (rowAutoLock != null && tvAutoLockDesc != null) {
             int cur = AppPrefs.getAutoLockMinutes(getActivity());
             tvAutoLockDesc.setText(cur == 0 ? getString(R.string.auto_lock_off)
@@ -810,7 +790,6 @@ public class SettingsFragment extends Fragment {
             });
         }
 
-        // 超时/重试
         if (btnTimeout != null) {
             btnTimeout.setOnClickListener(v -> {
                 MainActivity act = (MainActivity) getActivity();
@@ -846,7 +825,6 @@ public class SettingsFragment extends Fragment {
             });
         }
 
-        // 多币种
         if (btnCurrency != null) {
             btnCurrency.setOnClickListener(v -> {
                 MainActivity act = (MainActivity) getActivity();
@@ -881,7 +859,6 @@ public class SettingsFragment extends Fragment {
                         return;
                     }
                     if (w == 4) {
-                        // 重新拉取已保存的汇率地址
                         if (AppPrefs.getRateUrl(act) == null) {
                             android.widget.Toast.makeText(act, getString(R.string.rate_no_url), android.widget.Toast.LENGTH_SHORT).show();
                             return;
@@ -908,7 +885,6 @@ public class SettingsFragment extends Fragment {
             });
         }
 
-        // 网络代理
         if (btnProxy != null && swProxy != null) {
             swProxy.setChecked(AppPrefs.isProxyEnabled(getActivity()));
             if (tvProxyDesc != null) tvProxyDesc.setText(proxySummary());
@@ -934,7 +910,6 @@ public class SettingsFragment extends Fragment {
             });
         }
 
-        // 字体大小
         if (btnFontSize != null && tvFontSize != null) {
             tvFontSize.setText(AppPrefs.getFontSize(getActivity()) == 0 ? getString(R.string.j_044)
                     : AppPrefs.getFontSize(getActivity()) == 2 ? getString(R.string.j_045) : getString(R.string.j_046));
@@ -949,7 +924,6 @@ public class SettingsFragment extends Fragment {
             });
         }
 
-        // 自定义背景
         if (false) if (btnCustomBg != null) {
             btnCustomBg.setOnClickListener(v -> {
                 MainActivity act = (MainActivity) getActivity();
@@ -972,7 +946,6 @@ public class SettingsFragment extends Fragment {
             });
         }
 
-        // 更换应用图标：上传自定义 / 清除回退默认
         if (btnIcon != null) {
             btnIcon.setOnClickListener(v -> {
                 MainActivity act = (MainActivity) getActivity();
@@ -1000,14 +973,11 @@ public class SettingsFragment extends Fragment {
             });
         }
 
-        // 安卓主题设置已合并进主题中心，不再保留重复入口。
 
-        // 高级网络设置：普通设置行，不再伪装成一组「选择项」
         if (btnAdvancedNet != null) {
             btnAdvancedNet.setOnClickListener(v -> AdvancedNetworkPanel.show(getActivity()));
         }
 
-        // Token 估算器
         if (btnTokenEst != null) {
             btnTokenEst.setOnClickListener(v -> {
                 MainActivity act = (MainActivity) getActivity();
@@ -1023,7 +993,6 @@ public class SettingsFragment extends Fragment {
             });
         }
 
-        // 清除数据
         if (btnClearData != null) {
             btnClearData.setOnClickListener(v -> {
                 MainActivity act = (MainActivity) getActivity();
@@ -1092,8 +1061,7 @@ public class SettingsFragment extends Fragment {
                 final java.util.List<AccountManager.Account> accounts =
                         AccountManager.getAccounts(act, pid);
                 if (accounts.isEmpty()) {
-                    // 只是告知「还没有已保存账户」，给一个「知道了」即可；
-                    // 多出来的取消键和确定键行为完全一样。
+                    // 未保存账户时只显示「知道了」，不提供重复按钮。
                     UiDialog.showInfo(act, getString(R.string.j_079),
                             getString(R.string.j_080));
                     return;
@@ -1142,7 +1110,6 @@ public class SettingsFragment extends Fragment {
             });
         }
 
-        // 切换服务商：直接进服务商中心，不再强制清空 Key / 回登录页
         if (btnSwitchProvider != null) {
             btnSwitchProvider.setOnClickListener(v -> {
                 MainActivity act = (MainActivity) getActivity();
@@ -1163,10 +1130,8 @@ public class SettingsFragment extends Fragment {
         bindBackGuardRow(view);
         applyGroupFilter(view);
         scrollToRequestedRow(view);
-        // 统一入场动画：要么整页淡入，要么分类内逐项滑入；绝不单独给某两个按钮补动画
         SettingsMotion.enter(view, groupFilter);
         ThemeUtils.apply(view);
-        // q9: 设置项图标统一跟随主题强调色
         applyIconAccent(view, ThemePrefs.getColor(getActivity()));
         return view;
     }
@@ -1254,7 +1219,6 @@ public class SettingsFragment extends Fragment {
                     data.getIntExtra(ProviderCenterActivity.EXTRA_PICK, act.getCurrentProviderId()));
             return;
         }
-        // 更换应用图标选图结果
         if (requestCode == 1002) {
             handleIconResult(resultCode, data);
             return;
@@ -1280,7 +1244,6 @@ public class SettingsFragment extends Fragment {
             in.close();
             // 存私有文件 uri，App 重启后仍可读（GET_CONTENT 的临时授权可能失效）
             AppPrefs.setBgPath(act, android.net.Uri.fromFile(outFile).toString());
-            // 即时应用背景，停留在当前页面（不再 recreate 返回主界面）
             act.applyCustomBg();
             android.widget.Toast.makeText(act, getString(R.string.j_098), android.widget.Toast.LENGTH_SHORT).show();
         } catch (Exception e) {
@@ -1288,7 +1251,6 @@ public class SettingsFragment extends Fragment {
         }
     }
 
-    /** 处理更换应用图标选图结果。 */
     private void handleIconResult(int resultCode, Intent data) {
         if (resultCode != android.app.Activity.RESULT_OK || data == null || data.getData() == null) return;
         MainActivity act = (MainActivity) getActivity();
@@ -1311,10 +1273,6 @@ public class SettingsFragment extends Fragment {
     }
 
     /** 强制重启应用，使新图标/头像立即生效。 */
-    /**
-     * 打开悬浮窗授权页。不同 ROM 对 ACTION_MANAGE_OVERLAY_PERMISSION 支持不一，
-     * 因此做三级回退：悬浮窗页 → 应用详情页 → 手动指引，保证任何设备都有出路。
-     */
     private void openOverlaySettings(MainActivity act) {
         android.net.Uri pkg = android.net.Uri.parse("package:" + act.getPackageName());
         try {

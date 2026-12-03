@@ -10,12 +10,6 @@ import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.ScrollView;
 
-/**
- * 设置页入场动画。
- *
- * 从 SettingsFragment 抽出来，避免每个按钮各自 setAlpha/translationY 造成
- * 「有的已经显示、有的过一会儿才弹出来」的错位。所有行共用一条时间线。
- */
 final class SettingsMotion {
 
     private SettingsMotion() {

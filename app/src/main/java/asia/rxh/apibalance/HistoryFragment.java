@@ -175,8 +175,7 @@ public class HistoryFragment extends Fragment {
                 }
                 sb.append("]}");
             }
-            // 直接落盘到「下载」，并明确告诉用户存哪了。
-            // 原来用 ACTION_SEND 发文本，很多机型选不出目标，也没有任何反馈。
+            // 导出到下载目录，并返回保存位置。
             String name = "APIBalance_history_" + System.currentTimeMillis()
                     + (w == 0 ? ".csv" : ".json");
             String mime = w == 0 ? "text/csv" : "application/json";
@@ -270,9 +269,7 @@ public class HistoryFragment extends Fragment {
                     return Long.compare(a.ts, b.ts);
                 }
             });
-            // 趋势图只统计货币余额。全部服务商时按“天”聚合：每天取每个服务商最后一条记录，
-            // 再换算成同一币种求和。之前直接把不同服务商的余额连成一条线，会在 5.5 和 22.4
-            // 之间来回折返，看起来像余额暴跌，实际只是换了服务商。
+            // 全部服务商按天聚合：每个服务商取当天最后一条，换算后求和。
             List<Point> points = new ArrayList<>();
             if (filterProvider == FILTER_ALL_PROVIDER) {
                 java.util.LinkedHashMap<String, java.util.LinkedHashMap<Integer, BalanceHistoryStore.HistoryItem>> byDay =
@@ -289,8 +286,7 @@ public class HistoryFragment extends Fragment {
                     // items 已按时间升序，同一天同一服务商后写入的会覆盖前一条。
                     dayMap.put(it.providerId, it);
                 }
-                // 某个服务商当天没查询时，沿用上一次已知余额；否则“全部服务商”会在有数据和没数据
-                // 的服务商之间来回跳，仍是一条没有意义的折线。
+                // 当天无记录的服务商沿用上一次余额。
                 java.util.LinkedHashMap<Integer, BalanceHistoryStore.HistoryItem> latest =
                         new java.util.LinkedHashMap<>();
                 for (java.util.Map.Entry<String, java.util.LinkedHashMap<Integer, BalanceHistoryStore.HistoryItem>> e : byDay.entrySet()) {

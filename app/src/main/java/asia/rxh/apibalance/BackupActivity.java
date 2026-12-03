@@ -25,13 +25,7 @@ import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.PBEKeySpec;
 import javax.crypto.spec.SecretKeySpec;
 
-/**
- * 备份与恢复：把 shared_prefs、databases 和 API Key 打包后用口令加密。
- * 新格式为 PBKDF2-SHA256 + AES-GCM；旧版 CBC 格式仍可读取。
- *
- * Copyright (C) 2026 软小寒
- * SPDX-License-Identifier: BSD-3-Clause
- */
+/** 备份与恢复：把 shared_prefs、databases 和 API Key 打包后用口令加密。 */
 public class BackupActivity extends Activity {
 
     private static final int REQ_RESTORE = 8101;
@@ -173,8 +167,7 @@ public class BackupActivity extends Activity {
     private byte[] collectIntoZip() throws Throwable {
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
         ZipOutputStream zos = new ZipOutputStream(bos);
-        // 只导出 keys.txt：导入侧只恢复密钥与账户，设置类偏好不再进备份包，
-        // 免得导出体积大、也免得别人拿备份包当“改设置”的工具。
+        // 只导出 keys.txt：导入侧只恢复密钥与账户，设置类偏好不再进备份包，免得导出体积大、也免得别人拿备份包当“改设置”的工具。
         addKeys(zos);
         zos.finish();
         zos.close();
@@ -345,8 +338,7 @@ public class BackupActivity extends Activity {
         ZipEntry e;
         while ((e = zis.getNextEntry()) != null) {
             String name = e.getName().replace('\\', '/');
-            // 恢复白名单：只认 keys.txt。shared_prefs / databases 一律不写，
-            // 否则伪造备份可以塞 lock_enabled、hide_balance 这类行为开关。
+            // 恢复白名单：只认 keys.txt。shared_prefs / databases 一律不写，否则伪造备份可以塞 lock_enabled、hide_balance 这类行为开关。
             if ("keys.txt".equals(name)) {
                 readKeysInto(zis);
             }
@@ -498,13 +490,7 @@ public class BackupActivity extends Activity {
     /** 备份尾部 40 字节：32 字节 HMAC + 8 字节标记；标记用于区分老备份。 */
     private static final byte[] SIG_MAGIC = "APIBAL01".getBytes(java.nio.charset.StandardCharsets.UTF_8);
 
-    /**
-     * 签名密钥 = PBKDF2(口令) 再混入应用内置常量。
-     *
-     * 注意：这里混入的“应用内置密钥”实际上是公开的证书指纹（仓库和 APK 里都能拿到），
-     * 不是秘密。它的作用只是把备份签名绑定到这个应用身份上，防止随手改包；
-     * 拿到口令的人仍然可以自己算出签名，不要把它当成额外的安全强度。
-     */
+    /** 签名密钥 = PBKDF2(口令) 再混入应用内置常量。 */
     static byte[] signKey(String pwd) throws Throwable {
         javax.crypto.SecretKeyFactory f = javax.crypto.SecretKeyFactory
                 .getInstance("PBKDF2WithHmacSHA256");
@@ -549,11 +535,7 @@ public class BackupActivity extends Activity {
         return body;
     }
 
-    /**
-     * AAD 绑定格式元数据：magic || version || kdfId || 迭代次数(大端) || salt。
-     * 换版本、换 KDF、换迭代次数或换 salt 都会让 GCM 直接校验失败，防降级与替换。
-     * 网页转换工具 docs/assets/js/backup-convert.js 里的 aadFor() 必须与此处逐字节一致。
-     */
+    /** AAD 绑定格式元数据：magic || version || kdfId || 迭代次数(大端) || salt。 */
     private static byte[] aad(byte[] salt) {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         out.write(MAGIC, 0, MAGIC.length);
@@ -582,10 +564,7 @@ public class BackupActivity extends Activity {
         return out.toByteArray();
     }
 
-    /**
-     * 只认 v3。旧版（v1 CBC / v2 GCM 210k）不再在 App 内解密：
-     * 旧算法只保留在网页转换工具里一次性用完即弃，避免长期维护多套体系。
-     */
+    /** 只认 v3。 */
     private static byte[] decrypt(byte[] blob, String pwd) throws Throwable {
         if (blob == null || !startsWith(blob, MAGIC)) {
             throw new LegacyBackupException(startsWith(blob, MAGIC_V2) ? 2 : 1);

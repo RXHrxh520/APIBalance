@@ -17,10 +17,7 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/**
- * 自定义 UI 弹窗：圆角卡片风格，替代系统 AlertDialog。
- * 支持：单选列表 / 双按钮确认 / 文本输入。
- */
+/** 自定义 UI 弹窗：圆角卡片风格，替代系统 AlertDialog。 */
 public final class UiDialog {
 
     /** 全局唯一弹窗：新弹窗出现前先关掉旧的，避免层层堆叠导致界面点不动。 */
@@ -72,10 +69,7 @@ public final class UiDialog {
         opts.setPadding(0, 0, 0, dp(ctx, 12));
         titleView.setText(title);
 
-        // ScrollView 本身没有 maxHeight；静音时段 24 项要手动限制高度，
-        // 否则弹窗仍会被内容撑出屏幕，只看得到前 12:00。
-        // 超过 12 项的小时列表改成三列网格，24 个整点一屏可见，
-        // 不再需要用户猜“是不是只能选到 12:00”。
+        // 超过 12 项改为三列网格，并限制高度避免超出屏幕。
         final boolean grid = options.length > 12;
         final int gridCols = 3;
         android.view.ViewParent optionParent = opts.getParent();
@@ -98,8 +92,6 @@ public final class UiDialog {
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(dp(ctx, grid ? 8 : 14), dp(ctx, grid ? 8 : 12),
                     dp(ctx, grid ? 8 : 14), dp(ctx, grid ? 8 : 12));
-            // 未选中项只保留点击波纹，不再整行套一层淡紫 input_bg。
-            // 这样“操作列表”与“当前值选择”在视觉上能区分开。
             row.setBackgroundResource(R.drawable.bg_ripple_24);
             LinearLayout.LayoutParams lp = grid
                     ? new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
@@ -126,8 +118,7 @@ public final class UiDialog {
 
             // 只有明确传入当前值时才高亮；-1 表示纯操作列表，不预选。
             if (selected >= 0 && i == selected) {
-                // 选中行是浅色容器，文字必须用容器上的对比色；继续用 accent 会出现
-                // 粉字压粉底、紫字压紫底，实际不可读。
+                // 选中行文字使用容器对比色，不用强调色。
                 tv.setTextColor(ThemeUtils.onAccentContainer(ctx));
                 tv.setTypeface(null, android.graphics.Typeface.BOLD);
                 android.graphics.drawable.GradientDrawable sel =
@@ -160,8 +151,7 @@ public final class UiDialog {
         TextView neg = d.findViewById(R.id.dialog_negative);
         neg.setVisibility(View.GONE);
         d.findViewById(R.id.dialog_positive).setVisibility(View.GONE);
-        // 24 个整点的列表必须自动滚到当前值，否则默认 23:00 时打开看到的是 0:00–12:00，
-        // 会被误判成“最多只能选到 12:00”。
+        // 24 个整点自动滚到当前值，避免误以为只能选到 12:00。
         if (selectedRow != null) {
             final View target = selectedRow;
             opts.post(() -> {
@@ -179,7 +169,6 @@ public final class UiDialog {
     public static void showConfirm(Context ctx, String title, String message,
                                    String posText, String negText,
                                    OnConfirmListener pos, OnConfirmListener neg) {
-        // 没传取消文案的，一律补一个「取消」，避免弹窗只能点确定
         if (negText == null || negText.trim().isEmpty()) {
             negText = ctx.getString(R.string.dlg_cancel);
         }
@@ -224,13 +213,11 @@ public final class UiDialog {
         showSafely(d);
     }
 
-    /** 文本输入弹窗（单输入框）。 */
     public static void showInput(Context ctx, String title, String hint, String initial,
                                  final OnInputListener l) {
         showInputWithDesc(ctx, title, null, hint, initial, l);
     }
 
-    /** 文本输入弹窗（带使用说明）。 */
     public static void showInputWithDesc(Context ctx, String title, String description,
                                          String hint, String initial, final OnInputListener l) {
         showInputWithDesc(ctx, title, description, hint, initial, l, false);
@@ -304,10 +291,7 @@ public final class UiDialog {
         void onSave(String host, int port, String user, String pass, int type);
     }
 
-    /**
-     * 代理设置：主机、端口、类型、用户名、密码放在同一个弹窗里。
-     * 1.5.6 把它拆成两次输入，用户需要来回确认两次；这里恢复单页表单。
-     */
+    /** 代理设置：主机、端口、类型、用户名、密码放在同一个弹窗里。 */
     public static void showProxyEditor(Context ctx, String title, String description,
                                        String host, int port, String user, String pass,
                                        int type, final OnProxyListener l) {
@@ -363,8 +347,6 @@ public final class UiDialog {
         final EditText etPass = input(ctx, ctx.getString(R.string.proxy_pass), pass);
         etPass.setInputType(android.text.InputType.TYPE_CLASS_TEXT
                 | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        // 密码框默认会被系统换成等宽字体，和上面的用户名/主机不一致；
-        // 这里强制回正文字体，密码圆点仍由 InputType 控制。
         etPass.setTypeface(android.graphics.Typeface.DEFAULT);
 
         area.addView(etHost);
@@ -463,10 +445,7 @@ public final class UiDialog {
         }
     }
 
-    /**
-     * 长文案（用户协议 / 隐私政策）必须限制正文高度。
-     * 否则正文会把弹窗撑到超出屏幕，确定键被顶到屏幕外，怎么点都点不到。
-     */
+    /** 长文案（用户协议 / 隐私政策）必须限制正文高度。 */
     private static void fitLongMessage(Dialog d) {
         try {
             TextView msg = d.findViewById(R.id.dialog_message);
@@ -486,9 +465,7 @@ public final class UiDialog {
     static int dialogWidth(Context ctx) {
         try {
             android.util.DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
-            // 全程用 dp 计算：短边 92%，下限 300dp，上限 520dp。
-            // 不能拿 dp 数值去和 px 的 min/max 比较，否则高密度屏会算出超屏宽度，
-            // 低密度大屏则可能只剩三分之一屏宽，看起来就是一条窄缝。
+            // 按 dp 计算：短边 92%，下限 300dp，上限 520dp。
             int screenDp = (int) (Math.min(dm.widthPixels, dm.heightPixels) / dm.density);
             int targetDp = (int) (screenDp * 0.92f);
             if (targetDp < 300) targetDp = 300;
@@ -520,13 +497,11 @@ public final class UiDialog {
             w.setBackgroundDrawable(new GradientDrawable());
             w.setLayout(dialogWidth(ctx), ViewGroup.LayoutParams.WRAP_CONTENT);
             w.setGravity(Gravity.CENTER);
-            // 轻量入场动画：缩放 + 淡入，不做大幅位移
             try {
                 w.setWindowAnimations(android.R.style.Animation_Dialog);
             } catch (Throwable ignored) {
             }
         }
-        // 允许点外部与返回键关闭，避免只有「确定」一条退路
         d.setCanceledOnTouchOutside(true);
         d.setCancelable(true);
         // 深色主题（复古2000/CLI）下，弹窗也跟随主题配色

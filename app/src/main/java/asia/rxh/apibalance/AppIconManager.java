@@ -31,7 +31,6 @@ public final class AppIconManager {
         return new File(c.getFilesDir(), FILE_NAME);
     }
 
-    /** 是否有用户自定义图标。 */
     public static boolean hasCustom(Context c) {
         File f = iconFile(c);
         return f.exists() && f.length() > 0;
@@ -67,7 +66,6 @@ public final class AppIconManager {
         }
     }
 
-    /** 清除自定义图标，回退默认。 */
     public static void clear(Context c) {
         File f = iconFile(c);
         if (f.exists()) f.delete();

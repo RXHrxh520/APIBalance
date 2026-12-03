@@ -8,15 +8,7 @@ package asia.rxh.apibalance;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-/**
- * 金额显示：欠费只有几分钱时，不能再四舍五入成 -0.00。
- *
- * 以前各页面各自用 String.format("%.2f") 拼字符串，负数小额会显示成 "-0.00"，
- * 部分机型上甚至只剩 "-0"。这里统一处理：
- * · 绝对值 ≥ 0.01：两位小数；
- * · 绝对值 < 0.01 且不为 0：最多四位小数并去掉末尾零，真实反映欠了几分；
- * · 正好为 0：显示 0.00。
- */
+/** 金额显示：欠费只有几分钱时，不能再四舍五入成 -0.00。 */
 public final class MoneyFmt {
 
     private MoneyFmt() {

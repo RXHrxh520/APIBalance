@@ -15,10 +15,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-/**
- * Token 用量记录：按天累计估算的 token 数。
- * 数据结构：JSON 数组 [{date:"2026-08-28", tokens: 12345}, ...]
- */
+/** Token 用量记录：按天累计估算的 token 数。 */
 public final class TokenUsageStore {
 
     private static final String PREFS = "token_usage";
@@ -61,7 +58,6 @@ public final class TokenUsageStore {
         }
     }
 
-    /** 今日累计 token 数。 */
     public static long today(Context c) {
         try {
             String today = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());

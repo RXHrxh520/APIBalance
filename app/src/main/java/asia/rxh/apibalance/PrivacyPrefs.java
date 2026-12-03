@@ -19,8 +19,7 @@ public final class PrivacyPrefs {
     private static final String KEY_F2A = "f2a";
     private static final String KEY_F2A_SALT = "f2a_salt";
 
-    // 锁屏口令的 PBKDF2 迭代次数：600k 与 OWASP 2023+ 对 PBKDF2-HMAC-SHA256 的建议持平。
-    // 老版本存的是 210k / 12k，校验时按记录里的迭代次数走，不受这个常量影响。
+    // 锁屏口令的 PBKDF2 迭代次数：600k 与 OWASP 2023+ 对 PBKDF2-HMAC-SHA256 的建议持平。老版本存的是 210k / 12k，校验时按记录里的迭代次数走，不受这个常量影响。
     private static final int PBKDF2_ITERATIONS = 600000;
     private static final int LEGACY_PBKDF2_ITERATIONS = 12000;
 

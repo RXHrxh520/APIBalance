@@ -124,8 +124,7 @@ public class BalanceFragment extends Fragment {
             String customQuip = AppPrefs.getCustomQuip(getActivity());
             tvPeakQuip.setText(customQuip != null && !customQuip.isEmpty()
                     ? customQuip : PeakOffpeak.quip(getActivity()));
-            // 长按卡片文案即可自定义，长按对话框留空则恢复默认
-            // 首次进页面提示一次：这句话可以长按自定义
+            // 长按卡片文案即可自定义，长按对话框留空则恢复默认 首次进页面提示一次：这句话可以长按自定义
             if (!AppPrefs.isQuipHintShown(getActivity())) {
                 AppPrefs.setQuipHintShown(getActivity(), true);
                 tvPeakQuip.postDelayed(() -> {

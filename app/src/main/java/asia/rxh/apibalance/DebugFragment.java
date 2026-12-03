@@ -21,13 +21,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.List;
 
-/**
- * 调试工具页：
- *  - 分级崩溃测试（消息带 [测试崩溃] 标记，触发后由 CrashActivity 展示脱敏堆栈）
- *  - 网络 / API / Key / 加密存储 / 历史记录自检
- *  - 权限与系统信息检查
- *  - 最近崩溃报告查看（脱敏：只显示代码位置）
- */
+/** 调试工具页：- 分级崩溃测试（消息带 [测试崩溃] 标记，触发后由 CrashActivity 展示脱敏堆栈） - 网络 / API / Key / 加密存储 / 历史记录自检 -… */
 @SuppressLint("SetTextI18n")
 public class DebugFragment extends Fragment {
 
@@ -429,7 +423,6 @@ public class DebugFragment extends Fragment {
         }
     }
 
-    /** 余额历史记录自检。 */
     private void runHistoryTest() {
         Context ctx = getActivity();
         if (ctx == null) return;

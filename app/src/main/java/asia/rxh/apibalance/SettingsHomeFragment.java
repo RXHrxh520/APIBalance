@@ -74,8 +74,7 @@ public class SettingsHomeFragment extends Fragment {
     private void bindContent(View view) {
         View back = view.findViewById(R.id.settings_home_back);
         if (back != null) {
-            // 首页是根页面时没有可返回的栈，不能留一个点了没反应的箭头；
-            // 从其他页面推进来时仍然显示返回。
+            // 首页是根页面时没有可返回的栈，不能留一个点了没反应的箭头；从其他页面推进来时仍然显示返回。
             boolean canGoBack = getFragmentManager() != null
                     && getFragmentManager().getBackStackEntryCount() > 0;
             back.setVisibility(canGoBack ? View.VISIBLE : View.GONE);

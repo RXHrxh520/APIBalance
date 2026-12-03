@@ -14,13 +14,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-/**
- * GitHub 公开接口的按天缓存。
- *
- * 开发者页、贡献页的数据一天之内不会变几次，每次进页面都重新拉一遍既慢又浪费配额
- * （未登录时 GitHub 每小时只给 60 次）。这里把响应体按 URL 存下来，同一天直接复用，
- * 跨过零点（换日期）才重新请求。
- */
+/** GitHub 公开接口的按天缓存。 */
 public final class GhCache {
 
     private static final String PREFS = "gh_api_cache";
@@ -80,7 +74,6 @@ public final class GhCache {
         }
     }
 
-    /** 供调试页展示缓存条目数量。 */
     public static int size(Context ctx) {
         if (ctx == null) return 0;
         SharedPreferences sp = ctx.getApplicationContext()

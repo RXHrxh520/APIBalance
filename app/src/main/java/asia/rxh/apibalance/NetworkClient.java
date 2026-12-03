@@ -34,11 +34,7 @@ import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
 
-/**
- * 统一网络请求层：余额查询的所有请求（前台/后台定时刷新）都走这里，
- * 保证代理、超时、重试、UA、认证方式等设置行为一致。
- * TLS 证书校验恒开启，不允许关闭。
- */
+/** 统一网络请求层：余额查询的所有请求（前台/后台定时刷新）都走这里，保证代理、超时、重试、UA、认证方式等设置行为一致。 */
 public final class NetworkClient {
 
     private NetworkClient() {
@@ -192,10 +188,7 @@ public final class NetworkClient {
         return c;
     }
 
-    /**
-     * 通用请求客户端（GitHub 公开接口、公告、头像下载）。
-     * 代理开关必须同样生效，否则用户开了代理也只能查余额，贡献者/更新仍然直连失败。
-     */
+    /** 通用请求客户端（GitHub 公开接口、公告、头像下载）。 */
     public static OkHttpClient http(Context ctx) {
         if (ctx == null || !AppPrefs.isProxyEnabled(ctx)) return http();
         boolean socks = AppPrefs.getProxyType(ctx) == 1;

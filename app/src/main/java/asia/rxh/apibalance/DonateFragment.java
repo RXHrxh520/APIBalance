@@ -9,10 +9,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
-/**
- * 捐赠页面（v1.5）：中间放一个方形占位框，二维码数据后续再补。
- * 骨架先定下来，避免以后再动布局。
- */
+/** 捐赠页面（v1.5）：中间放一个方形占位框，二维码数据后续再补。 */
 public class DonateFragment extends Fragment {
 
     @Override

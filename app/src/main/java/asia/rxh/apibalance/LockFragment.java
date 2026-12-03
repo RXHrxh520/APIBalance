@@ -380,12 +380,7 @@ public class LockFragment extends Fragment {
         }
     }
 
-    /**
-     * API 28+ 使用系统 BiometricPrompt；更低版本没有统一接口，保留密码验证。
-     *
-     * 关键变化：认证必须带着 CryptoObject 去，指纹通过后还要用这个 Cipher
-     * 真的解出 Keystore 里的标记并核对，认证结果真正参与了密码学运算。
-     */
+    /** API 28+ 使用系统 BiometricPrompt；更低版本没有统一接口，保留密码验证。 */
     private void tryBiometric() {
         final android.app.Activity act = getActivity();
         if (act == null) return;
@@ -458,10 +453,7 @@ public class LockFragment extends Fragment {
                 this::askF2a, this::confirmClear);
     }
 
-    /**
-     * 恢复代码必须提前在已解锁状态设置。锁屏页不再允许“现场新建”，
-     * 否则等于绕过锁屏；没设过只能走清空数据。
-     */
+    /** 恢复代码必须提前在已解锁状态设置。 */
     private void askF2a() {
         if (!PrivacyPrefs.hasF2a(getActivity())) {
             Toast.makeText(getActivity(), getString(R.string.lock_forgot_no_code),

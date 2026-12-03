@@ -14,8 +14,8 @@ import java.util.Calendar;
  * 其它服务商没有这套峰谷定价，因此 {@link #isApplicable(int)} 只对 DeepSeek 返回 true。
  *
  * 2026 年 8 月起 DeepSeek 现行峰谷规则（北京时间）：
- *   - 高峰时段：周一至周五（不含法定节假日）09:00-12:00、14:00-18:00
- *   - 空闲时段：其余时间，含周末与法定节假日全天；空闲价 = 高峰价一半
+ * - 高峰时段：周一至周五（不含法定节假日）09:00-12:00、14:00-18:00
+ * - 空闲时段：其余时间，含周末与法定节假日全天；空闲价 = 高峰价一半
  */
 public final class PeakOffpeak {
 
@@ -45,11 +45,7 @@ public final class PeakOffpeak {
         return morning || afternoon;
     }
 
-    /**
-     * 公历固定的法定节假日近似判断（全天视为空闲时段）。
-     * 注意：春节 / 清明 / 端午 / 中秋等农历节日日期逐年漂移，无法在未联网或未内置
-     * 历表的情况下精确计算，这里只覆盖日期固定的公历节假日（含国庆/劳动节等黄金周）。
-     */
+    /** 公历固定的法定节假日近似判断（全天视为空闲时段）。 */
     private static boolean isPublicHoliday(int month, int dayOfMonth) {
         if (month == 1 && dayOfMonth == 1) return true;          // 元旦
         if (month == 5 && dayOfMonth >= 1 && dayOfMonth <= 5) return true; // 劳动节
@@ -82,7 +78,6 @@ public final class PeakOffpeak {
                 c.getString(R.string.g_053), c.getString(R.string.g_054)};
     }
 
-    /** 俏皮话（不用 emoji）。 */
     public static String quip(android.content.Context c) {
         if (isPeak()) {
             String[] q = {

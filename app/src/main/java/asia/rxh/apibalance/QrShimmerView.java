@@ -15,10 +15,7 @@ import android.graphics.Shader;
 import android.util.AttributeSet;
 import android.view.View;
 
-/**
- * 捐赠页占位二维码上的波光：只画一层扫光，不生成/不加载任何二维码图片。
- * 保留下面的占位文案，避免把装饰误认为可扫码内容。
- */
+/** 捐赠页占位二维码上的波光：只画一层扫光，不生成/不加载任何二维码图片。 */
 public class QrShimmerView extends View {
 
     private final Paint sweep = new Paint(Paint.ANTI_ALIAS_FLAG);

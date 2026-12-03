@@ -26,11 +26,7 @@ import android.widget.TextView;
 
 import java.util.Random;
 
-/**
- * 首次打开引导：合并「登录」与「初始化设置」，6 步快速走完（约半分钟）。
- * 欢迎 → 选服务商 → 填 Key → 测试链接 → 个性化（语言/主题/专业模式） → 完成。
- * 中途「跳过」不标记完成，下次冷启动会再次弹出；走完「完成」页才写入 onBoardingDone。
- */
+/** 首次打开引导：合并「登录」与「初始化设置」，6 步快速走完（约半分钟）。 */
 public class OnboardingActivity extends Activity {
 
     private static final String PREFS_NAME = "balance_prefs";
@@ -63,8 +59,6 @@ public class OnboardingActivity extends Activity {
     private TextView tvTestStatus;
     private View progTest;
 
-    // 步骤控件引用
-    // 下拉选择改为应用风格弹窗，不再使用原生 Spinner
     private EditText etKey, etCaptcha;
     private TextView tvCaptcha;
     private Switch swPro;
@@ -92,7 +86,6 @@ public class OnboardingActivity extends Activity {
         applyThemeBeforeSuper();
         super.onCreate(savedInstanceState);
 
-        // 已走过完整引导：秒跳主界面（避免老用户重启再看到引导）
         if (AppPrefs.isOnboardingDone(this)) {
             gotoMain();
             return;
@@ -110,8 +103,7 @@ public class OnboardingActivity extends Activity {
 
         btnSkip.setOnClickListener(v -> skip());
         btnNext.setOnClickListener(v -> next());
-        // 从设置里点「重新引导」时要从头开始。
-        // 之前这里无条件读 ds_onb_tmp 里的 step，所以永远接着上次那一步（比如个性化）继续。
+        // 从设置重新引导时清空临时进度，从第一步开始。
         boolean fromStart = getIntent() != null && getIntent().getBooleanExtra("from_start", false);
         if (fromStart) {
             getSharedPreferences("onboarding_tmp", MODE_PRIVATE).edit().clear().apply();
@@ -137,8 +129,7 @@ public class OnboardingActivity extends Activity {
     }
 
     private void gotoMain() {
-        // 关键：必须 CLEAR_TASK 重建 MainActivity。
-        // 用 CLEAR_TOP|SINGLE_TOP 会复用旧实例，主题/语言/新旧版设置全部不会生效。
+        // 用 CLEAR_TASK 重建 MainActivity，确保主题、语言和界面版本生效。
         startActivity(new Intent(this, MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
         finish();
@@ -147,8 +138,7 @@ public class OnboardingActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        // v1.5：从设置里重新运行引导时，按返回或侧滑不应回到设置页（那样等于白引导一次），
-        // 统一回主界面并清掉旧任务栈。
+        // v1.5：从设置里重新运行引导时，按返回或侧滑不应回到设置页（那样等于白引导一次），统一回主界面并清掉旧任务栈。
         gotoMain();
     }
 
@@ -481,7 +471,6 @@ public class OnboardingActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQ_PROVIDER_CENTER && resultCode == RESULT_OK && data != null) {
             providerId = data.getIntExtra(ProviderCenterActivity.EXTRA_PICK, providerId);
-            // 选完服务商直接进入填 Key，避免又回到“选择服务商”让用户再点一次 Next。
             showStep(2);
         }
     }
@@ -754,8 +743,7 @@ public class OnboardingActivity extends Activity {
 
         swPro = new Switch(this);
         swPro.setChecked(proMode);
-        // 一打开就当场答题。之前把答题拖到「完成」那一步，
-        // 结果引导页看着是开的、最后一刻才弹题，答完还卡住出不去。
+        // 专业模式开关处立即答题，答对后才开启。
         swPro.setOnCheckedChangeListener((b, checked) -> {
             if (checked && !proMode) {
                 // 先退回关闭，答对了再打开
@@ -772,7 +760,6 @@ public class OnboardingActivity extends Activity {
         proRow.addView(swPro);
         root.addView(proRow);
 
-        // 界面版本：想进新版还是旧版，让用户自己定
         LinearLayout uiRow = new LinearLayout(this);
         uiRow.setOrientation(LinearLayout.HORIZONTAL);
         uiRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
@@ -833,16 +820,11 @@ public class OnboardingActivity extends Activity {
         // 保存个性化
         AppPrefs.setLanguage(this, langChoice);
         AndroidThemeManager.set(this, themeChoice);
-        // 引导页开启专业模式同样必须先答对 5 道 API 安全题
-        // 专业模式当场答题，答对才开。
-        // 之前是把「待答题」标记丢给 MainActivity，结果引导页看着是开的、
-        // 进软件却是关的，切到新版设置还会再弹一次，前后矛盾。
-        // 专业模式在开关那一步就答过题了，这里只落状态
+        // 开关阶段已答题，这里只保存状态。
         AppPrefs.setProMode(this, proMode);
         AppPrefs.setPendingProQuiz(this, false);
         AppPrefs.setLegacyUi(this, legacyUi);
 
-        // 标记完成：走完此页才不再弹
         AppPrefs.setOnboardingDone(this, true);
         gotoMain();
     }

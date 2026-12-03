@@ -5,10 +5,7 @@ package asia.rxh.apibalance;
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
-/**
- * 颜色 → 语义角色。只认项目里真实用到的基色，认不出来就返回 NONE，
- * 让 ThemeUtils 保留原样，避免把品牌色、插画、头像之类不该动的也刷掉。
- */
+/** 颜色 → 语义角色。 */
 public final class ThemeColorMap {
 
     public static final int NONE = -1;
@@ -38,7 +35,6 @@ public final class ThemeColorMap {
     private ThemeColorMap() {
     }
 
-    /** 背景色 → 角色。 */
     public static int backgroundRole(int color) {
         if ((color >>> 24) == 0) return NONE;
         switch (color) {

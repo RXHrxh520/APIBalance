@@ -8,10 +8,7 @@ package asia.rxh.apibalance;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-/**
- * 统一设置项管理：超时、重试、主题、隐私开关、多币种、汇率等。
- * 避免设置项散落在各个类里。
- */
+/** 统一设置项管理：超时、重试、主题、隐私开关、多币种、汇率等。 */
 public final class AppPrefs {
 
     private static final String PREFS = "settings";
@@ -57,7 +54,6 @@ public final class AppPrefs {
                 // 萌语：独立资源目录 values-b+zh+MEOW
                 cfg.setLocale(java.util.Locale.forLanguageTag("zh-MEOW"));
             } else if (lang == 5) {
-                // 世界语占位；后续把 values-eo 翻完即可
                 cfg.setLocale(new java.util.Locale("eo"));
             } else {
                 cfg.setLocale(new java.util.Locale("zh"));
@@ -218,7 +214,6 @@ public final class AppPrefs {
         sp(c).edit().putInt(KEY_QUIET_END, h).apply();
     }
 
-    /** 当前是否处于静音时段。 */
     public static boolean inQuietHours(Context c) {
         if (!isQuietEnabled(c)) return false;
         int now = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
@@ -243,8 +238,7 @@ public final class AppPrefs {
         sp(c).edit().putBoolean(KEY_STICKY_NOTIFY, b).apply();
     }
 
-    // ---- UA / 日志 ----
-    // TLS 证书校验恒开启（安全要求），不再提供关闭开关
+    // ---- UA / 日志 ---- TLS 证书校验恒开启（安全要求），不再提供关闭开关
 
     /** 默认 UA：应用名/版本号，全部动态取，不写死任何版本。 */
     public static String defaultUserAgent(Context c) {
@@ -354,7 +348,6 @@ public final class AppPrefs {
         sp(c).edit().putInt(KEY_FONT_SIZE, v).apply();
     }
 
-    /** 字体缩放系数。 */
     public static float getFontScale(Context c) {
         int v = getFontSize(c);
         return v == 0 ? 0.9f : v == 2 ? 1.2f : 1.0f;
@@ -482,7 +475,6 @@ public final class AppPrefs {
         sp(c).edit().putInt(KEY_AUTO_DARK_END, h).apply();
     }
 
-    /** 当前是否处于定时深色时段。 */
     public static boolean inAutoDarkHours(Context c) {
         if (!isAutoDark(c)) return false;
         int now = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
@@ -517,10 +509,7 @@ public final class AppPrefs {
         sp(c).edit().putBoolean(KEY_ONBOARDING_DONE, b).commit();
     }
 
-    /**
-     * 用户协议与隐私政策版本。协议文本有实质变更时必须同步改这里；
-     * 已安装用户升级后会被要求重新阅读并同意，避免"更新了文本但没人看到"。
-     */
+    /** 用户协议与隐私政策版本。 */
     public static final String LEGAL_VERSION = "1.0";
 
     /** 当前版本协议是否已被用户接受。 */

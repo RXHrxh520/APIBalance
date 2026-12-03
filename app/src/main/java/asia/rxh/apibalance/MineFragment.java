@@ -12,10 +12,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
-/**
- * 「我的」页面：顶部个人信息，下方捐赠 / 设置 / 贡献者 / 开发人员 / 检查更新 / 构建信息。
- * 头像在用户未设置时回退到应用图标，昵称未设置时显示默认名称。
- */
+/** 「我的」页面：顶部个人信息，下方捐赠 / 设置 / 贡献者 / 开发人员 / 检查更新 / 构建信息。 */
 public class MineFragment extends Fragment {
 
     private int eggTaps;

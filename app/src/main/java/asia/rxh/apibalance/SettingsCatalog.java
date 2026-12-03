@@ -8,19 +8,13 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * 设置目录（v1.5 从 SettingsFragment 里抽出来的纯数据类）。
- *
- * 拆出来的目的：SettingsFragment 原本 1300+ 行，既管数据又管视图，属于典型上帝类。
- * 现在分类、行归属、Pro 标记、分类图标全部集中在这里，SettingsFragment 只负责绑定视图。
- */
+/** 设置目录（v1.5 从 SettingsFragment 里抽出来的纯数据类）。 */
 public final class SettingsCatalog {
 
     /** 大分类标识。顺序即设置首页从上到下的展示顺序。 */
     public static final String[] GROUPS = {
             "general", "appearance", "network", "account", "notify", "privacy", "advanced", "about"};
 
-    /** 分类标题。 */
     public static final int[] GROUP_TITLES = {
             R.string.cat_general, R.string.cat_appearance, R.string.cat_network,
             R.string.cat_account, R.string.cat_notify, R.string.cat_privacy,
@@ -38,7 +32,6 @@ public final class SettingsCatalog {
             R.drawable.ic_accounts, R.drawable.ic_n_bell, R.drawable.ic_n_shield,
             R.drawable.ic_n_build, R.drawable.ic_n_info};
 
-    /** 顶层所有行。 */
     public static final String[] ALL_ROWS = {
             "btn_permission_center", "btn_theme", "btn_lang", "btn_onboarding",
             "btn_custom_bg", "btn_icon", "btn_font_size", "row_auto_dark",

@@ -17,10 +17,7 @@ import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
 
-/**
- * 高级网络设置面板：三项都是普通设置，不再塞进“请选择一项”的列表弹窗。
- * 从 SettingsFragment 抽出，避免设置页继续膨胀。
- */
+/** 高级网络设置面板：三项都是普通设置，不再塞进“请选择一项”的列表弹窗。 */
 final class AdvancedNetworkPanel {
 
     private AdvancedNetworkPanel() {

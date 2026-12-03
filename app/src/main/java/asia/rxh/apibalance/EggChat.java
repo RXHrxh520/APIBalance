@@ -19,10 +19,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-/**
- * 彩蛋：连续点击「我的」页面上的 DeepSeek 小图标 5 次后出现的对话。
- * 模拟真人打字节奏：先显示「正在输入…」，再逐条出现，顶部有在线 / 离线状态。
- */
+/** 彩蛋：连续点击「我的」页面上的 DeepSeek 小图标 5 次后出现的对话。 */
 public final class EggChat {
 
     private static final long TYPING_MS = 750L;
@@ -93,8 +90,7 @@ public final class EggChat {
         root.addView(header);
 
         scroll = new ScrollView(act);
-        // 刚弹出的 700ms 内不允许点外面关闭：用户连点三下时，
-        // 第三下会顺手把刚出现的窗口点掉，看起来就是「刚打开就关」。
+        // 弹出后 700ms 内禁止点击外部关闭，避免连续点击误关。
         dialog.setCanceledOnTouchOutside(false);
         handler.postDelayed(() -> {
             try {
@@ -105,8 +101,7 @@ public final class EggChat {
         dialog.setOnDismissListener(d -> {
             showing = false;
             alive = false;
-            // 关键：把排队里的延时任务全部撤掉。
-            // 不清的话关掉再打开，旧任务会打到新对话框上 —— 看起来就是卡死 + 重复刷屏。
+            // 关闭时清空延时任务，防止旧任务操作新对话框。
             handler.removeCallbacksAndMessages(null);
         });
         transcript = new LinearLayout(act);
@@ -130,7 +125,6 @@ public final class EggChat {
         }
     }
 
-    /** 连续点击 5 次后调用。 */
     public static void show(Activity act) {
         if (act == null || showing) return;
         showing = true;

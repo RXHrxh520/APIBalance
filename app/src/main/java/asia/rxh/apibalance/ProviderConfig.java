@@ -19,10 +19,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * 服务商查询定义。每个服务商只保留公开的查询地址、认证方式和响应解析，
- * 不依赖网页登录态，也不把网页接口当成稳定 API。
- */
+/** 服务商查询定义。 */
 public final class ProviderConfig {
 
     public static final int PROVIDER_DEEPSEEK = 0;
@@ -115,14 +112,6 @@ public final class ProviderConfig {
     private ProviderConfig() {
     }
 
-    /**
-     * 按服务商 ID 取配置。
-     *
-     * 注意：不能直接拿 providerId 当数组下标——PROVIDER_CUSTOM 不在这张表里，
-     * 从 PROVIDER_VOLCENGINE(6) 开始下标就与 ID 错开一位，
-     * 之前用 PROVIDERS[providerId] 会让火山方舟查到 Kimi Code 的地址，
-     * 而 CODEX(9) 直接越界回退成 DeepSeek（界面上表现为 DeepSeek 重复一次）。
-     */
     public static Provider get(int providerId) {
         if (providerId == PROVIDER_CUSTOM) {
             return new Provider(PROVIDER_CUSTOM, "自定义服务商", new String[]{},
@@ -131,8 +120,7 @@ public final class ProviderConfig {
         for (Provider p : PROVIDERS) {
             if (p.id == providerId) return p;
         }
-        // 未知 ID 以前会静默回落 DeepSeek，结果拿着 A 家的 Key 去打 B 家的接口。
-        // 现在返回一个显式的“未知服务商”，让调用方直接报错，而不是给出错误的余额。
+        // 未知 ID 返回显式未知服务商，避免拿 A 家 Key 请求 B 家接口。
         android.util.Log.w("APIBalance", "unknown providerId=" + providerId);
         return new Provider(providerId, "未知服务商", new String[]{}, null,
                 AUTH_BEARER, "CNY", TYPE_BALANCE, null, "@unknown");
@@ -218,10 +206,7 @@ public final class ProviderConfig {
         return null;
     }
 
-    /**
-     * 只做输入形态检查，不拿固定前缀限制真实密钥。
-     * GLM 旧版密钥可能是数字或字母，Kimi Code/Codex 可能是 OAuth Token。
-     */
+    /** 只做输入形态检查，不拿固定前缀限制真实密钥。 */
     public static boolean isValidKey(int providerId, String key) {
         if (key == null || key.trim().isEmpty()) return false;
         if (providerId == PROVIDER_VOLCENGINE) {
@@ -456,8 +441,7 @@ public final class ProviderConfig {
             double available = dbl(data, "availableBalance", dbl(data, "balance", 0));
             double grant = dbl(data, "giveAmount", 0);
             double recharge = dbl(data, "rechargeAmount", 0);
-            // 直接用 available - grant 推导充值额；rechargeAmount 字段在赠金混算时会把赠金算进充值，
-            // 只有接口没给 available 时才退回使用它。
+            // 直接用 available - grant 推导充值额；rechargeAmount 字段在赠金混算时会把赠金算进充值，只有接口没给 available 时才退回使用它。
             double topped = available > 0 ? Math.max(0, available - grant) : Math.max(0, recharge);
             return BalanceResult.balance("CNY", available, grant, topped);
         }
@@ -560,10 +544,7 @@ public final class ProviderConfig {
                     ctx.getString(R.string.quota_weekly_left), sub, footer);
         }
 
-        /**
-         * GLM Coding：data.limits[] 的 type 可能是 TOKENS_LIMIT，也可能已经变成
-         * CREDIT_LIMIT；unit=3 表示 5 小时，unit=6 表示每周。
-         */
+        /** GLM Coding：data.limits[] 的 type 可能是 TOKENS_LIMIT，也可能已经变成 CREDIT_LIMIT；unit=3 表示 5 小时，unit=6 表示每周。 */
         private BalanceResult parseGlmCode(Context ctx, JsonObject root) throws Exception {
             if (root.has("success") && root.get("success").isJsonPrimitive()
                     && !root.get("success").getAsBoolean()) {

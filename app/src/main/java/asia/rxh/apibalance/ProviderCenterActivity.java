@@ -21,12 +21,7 @@ import android.widget.TextView;
 
 import java.util.List;
 
-/**
- * 查余额中心：服务商选择、密钥状态、Kimi 区域和自定义入口。
- *
- * 这里只负责“选谁”，真正的余额请求仍然由 MainActivity/BalanceFragment 走原来的链路，
- * 不复制网络逻辑，也不改余额页的数据结构。
- */
+/** 查余额中心：服务商选择、密钥状态、Kimi 区域和自定义入口。 */
 public class ProviderCenterActivity extends Activity {
 
     public static final String EXTRA_CURRENT = "current_provider";
@@ -391,8 +386,7 @@ public class ProviderCenterActivity extends Activity {
     }
 
     private void section(String title) {
-        // 跟主题中心一致：分组标题用 accent，不依赖 sectionText（Y2K 的 sectionText 是白字，
-        // 只在深蓝标题栏上可读，放在银灰页面上会看不见）。
+        // 跟主题中心一致：分组标题用 accent，不依赖 sectionText（Y2K 的 sectionText 是白字，只在深蓝标题栏上可读，放在银灰页面上会看不见）。
         TextView t = label(title, 12, spec.accent, true);
         t.setLetterSpacing(0.08f);
         t.setPadding(0, dp(20), 0, dp(8));

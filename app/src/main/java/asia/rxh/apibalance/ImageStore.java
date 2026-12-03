@@ -15,13 +15,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 
-/**
- * 把用户选中的图片复制进应用私有目录。
- *
- * 为什么不用 content:// 直接长期保存：国产 ROM / 魔改系统的 DocumentsUI 经常不兑现
- * 持久化 URI 授权，或进程重启后授权丢失，表现为“选完图没反应 / 背景变回默认”。
- * 复制成自己的文件后只依赖本地路径，和系统权限彻底解耦。
- */
+/** 把用户选中的图片复制进应用私有目录。 */
 public final class ImageStore {
 
     private ImageStore() {

@@ -13,9 +13,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
-/**
- * 第三方依赖统计页：如实列出本项目使用的所有技术栈/依赖/许可。
- */
+/** 第三方依赖统计页：如实列出本项目使用的所有技术栈/依赖/许可。 */
 public class DependenciesFragment extends Fragment {
 
     @Override

@@ -7,13 +7,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
 
-/**
- * 长按桌面图标「卸载软件」后进入的界面。
- * 不是弹窗：有返回、有紧急备份、有继续使用，绝不强行阻止卸载。
- *
- * Copyright (C) 2026 软小寒
- * SPDX-License-Identifier: BSD-3-Clause
- */
+/** 长按桌面图标「卸载软件」后进入的界面。 */
 public class UninstallActivity extends Activity {
 
     @Override
@@ -61,8 +55,7 @@ public class UninstallActivity extends Activity {
     }
 
     private void doUninstall() {
-        // 改成直接打开本应用的「应用详情」页，由用户自己点卸载。
-        // 系统卸载器在很多机型/被重签名后调不起来，绕一大圈反而什么都没发生。
+        // 改成直接打开本应用的「应用详情」页，由用户自己点卸载。系统卸载器在很多机型/被重签名后调不起来，绕一大圈反而什么都没发生。
         try {
             Intent it = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                     Uri.parse("package:" + getPackageName()));

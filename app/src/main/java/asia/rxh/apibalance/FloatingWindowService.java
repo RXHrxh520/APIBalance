@@ -150,7 +150,6 @@ public class FloatingWindowService extends Service {
             ballParams.flags |= WindowManager.LayoutParams.FLAG_SECURE;
         }
         ballParams.gravity = Gravity.TOP | Gravity.START;
-        // 默认停靠右侧，避免一开机就压住设置页的文字；用户仍可拖动。
         int screenW = getResources().getDisplayMetrics().widthPixels;
         ballParams.x = Math.max(dp(8), screenW - size - dp(12));
         ballParams.y = dp(160);
@@ -174,8 +173,7 @@ public class FloatingWindowService extends Service {
             return;
         }
         applyForegroundVisibility();
-        // 点击/拖动统一走 onTouch：未拖动且 <300ms 视为点击，触发刷新并展开面板；拖动只移动位置。
-        // （原 onClick 会被 onTouch 消费事件导致永不触发，已移除。）
+        // 点击/拖动统一走 onTouch：未拖动且 <300ms 视为点击，触发刷新并展开面板；拖动只移动位置。（原 onClick 会被 onTouch 消费事件导致永不触发，已移除。）
         floatBall.setOnTouchListener(new View.OnTouchListener() {
             private int downX, downY;
             private long downTime;
@@ -311,7 +309,6 @@ public class FloatingWindowService extends Service {
     /** 面板背景优先使用用户选的图片，数字和控件仍由原布局渲染。 */
     private void applyPanelBackground() {
         if (floatPanel == null) return;
-        // 用户背景是最终层，先让刷色器忘掉之前的卡片底色。
         floatPanel.setTag(R.id.tag_theme_orig_bg, null);
         String uri = AppPrefs.getFloatBgUri(this);
         if (uri == null || uri.trim().isEmpty()) {
@@ -336,10 +333,7 @@ public class FloatingWindowService extends Service {
         });
     }
 
-    /**
-     * 自定义背景必须铺满面板，但不能用图片的原始像素尺寸反过来撑大窗口。
-     * 这里把 BitmapDrawable 的内在尺寸压成 0，再叠一层深色遮罩保证文字可读。
-     */
+    /** 自定义背景必须铺满面板，但不能用图片的原始像素尺寸反过来撑大窗口。 */
     private android.graphics.drawable.Drawable customPanelBackground(android.graphics.Bitmap bmp) {
         FillBitmapDrawable image = new FillBitmapDrawable(getResources(), bmp);
         image.setGravity(android.view.Gravity.FILL);
@@ -465,8 +459,7 @@ public class FloatingWindowService extends Service {
             ThemeUtils.apply(floatPanel);
         } catch (Throwable ignored) {
         }
-        // 必须最后套用户背景：ThemeUtils 会把根布局的 bg_dialog 重新刷成主题色，
-        // 如果先套图片，选完背景一展开面板就会被主题刷回去，表现就是“上传了不显示”。
+        // 用户背景最后应用，避免被 ThemeUtils 的主题色覆盖。
         applyPanelBackground();
 
         try {

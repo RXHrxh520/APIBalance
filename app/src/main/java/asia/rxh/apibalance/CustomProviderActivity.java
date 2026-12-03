@@ -15,10 +15,7 @@ import android.widget.ImageView;
 import android.widget.Spinner;
 import android.widget.TextView;
 
-/**
- * 自定义服务商表单：把原来五个连续输入框合成一页，避免配置到一半找不到上一步。
- * 校验、存储仍然走 ProviderConfig.validateCustom / AppPrefs，不引入新模型。
- */
+/** 自定义服务商表单：把原来五个连续输入框合成一页，避免配置到一半找不到上一步。 */
 public class CustomProviderActivity extends Activity {
 
     private ThemeSpec spec;

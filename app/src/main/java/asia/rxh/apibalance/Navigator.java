@@ -7,10 +7,7 @@ import android.app.Activity;
 import android.app.Fragment;
 import android.app.FragmentManager;
 
-/**
- * 统一返回逻辑（v1.5）：先回上一级，栈空回主页，最后才退出。
- * 修掉「点返回直接退回桌面」和「和主界面卡在一起」的问题。
- */
+/** 统一返回逻辑（v1.5）：先回上一级，栈空回主页，最后才退出。 */
 public final class Navigator {
 
     private Navigator() {

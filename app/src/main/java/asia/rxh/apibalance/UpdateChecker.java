@@ -26,10 +26,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
 
-/**
- * 检查 Release 并下载安装包：GitHub 优先，Gitee 作为国内兜底，两边取版本更高的那个。
- * 下载后必须校验签名，签名不符拒绝安装。
- */
+/** 检查 Release 并下载安装包：GitHub 优先，Gitee 作为国内兜底，两边取版本更高的那个。 */
 public final class UpdateChecker {
 
     private static final String REPO_API = "https://api.github.com/repos/RXHrxh520/APIBalance/releases/latest";
@@ -177,8 +174,6 @@ public final class UpdateChecker {
         bar.setProgress(0);
         final int dialogW = UiDialog.dialogWidth(act);
         col.setMinimumWidth(dialogW);
-        // 手搓 Dialog 的 content 是 wrap_content；给进度条与内容根一个明确宽度，
-        // 否则平板/大屏上 MATCH_PARENT 会先按 0 测量，最后塌成一条细缝。
         int barW = Math.max((int) (220 * density), dialogW - (int) (44 * density));
         bar.setMinimumWidth(barW);
         android.widget.LinearLayout.LayoutParams blp = new android.widget.LinearLayout.LayoutParams(
@@ -201,8 +196,7 @@ public final class UpdateChecker {
         dlg.setContentView(col, new android.view.ViewGroup.LayoutParams(
                 dialogW, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
         dlg.setCancelable(true);
-        // 这个下载框是手搓的 Dialog，不走 UiDialog，必须自己设窗口宽度；
-        // 否则默认 wrap_content 会让里面的 match_parent 进度条塌成一条细缝。
+        // 下载框独立于 UiDialog，需显式设置窗口宽度。
         try {
             android.view.Window w = dlg.getWindow();
             if (w != null) {

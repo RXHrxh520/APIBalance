@@ -21,13 +21,6 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
-/**
- * 悬浮窗背景选择。
- *
- * 这里刻意做成一个有实体界面的普通 Activity，而不是“透明 Activity + 弹窗”：
- * 部分国产 ROM 会在 DocumentsUI 返回前把透明的中间 Activity 回收，结果就是选完图
- * 什么也没发生。实体界面能稳定活到 onActivityResult。
- */
 public class FloatBgPickerActivity extends Activity {
 
     @Override
@@ -140,8 +133,7 @@ public class FloatBgPickerActivity extends Activity {
         tv.setTypeface(null, android.graphics.Typeface.BOLD);
         tv.setTextColor(primary ? spec.onAccent : spec.textPrimary);
         tv.setBackground(round(primary ? spec.accent : spec.input, 14));
-        // 这两个按钮的颜色已经是最终值；再交给 ThemeUtils 按背景猜前景会把
-        // 深色主按钮上的白字刷成黑色，必须跳过二次刷色。
+        // 这两个按钮的颜色已经是最终值；再交给 ThemeUtils 按背景猜前景会把 深色主按钮上的白字刷成黑色，必须跳过二次刷色。
         tv.setTag(R.id.tag_theme_skip, Boolean.TRUE);
         tv.setClickable(true);
         tv.setFocusable(true);

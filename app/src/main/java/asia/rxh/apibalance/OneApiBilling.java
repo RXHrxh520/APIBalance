@@ -13,15 +13,7 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
 
-/**
- * One-API / 常见中转的两段式余额查询。
- *
- * 第一段 /v1/dashboard/billing/subscription 取 hard_limit_usd；
- * 第二段 /v1/dashboard/billing/usage 取 total_usage（美分）。
- * 余额 = hard_limit_usd - total_usage / 100。
- *
- * 这里复用 NetworkClient 的超时、代理、重试和认证，不另起一套请求栈。
- */
+/** One-API / 常见中转的两段式余额查询。 */
 final class OneApiBilling {
 
     private OneApiBilling() {

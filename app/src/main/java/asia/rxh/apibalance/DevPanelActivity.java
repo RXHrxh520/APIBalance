@@ -42,10 +42,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * 隐藏的 Dev 工具面板：只有启动时带 dev_key 才可见。
- * 里面是开发期排查用的开关和信息，不面向普通用户。
- */
+/** 隐藏的 Dev 工具面板：只有启动时带 dev_key 才可见。 */
 @SuppressLint("SetTextI18n")
 public class DevPanelActivity extends Activity {
 

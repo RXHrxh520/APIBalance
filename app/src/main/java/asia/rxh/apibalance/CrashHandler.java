@@ -84,13 +84,11 @@ public class CrashHandler implements Thread.UncaughtExceptionHandler {
         }
     }
 
-    /** 检查是否有待处理的崩溃 */
     public static boolean hasPendingCrash(Context context) {
         return context.getSharedPreferences(CRASH_PREFS, Context.MODE_PRIVATE)
                 .getBoolean(KEY_HAS_CRASH, false);
     }
 
-    /** 获取保存的崩溃信息 */
     public static String[] getCrashInfo(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(CRASH_PREFS, Context.MODE_PRIVATE);
         return new String[]{
@@ -100,7 +98,6 @@ public class CrashHandler implements Thread.UncaughtExceptionHandler {
         };
     }
 
-    /** 清除崩溃标记 */
     public static void clearCrash(Context context) {
         context.getSharedPreferences(CRASH_PREFS, Context.MODE_PRIVATE)
                 .edit().clear().commit();

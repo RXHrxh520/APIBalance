@@ -13,10 +13,7 @@ import android.util.AttributeSet;
 import android.view.View;
 import android.animation.ValueAnimator;
 
-/**
- * 骨架屏（v1.5）：一条斜向高光从左到右反复扫过。
- * 只做视觉占位，不持有任何数据。
- */
+/** 骨架屏（v1.5）：一条斜向高光从左到右反复扫过。 */
 public class ShimmerView extends View {
 
     private final Paint base = new Paint(Paint.SUBPIXEL_TEXT_FLAG);

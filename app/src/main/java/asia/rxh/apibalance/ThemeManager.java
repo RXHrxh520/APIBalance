@@ -9,12 +9,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 
-/**
- * 唯一主题入口：把「界面风格 + 安卓主题 + 强调色 + 明暗模式」收成一条解析链。
- *
- * 以前 ThemePrefs（风格）和 AndroidThemeManager（安卓主题）各算各的，
- * 非默认风格下点安卓主题几乎没反应；现在统一由这里给出一个 ThemeSpec。
- */
+/** 唯一主题入口：把「界面风格 + 安卓主题 + 强调色 + 明暗模式」收成一条解析链。 */
 public final class ThemeManager {
 
     private static final String BALANCE_PREFS = "balance_prefs";
@@ -23,7 +18,6 @@ public final class ThemeManager {
     private ThemeManager() {
     }
 
-    /** 当前生效的主题 id。 */
     public static int themeId(Context c) {
         int style = ThemePrefs.getStyle(c);
         if (style == ThemePrefs.STYLE_Y2K) return ThemeCatalog.T_Y2K;

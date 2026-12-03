@@ -77,9 +77,7 @@ public class MainActivity extends Activity {
         // 只有带 dev_key 启动才打开隐藏的 Dev 入口，平时完全不可见
         DevGate.tryEnable(this, getIntent());
         DevGate.refresh(this);
-        // 主题：0=跟随系统 1=浅色 2=深色
-        // 关键：Android 的 @color/* 资源（values-night）跟随"系统"uiMode，而非 App 主题。
-        // 所以必须手动覆盖 Configuration.uiMode，强制资源按所选模式解析，浅色/深色才能真正生效。
+        // values-night 跟随系统 uiMode，需手动覆盖 Configuration.uiMode。
         int themeMode = getSharedPreferences(PREFS_NAME, MODE_PRIVATE).getInt(KEY_THEME, 0);
         int nightFlag;
         if (themeMode == 2) {
@@ -87,7 +85,6 @@ public class MainActivity extends Activity {
         } else if (themeMode == 1) {
             nightFlag = Configuration.UI_MODE_NIGHT_NO;
         } else if (AppPrefs.inAutoDarkHours(this)) {
-            // 定时自动深色：跟随系统模式下，到点强制深色
             nightFlag = Configuration.UI_MODE_NIGHT_YES;
         } else {
             nightFlag = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
@@ -95,7 +92,6 @@ public class MainActivity extends Activity {
         Configuration cfg = new Configuration(getResources().getConfiguration());
         cfg.uiMode = (cfg.uiMode & ~Configuration.UI_MODE_NIGHT_MASK) | nightFlag;
         getResources().updateConfiguration(cfg, getResources().getDisplayMetrics());
-        // 统一主题入口：Material You / 经典安卓 / 复古 2000 / Code CLI / 隐藏主题都在这里解析
         setTheme(ThemeManager.themeRes(this));
 
         super.onCreate(savedInstanceState);
@@ -104,7 +100,6 @@ public class MainActivity extends Activity {
         appliedThemeSig = themeSignature();
         unlocked = sessionUnlocked || !PrivacyPrefs.isLockEnabled(this);
 
-        // 字体大小
         float scale = AppPrefs.getFontScale(this);
         if (scale != 1.0f) {
             Configuration cfg2 = new Configuration(getResources().getConfiguration());
@@ -122,7 +117,6 @@ public class MainActivity extends Activity {
         // edge-to-edge 下给内容区补状态栏高度：所有 Fragment 的返回栏不再压到状态栏里
         WindowInsetsUtil.applyTopPadding(rootView);
 
-        // 自定义背景（fragment 根背景已透明，背景在此层显示）
         applyCustomBg();
         // 底栏对比度由 highlightTab 按前景/分节色单独算，不让通用刷色器再覆盖。
         View bottomNav = findViewById(R.id.bottom_nav);
@@ -130,7 +124,6 @@ public class MainActivity extends Activity {
         applyBottomNavTheme();
         mainHandler = new Handler(Looper.getMainLooper());
 
-        // 底部导航点击
         try {
             findViewById(R.id.nav_balance).setOnClickListener(v -> switchTab(0));
             findViewById(R.id.nav_trend).setOnClickListener(v -> switchTab(1));
@@ -138,7 +131,6 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) {
         }
 
-        // 桌面快捷方式：一键查余额
         registerQuickShortcut();
         if (AppPrefs.isPendingProQuiz(this)) {
             AppPrefs.setPendingProQuiz(this, false);
@@ -150,14 +142,12 @@ public class MainActivity extends Activity {
             }
         }
 
-        // Install crash handler
         CrashHandler.install(getApplicationContext());
         // 启动时刷新仓库公告；失败时保留上次缓存，不阻塞首页。
         RemoteConfig.refresh(this);
         // 每次版本更新后展示一次更新说明；失败按 6 小时间隔最多重试三次。
         UpdateNotice.check(this);
 
-        // Check for pending crash
         if (CrashHandler.hasPendingCrash(getApplicationContext())) {
             String[] crashInfo = CrashHandler.getCrashInfo(getApplicationContext());
             Intent crashIntent = new Intent(this, CrashActivity.class);
@@ -169,7 +159,6 @@ public class MainActivity extends Activity {
             return;
         }
 
-        // Immersive status bar
         Window window = getWindow();
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
         window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
@@ -191,7 +180,6 @@ public class MainActivity extends Activity {
             showLegalUpdateDialog();
         }
 
-        // Startup open-source notice (show once)；协议弹窗优先，避免叠两层
         if (!legalPending && !prefs.getBoolean("oss_notice_shown", false)) {
             prefs.edit().putBoolean("oss_notice_shown", true).apply();
             UiDialog.showConfirm(this, getString(R.string.j_136),
@@ -211,16 +199,13 @@ public class MainActivity extends Activity {
 
         // 运行时完整性 + 环境风险检测（只在本地进行，不采集任何信息）
         try {
-            // 不再每次启动都弹，检测结果统一放到「安全中心」里看
             EnvChecker.markChecked(this);
             checkDowngrade();
         } catch (Throwable ignored) {
         }
 
-        // 夜深了提醒（每天最多一次）
         maybeNightGreeting();
 
-        // 长按桌面图标「卸载软件」
         String startAction = getIntent() != null ? getIntent().getAction() : null;
         if ("asia.rxh.apibalance.UNINSTALL".equals(startAction)) {
             // 处理完必须清掉，否则 recreate()/重启后会再跳一次卸载页
@@ -228,7 +213,6 @@ public class MainActivity extends Activity {
             startActivity(new android.content.Intent(this, UninstallActivity.class));
         }
 
-        // 桌面快捷方式"一键查余额"：直接进入余额页（有 key 时）
         if ("QUICK_QUERY".equals(getIntent() != null ? getIntent().getAction() : null)) {
             int quickPid = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
                     .getInt(KEY_PROVIDER, ProviderConfig.PROVIDER_DEEPSEEK);
@@ -278,10 +262,8 @@ public class MainActivity extends Activity {
         } else {
             showLoginFragment(false);
         }
-        // 主题中心/外部入口指定的设置分类放在初始页之后，避免被登录页覆盖。
         boolean hasDeepGroup = getIntent() != null && getIntent().hasExtra("open_group");
         handleOpenGroup();
-        // 切主题会重建 Activity；把当前设置分类带过重建，不能把用户丢回登录页。
         if (!hasDeepGroup && savedInstanceState != null) {
             String route = savedInstanceState.getString(STATE_SETTINGS_ROUTE);
             if (route != null && !route.isEmpty()) {
@@ -331,10 +313,7 @@ public class MainActivity extends Activity {
     }
 
 
-    /**
-     * 底部标签栏位置：0 底部、1 顶部、2 左侧（竖排）、3 右侧（竖排）。
-     * 仅在实验性「可移动导航」开启时生效，关闭时一律回到底部。
-     */
+    /** 底部标签栏位置：0 底部、1 顶部、2 左侧（竖排）、3 右侧（竖排）。 */
     void applyNavBarPosition() {
         try {
             android.widget.LinearLayout nav =
@@ -342,8 +321,6 @@ public class MainActivity extends Activity {
             if (nav == null || !(nav.getParent() instanceof android.widget.LinearLayout)) return;
             android.widget.LinearLayout root = (android.widget.LinearLayout) nav.getParent();
             View container = findViewById(R.id.container);
-            // 开关开启后，底部/顶部/左侧/右侧都由用户选；小屏同样允许，
-            // 竖排 tab 的宽高已在 applyNavChildLayout 里修正，不会再有空白栏。
             int pos = AppPrefs.isResponsiveSettings(this)
                     ? AppPrefs.getSettingsNavPosition(this) : 0;
             root.removeAllViews();
@@ -412,7 +389,6 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        // recreate() 不是用户离开应用，直接跳过自动锁判断。
         if (isChangingConfigurations()) return;
         // 语言在别处（引导页/设置页）被改过：重建自身让新语言立刻生效
         if (appliedLang >= 0 && AppPrefs.getLanguage(this) != appliedLang) {
@@ -425,8 +401,6 @@ public class MainActivity extends Activity {
             recreate();
             return;
         }
-        // 从主题中心/设置页返回时没有 recreate，但强调色可能已经变了。
-        // 这里重新刷一次当前可见树，避免首页仍是旧的紫色、点进分类才变粉。
         applyThemeToVisibleUi();
         try {
             highlightTab((android.widget.LinearLayout) findViewById(R.id.bottom_nav), currentTab);
@@ -435,8 +409,7 @@ public class MainActivity extends Activity {
         // 定时自动锁：离开超过设定分钟数后，回来需重新验证
         int minutes = AppPrefs.getAutoLockMinutes(this);
         if (PrivacyPrefs.isLockEnabled(this) && pausedAt > 0 && !unlocked) {
-            // minutes <= 0 表示「每次离开都重新验证」（0 为默认值，也是安全预期的行为）。
-            // 留 2 秒容错，避免系统弹窗、文件选择这类瞬时暂停也触发锁屏。
+            // 0 表示每次离开都重新验证；留 2 秒容错避免系统弹窗误触发。
             long elapsed = System.currentTimeMillis() - pausedAt;
             long limit = minutes <= 0 ? 2000L : minutes * 60_000L;
             if (elapsed > limit) {
@@ -526,8 +499,7 @@ public class MainActivity extends Activity {
     public void onLockPassed() {
         unlocked = true;
         sessionUnlocked = true;
-        // 系统认证界面返回会走一次 onResume；这里清零计时，否则“刚解锁又被判定离开超时”
-        // 会立刻重新弹锁屏，形成用户看到的卡死循环。
+        // 系统认证返回会触发 onResume，需清零计时避免再次锁屏。
         pausedAt = 0;
         updateBottomNavVisibility();
         if (currentApiKey != null && !currentApiKey.isEmpty()) {
@@ -541,7 +513,6 @@ public class MainActivity extends Activity {
         updateBottomNavVisibility();
         LoginFragment frag = new LoginFragment();
         FragmentTransaction ft = getFragmentManager().beginTransaction();
-        // v1.5：动画统一走 NavAnim，避免有的入口有动画、有的没有
         if (animate) {
             NavAnim.back(ft);
         } else {
@@ -569,7 +540,6 @@ public class MainActivity extends Activity {
     public void switchTab(int tab) {
         android.widget.LinearLayout nav = (android.widget.LinearLayout) findViewById(R.id.bottom_nav);
         if (nav == null) return;
-        // 切换底部页签时清掉旧的设置页回退栈，避免返回链和新页面叠在一起。
         try {
             if (getFragmentManager().getBackStackEntryCount() > 0) {
                 getFragmentManager().popBackStackImmediate(null,
@@ -641,7 +611,6 @@ public class MainActivity extends Activity {
                 (android.widget.ImageView) findViewById(R.id.nav_trend_icon),
                 (android.widget.ImageView) findViewById(R.id.nav_settings_icon)
         };
-        // 旧版底栏是「设置」，切到新版才变成「我的」+ 人像图标
         boolean legacy = AppPrefs.isLegacyUi(this);
         if (texts[2] != null) {
             texts[2].setText(legacy ? getString(R.string.nav_tab_settings) : getString(R.string.mine_title));
@@ -663,7 +632,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** 底栏背景跟随当前主题。 */
     private void applyBottomNavTheme() {
         View nav = findViewById(R.id.bottom_nav);
         if (nav != null) {
@@ -686,7 +654,6 @@ public class MainActivity extends Activity {
         switchTab(2);
     }
 
-    /** 设置首页（微信式大分类）。 */
     public void showSettingsHome() {
 
         if (!unlocked) {
@@ -702,7 +669,6 @@ public class MainActivity extends Activity {
                 .commitAllowingStateLoss();
     }
 
-    /** 打开某个大分类下的设置项。 */
     public void showSettingsGroup(String group) {
         showSettingsGroup(group, null);
     }
@@ -725,7 +691,6 @@ public class MainActivity extends Activity {
                 .commitAllowingStateLoss();
     }
 
-    /** 开发人员页面。 */
     public void showDevelopersFragment() {
 
         if (!unlocked) {
@@ -855,7 +820,6 @@ public class MainActivity extends Activity {
                 .edit().putInt(KEY_PROVIDER, newProviderId).apply();
             showBalanceFragment(savedKey, newProviderId, true);
         } else {
-            // 没有该服务商的 Key，回登录页选择
             currentProviderId = newProviderId;
             getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
                 .edit().putInt(KEY_PROVIDER, newProviderId).apply();
@@ -889,7 +853,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** 用最近余额刷新常驻通知。 */
     public void showStickyNotify() {
         java.util.List<BalanceHistoryStore.HistoryItem> items =
                 BalanceHistoryStore.getAll(this);
@@ -920,8 +883,7 @@ public class MainActivity extends Activity {
         View container = findViewById(R.id.container);
         if (container == null) return;
         ThemeUtils.apply(container);
-        // 背景图必须最后套，并且清掉刷色器缓存的旧原背景；
-        // 否则刚上传的新图会被 ThemeUtils 用旧背景覆盖，表现就是“上传了不显示”。
+        // 背景图最后应用，并清掉 ThemeUtils 缓存的旧背景。
         applyCustomBg();
         applyBottomNavTheme();
         applyThemeBars();
@@ -990,7 +952,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** 夜深了：每晚最多提醒一次。 */
     private void maybeNightGreeting() {
         try {
             int hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
@@ -1276,7 +1237,6 @@ public class MainActivity extends Activity {
             fm.popBackStack();
             return;
         }
-        // 设置/趋势的根页面没有回退栈，先回余额页，不能直接 finish。
         if (currentTab != 0) {
             switchTab(0);
             return;

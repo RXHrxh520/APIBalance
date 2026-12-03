@@ -5,9 +5,7 @@ package asia.rxh.apibalance;
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
-/**
- * 主题目录：所有内置主题都只在这里定义一次，主题中心、运行时换肤、截图测试共用。
- */
+/** 主题目录：所有内置主题都只在这里定义一次，主题中心、运行时换肤、截图测试共用。 */
 public final class ThemeCatalog {
 
     public static final int T_MATERIAL_YOU = 0;
@@ -125,10 +123,7 @@ public final class ThemeCatalog {
                 1, 0xFFE4E6E8, 4f, ThemeSpec.FONT_SANS, false);
     }
 
-    /**
-     * 复古 2000：千禧年前后的个人主页 / 门户网站。
-     * 银灰桌面、白底表格、深蓝标题栏、宝蓝超链接、直角、1px 描边、宋体标题。
-     */
+    /** 复古 2000：千禧年前后的个人主页 / 门户网站。 */
     private static ThemeSpec y2k() {
         return new ThemeSpec(T_Y2K, false,
                 0xFFC0C0C0, 0xFFFFFFFF, 0xFFE8E8E8, 0xFFFFFFFF, 0xFFFFFFFF,

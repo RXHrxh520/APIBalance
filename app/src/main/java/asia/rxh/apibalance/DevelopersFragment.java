@@ -13,10 +13,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 
-/**
- * 开发人员页面：头像取自设备上的 RXH.jpg，背景板取自 RXH520.jpg。
- * 文件不存在或没有读取权限时自动回退到内置占位图，不会因此崩溃。
- */
+/** 开发人员页面：头像取自设备上的 RXH.jpg，背景板取自 RXH520.jpg。 */
 public class DevelopersFragment extends Fragment {
 
     private static final String AVATAR_PATH = "/storage/emulated/0/RxhAndroid/RXH666/RXH.jpg";
@@ -42,11 +39,7 @@ public class DevelopersFragment extends Fragment {
     private static final String GH_USER = "RXHrxh520";
     private static final String GH_AVATAR_URL = "https://github.com/" + GH_USER + ".png";
 
-    /**
-     * 开发者头像（v1.5 起改为从 GitHub 拉取）：
-     * 优先用户自选图 → 本地 GitHub 头像缓存 → 内置占位图；
-     * 同时在后台线程刷新 GitHub 上的最新头像，全程不占用主线程、不影响启动。
-     */
+    /** 开发者头像（v1.5 起改为从 GitHub 拉取）：优先用户自选图 → 本地 GitHub 头像缓存 → 内置占位图… */
     private void loadDeveloperAvatar(final ImageView iv) {
         if (iv == null || getActivity() == null) return;
         String picked = AppPrefs.getDevImage(getActivity(), "avatar");

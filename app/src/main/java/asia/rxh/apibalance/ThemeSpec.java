@@ -5,11 +5,7 @@ package asia.rxh.apibalance;
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
-/**
- * 一套主题的完整语义色板。所有界面都只认这里的 token，不再按颜色深浅猜用途。
- *
- * 纯 Java 实现（不依赖 android.graphics），方便单元测试直接算对比度。
- */
+/** 一套主题的完整语义色板。 */
 public final class ThemeSpec {
 
     public static final int FONT_SANS = 0;
@@ -47,7 +43,6 @@ public final class ThemeSpec {
     /** 卡片描边宽度（dp），0 表示不描边。 */
     public final int borderWidthDp;
     public final int borderColor;
-    /** 卡片圆角（dp）。 */
     public final float cornerDp;
     public final int font;
     /** 复古 2000：主按钮画成 Win98 那种凸起灰按钮。 */
@@ -89,7 +84,6 @@ public final class ThemeSpec {
         this.bevelButtons = bevelButtons;
     }
 
-    /** 用户手选强调色后的副本。 */
     public ThemeSpec withAccent(int color) {
         int on = bestOn(color);
         int container = blend(card, color, dark ? 0.26f : 0.14f);

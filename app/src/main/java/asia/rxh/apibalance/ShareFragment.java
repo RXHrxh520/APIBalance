@@ -31,10 +31,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * 余额分享页：生成品牌格式的余额卡片图（非截图），支持分享到微信/QQ 或保存相册。
- * Android 10+ (API 29) 通过 MediaStore 保存/分享图片；低版本降级为文字分享。
- */
+/** 余额分享页：生成品牌格式的余额卡片图（非截图），支持分享到微信/QQ 或保存相册。 */
 public class ShareFragment extends Fragment {
 
     private Bitmap cardBitmap;
@@ -272,7 +269,7 @@ public class ShareFragment extends Fragment {
         }
     }
 
-    /** 内置 10 套分享文案，最后一项是自定义。%1$s=服务商  %2$s=余额 */
+    /** 内置 10 套分享文案，最后一项是自定义。%1$s=服务商 %2$s=余额 */
     public static final String[] TEMPLATES = {
             "我用 APIBalance 看余额，%1$s 还剩 %2$s",
             "余额播报 · %1$s：%2$s",

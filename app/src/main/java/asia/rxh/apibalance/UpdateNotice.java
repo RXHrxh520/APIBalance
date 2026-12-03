@@ -15,10 +15,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-/**
- * 版本更新说明：从 GitHub Release API 读取最新发布说明，每个版本只展示一次。
- * 网络失败时每 6 小时重试，最多三次；失败不弹错误、不影响启动。
- */
+/** 版本更新说明：从 GitHub Release API 读取最新发布说明，每个版本只展示一次。 */
 public final class UpdateNotice {
 
     private static final String API =

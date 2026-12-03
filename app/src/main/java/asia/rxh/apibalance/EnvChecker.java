@@ -19,19 +19,10 @@ import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * 运行环境与完整性检测。多方位覆盖：Root、TEE 可信执行环境、安装包签名、应用文件、
- * 调试器、模拟器与注入框架。所有检测全部在本地完成，不采集、不上传任何信息。
- * 检测结果只用于提醒用户，绝不强制退出应用。
- */
+/** 运行环境与完整性检测。 */
 public final class EnvChecker {
 
-    /**
-     * 正式发布证书的 SHA-256 指纹，用来提示“这个包是不是官方签的”。
-     *
-     * 注意：这个检查跑在同一个 APK 里，重打包者改掉常量或改掉本方法就能绕过，
-     * 它只能当减速带/提示，不能当成安全边界，也不要在文案里承诺“无法重打包”。
-     */
+    /** 正式发布证书的 SHA-256 指纹，用来提示“这个包是不是官方签的”。 */
     static final String OFFICIAL_CERT_SHA256 =
             "08:8E:E5:FA:C5:2E:7F:9A:8B:89:7D:6E:D9:E9:9E:E2:22:B1:F8:46:18:4D:74:19:22:DE:A6:6D:DA:BB:92:9A";
 
@@ -61,7 +52,6 @@ public final class EnvChecker {
     }
 
 
-    /** 检测结果。 */
     public static final class Report {
         public final List<String> risks = new ArrayList<String>();
         public boolean tampered;
@@ -187,8 +177,7 @@ public final class EnvChecker {
         } catch (Throwable t) {
             r = null;
         }
-        // 签名必须和正式发布证书比对。之前是跟「首次运行记录的签名」比，
-        // 结果是：一个被重新签名的仿冒包，第一次运行时照样把自己记成基准，永远显示正常。
+        // 只与正式发布证书比对；首次运行记录的签名可被仿冒包自行写入。
         final boolean sigOk = signatureIsOfficial(c);
         final String curSig = currentCertSha256(c);
         add(out, c.getString(R.string.env_sc_sig),
@@ -530,10 +519,7 @@ public final class EnvChecker {
         }
     }
 
-    /**
-     * 文件：记录基线体积，版本变化或安装包被系统重新写入（正常升级 / 重装）时
-     * 重新建立基线，避免把正常升级误判成篡改。
-     */
+    /** 文件：记录基线体积，版本变化或安装包被系统重新写入（正常升级 / 重装）时 重新建立基线，避免把正常升级误判成篡改。 */
     private static void checkFiles(Context c, Report r) throws Exception {
         ApplicationInfo ai = c.getApplicationInfo();
         File apk = new File(ai.sourceDir);
@@ -565,8 +551,7 @@ public final class EnvChecker {
         String fp = Build.FINGERPRINT == null ? "" : Build.FINGERPRINT.toLowerCase();
         String model = Build.MODEL == null ? "" : Build.MODEL.toLowerCase();
         String hw = Build.HARDWARE == null ? "" : Build.HARDWARE.toLowerCase();
-        // 注意风险键必须与展示层一致（"emulator"）；此前写入 "emu"，
-        // 导致安全中心永远显示“模拟器 traces · OK”，检测形同虚设。
+        // 注意风险键必须与展示层一致（"emulator"）；此前写入 "emu"，导致安全中心永远显示“模拟器 traces · OK”，检测形同虚设。
         if (fp.startsWith("generic") || fp.contains("generic_") || fp.contains("vbox")
                 || fp.contains("emulator") || fp.contains("sdk_")
                 || model.contains("sdk") || model.contains("emulator") || model.contains("atd")

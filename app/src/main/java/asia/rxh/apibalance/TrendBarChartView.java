@@ -13,10 +13,7 @@ import android.view.View;
 
 import java.util.List;
 
-/**
- * 月度余额柱状图（Canvas 自绘，零依赖）。
- * 传入月度总额序列，绘制柱状 + 数值标签。
- */
+/** 月度余额柱状图（Canvas 自绘，零依赖）。 */
 public class TrendBarChartView extends View {
 
     private List<Double> values;

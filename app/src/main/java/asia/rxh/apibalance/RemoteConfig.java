@@ -15,10 +15,7 @@ import com.google.gson.JsonParser;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/**
- * 仓库根目录 app.json 的远程公告。启动时刷新一次，网络失败时继续使用上次缓存，
- * 不阻塞启动，也不把错误弹到用户面前。
- */
+/** 仓库根目录 app.json 的远程公告。 */
 public final class RemoteConfig {
 
     private static final String PREFS = "remote_config";
@@ -102,14 +99,7 @@ public final class RemoteConfig {
         });
     }
 
-    /**
-     * 公告解析。兼容两种写法：
-     * 1）老格式：{"notice": "...", "notice_url": "..."}
-     * 2）新格式：{"notices": [ { "id": "...", "enabled": true, "text": "...",
-     *              "url": "...", "start": "2026-01-01", "end": "" } ]}
-     * 新格式按顺序取第一条「启用且在有效期内的」，全部过期就回退到 notice 字段。
-     * 字段含义见 docs/announcement.md。
-     */
+    /** 公告解析。 */
     private static void save(Context ctx, Config config) {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putString("notice", config.notice)

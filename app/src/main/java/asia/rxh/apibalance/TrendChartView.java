@@ -14,10 +14,7 @@ import android.view.View;
 
 import java.util.List;
 
-/**
- * 简易余额趋势折线图（无第三方库，Canvas 自绘）。
- * 传入历史 total 序列，绘制折线 + 圆点 + 首尾数值标签。
- */
+/** 简易余额趋势折线图（无第三方库，Canvas 自绘）。 */
 public class TrendChartView extends View {
 
     private List<Double> values;

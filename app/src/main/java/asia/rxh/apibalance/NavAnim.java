@@ -5,10 +5,7 @@ package asia.rxh.apibalance;/*
 
 import android.app.FragmentTransaction;
 
-/**
- * 统一页面转场（v1.5）：所有 Fragment 切换都从这里取动画，
- * 避免「有的按钮会动、有的按钮不会动」。
- */
+/** 统一页面转场（v1.5）：所有 Fragment 切换都从这里取动画，避免「有的按钮会动、有的按钮不会动」。 */
 public final class NavAnim {
 
     private NavAnim() {
@@ -26,10 +23,7 @@ public final class NavAnim {
                 R.animator.slide_in_right, R.animator.slide_out_left);
     }
 
-    /**
-     * 页面进场动画：直接动 View，不依赖 Fragment 转场是否生效。
-     * 之前贡献者 / 捐赠页点进去「直接跳转、没有动画」，用这个兜底保证每个入口都有动效。
-     */
+    /** 页面进场动画：直接动 View，不依赖 Fragment 转场是否生效。 */
     public static void animateIn(android.view.View v) {
         if (v == null) return;
         final float dx = v.getResources().getDisplayMetrics().widthPixels * 0.28f;

@@ -8,15 +8,7 @@ package asia.rxh.apibalance;
 import android.content.Context;
 import android.content.Intent;
 
-/**
- * Dev 模式开关：默认关闭。
- *
- * 开启方式只有两种，均不写 SharedPreferences、不在界面暴露：
- * 1. 启动参数 dev_key；
- * 2. 应用外部私有目录下的配置文件（Android/data/&lt;包名&gt;/file/dev.txt）。
- *
- * 外部配置只读取固定内容，不做目录遍历，也不读取其他应用目录。
- */
+/** Dev 模式开关：默认关闭。 */
 public final class DevGate {
 
     public static final String EXTRA_KEY = "dev_key";

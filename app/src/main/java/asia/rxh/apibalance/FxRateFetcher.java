@@ -12,11 +12,7 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
-/**
- * 汇率获取工具：从用户提供的 URL 拉取约定的 JSON 格式：
- * {"usd_cny": 7.20, "updated_at": 1735689600}
- * 拉取成功后缓存到 AppPrefs，余额换算使用缓存值（离线可用）。
- */
+/** 汇率获取工具：从用户提供的 URL 拉取约定的 JSON 格式：{"usd_cny": 7.20, "updated_at": 1735689600} 拉取成功后缓存到 AppPrefs… */
 public final class FxRateFetcher {
 
     private FxRateFetcher() {

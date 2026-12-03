@@ -11,10 +11,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
-/**
- * 开机后恢复定时刷新。AlarmManager 的重复闹钟在重启后会被系统清空，
- * 之前没这个接收器，用户开了自动刷新也会在重启后“永久失效”。
- */
+/** 开机后恢复定时刷新。 */
 public class BootReceiver extends BroadcastReceiver {
 
     @Override

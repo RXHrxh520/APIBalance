@@ -8,16 +8,7 @@ package asia.rxh.apibalance;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-/**
- * 安卓主题设置：四套「当年真实系统」的完整调色板，色值取自 AOSP framework-res
- * （themes_holo.xml / themes_material.xml / colors_holo.xml / colors_material.xml，
- *  Android 12+ 的 Material You 基线色取自 system_background / surface 系列）。
- *
- *  - 0 = Android 4.4 KitKat（Holo 深黑 + 全息蓝）
- *  - 1 = Android 5.1.1 Lollipop（Material 深灰 + Teal）
- *  - 2 = Android 8.0 Oreo（Material 浅灰白 + Blue Grey / Teal）
- *  - 3 = Android 12 Material You（近白 + Material You 紫，默认）
- */
+/** 安卓主题设置：四套「当年真实系统」的完整调色板，色值取自 AOSP framework-res （themes_holo.xml / themes_material.xml /… */
 public final class AndroidThemeManager {
 
     public static final int THEME_KITKAT = 0;
@@ -49,7 +40,6 @@ public final class AndroidThemeManager {
         return t;
     }
 
-    /** 主题显示名。 */
     public static String[] names(android.content.Context c) {
         return new String[]{
                 c.getString(R.string.g_031),
@@ -123,7 +113,6 @@ public final class AndroidThemeManager {
                 s.textPrimary, s.textSecondary, s.input, s.divider, s.dark, s.section);
     }
 
-    /** 强调色。 */
     public static int accent(int t) {
         return palette(t).accent;
     }
@@ -132,7 +121,6 @@ public final class AndroidThemeManager {
         return ThemeManager.spec(c).accent;
     }
 
-    /** 窗口背景色。 */
     public static int windowBg(int t) {
         return palette(t).windowBg;
     }
@@ -141,7 +129,6 @@ public final class AndroidThemeManager {
         return ThemeManager.spec(c).bg;
     }
 
-    /** 是否深色风格。 */
     public static boolean isDark(int t) {
         return palette(t).dark;
     }

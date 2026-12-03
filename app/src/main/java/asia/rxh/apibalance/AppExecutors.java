@@ -10,10 +10,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * 全局后台线程池（v1.5 架构升级）：替代散落各处的 new Thread，
- * 统一线程命名、统一守护线程、避免无上限创建线程导致的调度与内存问题。
- */
+/** 全局后台线程池（v1.5 架构升级）：替代散落各处的 new Thread，统一线程命名、统一守护线程、避免无上限创建线程导致的调度与内存问题。 */
 public final class AppExecutors {
 
     private static final AtomicInteger SEQ = new AtomicInteger(1);
