@@ -269,12 +269,18 @@ public class LoginFragment extends Fragment {
                 return getString(R.string.key_hint_ppio);
             case ProviderConfig.PROVIDER_NOVITA:
                 return getString(R.string.key_hint_novita);
+            case ProviderConfig.PROVIDER_MIMO:
+                return getString(R.string.key_hint_mimo);
+            case ProviderConfig.PROVIDER_ZHIYUN:
+                return getString(R.string.key_hint_zhiyun);
+            case ProviderConfig.PROVIDER_WULIANG:
+                return getString(R.string.key_hint_wuliang);
             default:
                 return getString(R.string.key_hint_default);
         }
     }
 
-    /** 服务商入口：不再把 15 家塞进下拉框，统一跳到服务商中心挑选。 */
+    /** 服务商入口：不再把所有服务商塞进下拉框，统一跳到服务商中心挑选。 */
     private void setupProviderRow() {
         if (tvProvider == null) return;
         ProviderConfig.Provider p = ProviderConfig.get(getActivity(), providerId);

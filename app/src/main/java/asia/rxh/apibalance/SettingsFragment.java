@@ -1175,10 +1175,17 @@ public class SettingsFragment extends Fragment {
         switch (pid) {
             case ProviderConfig.PROVIDER_VOLCENGINE: return getString(R.string.key_hint_volc);
             case ProviderConfig.PROVIDER_CODEX: return getString(R.string.key_hint_codex);
+            case ProviderConfig.PROVIDER_KIMI_CODE: return getString(R.string.key_hint_kimi_code);
+            case ProviderConfig.PROVIDER_GLM_CODE: return getString(R.string.key_hint_glm_code);
             case ProviderConfig.PROVIDER_MODELSCOPE: return getString(R.string.key_hint_modelscope);
             case ProviderConfig.PROVIDER_SILICONFLOW: return getString(R.string.key_hint_siliconflow);
             case ProviderConfig.PROVIDER_OPENROUTER: return getString(R.string.key_hint_openrouter);
             case ProviderConfig.PROVIDER_STEPFUN: return getString(R.string.key_hint_stepfun);
+            case ProviderConfig.PROVIDER_PPIO: return getString(R.string.key_hint_ppio);
+            case ProviderConfig.PROVIDER_NOVITA: return getString(R.string.key_hint_novita);
+            case ProviderConfig.PROVIDER_MIMO: return getString(R.string.key_hint_mimo);
+            case ProviderConfig.PROVIDER_ZHIYUN: return getString(R.string.key_hint_zhiyun);
+            case ProviderConfig.PROVIDER_WULIANG: return getString(R.string.key_hint_wuliang);
             default: return getString(R.string.key_hint_default);
         }
     }

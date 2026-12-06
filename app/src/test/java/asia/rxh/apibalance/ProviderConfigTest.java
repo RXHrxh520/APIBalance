@@ -57,6 +57,9 @@ public class ProviderConfigTest {
         assertTrue(ProviderConfig.isValidKey(ProviderConfig.PROVIDER_STEPFUN, "sk-step"));
         assertTrue(ProviderConfig.isValidKey(ProviderConfig.PROVIDER_PPIO, "ppio-key"));
         assertTrue(ProviderConfig.isValidKey(ProviderConfig.PROVIDER_NOVITA, "sk_novita"));
+        assertTrue(ProviderConfig.isValidKey(ProviderConfig.PROVIDER_MIMO, "sk-mimo"));
+        assertTrue(ProviderConfig.isValidKey(ProviderConfig.PROVIDER_ZHIYUN, "sk-zhiyun"));
+        assertTrue(ProviderConfig.isValidKey(ProviderConfig.PROVIDER_WULIANG, "any-key"));
     }
 
     @Test
@@ -68,7 +71,7 @@ public class ProviderConfigTest {
     @Test
     public void providerIdsAreAlignedWithList() {
         // 回归：PROVIDER_CUSTOM 不在数组里，直接拿 ID 当下标会让火山方舟取到 Kimi Code 的配置。
-        assertEquals(15, ProviderConfig.list().length);
+        assertEquals(18, ProviderConfig.list().length);
         assertEquals("Codex", ProviderConfig.get(ProviderConfig.PROVIDER_CODEX).name);
         assertEquals("火山方舟", ProviderConfig.get(ProviderConfig.PROVIDER_VOLCENGINE).name);
         assertEquals("魔搭 ModelScope", ProviderConfig.get(ProviderConfig.PROVIDER_MODELSCOPE).name);
@@ -77,5 +80,14 @@ public class ProviderConfigTest {
         assertEquals("阶跃星辰", ProviderConfig.get(ProviderConfig.PROVIDER_STEPFUN).name);
         assertEquals("PPIO 派欧云", ProviderConfig.get(ProviderConfig.PROVIDER_PPIO).name);
         assertEquals("Novita AI", ProviderConfig.get(ProviderConfig.PROVIDER_NOVITA).name);
+        assertEquals("小米 MiMo", ProviderConfig.get(ProviderConfig.PROVIDER_MIMO).name);
+        assertEquals("https://api.xiaomimimo.com/v1/platform/balance",
+                ProviderConfig.get(ProviderConfig.PROVIDER_MIMO).balanceUrl);
+        assertEquals("智云河南", ProviderConfig.get(ProviderConfig.PROVIDER_ZHIYUN).name);
+        assertEquals("https://ai.ha.189.cn/api/v1/account/balance",
+                ProviderConfig.get(ProviderConfig.PROVIDER_ZHIYUN).balanceUrl);
+        assertEquals("无量AI", ProviderConfig.get(ProviderConfig.PROVIDER_WULIANG).name);
+        assertEquals("https://open.dieyuyun.com/v1/balance",
+                ProviderConfig.get(ProviderConfig.PROVIDER_WULIANG).balanceUrl);
     }
 }

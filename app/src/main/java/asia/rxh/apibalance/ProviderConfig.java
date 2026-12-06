@@ -38,6 +38,11 @@ public final class ProviderConfig {
     public static final int PROVIDER_STEPFUN = 13;
     public static final int PROVIDER_PPIO = 14;
     public static final int PROVIDER_NOVITA = 15;
+    public static final int PROVIDER_MIMO = 16;
+    public static final int PROVIDER_ZHIYUN = 17;
+    public static final int PROVIDER_WULIANG = 18;
+    /** 当前最大的内置服务商 ID，备份/恢复遍历用这个。 */
+    public static final int PROVIDER_MAX = PROVIDER_WULIANG;
 
     public static final int AUTH_BEARER = 0;
     public static final int AUTH_X_API_KEY = 1;
@@ -107,6 +112,15 @@ public final class ProviderConfig {
         new Provider(PROVIDER_NOVITA, "Novita AI", new String[]{},
                 "https://api.novita.ai/openapi/v1/billing/balance/detail", AUTH_BEARER, "USD",
                 TYPE_BALANCE, null, "@balance"),
+        new Provider(PROVIDER_MIMO, "小米 MiMo", new String[]{"sk-"},
+                "https://api.xiaomimimo.com/v1/platform/balance", AUTH_BEARER, "CNY",
+                TYPE_BALANCE, null, "@balance"),
+        new Provider(PROVIDER_ZHIYUN, "智云河南", new String[]{"sk-"},
+                "https://ai.ha.189.cn/api/v1/account/balance", AUTH_BEARER, "CNY",
+                TYPE_BALANCE, null, "@balance"),
+        new Provider(PROVIDER_WULIANG, "无量AI", new String[]{},
+                "https://open.dieyuyun.com/v1/balance", AUTH_BEARER, "CNY",
+                TYPE_BALANCE, null, "@balance"),
     };
 
     private ProviderConfig() {
@@ -158,7 +172,8 @@ public final class ProviderConfig {
                 PROVIDER_ANTHROPIC, PROVIDER_VOLCENGINE, PROVIDER_KIMI_CODE,
                 PROVIDER_GLM_CODE, PROVIDER_CODEX, PROVIDER_MODELSCOPE,
                 PROVIDER_SILICONFLOW, PROVIDER_OPENROUTER, PROVIDER_STEPFUN,
-                PROVIDER_PPIO, PROVIDER_NOVITA};
+                PROVIDER_PPIO, PROVIDER_NOVITA, PROVIDER_MIMO, PROVIDER_ZHIYUN,
+                PROVIDER_WULIANG};
     }
 
     public static int count() {
@@ -302,6 +317,9 @@ public final class ProviderConfig {
                 case PROVIDER_STEPFUN: return parseStepFun(ctx, root);
                 case PROVIDER_PPIO: return parsePpio(ctx, root);
                 case PROVIDER_NOVITA: return parseNovita(ctx, root);
+                case PROVIDER_MIMO: return parseMimo(ctx, root);
+                case PROVIDER_ZHIYUN: return parseZhiyun(ctx, root);
+                case PROVIDER_WULIANG: return parseWuliang(ctx, root);
                 default:
                     throw new IllegalStateException(ctx.getString(R.string.g_012));
             }
@@ -347,14 +365,16 @@ public final class ProviderConfig {
             if (data.has("total_credits")) {
                 double total = num(data, "total_credits");
                 double used = num(data, "total_usage");
-                return BalanceResult.balance("USD", total - used, total, used);
+                // total_credits 是历史购买/充值总额，total_usage 是已用；没有赠金字段。
+                return BalanceResult.balance("USD", total - used, 0, total);
             }
             // 普通 Key 的 /api/v1/key：limit / limit_remaining / usage；limit 可能为 null（无上限）
             double used = num(data, "usage");
             double remaining = num(data, "limit_remaining");
             double limit = data.has("limit") && !data.get("limit").isJsonNull()
                     ? num(data, "limit") : remaining + used;
-            return BalanceResult.balance("USD", remaining, limit, used);
+            // limit 是 Key 的额度上限，不是赠金；放到“充值/额度”栏，避免标签错位。
+            return BalanceResult.balance("USD", remaining, 0, limit);
         }
 
         private BalanceResult parseStepFun(Context ctx, JsonObject root) throws Exception {
@@ -362,9 +382,13 @@ public final class ProviderConfig {
                 throw new IllegalStateException(str(root, "message", ctx.getString(R.string.err_provider_response)));
             }
             double total = num(root, "balance");
-            double cash = num(root, "total_cash_balance");
-            double voucher = num(root, "total_voucher_balance");
-            return BalanceResult.balance("CNY", total, voucher, cash);
+            double cashTotal = num(root, "total_cash_balance");
+            double voucherTotal = num(root, "total_voucher_balance");
+            // total_cash_balance / total_voucher_balance 是累计充值/累计赠送，不是当前余额，不能当赠金/充值卡片。
+            BalanceResult r = BalanceResult.balance("CNY", total, 0, 0);
+            return r.withFooter(ctx.getString(R.string.stepfun_history_fmt,
+                    String.format(Locale.US, "%.2f", cashTotal),
+                    String.format(Locale.US, "%.2f", voucherTotal)));
         }
 
         /** PPIO/Novita 的金额单位是 1/10000 元/美元。 */
@@ -376,6 +400,69 @@ public final class ProviderConfig {
             return parseTenThousand(root, "USD", ctx);
         }
 
+        /** 小米 MiMo：balance_infos[0] 的 total_available 含现金、赠金和可用授信。 */
+        private BalanceResult parseMimo(Context ctx, JsonObject root) throws Exception {
+            JsonElement infosEl = root.get("balance_infos");
+            if (infosEl == null || !infosEl.isJsonArray() || infosEl.getAsJsonArray().size() == 0) {
+                throw new IllegalStateException(ctx.getString(R.string.err_provider_response));
+            }
+            JsonObject info = infosEl.getAsJsonArray().get(0).getAsJsonObject();
+            String currency = normalizeCurrency(str(info, "currency", "CNY"));
+            if (currency.isEmpty()) currency = "CNY";
+            double cash = num(info, "cash_balance");
+            double gift = num(info, "gift_balance");
+            double credit = num(info, "credit_available");
+            double frozen = num(info, "frozen_balance");
+            double total = info.has("total_available")
+                    ? num(info, "total_available") : cash + gift + credit;
+            BalanceResult result = BalanceResult.balance(currency, total, gift, cash);
+            StringBuilder footer = new StringBuilder();
+            if (credit > 0) {
+                footer.append(ctx.getString(R.string.mimo_credit_fmt,
+                        String.format(Locale.US, "%.2f", credit)));
+            }
+            if (frozen > 0) {
+                if (footer.length() > 0) footer.append(" · ");
+                footer.append(ctx.getString(R.string.mimo_frozen_fmt,
+                        String.format(Locale.US, "%.2f", frozen)));
+            }
+            return footer.length() == 0 ? result : result.withFooter(footer.toString());
+        }
+
+        /** 智云河南：data.balance 是账户余额，data.frozenBalance 是冻结金额。 */
+        private BalanceResult parseZhiyun(Context ctx, JsonObject root) throws Exception {
+            if (root.has("code") && root.get("code").isJsonPrimitive()
+                    && root.get("code").getAsInt() != 0) {
+                throw new IllegalStateException(str(root, "message",
+                        ctx.getString(R.string.err_provider_response)));
+            }
+            JsonObject data = object(root, "data");
+            if (data == null || !data.has("balance")) {
+                throw new IllegalStateException(ctx.getString(R.string.err_provider_response));
+            }
+            String currency = normalizeCurrency(str(data, "currency", "CNY"));
+            if (currency.isEmpty()) currency = "CNY";
+            double balance = num(data, "balance");
+            double frozen = num(data, "frozenBalance");
+            BalanceResult result = BalanceResult.balance(currency, balance, 0, balance);
+            if (frozen > 0) {
+                return result.withFooter(ctx.getString(R.string.zhiyun_frozen_fmt,
+                        String.format(Locale.US, "%.2f", frozen)));
+            }
+            return result;
+        }
+
+        /** 无量AI：balance 是人民币可用总额，包含充值与赠金。 */
+        private BalanceResult parseWuliang(Context ctx, JsonObject root) throws Exception {
+            if (!root.has("balance") || root.get("balance").isJsonNull()) {
+                throw new IllegalStateException(ctx.getString(R.string.err_provider_response));
+            }
+            String currency = normalizeCurrency(str(root, "currency", "CNY"));
+            if (currency.isEmpty()) currency = "CNY";
+            double balance = num(root, "balance");
+            return BalanceResult.balance(currency, balance, 0, balance);
+        }
+
         private BalanceResult parseTenThousand(JsonObject root, String currency, Context ctx) throws Exception {
             if (!root.has("availableBalance") && !root.has("cashBalance")) {
                 throw new IllegalStateException(str(root, "message", ctx.getString(R.string.err_provider_response)));
@@ -385,9 +472,21 @@ public final class ProviderConfig {
             double credit = num(root, "creditLimit") / 10000.0;
             double pending = num(root, "pendingCharges") / 10000.0;
             double outstanding = num(root, "outstandingInvoices") / 10000.0;
-            BalanceResult r = BalanceResult.balance(currency, available, cash, credit);
-            return r.withFooter(currency + " · " + ctx.getString(R.string.billing_pending_fmt,
-                    String.format(Locale.US, "%.2f", pending + outstanding)));
+            // cashBalance 是现金/充值余额，creditLimit 是信用额度；不能把信用额度当成“充值”。
+            BalanceResult r = BalanceResult.balance(currency, available, 0, cash);
+            StringBuilder footer = new StringBuilder();
+            if (credit > 0) {
+                footer.append(ctx.getString(R.string.billing_credit_fmt,
+                        String.format(Locale.US, "%.2f", credit)));
+            }
+            if (pending + outstanding > 0) {
+                if (footer.length() > 0) footer.append(" · ");
+                footer.append(ctx.getString(R.string.billing_pending_fmt,
+                        String.format(Locale.US, "%.2f", pending + outstanding)));
+            }
+            // 币种由 BalanceFragment 统一放在行首；footer 只放授信/待结等附加说明，
+            // 否则会出现“CNY · CNY · 授信……”的重复币种。
+            return footer.length() == 0 ? r : r.withFooter(footer.toString());
         }
 
         private BalanceResult parseDeepSeek(Context ctx, JsonObject root) throws Exception {
@@ -505,10 +604,29 @@ public final class ProviderConfig {
             double available = num(result, "AvailableBalance");
             double cash = num(result, "CashBalance");
             double credit = num(result, "CreditLimit");
-            return BalanceResult.balance("CNY", available, cash, credit);
+            double arrears = num(result, "ArrearsBalance");
+            double freeze = num(result, "FreezeAmount");
+            String currency = normalizeCurrency(str(result, "Currency", "CNY"));
+            if (currency.isEmpty()) currency = "CNY";
+            // CashBalance 才是现金/充值余额；CreditLimit 是信控额度，不能塞进“赠金”或“充值”。
+            BalanceResult r = BalanceResult.balance(currency, available, 0, cash);
+            StringBuilder footer = new StringBuilder();
+            if (credit > 0) footer.append(ctx.getString(R.string.billing_credit_fmt,
+                    String.format(Locale.US, "%.2f", credit)));
+            if (arrears != 0) {
+                if (footer.length() > 0) footer.append(" · ");
+                footer.append(ctx.getString(R.string.billing_arrears_fmt,
+                        String.format(Locale.US, "%.2f", arrears)));
+            }
+            if (freeze > 0) {
+                if (footer.length() > 0) footer.append(" · ");
+                footer.append(ctx.getString(R.string.billing_freeze_fmt,
+                        String.format(Locale.US, "%.2f", freeze)));
+            }
+            return footer.length() == 0 ? r : r.withFooter(footer.toString());
         }
 
-        /** Kimi Code：limits[0].detail 是 5 小时窗口，usage 是每周窗口。 */
+        /** Kimi Code：limits[] 里最短窗口是 5 小时窗口，usage 是每周窗口。 */
         private BalanceResult parseKimiCode(Context ctx, JsonObject root) throws Exception {
             if (root.has("error")) {
                 JsonElement error = root.get("error");
@@ -519,11 +637,31 @@ public final class ProviderConfig {
             }
             JsonObject five = null;
             JsonElement limits = root.get("limits");
-            if (limits != null && limits.isJsonArray() && limits.getAsJsonArray().size() > 0) {
-                JsonElement first = limits.getAsJsonArray().get(0);
-                if (first != null && first.isJsonObject()) {
-                    JsonElement detail = first.getAsJsonObject().get("detail");
-                    if (detail != null && detail.isJsonObject()) five = detail.getAsJsonObject();
+            if (limits != null && limits.isJsonArray()) {
+                long shortest = Long.MAX_VALUE;
+                for (JsonElement el : limits.getAsJsonArray()) {
+                    if (el == null || !el.isJsonObject()) continue;
+                    JsonObject item = el.getAsJsonObject();
+                    JsonObject detail = object(item, "detail");
+                    if (detail == null) continue;
+                    JsonObject window = object(item, "window");
+                    long duration = (long) num(window, "duration");
+                    String unit = str(window, "timeUnit", "").toUpperCase(Locale.US);
+                    if (unit.contains("MINUTE")) duration *= 60L;
+                    else if (unit.contains("HOUR")) duration *= 3600L;
+                    else if (unit.contains("DAY")) duration *= 86400L;
+                    // 5 小时窗口是 limits[] 里最短的窗口；不能假设它永远排第一。
+                    if (duration > 0 && duration < shortest) {
+                        shortest = duration;
+                        five = detail;
+                    }
+                }
+                if (five == null) {
+                    JsonElement first = limits.getAsJsonArray().size() > 0
+                            ? limits.getAsJsonArray().get(0) : null;
+                    if (first != null && first.isJsonObject()) {
+                        five = object(first.getAsJsonObject(), "detail");
+                    }
                 }
             }
             JsonObject weekly = object(root, "usage");
@@ -533,8 +671,8 @@ public final class ProviderConfig {
             String main = quotaText(five, true);
             String sub = quotaText(weekly, true);
             int mainPct = quotaPercent(five, true);
-            String reset = resetText(five != null ? str(five, "resetTime", "") : "");
-            String weeklyReset = resetText(weekly != null ? str(weekly, "resetTime", "") : "");
+            String reset = resetText(five != null ? rawText(five, "resetTime") : "");
+            String weeklyReset = resetText(weekly != null ? rawText(weekly, "resetTime") : "");
             String membership = "";
             JsonObject user = object(root, "user");
             JsonObject membershipObj = user == null ? null : object(user, "membership");
@@ -581,8 +719,8 @@ public final class ProviderConfig {
             String main = quotaTextGlm(five);
             String sub = quotaTextGlm(weekly);
             int mainPct = quotaPercentGlm(five);
-            String reset = resetText(five != null ? str(five, "nextResetTime", "") : "");
-            String weeklyReset = resetText(weekly != null ? str(weekly, "nextResetTime", "") : "");
+            String reset = resetText(five != null ? rawText(five, "nextResetTime") : "");
+            String weeklyReset = resetText(weekly != null ? rawText(weekly, "nextResetTime") : "");
             return BalanceResult.quota(ctx.getString(R.string.quota_5h_left), main, mainPct,
                     ctx.getString(R.string.quota_weekly_left), sub,
                     joinFooter(ctx, reset, weeklyReset, ""));
@@ -602,8 +740,8 @@ public final class ProviderConfig {
             String main = quotaTextCodex(primary);
             String sub = quotaTextCodex(secondary);
             int mainPct = quotaPercentCodex(primary);
-            String reset = resetText(primary != null ? str(primary, "reset_at", "") : "");
-            String weeklyReset = resetText(secondary != null ? str(secondary, "reset_at", "") : "");
+            String reset = resetText(primary != null ? rawText(primary, "reset_at") : "");
+            String weeklyReset = resetText(secondary != null ? rawText(secondary, "reset_at") : "");
             return BalanceResult.quota(mainLabel, main, mainPct, subLabel, sub,
                     joinFooter(ctx, reset, weeklyReset, ""));
         }
@@ -721,6 +859,13 @@ public final class ProviderConfig {
         return v.getAsJsonPrimitive().isString() ? v.getAsString() : def;
     }
 
+    /** 重置时间既可能是字符串，也可能是数字时间戳；两者都按原文交给 resetText。 */
+    private static String rawText(JsonObject o, String key) {
+        JsonElement v = o == null ? null : o.get(key);
+        if (v == null || v.isJsonNull() || !v.isJsonPrimitive()) return "";
+        return v.getAsJsonPrimitive().getAsString();
+    }
+
     /** 兼容旧响应：递归汇总 amount 字段。 */
     private static double sumAmounts(JsonElement node) {
         double sum = 0;
@@ -756,13 +901,13 @@ public final class ProviderConfig {
     }
 
     private static int quotaPercentGlm(JsonObject o) {
-        if (o == null) return -1;
+        if (o == null || !o.has("percentage")) return -1;
         double used = num(o, "percentage");
         return (int) Math.round(Math.max(0, Math.min(100, 100 - used)));
     }
 
     private static int quotaPercentCodex(JsonObject o) {
-        if (o == null) return -1;
+        if (o == null || !o.has("used_percent")) return -1;
         double used = num(o, "used_percent");
         return (int) Math.round(Math.max(0, Math.min(100, 100 - used)));
     }
@@ -776,19 +921,21 @@ public final class ProviderConfig {
             return Math.round(pct) + "%";
         }
         double pct = num(o, "percentage");
-        if (pct > 0 || o.has("percentage")) return Math.round((usedPercent ? 100 - pct : pct)) + "%";
+        if (pct > 0 || o.has("percentage")) {
+            return Math.round(Math.max(0, Math.min(100, usedPercent ? 100 - pct : pct))) + "%";
+        }
         return "—";
     }
 
     private static String quotaTextGlm(JsonObject o) {
-        if (o == null) return "—";
+        if (o == null || !o.has("percentage")) return "—";
         double used = num(o, "percentage");
         double remaining = Math.max(0, Math.min(100, 100 - used));
         return Math.round(remaining) + "%";
     }
 
     private static String quotaTextCodex(JsonObject o) {
-        if (o == null) return "—";
+        if (o == null || !o.has("used_percent")) return "—";
         double used = num(o, "used_percent");
         return Math.round(Math.max(0, Math.min(100, 100 - used))) + "%";
     }

@@ -489,6 +489,9 @@ public class OnboardingActivity extends Activity {
             case ProviderConfig.PROVIDER_STEPFUN: return getString(R.string.key_hint_stepfun);
             case ProviderConfig.PROVIDER_PPIO: return getString(R.string.key_hint_ppio);
             case ProviderConfig.PROVIDER_NOVITA: return getString(R.string.key_hint_novita);
+            case ProviderConfig.PROVIDER_MIMO: return getString(R.string.key_hint_mimo);
+            case ProviderConfig.PROVIDER_ZHIYUN: return getString(R.string.key_hint_zhiyun);
+            case ProviderConfig.PROVIDER_WULIANG: return getString(R.string.key_hint_wuliang);
             default: return getString(R.string.key_hint_default);
         }
     }

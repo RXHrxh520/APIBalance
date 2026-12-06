@@ -64,6 +64,9 @@ public class DependenciesFragment extends Fragment {
         sb.append(getString(R.string.dep_svc_stepfun));
         sb.append(getString(R.string.dep_svc_ppio));
         sb.append(getString(R.string.dep_svc_novita));
+        sb.append(getString(R.string.dep_svc_mimo));
+        sb.append(getString(R.string.dep_svc_zhiyun));
+        sb.append(getString(R.string.dep_svc_wuliang));
         sb.append(getString(R.string.dep_svc_custom)).append("\n");
 
         // ===== 许可与合规 =====

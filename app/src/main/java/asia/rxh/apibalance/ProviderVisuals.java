@@ -57,6 +57,9 @@ final class ProviderVisuals {
             case ProviderConfig.PROVIDER_STEPFUN: return 0xFF1466FF;
             case ProviderConfig.PROVIDER_PPIO: return 0xFF1769FF;
             case ProviderConfig.PROVIDER_NOVITA: return 0xFF7C3AED;
+            case ProviderConfig.PROVIDER_MIMO: return 0xFFFF6900;
+            case ProviderConfig.PROVIDER_ZHIYUN: return 0xFF0066B3;
+            case ProviderConfig.PROVIDER_WULIANG: return 0xFF7C3AED;
             default: return 0xFF6B7280;
         }
     }

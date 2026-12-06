@@ -80,6 +80,11 @@ public final class NetworkClient {
                 && AppPrefs.getCustomProviderMode(ctx) == AppPrefs.CUSTOM_MODE_ONEAPI) {
             return OneApiBilling.fetch(ctx, provider, apiKey);
         }
+        // Debug 夹具：仍走 provider.parse()，保证验证的是真实解析与 UI，而不是硬编码结果。
+        if (DebugFixtures.isEnabled(provider.id)) {
+            String fixture = DebugFixtures.jsonFor(provider.id);
+            if (fixture != null) return provider.parse(ctx, fixture);
+        }
         if (okHttpAvailable()) {
             try {
                 return fetchViaOkHttp(ctx, provider, apiKey);

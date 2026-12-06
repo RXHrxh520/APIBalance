@@ -140,7 +140,7 @@ public class ProviderCenterActivity extends Activity {
         return card;
     }
 
-    /** 服务商分类：按查询形态过滤，避免 15 家混在同一个网格里。 */
+    /** 服务商分类：按查询形态过滤，避免所有服务商混在同一个网格里。 */
     private View typeFilterRow() {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);

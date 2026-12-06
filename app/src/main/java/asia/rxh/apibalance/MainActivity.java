@@ -131,6 +131,24 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) {
         }
 
+        // Debug 构建的本地夹具预览：必须同时带 dev_key 和 debug_fixture_provider，
+        // 直接进入真实 BalanceFragment；NetworkClient 会用预设 JSON 走真实解析与卡片渲染。
+        int fixturePid = getIntent() == null ? -1
+                : getIntent().getIntExtra(DebugFixtures.EXTRA_PROVIDER, -1);
+        if (BuildConfig.DEBUG && fixturePid >= 0 && DevGate.isEnabled(this)) {
+            DebugFixtures.setPreview(fixturePid);
+            currentApiKey = "debug-fixture";
+            currentProviderId = fixturePid;
+            showBalanceFragment(currentApiKey, currentProviderId, false);
+            if (getIntent() != null && getIntent().getBooleanExtra("debug_capture", false)) {
+                String captureName = getIntent().getStringExtra("debug_capture_name");
+                View captureView = getWindow().getDecorView();
+                captureView.postDelayed(() -> DebugScreenshot.capture(this, captureView, captureName), 2200L);
+            }
+            return;
+        }
+        DebugFixtures.clear();
+
         registerQuickShortcut();
         if (AppPrefs.isPendingProQuiz(this)) {
             AppPrefs.setPendingProQuiz(this, false);

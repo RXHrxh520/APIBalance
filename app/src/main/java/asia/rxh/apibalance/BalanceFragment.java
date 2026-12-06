@@ -319,7 +319,9 @@ public class BalanceFragment extends Fragment {
         lastGranted = conv[1];
         lastTopped = conv[2];
 
-        tvCurrency.setText(provider.isCostMode() ? getString(R.string.cost_since_month) + " · " + lastCurrency : currencyLabel(result.currency));
+        tvCurrency.setText(appendFooter(provider.isCostMode()
+                ? getString(R.string.cost_since_month) + " · " + lastCurrency
+                : currencyLabel(result.currency), result.footer));
         String symbol = lastCurrency.contains("CNY") ? "¥" : "$";
         tvCurrencySymbol.setText(symbol);
 
@@ -346,9 +348,17 @@ public class BalanceFragment extends Fragment {
 
     /** OpenAI / Anthropic 的成本接口没有“赠送/充值”两栏，隐藏两张空卡，避免两个 0.00 占位。 */
     private void applyBreakdownVisibility(ProviderConfig.Provider provider) {
-        boolean show = provider != null && !provider.isCostMode();
+        // 阶跃星辰的 total_cash_balance / total_voucher_balance 是累计值，不是当前余额；
+        // 当前版本没有“累计”卡片位，隐藏两张 0.00 卡，累计值放在 footer。
+        boolean show = provider != null && !provider.isCostMode()
+                && provider.id != ProviderConfig.PROVIDER_STEPFUN;
         if (cardGranted != null) cardGranted.setVisibility(show ? View.VISIBLE : View.GONE);
         if (cardTopped != null) cardTopped.setVisibility(show ? View.VISIBLE : View.GONE);
+    }
+
+    private static String appendFooter(String base, String footer) {
+        if (footer == null || footer.trim().isEmpty()) return base;
+        return base + " · " + footer.trim();
     }
 
     private void animateLogo() {
@@ -393,8 +403,9 @@ public class BalanceFragment extends Fragment {
         }
         applyBreakdownVisibility(provider);
         double[] conv = convertBalance(result);
-        tvCurrency.setText(provider.isCostMode() ? getString(R.string.cost_since_month) + " · " + currencyLabel(result.currency)
-                : currencyLabel(result.currency));
+        tvCurrency.setText(appendFooter(provider.isCostMode()
+                ? getString(R.string.cost_since_month) + " · " + currencyLabel(result.currency)
+                : currencyLabel(result.currency), result.footer));
         String symbol = currencyLabel(result.currency).contains("CNY") ? "¥" : "$";
         tvCurrencySymbol.setText(symbol);
 
@@ -450,6 +461,8 @@ public class BalanceFragment extends Fragment {
         tvCurrency.setText(result.footer == null || result.footer.isEmpty()
                 ? getString(R.string.quota_footer_none) : result.footer);
         if (cardDetails != null) cardDetails.setVisibility(View.VISIBLE);
+        if (cardGranted != null) cardGranted.setVisibility(View.VISIBLE);
+        if (cardTopped != null) cardTopped.setVisibility(View.VISIBLE);
         if (tvGrantedLabel != null) tvGrantedLabel.setText(result.subLabel == null ? getString(R.string.quota_next_window) : result.subLabel);
         if (tvGrantedBalance != null) tvGrantedBalance.setText(result.subValue == null ? "—" : result.subValue);
         if (tvToppedLabel != null) tvToppedLabel.setText(getString(R.string.quota_status));
@@ -492,6 +505,8 @@ public class BalanceFragment extends Fragment {
         tvCurrency.setText(getString(R.string.credit_summary_fmt,
                 formatBalance(result.grantedBalance), formatBalance(result.toppedUpBalance)));
         if (cardDetails != null) cardDetails.setVisibility(View.VISIBLE);
+        if (cardGranted != null) cardGranted.setVisibility(View.VISIBLE);
+        if (cardTopped != null) cardTopped.setVisibility(View.VISIBLE);
         if (tvGrantedLabel != null) tvGrantedLabel.setText(getString(R.string.credit_total));
         if (tvGrantedBalance != null) tvGrantedBalance.setText(formatBalance(result.grantedBalance));
         if (tvToppedLabel != null) tvToppedLabel.setText(getString(R.string.credit_frozen));
