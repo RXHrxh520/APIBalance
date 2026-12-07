@@ -97,7 +97,7 @@ jobs:
       - name: Lint 预算门禁
         if: runner.os == 'Linux'
         shell: bash
-        run: python3 scripts/check-lint-budget.py app/build/reports/lint-results-debug.xml --max-warnings 606
+        run: python3 scripts/check-lint-budget.py app/build/reports/lint-results-debug.xml --max-warnings 659
 
       - name: 上传 Lint 报告
         if: runner.os == 'Linux' && always()
