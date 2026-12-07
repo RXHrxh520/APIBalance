@@ -295,6 +295,8 @@ public class SettingsFragment extends Fragment {
         View btnProxy = view.findViewById(R.id.btn_proxy);
         Switch swProxy = view.findViewById(R.id.sw_proxy);
         TextView tvProxyDesc = view.findViewById(R.id.tv_proxy_desc);
+        View btnNetwork = view.findViewById(R.id.btn_network);
+        TextView tvNetworkDesc = view.findViewById(R.id.tv_network_desc);
         TextView tvTimeoutDesc = view.findViewById(R.id.tv_timeout_desc);
         TextView tvCurrencyDesc = view.findViewById(R.id.tv_currency_desc);
         Switch swLock = view.findViewById(R.id.sw_lock);
@@ -589,7 +591,7 @@ public class SettingsFragment extends Fragment {
 
         // 专业模式：关闭后只保留账户与基础个性化，隐藏高级项
         if (rowProMode != null && swProMode != null) {
-            final View[] proViews = { btnAdvancedNet, btnProxy, btnDebug, btnDeps,
+            final View[] proViews = { btnAdvancedNet, btnProxy, btnNetwork, btnDebug, btnDeps,
                     btnCustomBg, btnIcon, btnTokenEst, rowNoScreenshot, rowNoNotify, rowAutoDark, rowAutoLock };
             final View rootView = view;
             final java.util.function.Consumer<Boolean> applyPro = on -> {
@@ -978,6 +980,19 @@ public class SettingsFragment extends Fragment {
             btnAdvancedNet.setOnClickListener(v -> AdvancedNetworkPanel.show(getActivity()));
         }
 
+        if (btnNetwork != null) {
+            if (tvNetworkDesc != null) tvNetworkDesc.setText(networkSummary());
+            btnNetwork.setOnClickListener(v -> {
+                MainActivity act = (MainActivity) getActivity();
+                if (act == null) return;
+                NetworkSettingsPanel.show(act, () -> {
+                    if (tvNetworkDesc != null && getActivity() != null) {
+                        tvNetworkDesc.setText(networkSummary());
+                    }
+                });
+            });
+        }
+
         if (btnTokenEst != null) {
             btnTokenEst.setOnClickListener(v -> {
                 MainActivity act = (MainActivity) getActivity();
@@ -1326,6 +1341,18 @@ public class SettingsFragment extends Fragment {
         String type = AppPrefs.getProxyType(c) == 1 ? "SOCKS5" : "HTTP";
         return state + " · " + type + " " + AppPrefs.getProxyHost(c)
                 + ":" + AppPrefs.getProxyPort(c);
+    }
+
+    private String networkSummary() {
+        android.content.Context c = getActivity();
+        if (c == null) return "";
+        String dns = getString(R.string.net_dns_system);
+        if (AppPrefs.getDnsMode(c) == NetworkDns.DNS_DOH) {
+            String host = NetworkDns.dohSummary(c);
+            dns = "system".equals(host) ? getString(R.string.net_dns_unconfigured)
+                    : "DoH · " + host;
+        }
+        return dns + " · " + NetworkSettingsPanel.ipLabel(c, AppPrefs.getIpMode(c));
     }
 
     private void restartApp(android.app.Activity act) {

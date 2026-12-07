@@ -135,6 +135,51 @@ public class MainActivity extends Activity {
         // 直接进入真实 BalanceFragment；NetworkClient 会用预设 JSON 走真实解析与卡片渲染。
         int fixturePid = getIntent() == null ? -1
                 : getIntent().getIntExtra(DebugFixtures.EXTRA_PROVIDER, -1);
+        if (BuildConfig.DEBUG && getIntent() != null
+                && getIntent().getBooleanExtra("debug_network_panel", false)
+                && DevGate.isEnabled(this)) {
+            // 截图/回归专用：允许在启动时预置网络设置，避免模拟器里手点多层弹窗。
+            if (getIntent().hasExtra("debug_dns_mode")) {
+                AppPrefs.setDnsMode(this, getIntent().getIntExtra("debug_dns_mode",
+                        NetworkDns.DNS_SYSTEM));
+            }
+            if (getIntent().hasExtra("debug_doh_url")) {
+                AppPrefs.setDohUrl(this, getIntent().getStringExtra("debug_doh_url"));
+            }
+            if (getIntent().hasExtra("debug_ip_mode")) {
+                AppPrefs.setIpMode(this, getIntent().getIntExtra("debug_ip_mode",
+                        NetworkDns.IP_AUTO));
+            }
+            if (getIntent().hasExtra("debug_proxy_enabled")) {
+                AppPrefs.setProxyEnabled(this,
+                        getIntent().getBooleanExtra("debug_proxy_enabled", false));
+                AppPrefs.setProxyHost(this, getIntent().getStringExtra("debug_proxy_host"));
+                AppPrefs.setProxyPort(this, getIntent().getIntExtra("debug_proxy_port", 8118));
+                AppPrefs.setProxyType(this, getIntent().getIntExtra("debug_proxy_type", 0));
+            }
+            final android.app.Dialog panel = NetworkSettingsPanel.show(this);
+            final View captureView = panel.getWindow() == null ? null
+                    : panel.getWindow().getDecorView();
+            if (captureView != null && getIntent().getBooleanExtra("debug_capture", false)) {
+                captureView.postDelayed(() -> DebugScreenshot.capture(this, captureView,
+                        getIntent().getStringExtra("debug_capture_name")), 900L);
+            }
+            if (captureView != null && getIntent().getBooleanExtra("debug_network_probe", false)) {
+                captureView.postDelayed(() -> NetworkSettingsPanel.runDiagnostics(this), 1200L);
+                if (getIntent().getBooleanExtra("debug_probe_capture", false)) {
+                    captureView.postDelayed(() -> {
+                        android.app.Dialog result = UiDialog.activeForDebug();
+                        View view = result == null || result.getWindow() == null
+                                ? null : result.getWindow().getDecorView();
+                        if (view != null) {
+                            DebugScreenshot.capture(this, view,
+                                    getIntent().getStringExtra("debug_probe_capture_name"));
+                        }
+                    }, 35000L);
+                }
+            }
+            return;
+        }
         if (BuildConfig.DEBUG && fixturePid >= 0 && DevGate.isEnabled(this)) {
             DebugFixtures.setPreview(fixturePid);
             currentApiKey = "debug-fixture";

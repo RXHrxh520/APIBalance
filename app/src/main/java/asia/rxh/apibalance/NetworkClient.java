@@ -112,15 +112,30 @@ public final class NetworkClient {
             ProviderConfig.Provider provider, String apiKey) throws Exception {
         int timeoutSec = AppPrefs.getTimeoutSec(ctx);
         int retryCount = AppPrefs.getRetryCount(ctx);
-        OkHttpClient client = buildOkHttpClient(ctx, timeoutSec);
+        int configuredIpMode = AppPrefs.getIpMode(ctx);
+        int activeIpMode = NetworkDns.initialMode(configuredIpMode);
+        int fallbackIpMode = NetworkDns.fallbackMode(configuredIpMode);
+        OkHttpClient client = buildOkHttpClient(ctx, timeoutSec, true, activeIpMode);
         Request request = buildRequest(ctx, provider, apiKey);
         int attempt = 0;
-        boolean proxyFallbackDone = false;
+        boolean proxyFallbackDone = !AppPrefs.isProxyEnabled(ctx);
+        boolean ipFallbackDone = fallbackIpMode < 0;
         boolean openRouterKeyFallback = false;
 
+        if (BuildConfig.DEBUG) {
+            android.util.Log.d("APIBalance-Net", "fetch " + provider.name
+                    + " dns=" + AppPrefs.getDnsMode(ctx) + " ip=" + activeIpMode);
+        }
+
         while (true) {
+            long started = System.currentTimeMillis();
             try (Response resp = client.newCall(request).execute()) {
                 int code = resp.code();
+                if (BuildConfig.DEBUG) {
+                    android.util.Log.d("APIBalance-Net", "http " + code + " "
+                            + (System.currentTimeMillis() - started) + "ms "
+                            + resp.request().url().host());
+                }
                 if (code == 200) {
                     String json = resp.body() == null ? "" : resp.body().string();
                     try {
@@ -153,17 +168,27 @@ public final class NetworkClient {
                     }
                     throw new HttpException(code, truncate(body, 200));
                 }
-            } catch (SocketTimeoutException e) {
-                if (attempt < retryCount) {
-                    attempt++;
-                    sleepQuiet(1000);
+            } catch (java.io.IOException ioe) {
+                if (BuildConfig.DEBUG) {
+                    android.util.Log.w("APIBalance-Net", "io " + ioe.getClass().getSimpleName()
+                            + " after " + (System.currentTimeMillis() - started) + "ms"
+                            + " ip=" + activeIpMode + " proxy=" + AppPrefs.isProxyEnabled(ctx));
+                }
+                // 代理失败先摘掉代理再试一次；代理关掉后仍失败，再尝试另一协议族。
+                if (!proxyFallbackDone) {
+                    proxyFallbackDone = true;
+                    client = buildOkHttpClient(ctx, timeoutSec, false, activeIpMode);
                     continue;
                 }
-                throw e;
-            } catch (java.io.IOException ioe) {
-                if (!proxyFallbackDone && AppPrefs.isProxyEnabled(ctx)) {
-                    proxyFallbackDone = true;
-                    client = buildOkHttpClient(ctx, timeoutSec, false);
+                if (!ipFallbackDone) {
+                    ipFallbackDone = true;
+                    activeIpMode = fallbackIpMode;
+                    client = buildOkHttpClient(ctx, timeoutSec, false, activeIpMode);
+                    continue;
+                }
+                if (ioe instanceof SocketTimeoutException && attempt < retryCount) {
+                    attempt++;
+                    sleepQuiet(1000);
                     continue;
                 }
                 throw ioe;
@@ -195,12 +220,15 @@ public final class NetworkClient {
 
     /** 通用请求客户端（GitHub 公开接口、公告、头像下载）。 */
     public static OkHttpClient http(Context ctx) {
-        if (ctx == null || !AppPrefs.isProxyEnabled(ctx)) return http();
+        if (ctx == null) return http();
+        boolean proxyOn = AppPrefs.isProxyEnabled(ctx);
+        if (!proxyOn && !NetworkDns.isCustom(ctx)) return http();
         boolean socks = AppPrefs.getProxyType(ctx) == 1;
         final String user = AppPrefs.getProxyUser(ctx);
         final String pass = AppPrefs.getProxyPass(ctx);
-        String key = AppPrefs.getProxyHost(ctx) + ":" + AppPrefs.getProxyPort(ctx)
-                + ":" + (socks ? 1 : 0) + ":" + user;
+        String key = proxyOn + ":" + AppPrefs.getProxyHost(ctx) + ":" + AppPrefs.getProxyPort(ctx)
+                + ":" + (socks ? 1 : 0) + ":" + user
+                + "|" + NetworkDns.cacheKey(ctx, -1);
         OkHttpClient cached = GENERIC_HTTP_PROXY;
         if (cached != null && key.equals(GENERIC_HTTP_PROXY_KEY)) return cached;
         synchronized (NetworkClient.class) {
@@ -211,12 +239,15 @@ public final class NetworkClient {
                     .connectTimeout(15, TimeUnit.SECONDS)
                     .readTimeout(15, TimeUnit.SECONDS)
                     .writeTimeout(15, TimeUnit.SECONDS)
-                    .proxy(new Proxy(socks ? Proxy.Type.SOCKS : Proxy.Type.HTTP,
-                            new InetSocketAddress(AppPrefs.getProxyHost(ctx),
-                                    AppPrefs.getProxyPort(ctx))));
-            if (!socks && !user.isEmpty()) {
-                b.proxyAuthenticator((route, response) -> response.request().newBuilder()
-                        .header("Proxy-Authorization", okhttp3.Credentials.basic(user, pass)).build());
+                    .dns(NetworkDns.dnsFor(ctx, -1));
+            if (proxyOn) {
+                b.proxy(new Proxy(socks ? Proxy.Type.SOCKS : Proxy.Type.HTTP,
+                        new InetSocketAddress(AppPrefs.getProxyHost(ctx),
+                                AppPrefs.getProxyPort(ctx))));
+                if (!socks && !user.isEmpty()) {
+                    b.proxyAuthenticator((route, response) -> response.request().newBuilder()
+                            .header("Proxy-Authorization", okhttp3.Credentials.basic(user, pass)).build());
+                }
             }
             GENERIC_HTTP_PROXY = b.build();
             GENERIC_HTTP_PROXY_KEY = key;
@@ -228,23 +259,29 @@ public final class NetworkClient {
     private static volatile String FETCH_HTTP_KEY;
 
     private static OkHttpClient buildOkHttpClient(Context ctx, int timeoutSec) {
-        return buildOkHttpClient(ctx, timeoutSec, true);
+        return buildOkHttpClient(ctx, timeoutSec, true, -1);
     }
 
     private static synchronized OkHttpClient buildOkHttpClient(Context ctx, int timeoutSec,
             boolean useProxy) {
+        return buildOkHttpClient(ctx, timeoutSec, useProxy, -1);
+    }
+
+    private static synchronized OkHttpClient buildOkHttpClient(Context ctx, int timeoutSec,
+            boolean useProxy, int ipModeOverride) {
         boolean proxyOn = useProxy && AppPrefs.isProxyEnabled(ctx);
         String key = timeoutSec + "|" + proxyOn + "|" + (proxyOn
                 ? AppPrefs.getProxyHost(ctx) + ":" + AppPrefs.getProxyPort(ctx) + ":"
                 + AppPrefs.getProxyType(ctx) + ":" + AppPrefs.getProxyUser(ctx)
-                : "");
+                : "") + "|" + NetworkDns.cacheKey(ctx, ipModeOverride);
         OkHttpClient cached = FETCH_HTTP;
         if (cached != null && key.equals(FETCH_HTTP_KEY)) return cached;
 
         OkHttpClient.Builder b = new OkHttpClient.Builder()
                 .connectTimeout(timeoutSec, TimeUnit.SECONDS)
                 .readTimeout(timeoutSec, TimeUnit.SECONDS)
-                .writeTimeout(timeoutSec, TimeUnit.SECONDS);
+                .writeTimeout(timeoutSec, TimeUnit.SECONDS)
+                .dns(NetworkDns.dnsFor(ctx, ipModeOverride));
         if (proxyOn) {
             boolean socks = AppPrefs.getProxyType(ctx) == 1;
             b.proxy(new Proxy(socks ? Proxy.Type.SOCKS : Proxy.Type.HTTP,

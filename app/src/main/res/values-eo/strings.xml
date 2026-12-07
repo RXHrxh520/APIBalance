@@ -1358,4 +1358,46 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="interval_sec">%1$d s</string>
     <string name="hist_clear_title">Forigi historion</string>
     <string name="hist_clear_msg">Ĉiuj saldaj historioj estos forigitaj. Ne eblas malfari.</string>
+
+    <string name="net_settings_title">Retaj agordoj</string>
+    <string name="net_settings_desc">DNS-analizo kaj IPv4/IPv6-protokolo</string>
+    <string name="net_dns_title">DNS-analizo</string>
+    <string name="net_dns_system">Sistema DNS (rekomendata)</string>
+    <string name="net_dns_doh">Propra DoH (enigu adreson)</string>
+    <string name="net_dns_choose">Elekti DNS</string>
+    <string name="net_dns_choose_desc">Defaŭlte sekvu la sisteman DNS; propra DoH efikas nur al ĉi tiu aplikaĵo, ne ŝanĝas sistemajn agordojn, kaj neniu DoH-provizanto estas antaŭagordita.</string>
+    <string name="net_dns_custom_title">DoH-adreso</string>
+    <string name="net_dns_custom_desc">Enigu la kompletan HTTPS-adreson de via DoH-provizanto, ekz. https://dns.example.com/dns-query. Neniu provizanto estas antaŭagordita, kaj DNS-demandoj ne estas alŝutitaj al serviloj de ĉi tiu aplikaĵo.</string>
+    <string name="net_dns_custom_hint">https://dns.example.com/dns-query</string>
+    <string name="net_dns_invalid">DoH-adreso devas esti kompleta URL komenciĝanta per https:// kaj ne enhavi uzantnomon aŭ pasvorton</string>
+    <string name="net_dns_unconfigured">DoH ne agordita; daŭre uzata sistema DNS</string>
+    <string name="net_ip_title">IP-protokolo</string>
+    <string name="net_ip_choose">Prioritato de IP-protokolo</string>
+    <string name="net_ip_choose_desc">Aŭtomata reĝimo sekvas la sistemon; prioritata reĝimo unue demandas la preferatan familion kaj poste la alian; nur IPv4/IPv6 estas por serĉado de problemoj.</string>
+    <string name="net_ip_auto">Aŭtomata (rekomendata)</string>
+    <string name="net_ip_v4_first">IPv4 unue</string>
+    <string name="net_ip_v6_first">IPv6 unue</string>
+    <string name="net_ip_v4_only">Nur IPv4 (por problemoj)</string>
+    <string name="net_ip_v6_only">Nur IPv6 (por problemoj)</string>
+    <string name="net_diag_title">Retdiagnostiko</string>
+    <string name="net_diag_desc">Analizi A/AAAA kaj fari unu realan peton al GitHub API</string>
+    <string name="net_diag_running">Diagnostikante…</string>
+    <string name="net_diag_done">Retdiagnostiko</string>
+    <string name="net_reset">Restarigi defaŭltojn</string>
+    <string name="net_reset_done">Sistema DNS kaj aŭtomata protokolo restaritaj</string>
+    <string name="net_saved">Retaj agordoj konservitaj; efikos ĉe la sekva peto</string>
+
+    <string name="stepfun_history_fmt">Suma reŝargo ¥%1$s · suma donaco ¥%2$s</string>
+    <string name="billing_credit_fmt">Kredito %1$s</string>
+    <string name="billing_arrears_fmt">Ŝuldo %1$s</string>
+    <string name="billing_freeze_fmt">Frostigita %1$s</string>
+    <string name="dep_svc_mimo">• Xiaomi MiMo     GET https://api.xiaomimimo.com/v1/platform/balance（Bearer，sk-）\n</string>
+    <string name="dep_svc_zhiyun">• Zhiyun Henan     GET https://ai.ha.189.cn/api/v1/account/balance（Bearer，sk-xxx）\n</string>
+    <string name="dep_svc_wuliang">• Wuliang AI     GET https://open.dieyuyun.com/v1/balance（Bearer）\n</string>
+    <string name="key_hint_mimo">Xiaomi MiMo API-ŝlosilo (komenciĝas per sk-)</string>
+    <string name="key_hint_zhiyun">Zhiyun Henan API-ŝlosilo (Bearer sk-xxx)</string>
+    <string name="key_hint_wuliang">Wuliang AI API-ŝlosilo (Bearer)</string>
+    <string name="mimo_credit_fmt">Disponebla kredito ¥%1$s</string>
+    <string name="mimo_frozen_fmt">Frostigita ¥%1$s</string>
+    <string name="zhiyun_frozen_fmt">Frostigita ¥%1$s</string>
 </resources>

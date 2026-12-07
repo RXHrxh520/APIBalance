@@ -17,13 +17,9 @@ import android.os.Build;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.security.MessageDigest;
 
 /** 检查 Release 并下载安装包：GitHub 优先，Gitee 作为国内兜底，两边取版本更高的那个。 */
@@ -229,46 +225,42 @@ public final class UpdateChecker {
         AppExecutors.io().execute(() -> {
             File apk = new File(act.getCacheDir(), "update.apk");
             try {
-                java.net.URL target = new URL(downloadUrl);
-                HttpURLConnection conn;
-                // 尊重设置里的代理：国内用户配了代理才能下得动更新包
-                if (AppPrefs.isProxyEnabled(act) && !AppPrefs.getProxyHost(act).isEmpty()) {
-                    java.net.Proxy proxy = new java.net.Proxy(
-                            AppPrefs.getProxyType(act) == 1
-                                    ? java.net.Proxy.Type.SOCKS : java.net.Proxy.Type.HTTP,
-                            new java.net.InetSocketAddress(AppPrefs.getProxyHost(act), AppPrefs.getProxyPort(act)));
-                    conn = (HttpURLConnection) target.openConnection(proxy);
-                } else {
-                    conn = (HttpURLConnection) target.openConnection();
-                }
-                conn.setConnectTimeout(20000);
-                conn.setReadTimeout(20000);
-                conn.setInstanceFollowRedirects(true);
-                conn.setRequestProperty("User-Agent", "APIBalance/" + BuildConfig.VERSION_NAME);
-                int responseCode = conn.getResponseCode();
-                if (responseCode != 200) {
-                    throw new java.io.IOException("HTTP " + responseCode);
-                }
-                long total = conn.getContentLengthLong();
-                if (total > MAX_APK_BYTES) throw new java.io.IOException("apk too large");
-                try (InputStream in = conn.getInputStream();
-                     FileOutputStream os = new FileOutputStream(apk)) {
-                    byte[] buf = new byte[8192];
-                    long done = 0;
-                    int lastPct = -1;
-                    int n;
-                    while ((n = in.read(buf)) != -1) {
-                        done += n;
-                        if (done > MAX_APK_BYTES) throw new java.io.IOException("apk too large");
-                        os.write(buf, 0, n);
-                        if (total > 0) {
-                            final int pct = (int) (done * 100 / total);
-                            if (pct != lastPct) {
-                                lastPct = pct;
-                                act.runOnUiThread(() -> {
-                                    bar.setProgress(pct);
-                                    tvPct.setText(pct + "%");
-                                });
+                // 统一走 NetworkClient：自定义 DNS / 代理 / IP 协议偏好对更新下载同样生效。
+                okhttp3.Request request = new okhttp3.Request.Builder()
+                        .url(downloadUrl)
+                        .header("User-Agent", "APIBalance/" + BuildConfig.VERSION_NAME)
+                        .build();
+                try (okhttp3.Response response = NetworkClient.http(act)
+                        .newCall(request).execute()) {
+                    if (!response.isSuccessful()) {
+                        throw new java.io.IOException("HTTP " + response.code());
+                    }
+                    // 跟随重定向后再次校验域名，避免镜像 302 到非白名单主机。
+                    if (!isAllowedHost(response.request().url().toString())) {
+                        throw new java.io.IOException("redirect host not allowed");
+                    }
+                    long total = response.body() == null ? -1 : response.body().contentLength();
+                    if (total > MAX_APK_BYTES) throw new java.io.IOException("apk too large");
+                    if (response.body() == null) throw new java.io.IOException("empty body");
+                    try (InputStream in = response.body().byteStream();
+                         FileOutputStream os = new FileOutputStream(apk)) {
+                        byte[] buf = new byte[8192];
+                        long done = 0;
+                        int lastPct = -1;
+                        int n;
+                        while ((n = in.read(buf)) != -1) {
+                            done += n;
+                            if (done > MAX_APK_BYTES) throw new java.io.IOException("apk too large");
+                            os.write(buf, 0, n);
+                            if (total > 0) {
+                                final int pct = (int) (done * 100 / total);
+                                if (pct != lastPct) {
+                                    lastPct = pct;
+                                    act.runOnUiThread(() -> {
+                                        bar.setProgress(pct);
+                                        tvPct.setText(pct + "%");
+                                    });
+                                }
                             }
                         }
                     }

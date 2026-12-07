@@ -432,6 +432,11 @@ public final class UiDialog {
         activeDialog = d;
     }
 
+    /** 仅 Debug 截图用：拿到当前 UiDialog 的窗口内容。 */
+    static android.app.Dialog activeForDebug() {
+        return activeDialog;
+    }
+
     private static void showSafely(Dialog d) {
         dismissActive();
         if (d == null) return;

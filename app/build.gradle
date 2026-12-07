@@ -134,6 +134,8 @@ dependencies {
     addGeneratedAppDependencies(project)
     // 现代网络 / JSON 依赖
     implementation 'com.squareup.okhttp3:okhttp:4.12.1'
+    // 自定义 DoH：复用 OkHttp 的 DNS over HTTPS 实现，不手写 DNS 报文
+    implementation 'com.squareup.okhttp3:okhttp-dnsoverhttps:4.12.1'
     implementation 'com.google.code.gson:gson:2.14.0'
 
     // 本地单元测试；CI 的 testDebugUnitTest 会跑这里的用例。

@@ -129,6 +129,37 @@ public final class AppPrefs {
         sp(c).edit().putInt("proxy_type", type == 1 ? 1 : 0).apply();
     }
 
+    // ---- DNS / IP 协议（只影响本应用，不改系统设置） ----
+    public static int getDnsMode(Context c) {
+        return sp(c).getInt("dns_mode", NetworkDns.DNS_SYSTEM);
+    }
+
+    public static void setDnsMode(Context c, int mode) {
+        sp(c).edit().putInt("dns_mode", mode == NetworkDns.DNS_DOH
+                ? NetworkDns.DNS_DOH : NetworkDns.DNS_SYSTEM).apply();
+    }
+
+    public static String getDohUrl(Context c) {
+        return sp(c).getString("doh_url", "");
+    }
+
+    public static void setDohUrl(Context c, String url) {
+        sp(c).edit().putString("doh_url", url == null ? "" : url.trim()).apply();
+    }
+
+    public static int getIpMode(Context c) {
+        int mode = sp(c).getInt("ip_mode", NetworkDns.IP_AUTO);
+        return mode >= NetworkDns.IP_AUTO && mode <= NetworkDns.IP_V6_ONLY
+                ? mode : NetworkDns.IP_AUTO;
+    }
+
+    public static void setIpMode(Context c, int mode) {
+        if (mode < NetworkDns.IP_AUTO || mode > NetworkDns.IP_V6_ONLY) {
+            mode = NetworkDns.IP_AUTO;
+        }
+        sp(c).edit().putInt("ip_mode", mode).apply();
+    }
+
     // ---- 隐私开关 ----
     public static boolean noScreenshot(Context c) {
         return sp(c).getBoolean(KEY_NO_SCREENSHOT, false);

@@ -302,6 +302,14 @@
         </LinearLayout>
         <android.widget.Switch android:id="@+id/sw_proxy" android:layout_width="wrap_content" android:layout_height="wrap_content" />
     </LinearLayout>
+    <LinearLayout android:id="@+id/btn_network" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="16dp" android:paddingEnd="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_n_globe" android:contentDescription="@string/net_settings_title" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="16dp" android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/net_settings_title" android:textColor="@color/text_primary" android:textSize="15sp" />
+            <TextView android:id="@+id/tv_network_desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/net_settings_desc" android:textColor="@color/text_hint" android:textSize="12sp" />
+        </LinearLayout>
+        <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_chevron_right" android:importantForAccessibility="no" android:tint="@color/text_hint" />
+    </LinearLayout>
     <LinearLayout android:id="@+id/btn_advanced_net" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
         <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_router" android:contentDescription="高级网络" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">

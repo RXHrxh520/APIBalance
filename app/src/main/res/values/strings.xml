@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="app_name">APIBalance</string>
 
     <!-- 通用 -->
@@ -138,6 +138,33 @@
     <string name="str_068">关闭 · 127.0.0.1:7890</string>
     <string name="str_069">高级网络设置</string>
     <string name="str_070">User-Agent / 请求日志 / 刷新间隔</string>
+    <string name="net_settings_title">网络设置</string>
+    <string name="net_settings_desc">DNS 解析与 IPv4/IPv6 协议</string>
+    <string name="net_dns_title">DNS 解析</string>
+    <string name="net_dns_system">系统 DNS（推荐）</string>
+    <string name="net_dns_doh">自定义 DoH（需填写地址）</string>
+    <string name="net_dns_choose">选择 DNS</string>
+    <string name="net_dns_choose_desc">默认跟随系统 DNS；自定义 DoH 只影响本应用，不会修改系统设置。应用不预置 DoH 服务商。</string>
+    <string name="net_dns_custom_title">DoH 地址</string>
+    <string name="net_dns_custom_desc">填写你的 DoH 服务商提供的完整 HTTPS 地址，例如 https://dns.example.com/dns-query。应用不预置服务商，也不会把查询记录上传到本应用服务器。</string>
+    <string name="net_dns_custom_hint">https://dns.example.com/dns-query</string>
+    <string name="net_dns_invalid">DoH 地址必须是 https:// 开头的完整 URL，且不能包含用户名密码</string>
+    <string name="net_dns_unconfigured">未配置 DoH，当前仍使用系统 DNS</string>
+    <string name="net_ip_title">IP 协议</string>
+    <string name="net_ip_choose">IP 协议优先级</string>
+    <string name="net_ip_choose_desc">自动模式跟随系统；优先模式先查首选协议族，失败后自动换另一族；仅 IPv4/IPv6 只用于排障。</string>
+    <string name="net_ip_auto">自动（推荐）</string>
+    <string name="net_ip_v4_first">IPv4 优先</string>
+    <string name="net_ip_v6_first">IPv6 优先</string>
+    <string name="net_ip_v4_only">仅 IPv4（排障）</string>
+    <string name="net_ip_v6_only">仅 IPv6（排障）</string>
+    <string name="net_diag_title">网络诊断</string>
+    <string name="net_diag_desc">解析 A/AAAA 并实际请求一次 GitHub API</string>
+    <string name="net_diag_running">诊断中…</string>
+    <string name="net_diag_done">网络诊断</string>
+    <string name="net_reset">恢复默认</string>
+    <string name="net_reset_done">已恢复系统 DNS 与自动协议</string>
+    <string name="net_saved">网络设置已保存，下次请求生效</string>
     <string name="str_071">关于</string>
     <string name="str_072">检查更新</string>
     <string name="str_073">从 GitHub 检查最新版本</string>
