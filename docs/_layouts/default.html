@@ -19,15 +19,16 @@
       <span class="brand-sub">Android · 多服务商 AI 余额查询</span>
     </div>
     <nav class="nav">
-      <a href="{{ site.baseurl }}/"{% if page.url == "/" %} class="on"{% endif %}>总览</a>
-      <a href="{{ site.baseurl }}/features.html">功能</a>
-      <a href="{{ site.baseurl }}/faq.html">安装与 FAQ</a>
-      <a href="{{ site.baseurl }}/errors.html">错误码</a>
-      <a href="{{ site.baseurl }}/permissions.html">权限</a>
-      <a href="{{ site.baseurl }}/security.html">隐私</a>
-      <a href="{{ site.baseurl }}/backup-convert.html">备份升级</a>
-      <a href="{{ site.baseurl }}/build.html">构建</a>
-      <a href="{{ site.baseurl }}/roadmap.html">路线图</a>
+      {% assign current_url = page.url | default: "/" %}
+      <a href="{{ site.baseurl }}/"{% if current_url == "/" or current_url == "/index.html" %} class="on" aria-current="page"{% endif %}>总览</a>
+      <a href="{{ site.baseurl }}/features.html"{% if current_url == "/features.html" %} class="on" aria-current="page"{% endif %}>功能</a>
+      <a href="{{ site.baseurl }}/faq.html"{% if current_url == "/faq.html" %} class="on" aria-current="page"{% endif %}>安装与 FAQ</a>
+      <a href="{{ site.baseurl }}/errors.html"{% if current_url == "/errors.html" %} class="on" aria-current="page"{% endif %}>错误码</a>
+      <a href="{{ site.baseurl }}/permissions.html"{% if current_url == "/permissions.html" %} class="on" aria-current="page"{% endif %}>权限</a>
+      <a href="{{ site.baseurl }}/security.html"{% if current_url == "/security.html" %} class="on" aria-current="page"{% endif %}>隐私</a>
+      <a href="{{ site.baseurl }}/backup-convert.html"{% if current_url == "/backup-convert.html" %} class="on" aria-current="page"{% endif %}>备份升级</a>
+      <a href="{{ site.baseurl }}/build.html"{% if current_url == "/build.html" %} class="on" aria-current="page"{% endif %}>构建</a>
+      <a href="{{ site.baseurl }}/roadmap.html"{% if current_url == "/roadmap.html" %} class="on" aria-current="page"{% endif %}>路线图</a>
       <a href="https://github.com/RXHrxh520/APIBalance" class="gh">GitHub</a>
     </nav>
   </div>
