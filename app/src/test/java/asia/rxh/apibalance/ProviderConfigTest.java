@@ -13,7 +13,7 @@ import org.junit.Test;
 
 /**
  * 服务商表与 Key 校验的回归测试。
- * 覆盖 ProviderConfig 注释里提到的“ID 与数组下标错位”问题，以及各家 Key 前缀规则。
+ * 覆盖 ProviderConfig 注释里提到的“ID 与数组下标错位”问题；Key 只拦空值，火山方舟保留 AK|SK 结构校验。
  */
 public class ProviderConfigTest {
 
@@ -22,12 +22,15 @@ public class ProviderConfigTest {
         assertFalse(ProviderConfig.isValidKey(ProviderConfig.PROVIDER_DEEPSEEK, null));
         assertFalse(ProviderConfig.isValidKey(ProviderConfig.PROVIDER_DEEPSEEK, ""));
         assertFalse(ProviderConfig.isValidKey(ProviderConfig.PROVIDER_DEEPSEEK, "   "));
+        assertFalse(ProviderConfig.isValidKey(ProviderConfig.PROVIDER_STEPFUN, ""));
+        assertFalse(ProviderConfig.isValidKey(ProviderConfig.PROVIDER_STEPFUN, "   "));
     }
 
     @Test
-    public void deepSeekRequiresSkPrefix() {
+    public void nonEmptyKeysAreAcceptedWithoutPrefixChecks() {
         assertTrue(ProviderConfig.isValidKey(ProviderConfig.PROVIDER_DEEPSEEK, "sk-123456"));
-        assertFalse(ProviderConfig.isValidKey(ProviderConfig.PROVIDER_DEEPSEEK, "123456"));
+        assertTrue(ProviderConfig.isValidKey(ProviderConfig.PROVIDER_DEEPSEEK, "123456"));
+        assertTrue(ProviderConfig.isValidKey(ProviderConfig.PROVIDER_MODELSCOPE, "sk-abc"));
     }
 
     @Test
@@ -45,9 +48,16 @@ public class ProviderConfigTest {
     }
 
     @Test
-    public void modelscopeAcceptsMsToken() {
+    public void modelscopeAcceptsAnyNonEmptyKey() {
         assertTrue(ProviderConfig.isValidKey(ProviderConfig.PROVIDER_MODELSCOPE, "ms-abc"));
-        assertFalse(ProviderConfig.isValidKey(ProviderConfig.PROVIDER_MODELSCOPE, "sk-abc"));
+        assertTrue(ProviderConfig.isValidKey(ProviderConfig.PROVIDER_MODELSCOPE, "sk-abc"));
+        assertFalse(ProviderConfig.isValidKey(ProviderConfig.PROVIDER_MODELSCOPE, " "));
+    }
+
+    @Test
+    public void stepFunAcceptsKeyWithoutSkPrefix() {
+        // 回归 #24：阶跃星辰按量 Key 可能没有 sk- 前缀，不能本地误杀。
+        assertTrue(ProviderConfig.isValidKey(ProviderConfig.PROVIDER_STEPFUN, "0123456789abcdef"));
     }
 
     @Test

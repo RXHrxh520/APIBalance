@@ -1227,7 +1227,7 @@
     <string name="login_saved_account_empty">这个账户的钥匙失效啦，重新输一下喵</string>
     <string name="key_hint_siliconflow">sk-...（硅基流动的钥匙喵）</string>
     <string name="key_hint_openrouter">sk-or-v1-...（OpenRouter 的钥匙喵）</string>
-    <string name="key_hint_stepfun">sk-...（阶跃星辰的钥匙喵）</string>
+    <string name="key_hint_stepfun">阶跃星辰的钥匙喵</string>
     <string name="key_hint_ppio">PPIO 的钥匙喵</string>
     <string name="key_hint_novita">Novita 的钥匙喵</string>
     <string name="settings_search_hint">找设置喵，比如“锁”“代理”“主题”</string>

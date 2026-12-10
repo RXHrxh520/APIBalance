@@ -1282,11 +1282,11 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="login_saved_account_empty">This saved key is unavailable; enter it again.</string>
     <string name="key_hint_siliconflow">sk-... (SiliconFlow API key)</string>
     <string name="key_hint_openrouter">sk-or-v1-... (OpenRouter key)</string>
-    <string name="key_hint_stepfun">sk-... (StepFun API key)</string>
+    <string name="key_hint_stepfun">StepFun API key</string>
     <string name="key_hint_ppio">PPIO API key</string>
     <string name="key_hint_novita">Novita API key</string>
-    <string name="key_hint_mimo">Xiaomi MiMo API key (starts with sk-)</string>
-    <string name="key_hint_zhiyun">Zhiyun Henan API key (Bearer sk-xxx)</string>
+    <string name="key_hint_mimo">Xiaomi MiMo API key</string>
+    <string name="key_hint_zhiyun">Zhiyun Henan API key (Bearer)</string>
     <string name="key_hint_wuliang">Wuliang AI API key (Bearer)</string>
     <string name="mimo_credit_fmt">Credit available ¥%1$s</string>
     <string name="mimo_frozen_fmt">Frozen ¥%1$s</string>

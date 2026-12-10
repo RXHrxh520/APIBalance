@@ -221,26 +221,23 @@ public final class ProviderConfig {
         return null;
     }
 
-    /** 只做输入形态检查，不拿固定前缀限制真实密钥。 */
+    /**
+     * 只拦截空值；Key 是否符合服务商要求，交给服务商接口判断。
+     * 火山方舟是 AK|SK 两段式，缺少任一段无法完成签名，属于必要的结构校验。
+     */
     public static boolean isValidKey(int providerId, String key) {
         if (key == null || key.trim().isEmpty()) return false;
         if (providerId == PROVIDER_VOLCENGINE) {
             String[] parts = key.trim().split("\\|", 2);
             return parts.length == 2 && !parts[0].trim().isEmpty() && !parts[1].trim().isEmpty();
         }
-        Provider p = get(providerId);
-        if (p.type == TYPE_QUOTA) return true;
-        if (p.keyPrefixes.length == 0) return true;
-        String k = key.trim();
-        for (String prefix : p.keyPrefixes) {
-            if (k.startsWith(prefix)) return true;
-        }
-        return false;
+        return true;
     }
 
     public static final class Provider {
         public final int id;
         public final String name;
+        /** 历史前缀元数据；本地校验不再依赖，Key 是否符合要求交给服务商返回。 */
         public final String[] keyPrefixes;
         public final String balanceUrl;
         public final int authType;

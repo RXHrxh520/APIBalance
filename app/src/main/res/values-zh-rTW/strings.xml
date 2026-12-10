@@ -1233,7 +1233,7 @@
     <string name="login_saved_account_empty">這個帳戶的金鑰已失效，請重新輸入</string>
     <string name="key_hint_siliconflow">sk-...（矽基流動 API Key）</string>
     <string name="key_hint_openrouter">sk-or-v1-...（OpenRouter Key）</string>
-    <string name="key_hint_stepfun">sk-...（階躍星辰 API Key）</string>
+    <string name="key_hint_stepfun">階躍星辰 API Key</string>
     <string name="key_hint_ppio">PPIO API Key</string>
     <string name="key_hint_novita">Novita API Key</string>
     <string name="settings_search_hint">搜尋設定，例如「鎖定」「代理」「主題」</string>

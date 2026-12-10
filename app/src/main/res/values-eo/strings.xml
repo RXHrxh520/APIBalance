@@ -1233,7 +1233,7 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="login_saved_account_empty">La konservita ŝlosilo ne plu validas; enigu ĝin denove.</string>
     <string name="key_hint_siliconflow">sk-... (SiliconFlow-ŝlosilo)</string>
     <string name="key_hint_openrouter">sk-or-v1-... (OpenRouter-ŝlosilo)</string>
-    <string name="key_hint_stepfun">sk-... (StepFun-ŝlosilo)</string>
+    <string name="key_hint_stepfun">StepFun API-ŝlosilo</string>
     <string name="key_hint_ppio">PPIO-ŝlosilo</string>
     <string name="key_hint_novita">Novita-ŝlosilo</string>
     <string name="settings_search_hint">Serĉi agordojn, ekz. ŝloso, prokurilo, etoso</string>
@@ -1394,8 +1394,8 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="dep_svc_mimo">• Xiaomi MiMo     GET https://api.xiaomimimo.com/v1/platform/balance（Bearer，sk-）\n</string>
     <string name="dep_svc_zhiyun">• Zhiyun Henan     GET https://ai.ha.189.cn/api/v1/account/balance（Bearer，sk-xxx）\n</string>
     <string name="dep_svc_wuliang">• Wuliang AI     GET https://open.dieyuyun.com/v1/balance（Bearer）\n</string>
-    <string name="key_hint_mimo">Xiaomi MiMo API-ŝlosilo (komenciĝas per sk-)</string>
-    <string name="key_hint_zhiyun">Zhiyun Henan API-ŝlosilo (Bearer sk-xxx)</string>
+    <string name="key_hint_mimo">Xiaomi MiMo API-ŝlosilo</string>
+    <string name="key_hint_zhiyun">Zhiyun Henan API-ŝlosilo (Bearer)</string>
     <string name="key_hint_wuliang">Wuliang AI API-ŝlosilo (Bearer)</string>
     <string name="mimo_credit_fmt">Disponebla kredito ¥%1$s</string>
     <string name="mimo_frozen_fmt">Frostigita ¥%1$s</string>

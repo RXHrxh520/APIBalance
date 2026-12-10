@@ -1302,11 +1302,11 @@
     <string name="login_saved_account_empty">这个账户的密钥已失效，请重新输入</string>
     <string name="key_hint_siliconflow">sk-...（硅基流动 API Key）</string>
     <string name="key_hint_openrouter">sk-or-v1-...（OpenRouter Key）</string>
-    <string name="key_hint_stepfun">sk-...（阶跃星辰 API Key）</string>
+    <string name="key_hint_stepfun">阶跃星辰 API Key</string>
     <string name="key_hint_ppio">PPIO API Key</string>
     <string name="key_hint_novita">Novita API Key</string>
-    <string name="key_hint_mimo">小米 MiMo API Key（sk- 开头）</string>
-    <string name="key_hint_zhiyun">智云河南 API Key（Bearer sk-xxx）</string>
+    <string name="key_hint_mimo">小米 MiMo API Key</string>
+    <string name="key_hint_zhiyun">智云河南 API Key（Bearer）</string>
     <string name="key_hint_wuliang">无量AI API Key（Bearer）</string>
     <string name="mimo_credit_fmt">可用授信 ¥%1$s</string>
     <string name="mimo_frozen_fmt">冻结 ¥%1$s</string>
