@@ -23,6 +23,13 @@ buildscript {
                     details.useVersion '1.85'
                 }
             }
+            // AGP 9.4.0 传递带入的 Kotlin Gradle 插件 2.2.10 存在
+            // CVE-2026-53914（构建缓存反序列化），抬到已修复的 2.4.20 稳定版；
+            // app 运行时的 kotlin-stdlib 会随 AGP 的 Kotlin 支持一起解析到 2.4.20，
+            // 已同步更新 app/gradle.lockfile。
+            force 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.20'
+            force 'org.jetbrains.kotlin:kotlin-gradle-plugin-api:2.4.20'
+            force 'org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.4.20'
             // 构建链（AGP / Gradle 插件自身带的传递依赖）里已知有安全告警的坐标，
             // 统一抬到已修复版本。都是构建期依赖，不进 APK，不影响运行时行为。
             force 'com.google.guava:guava:33.7.2-jre'      // GHSA-xxph-c9ww-hj94
