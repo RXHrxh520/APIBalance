@@ -40,6 +40,12 @@ final class DebugScreenshot {
             String safe = name == null || name.trim().isEmpty()
                     ? "screen" : name.replaceAll("[^A-Za-z0-9._-]", "_");
             File out = new File(dir, safe + ".png");
+            // 即使文件名被清洗过，也再确认最终路径确实是 debug_screenshots 的直接子文件，
+            // 避免 CodeQL 把 Intent 传入的字符串当成可控路径。
+            if (!dir.getCanonicalFile().equals(out.getCanonicalFile().getParentFile())) {
+                Log.w("APIBalance", "debug screenshot: invalid name");
+                return;
+            }
             try (FileOutputStream fos = new FileOutputStream(out)) {
                 bitmap.compress(Bitmap.CompressFormat.PNG, 100, fos);
             }
