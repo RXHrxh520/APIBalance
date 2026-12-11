@@ -225,6 +225,11 @@ public class CrashActivity extends Activity {
         root.addView(tvVersion);
 
         scrollView.addView(root);
+        // 崩溃页也是应用的一部分：粉色/深色主题下不能突然回到默认紫白。
+        try {
+            ThemeUtils.apply(scrollView);
+        } catch (Throwable ignored) {
+        }
         setContentView(scrollView);
 
         // 入场动画

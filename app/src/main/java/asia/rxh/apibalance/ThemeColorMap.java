@@ -39,11 +39,13 @@ public final class ThemeColorMap {
         if ((color >>> 24) == 0) return NONE;
         switch (color) {
             case 0xFFF6F3FA: // background
+            case 0xFFFFF0F6: // 粉色主题 background
             case 0xFF141218: // values-night background
             case 0xFF000000:
             case 0xFF121212:
                 return BG;
             case 0xFF000080: // 复古 2000 标题栏/分节
+            case 0xFFFFE3EF: // 粉色主题 section
                 return SECTION;
             case 0xFFFFFBFE: // surface / md_surface
                 return SURFACE;
@@ -63,33 +65,53 @@ public final class ThemeColorMap {
                 return CARD;
             case 0xFFEEF0F5: // input_bg
             case 0xFFF2ECF8:
+            case 0xFFFFE9F2: // 粉色主题 input
                 return INPUT;
             case 0xFFE8DEF8: // banner_bg
             case 0xFF4A4458:
+            case 0xFFFFD6E7: // 粉色主题 accentContainer
                 return BANNER;
             case 0xFF6750A4:
             case 0xFFD0BCFF:
             case 0xFF4F378B:
+            case 0xFFC2185B: // 粉色主题 accent
+            case 0xFFFF4F97: // 隐藏粉色默认 accent
+            case 0xFFD81B60:
+            case 0xFF1565C0:
+            case 0xFF00838F:
+            case 0xFFF9A825:
+            case 0xFF33B5E5:
+            case 0xFF26A69A:
+            case 0xFF008577:
+            case 0xFF0000EE:
+            case 0xFF00E676:
+            case 0xFFFF2E9E:
                 return PRIMARY;
             case 0xFF00D4AA:
                 return ACCENT;
             case 0xFFCAC4D0:
             case 0xFFE0E0E0:
             case 0xFFCCCCCC:
+            case 0xFFF3C6D8: // 粉色主题 divider
                 return DIVIDER;
             case 0xFFF9DEDC:
             case 0xFF8C1D18:
+            case 0xFFFFCDD2: // 粉色主题 errorContainer
                 return ERROR_CONTAINER;
             case 0xFFB3261E:
             case 0xFFF2B8B5:
             case 0xFFC62828:
             case 0xFFCC0000:
+            case 0xFFB00020: // 粉色主题 error
+            case 0xFFEF5350: // 崩坏主题 accent
                 return ERROR;
             case 0xFFF59E0B:
+            case 0xFFFFB74D:
                 return WARNING;
             case 0xFF10B981:
             case 0xFF2E7D32:
             case 0xFF006600:
+            case 0xFF81C784:
                 return SUCCESS;
             case 0xFFFAFAFA:
             case 0xFFF7F8F9:
@@ -108,6 +130,7 @@ public final class ThemeColorMap {
             case 0xFF9E9E9E:
             case 0xFF757575:
             case 0xFFB3B3B3:
+            case 0xFFD48AA6: // 粉色主题 outline
                 return OUTLINE;
             default:
                 break;
@@ -140,11 +163,13 @@ public final class ThemeColorMap {
             case 0xFF1C1B1F:
             case 0xFF212121:
             case 0xFFE6E1E5:
+            case 0xFF4A1F33: // 粉色主题 textPrimary
                 return TEXT_PRIMARY;
             case 0xFF49454F:
             case 0xFF5F6368:
             case 0xFF333333:
             case 0xFFCAC4D0:
+            case 0xFF8A4B68: // 粉色主题 textSecondary
                 return TEXT_SECONDARY;
             case 0xFF79747E:
             case 0xFF938F99:
@@ -152,6 +177,7 @@ public final class ThemeColorMap {
             case 0xFFB3B3B3:
             case 0xFF808080:
             case 0xFF666666:
+            case 0xFFB08A9C: // 粉色主题 textDisabled
                 return TEXT_DISABLED;
             case 0xFF6750A4:
             case 0xFFD0BCFF:
@@ -162,22 +188,33 @@ public final class ThemeColorMap {
             case 0xFF26A69A:
             case 0xFF33B5E5:
             case 0xFF00E676:
+            case 0xFFC2185B:
+            case 0xFFD81B60:
+            case 0xFF1565C0:
+            case 0xFF00838F:
+            case 0xFFF9A825:
+            case 0xFFFF4F97:
+            case 0xFFFF2E9E:
                 return ACCENT;
             case 0xFFB3261E:
             case 0xFFF2B8B5:
             case 0xFFC62828:
             case 0xFFCC0000:
             case 0xFFEF5350:
+            case 0xFFB00020:
                 return ERROR;
             case 0xFFF59E0B:
             case 0xFFE65100:
             case 0xFFCC6600:
+            case 0xFFFFB74D:
                 return WARNING;
             case 0xFF10B981:
             case 0xFF2E7D32:
             case 0xFF006600:
+            case 0xFF81C784:
                 return SUCCESS;
             case 0xFF9CA3AF:
+            case 0xFFD48AA6:
                 return FOOTER;
             default:
                 break;

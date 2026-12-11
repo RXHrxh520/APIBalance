@@ -66,20 +66,20 @@ public final class UiDialog {
         }
         LinearLayout opts = d.findViewById(R.id.dialog_options);
         // 最后一项滚到底时也要有下边距，否则 23:00/24:00 这类末项会被圆角裁掉。
-        opts.setPadding(0, 0, 0, dp(ctx, 12));
+        opts.setPadding(0, 0, 0, dp(ctx, 8));
         titleView.setText(title);
 
-        // 超过 12 项改为三列网格，并限制高度避免超出屏幕。
+        // 超过 12 项改成四列网格：24 个整点排 6 行，弹窗不会再变成一列长条。
         final boolean grid = options.length > 12;
-        final int gridCols = 3;
+        final int gridCols = 4;
         android.view.ViewParent optionParent = opts.getParent();
         if (optionParent instanceof android.widget.ScrollView) {
             android.widget.ScrollView sv = (android.widget.ScrollView) optionParent;
             android.view.ViewGroup.LayoutParams slp = sv.getLayoutParams();
             int rows = grid ? (options.length + gridCols - 1) / gridCols : options.length;
-            int rowH = grid ? dp(ctx, 42) : dp(ctx, 48);
-            slp.height = Math.min(dp(ctx, 420),
-                    Math.max(dp(ctx, 52), rows * rowH + dp(ctx, 16)));
+            int rowH = grid ? dp(ctx, 40) : dp(ctx, 48);
+            slp.height = Math.min(dp(ctx, 360),
+                    Math.max(dp(ctx, 52), rows * rowH + dp(ctx, 12)));
             sv.setLayoutParams(slp);
         }
 
@@ -90,16 +90,17 @@ public final class UiDialog {
             LinearLayout row = new LinearLayout(ctx);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(dp(ctx, grid ? 8 : 14), dp(ctx, grid ? 8 : 12),
-                    dp(ctx, grid ? 8 : 14), dp(ctx, grid ? 8 : 12));
+            row.setMinimumHeight(dp(ctx, grid ? 38 : 44));
+            row.setPadding(dp(ctx, grid ? 6 : 14), dp(ctx, grid ? 7 : 12),
+                    dp(ctx, grid ? 6 : 14), dp(ctx, grid ? 7 : 12));
             row.setBackgroundResource(R.drawable.bg_ripple_24);
             LinearLayout.LayoutParams lp = grid
                     ? new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
                     : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);
             if (grid) {
-                if (i % gridCols != 0) lp.leftMargin = dp(ctx, 4);
-                if (i >= gridCols) lp.topMargin = dp(ctx, 4);
+                if (i % gridCols != 0) lp.leftMargin = dp(ctx, 6);
+                if (i >= gridCols) lp.topMargin = dp(ctx, 6);
             } else if (i > 0) {
                 lp.topMargin = dp(ctx, 6);
             }
@@ -107,7 +108,7 @@ public final class UiDialog {
 
             TextView tv = new TextView(ctx);
             tv.setText(options[i]);
-            tv.setTextSize(15);
+            tv.setTextSize(grid ? 14 : 15);
             // 行是 baseDialog 之后动态加的，不能再取静态 @color，否则深色主题下会黑字黑底。
             tv.setTextColor(ThemeUtils.textPrimary(ctx));
             LinearLayout.LayoutParams tvLp = new LinearLayout.LayoutParams(0,
@@ -124,7 +125,7 @@ public final class UiDialog {
                 android.graphics.drawable.GradientDrawable sel =
                         new android.graphics.drawable.GradientDrawable();
                 sel.setColor(ThemeUtils.accentContainer(ctx));
-                sel.setCornerRadius(12 * ctx.getResources().getDisplayMetrics().density);
+                sel.setCornerRadius(10 * ctx.getResources().getDisplayMetrics().density);
                 row.setBackground(sel);
                 selectedRow = row;
             }
@@ -156,12 +157,112 @@ public final class UiDialog {
             final View target = selectedRow;
             opts.post(() -> {
                 android.view.ViewParent p = opts.getParent();
-                while (p != null && !(p instanceof android.widget.ScrollView)) p = p.getParent();
-                if (p instanceof android.widget.ScrollView) {
-                    ((android.widget.ScrollView) p).smoothScrollTo(0, target.getTop());
+                android.widget.ScrollView sv = null;
+                while (p != null) {
+                    if (p instanceof android.widget.ScrollView) {
+                        sv = (android.widget.ScrollView) p;
+                        break;
+                    }
+                    p = p.getParent();
+                }
+                if (sv != null) {
+                    // target 在 gridLine 里的 top 不是它在整张列表里的位置，需要逐层累加。
+                    int y = 0;
+                    View cur = target;
+                    while (cur != null && cur != opts) {
+                        y += cur.getTop();
+                        android.view.ViewParent vp = cur.getParent();
+                        cur = vp instanceof View ? (View) vp : null;
+                    }
+                    sv.smoothScrollTo(0, Math.max(0, y - dp(ctx, 40)));
                 }
             });
         }
+        showSafely(d);
+    }
+
+    /**
+     * 带颜色圆点的两列选择器：分享卡片配色这种“名字 + 颜色”的选项，
+     * 比纯文字列表更直观，也不会排成一条又高又灰的长弹窗。
+     */
+    public static void showPalettePicker(Context ctx, String title, String description,
+                                         String[] labels, int[] colors, int selected,
+                                         OnPickListener l) {
+        Dialog d = baseDialog(ctx);
+        TextView titleView = d.findViewById(R.id.dialog_title);
+        TextView msg = d.findViewById(R.id.dialog_message);
+        titleView.setText(title);
+        if (description != null && !description.isEmpty()) {
+            msg.setText(description);
+            msg.setVisibility(View.VISIBLE);
+        }
+        LinearLayout opts = d.findViewById(R.id.dialog_options);
+        opts.setPadding(0, dp(ctx, 4), 0, dp(ctx, 4));
+
+        final int cols = 2;
+        LinearLayout line = null;
+        for (int i = 0; i < labels.length; i++) {
+            final int idx = i;
+            LinearLayout cell = new LinearLayout(ctx);
+            cell.setOrientation(LinearLayout.HORIZONTAL);
+            cell.setGravity(Gravity.CENTER_VERTICAL);
+            cell.setMinimumHeight(dp(ctx, 54));
+            cell.setPadding(dp(ctx, 12), dp(ctx, 8), dp(ctx, 10), dp(ctx, 8));
+            cell.setBackgroundResource(R.drawable.bg_ripple_24);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            if (i % cols != 0) lp.leftMargin = dp(ctx, 8);
+            if (i >= cols) lp.topMargin = dp(ctx, 8);
+            cell.setLayoutParams(lp);
+
+            View dot = new View(ctx);
+            android.graphics.drawable.GradientDrawable dotBg =
+                    new android.graphics.drawable.GradientDrawable();
+            dotBg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            dotBg.setColor(colors.length == 0 ? ThemeUtils.accent(ctx)
+                    : colors[Math.min(i, colors.length - 1)]);
+            dotBg.setStroke(dp(ctx, 1), ThemeUtils.divider(ctx));
+            dot.setBackground(dotBg);
+            cell.addView(dot, new LinearLayout.LayoutParams(dp(ctx, 26), dp(ctx, 26)));
+
+            TextView tv = new TextView(ctx);
+            tv.setText(labels[i]);
+            tv.setTextSize(14);
+            tv.setTextColor(ThemeUtils.textPrimary(ctx));
+            tv.setMaxLines(1);
+            tv.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            LinearLayout.LayoutParams tvLp = new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            tvLp.leftMargin = dp(ctx, 10);
+            cell.addView(tv, tvLp);
+
+            if (selected == i) {
+                android.graphics.drawable.GradientDrawable sel =
+                        new android.graphics.drawable.GradientDrawable();
+                sel.setColor(ThemeUtils.accentContainer(ctx));
+                sel.setCornerRadius(dp(ctx, 14));
+                sel.setStroke(dp(ctx, 2), ThemeUtils.accent(ctx));
+                cell.setBackground(sel);
+                tv.setTextColor(ThemeUtils.onAccentContainer(ctx));
+                tv.setTypeface(null, android.graphics.Typeface.BOLD);
+            }
+
+            cell.setOnClickListener(v -> {
+                if (l != null) l.onPick(idx);
+                d.dismiss();
+            });
+            if (i % cols == 0) {
+                line = new LinearLayout(ctx);
+                line.setOrientation(LinearLayout.HORIZONTAL);
+                opts.addView(line, new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT));
+            }
+            line.addView(cell);
+        }
+
+        d.findViewById(R.id.dialog_negative).setVisibility(View.GONE);
+        d.findViewById(R.id.dialog_positive).setVisibility(View.GONE);
         showSafely(d);
     }
 

@@ -92,8 +92,11 @@ public class OnboardingActivity extends Activity {
         }
 
         setContentView(R.layout.activity_onboarding);
-        findViewById(R.id.onboarding_root).setBackgroundColor(ThemeUtils.sectionBg(this));
-        ThemeUtils.tintPrimaryButtons(findViewById(R.id.onboarding_root));
+        View onboardingRoot = findViewById(R.id.onboarding_root);
+        // 引导页有一半控件是 XML 静态颜色，只改背景/按钮会留下紫色按钮、默认灰输入框。
+        // 这里整页刷一次，动态创建出来的步骤再用 showStep() 单独刷。
+        ThemeUtils.apply(onboardingRoot);
+        ThemeUtils.applySystemBars(this);
         showAgreementOnce();
         content = findViewById(R.id.onboarding_content);
         btnSkip = findViewById(R.id.btn_onboard_skip);
@@ -197,6 +200,8 @@ public class OnboardingActivity extends Activity {
         progTest = null;
         View v = buildStep(s);
         if (v != null) content.addView(v);
+        // 动态页里的卡片/文字是代码拼的，不会自动享受根布局那一次刷色。
+        if (v != null) ThemeUtils.apply(v);
         animateIn(v);
         if (tvStep != null) tvStep.setText(getString(R.string.onb_step_fmt, s + 1, 7));
         syncStepBar(s);
@@ -338,7 +343,8 @@ public class OnboardingActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setPadding(dp(12), dp(10), dp(12), dp(10));
+        row.setPadding(dp(14), dp(12), dp(14), dp(12));
+        row.setBackgroundResource(R.drawable.bg_card_balance);
         row.addView(iconTile(iconRes), new LinearLayout.LayoutParams(dp(38), dp(38)));
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);
@@ -409,13 +415,20 @@ public class OnboardingActivity extends Activity {
         hero.addView(logo, new FrameLayout.LayoutParams(dp(82), dp(82), Gravity.CENTER));
         animatePop(hero, 60);
 
-        root.addView(featureRow(R.drawable.ic_n_tune, getString(R.string.onb_welcome_f1_title),
+        addFeature(root, featureRow(R.drawable.ic_n_tune, getString(R.string.onb_welcome_f1_title),
                 getString(R.string.onb_welcome_f1_desc)));
-        root.addView(featureRow(R.drawable.ic_n_shield, getString(R.string.onb_welcome_f2_title),
+        addFeature(root, featureRow(R.drawable.ic_n_shield, getString(R.string.onb_welcome_f2_title),
                 getString(R.string.onb_welcome_f2_desc)));
-        root.addView(featureRow(R.drawable.ic_n_palette, getString(R.string.onb_welcome_f3_title),
+        addFeature(root, featureRow(R.drawable.ic_n_palette, getString(R.string.onb_welcome_f3_title),
                 getString(R.string.onb_welcome_f3_desc)));
         return root;
+    }
+
+    private void addFeature(LinearLayout root, View row) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(8);
+        root.addView(row, lp);
     }
 
     private View buildProvider() {

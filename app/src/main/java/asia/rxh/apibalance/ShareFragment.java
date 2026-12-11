@@ -363,8 +363,17 @@ public class ShareFragment extends Fragment {
                 getString(R.string.share_style_green),
                 getString(R.string.share_style_purple),
                 getString(R.string.share_style_mono)};
-        UiDialog.showPicker(ctx, getString(R.string.share_style_title), items,
-                AppPrefs.getShareCardStyle(ctx), which -> {
+        final int[] swatches = {
+                0xFF101828,
+                0xFFD81B60,
+                0xFFE5E7EB,
+                ThemeUtils.accent(ctx),
+                0xFFEA580C,
+                0xFF10B981,
+                0xFF8B5CF6,
+                0xFF374151};
+        UiDialog.showPalettePicker(ctx, getString(R.string.share_style_title), null,
+                items, swatches, AppPrefs.getShareCardStyle(ctx), which -> {
                     AppPrefs.setShareCardStyle(ctx, which);
                     if (cardBitmap != null && !cardBitmap.isRecycled()) cardBitmap.recycle();
                     cardBitmap = buildCard();

@@ -127,13 +127,19 @@ public final class ThemeUtils {
             if (bg instanceof GradientDrawable) {
                 GradientDrawable g = (GradientDrawable) bg;
                 int[] colors = g.getColors();
-                if (colors != null && colors.length >= 2
-                        && colors[0] == 0xFF6750A4 && colors[colors.length - 1] == 0xFF4F378B) {
-                    GradientDrawable ng = new GradientDrawable(
-                            GradientDrawable.Orientation.TL_BR, new int[]{accent, accentEnd});
-                    ng.setCornerRadius(g.getCornerRadius());
-                    v.setBackground(ng);
-                    ((TextView) v).setTextColor(ThemeSpec.bestOn(accent));
+                if (colors != null && colors.length >= 2) {
+                    // 不再只认 #6750A4/#4F378B：粉色、蓝色等主题的默认渐变也要能被替换，
+                    // 否则在主题中心选过强调色后，主按钮会停在主题自带的旧颜色上。
+                    int r0 = ThemeColorMap.backgroundRole(colors[0]);
+                    int r1 = ThemeColorMap.backgroundRole(colors[colors.length - 1]);
+                    if ((r0 == ThemeColorMap.PRIMARY || r0 == ThemeColorMap.ACCENT)
+                            && (r1 == ThemeColorMap.PRIMARY || r1 == ThemeColorMap.ACCENT)) {
+                        GradientDrawable ng = new GradientDrawable(
+                                GradientDrawable.Orientation.TL_BR, new int[]{accent, accentEnd});
+                        ng.setCornerRadius(g.getCornerRadius());
+                        v.setBackground(ng);
+                        ((TextView) v).setTextColor(ThemeSpec.bestOn(accent));
+                    }
                 }
             }
         }
@@ -142,6 +148,20 @@ public final class ThemeUtils {
             for (int i = 0; i < g.getChildCount(); i++) {
                 tintPrimaryButtonsInner(g.getChildAt(i), accent, accentEnd);
             }
+        }
+    }
+
+    /**
+     * 给单色图标打上「跟随强调色」标记并立即着色。
+     * 只 setColorFilter 不够：Activity 不重建时，通用刷色器看不见旧的 ColorFilter，
+     * 会把上一套主题的紫色一直留在图标上。
+     */
+    public static void tintIconAccent(ImageView iv, int accent) {
+        if (iv == null) return;
+        iv.setTag(R.id.tag_theme_icon, Boolean.TRUE);
+        try {
+            iv.setColorFilter(accent);
+        } catch (Throwable ignored) {
         }
     }
 
@@ -231,6 +251,13 @@ public final class ThemeUtils {
         try {
             if (d instanceof RippleDrawable) {
                 RippleDrawable rd = (RippleDrawable) d;
+                if (rd.getNumberOfLayers() == 1) {
+                    // 只有 mask 的 ripple（项目里的 bg_ripple_* 都是这种）不能把 mask 当内容，
+                    // 否则每一行都会被画成一块不透明的白色圆角卡片。
+                    Drawable mask = copy(rd.getDrawable(0), host);
+                    return new RippleDrawable(ColorStateList.valueOf(0x00000000),
+                            new ColorDrawable(0x00000000), mask).mutate();
+                }
                 Drawable content = rd.getNumberOfLayers() > 0
                         ? copy(rd.getDrawable(0), host) : null;
                 Drawable mask = rd.getNumberOfLayers() > 1
@@ -312,8 +339,15 @@ public final class ThemeUtils {
         }
 
         if (d instanceof RippleDrawable) {
-            // 递归拷贝一遍，避免 mutate 之后还把「原始背景」里的层一起改掉。
             RippleDrawable rd = (RippleDrawable) d;
+            if (rd.getNumberOfLayers() == 1) {
+                // mask-only：保留透明内容，只换成当前主题的 ripple 颜色。
+                Drawable mask = copy(rd.getDrawable(0), host);
+                return new Painted(new RippleDrawable(
+                        ColorStateList.valueOf(ThemeSpec.withAlpha(s.accent, 0x33)),
+                        new ColorDrawable(0x00000000), mask), ThemeColorMap.NONE);
+            }
+            // 递归拷贝一遍，避免 mutate 之后还把「原始背景」里的层一起改掉。
             Drawable content = rd.getNumberOfLayers() > 0 ? copy(rd.getDrawable(0), host) : null;
             Drawable mask = rd.getNumberOfLayers() > 1 ? copy(rd.getDrawable(1), host) : null;
             Painted pc = content == null ? null : paintDrawable(content, s, host);
@@ -587,7 +621,7 @@ public final class ThemeUtils {
         }
         if (iv.getTag(R.id.tag_theme_icon) != null) {
             try {
-                iv.setColorFilter(s.textSecondary);
+                iv.setColorFilter(s.accent);
             } catch (Throwable ignored) {
             }
         }

@@ -54,6 +54,11 @@ public class SettingsHomeFragment extends Fragment {
     private void applyTheme(View view) {
         ThemeUtils.apply(view);
         int accent = ThemeUtils.accent(getActivity());
+        // 返回箭头不属于分类图标，单独用正文色，避免被当成强调色图标。
+        View back = view.findViewById(R.id.settings_home_back);
+        if (back instanceof android.widget.ImageView) {
+            ((android.widget.ImageView) back).setColorFilter(ThemeUtils.textPrimary(getActivity()));
+        }
         int[] rows = {R.id.cat_general, R.id.cat_privacy, R.id.cat_network,
                 R.id.cat_appearance, R.id.cat_account, R.id.cat_notify,
                 R.id.cat_advanced, R.id.cat_about};
@@ -64,7 +69,7 @@ public class SettingsHomeFragment extends Fragment {
             for (int i = 0; i < group.getChildCount(); i++) {
                 View child = group.getChildAt(i);
                 if (child instanceof android.widget.ImageView) {
-                    ((android.widget.ImageView) child).setColorFilter(accent);
+                    ThemeUtils.tintIconAccent((android.widget.ImageView) child, accent);
                     break;
                 }
             }

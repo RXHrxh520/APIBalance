@@ -63,5 +63,16 @@ public class ThemeContrastTest {
                 ThemeColorMap.textRole(0xFFFFFFFF, ThemeColorMap.ACCENT));
         assertEquals(ThemeColorMap.ERROR,
                 ThemeColorMap.textRole(0xFFB3261E, ThemeColorMap.CARD));
+        // 粉色主题的 token 也必须被认出来，否则切到其他主题后它们会被原样保留。
+        assertEquals(ThemeColorMap.BG,
+                ThemeColorMap.backgroundRole(0xFFFFF0F6));
+        assertEquals(ThemeColorMap.SECTION,
+                ThemeColorMap.backgroundRole(0xFFFFE3EF));
+        assertEquals(ThemeColorMap.PRIMARY,
+                ThemeColorMap.backgroundRole(0xFFC2185B));
+        assertEquals(ThemeColorMap.ACCENT,
+                ThemeColorMap.textRole(0xFFC2185B, ThemeColorMap.CARD));
+        assertEquals(ThemeColorMap.TEXT_PRIMARY,
+                ThemeColorMap.textRole(0xFF4A1F33, ThemeColorMap.CARD));
     }
 }

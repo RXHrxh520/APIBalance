@@ -1147,7 +1147,11 @@ public class SettingsFragment extends Fragment {
         scrollToRequestedRow(view);
         SettingsMotion.enter(view, groupFilter);
         ThemeUtils.apply(view);
-        applyIconAccent(view, ThemePrefs.getColor(getActivity()));
+        // 分类图标已经按分类做了深浅阶梯，不能再被“所有 ImageView 统一刷成强调色”覆盖。
+        android.view.View back = view.findViewById(R.id.btn_back);
+        if (back instanceof android.widget.ImageView) {
+            ((android.widget.ImageView) back).setColorFilter(ThemeUtils.textPrimary(getActivity()));
+        }
         return view;
     }
 
@@ -1205,25 +1209,15 @@ public class SettingsFragment extends Fragment {
         }
     }
 
-    /** 递归给设置项图标着色（跟随主题强调色）。 */
-    private void applyIconAccent(View root, int accent) {
-        if (root instanceof android.widget.ImageView) {
-            ((android.widget.ImageView) root).setColorFilter(accent);
-        }
-        if (root instanceof ViewGroup) {
-            ViewGroup vg = (ViewGroup) root;
-            for (int i = 0; i < vg.getChildCount(); i++) {
-                applyIconAccent(vg.getChildAt(i), accent);
-            }
-        }
-    }
-
     /** 自定义背景选图结果：复制到应用私有目录后应用（B2 修复）。 */
     @Override
     public void onResume() {
         super.onResume();
         View v = getView();
         if (v == null || getActivity() == null) return;
+        // 主题中心返回时不一定会重建 Fragment：整页刷色后，再按分类重刷图标阶梯。
+        ThemeUtils.apply(v);
+        applyGroupFilter(v);
         android.widget.Switch sw = v.findViewById(R.id.sw_lock);
         // 弹窗被返回键/点外部取消时，开关可能停在“开”但偏好没落盘；以实际状态为准。
         if (sw != null && sw.isChecked() && !PrivacyPrefs.isLockEnabled(getActivity())) {
