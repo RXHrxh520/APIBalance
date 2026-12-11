@@ -1,5 +1,14 @@
 {
   "_readme": "公告配置。字段说明见 docs/announcement.md；JSON 不支持注释，以 _ 开头的键仅作说明，程序会忽略。",
   "_format": 2,
-  "notices": []
+  "notices": [
+    {
+      "id": "v157-2026-12",
+      "enabled": true,
+      "text": "v1.5.7 已发布：新增小米 MiMo、智云河南、无量AI，服务商增至 18 家；新增 DoH 与 IPv4/IPv6 网络设置；修复主题色、24 小时选择器、分享配色与设置页交互。",
+      "url": "https://gitee.com/RXHrxh520/APIBalance/releases/tag/v1.5.7",
+      "start": "2026-12-12",
+      "end": "2026-12-26"
+    }
+  ]
 }
