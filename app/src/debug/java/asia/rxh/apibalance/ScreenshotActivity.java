@@ -75,6 +75,9 @@ public class ScreenshotActivity extends Activity {
         if (SCREEN_SETTINGS_DETAIL.equals(screen)) {
             // SettingsFragment 需要真正的 MainActivity 宿主（内部会强转），不能塞进截图 Activity。
             seedTheme();
+            // 截图时跳过“版本更新”弹窗，避免遮住设置详情。
+            getSharedPreferences("update_notice", MODE_PRIVATE).edit()
+                    .putString("shown_version", BuildConfig.VERSION_NAME).apply();
             Intent intent = new Intent(this, MainActivity.class);
             intent.putExtra("open_group", "appearance");
             startActivity(intent);

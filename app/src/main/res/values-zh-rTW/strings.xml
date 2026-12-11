@@ -1130,7 +1130,7 @@
     <string name="lock_limit_title">密碼錯誤限制</string>
     <string name="lock_limit_desc">連續輸錯 5 次後鎖定 60 秒</string>
     <string name="lock_too_many_fmt">嘗試次數過多，請 %1$d 秒後再試</string>
-    <string name="update_notice_title_fmt">v%1$s 更新內容</string>
+    <string name="update_notice_title_fmt">%1$s 更新內容</string>
     <string name="backup_sig_bad">備份校驗失敗：檔案被修改過或不是本應用程式匯出的</string>
     <string name="backup_legacy_title">舊版備份需要先轉換</string>
     <string name="backup_legacy_msg">這個備份是舊加密格式，新版已經不再內建舊演算法。先用網頁工具把它轉成新格式：\n%1$s\n\n轉換全程在你的瀏覽器裡完成，檔案不會上傳到任何伺服器。</string>
