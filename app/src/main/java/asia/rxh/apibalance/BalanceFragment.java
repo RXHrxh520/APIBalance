@@ -36,6 +36,7 @@ public class BalanceFragment extends Fragment {
     private LinearLayout cardTotal, cardGranted, cardTopped, cardDetails, btnRefresh;
     private android.widget.ProgressBar quotaProgress;
     private View cardPeak;
+    private TextView tvPeakName, tvPeakQuip, tvPeakBadge;
     private Handler handler;
     private boolean isFirstLoad = true;
     private String lastCurrency = "";
@@ -93,9 +94,9 @@ public class BalanceFragment extends Fragment {
         // 应用自定义应用图标（主界面图标），无自定义则保留默认
         AppIconManager.applyIconTo(ivBalanceLogo, getActivity());
         cardPeak = view.findViewById(R.id.card_peak);
-        TextView tvPeakName = view.findViewById(R.id.tv_peak_name);
-        TextView tvPeakQuip = view.findViewById(R.id.tv_peak_quip);
-        TextView tvPeakBadge = view.findViewById(R.id.tv_peak_badge);
+        tvPeakName = view.findViewById(R.id.tv_peak_name);
+        tvPeakQuip = view.findViewById(R.id.tv_peak_quip);
+        tvPeakBadge = view.findViewById(R.id.tv_peak_badge);
 
         // 标题和金额区按服务商类型显示，避免把套餐、成本说成余额。
         ProviderConfig.Provider startProvider = ProviderConfig.get(getActivity(), providerId);
@@ -119,11 +120,7 @@ public class BalanceFragment extends Fragment {
             cardPeak.setVisibility(showPeak ? View.VISIBLE : View.GONE);
         }
         if (showPeak && tvPeakName != null) {
-            tvPeakName.setText(PeakOffpeak.name(getActivity()));
-            tvPeakBadge.setText(PeakOffpeak.iconText(getActivity()));
-            String customQuip = AppPrefs.getCustomQuip(getActivity());
-            tvPeakQuip.setText(customQuip != null && !customQuip.isEmpty()
-                    ? customQuip : PeakOffpeak.quip(getActivity()));
+            updatePeakCardText();
             // 长按卡片文案即可自定义，长按对话框留空则恢复默认 首次进页面提示一次：这句话可以长按自定义
             if (!AppPrefs.isQuipHintShown(getActivity())) {
                 AppPrefs.setQuipHintShown(getActivity(), true);
@@ -139,13 +136,10 @@ public class BalanceFragment extends Fragment {
                         getString(R.string.quip_edit_hint), getString(R.string.quip_edit_field),
                         cur == null ? "" : cur, q -> {
                             AppPrefs.setCustomQuip(getActivity(), q == null ? "" : q.trim());
-                            String nq = AppPrefs.getCustomQuip(getActivity());
-                            tvPeakQuip.setText(nq.isEmpty() ? PeakOffpeak.quip(getActivity()) : nq);
+                            tvPeakQuip.setText(PeakOffpeak.displayQuip(getActivity()));
                         });
                 return true;
             });
-            int peakColor = PeakOffpeak.isPeak() ? 0xFFE65100 : 0xFF2E7D32;
-            tvPeakBadge.setBackgroundColor(peakColor);
         }
         tvProviderTitle.setClickable(true);
         tvProviderTitle.setFocusable(true);
@@ -520,6 +514,22 @@ public class BalanceFragment extends Fragment {
     private boolean isOneApiCustom() {
         return providerId == ProviderConfig.PROVIDER_CUSTOM
                 && AppPrefs.getCustomProviderMode(getActivity()) == AppPrefs.CUSTOM_MODE_ONEAPI;
+    }
+
+    /** 峰谷卡片文案随当前时段刷新，避免跨过 09:00 / 12:00 / 14:00 / 18:00 后仍停在旧状态。 */
+    private void updatePeakCardText() {
+        if (getActivity() == null || cardPeak == null || cardPeak.getVisibility() != View.VISIBLE
+                || tvPeakName == null || tvPeakBadge == null || tvPeakQuip == null) return;
+        tvPeakName.setText(PeakOffpeak.name(getActivity()));
+        tvPeakBadge.setText(PeakOffpeak.iconText(getActivity()));
+        tvPeakQuip.setText(PeakOffpeak.displayQuip(getActivity()));
+        tvPeakBadge.setBackgroundColor(PeakOffpeak.isPeak() ? 0xFFE65100 : 0xFF2E7D32);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        updatePeakCardText();
     }
 
     private void bindRemoteNotice() {

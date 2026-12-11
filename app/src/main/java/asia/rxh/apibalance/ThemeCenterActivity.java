@@ -88,9 +88,10 @@ public class ThemeCenterActivity extends Activity {
 
         section(R.string.tc_text, R.string.tc_text_desc);
         String q = AppPrefs.getCustomQuip(this);
+        String shown = TextUtils.isEmpty(q) ? getString(R.string.tc_copy_quip_desc)
+                : PeakOffpeak.displayQuip(this);
         body.addView(row(R.drawable.ic_n_palette, getString(R.string.tc_copy_quip),
-                TextUtils.isEmpty(q) ? getString(R.string.tc_copy_quip_desc) : q, null,
-                v -> editQuip()));
+                shown, null, v -> editQuip()));
         body.addView(row(R.drawable.ic_format_size, getString(R.string.tc_copy_pick),
                 getString(R.string.tc_copy_pick_desc), null, v -> pickBuiltinQuip()));
 
@@ -464,7 +465,7 @@ public class ThemeCenterActivity extends Activity {
     }
 
     private void pickBuiltinQuip() {
-        final String[] q = PeakOffpeak.allQuips(this);
+        final String[] q = PeakOffpeak.quipsForCurrentPeriod(this);
         UiDialog.showPickerWithDesc(this, getString(R.string.quip_edit_title),
                 getString(R.string.tc_quip_pick), q, -1, i -> {
                     AppPrefs.setCustomQuip(this, q[i]);

@@ -6,6 +6,7 @@ package asia.rxh.apibalance;
  */
 
 import java.util.Calendar;
+import java.util.TimeZone;
 
 /**
  * 峰谷价趣味卡片（仅 DeepSeek 服务商展示）。
@@ -27,9 +28,13 @@ public final class PeakOffpeak {
         return providerId == ProviderConfig.PROVIDER_DEEPSEEK;
     }
 
-    /** 当前是否处于 DeepSeek 高峰计费时段。 */
+    /** 当前是否处于 DeepSeek 高峰计费时段（按北京时间判断）。 */
     public static boolean isPeak() {
-        Calendar c = Calendar.getInstance();
+        return isPeak(Calendar.getInstance(TimeZone.getTimeZone("Asia/Shanghai")));
+    }
+
+    /** 可注入时间，供单元测试固定到具体时刻。 */
+    static boolean isPeak(Calendar c) {
         int month = c.get(Calendar.MONTH) + 1;
         int dayOfMonth = c.get(Calendar.DAY_OF_MONTH);
         int day = c.get(Calendar.DAY_OF_WEEK);
@@ -61,56 +66,64 @@ public final class PeakOffpeak {
         return isPeak() ? c.getString(R.string.g_017) : c.getString(R.string.g_018);
     }
 
-    /** 全部内置俏皮话，供主题中心里挑选用。 */
+    /** 当前时段可用的内置俏皮话；主题中心不应把峰时文案选到谷时卡片上。 */
+    public static String[] quipsForCurrentPeriod(android.content.Context c) {
+        return isPeak() ? peakQuips(c) : offPeakQuips(c);
+    }
+
+    /** 全部内置俏皮话（保留给需要展示完整列表的入口）。 */
     public static String[] allQuips(android.content.Context c) {
+        String[] peak = peakQuips(c);
+        String[] off = offPeakQuips(c);
+        String[] out = new String[peak.length + off.length];
+        System.arraycopy(peak, 0, out, 0, peak.length);
+        System.arraycopy(off, 0, out, peak.length, off.length);
+        return out;
+    }
+
+    /**
+     * 卡片实际展示的文案：自定义文案优先，但如果它正好是“另一个时段”的内置文案，
+     * 就不能继续显示，否则会出现“谷时卡片写着高峰”的矛盾。
+     */
+    public static String displayQuip(android.content.Context c) {
+        String custom = AppPrefs.getCustomQuip(c);
+        if (custom != null && !custom.trim().isEmpty()
+                && !isQuipForOppositePeriod(c, custom.trim())) {
+            return custom;
+        }
+        return quip(c);
+    }
+
+    private static boolean isQuipForOppositePeriod(android.content.Context c, String q) {
+        String[] opposite = isPeak() ? offPeakQuips(c) : peakQuips(c);
+        for (String item : opposite) {
+            if (item.equals(q)) return true;
+        }
+        return false;
+    }
+
+    private static String[] peakQuips(android.content.Context c) {
         return new String[]{
                 c.getString(R.string.g_019), c.getString(R.string.g_020),
                 c.getString(R.string.g_021), c.getString(R.string.g_022),
                 c.getString(R.string.g_023), c.getString(R.string.g_024),
+                c.getString(R.string.g_043), c.getString(R.string.g_044),
+                c.getString(R.string.g_045), c.getString(R.string.g_046),
+                c.getString(R.string.g_047), c.getString(R.string.g_048)};
+    }
+
+    private static String[] offPeakQuips(android.content.Context c) {
+        return new String[]{
                 c.getString(R.string.g_025), c.getString(R.string.g_026),
                 c.getString(R.string.g_027), c.getString(R.string.g_028),
                 c.getString(R.string.g_029), c.getString(R.string.g_030),
-                c.getString(R.string.g_043), c.getString(R.string.g_044),
-                c.getString(R.string.g_045), c.getString(R.string.g_046),
-                c.getString(R.string.g_047), c.getString(R.string.g_048),
                 c.getString(R.string.g_049), c.getString(R.string.g_050),
                 c.getString(R.string.g_051), c.getString(R.string.g_052),
                 c.getString(R.string.g_053), c.getString(R.string.g_054)};
     }
 
     public static String quip(android.content.Context c) {
-        if (isPeak()) {
-            String[] q = {
-                c.getString(R.string.g_019),
-                c.getString(R.string.g_020),
-                c.getString(R.string.g_021),
-                c.getString(R.string.g_022),
-                c.getString(R.string.g_023),
-                c.getString(R.string.g_024),
-                c.getString(R.string.g_043),
-                c.getString(R.string.g_044),
-                c.getString(R.string.g_045),
-                c.getString(R.string.g_046),
-                c.getString(R.string.g_047),
-                c.getString(R.string.g_048)
-            };
-            return q[(int) (System.currentTimeMillis() / 1000 % q.length)];
-        } else {
-            String[] q = {
-                c.getString(R.string.g_025),
-                c.getString(R.string.g_026),
-                c.getString(R.string.g_027),
-                c.getString(R.string.g_028),
-                c.getString(R.string.g_029),
-                c.getString(R.string.g_030),
-                c.getString(R.string.g_049),
-                c.getString(R.string.g_050),
-                c.getString(R.string.g_051),
-                c.getString(R.string.g_052),
-                c.getString(R.string.g_053),
-                c.getString(R.string.g_054)
-            };
-            return q[(int) (System.currentTimeMillis() / 1000 % q.length)];
-        }
+        String[] q = quipsForCurrentPeriod(c);
+        return q[(int) (System.currentTimeMillis() / 1000 % q.length)];
     }
 }
