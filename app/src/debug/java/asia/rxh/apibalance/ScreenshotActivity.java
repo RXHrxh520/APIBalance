@@ -77,7 +77,9 @@ public class ScreenshotActivity extends Activity {
             seedTheme();
             AppPrefs.setOnboardingDone(this, true);
             AppPrefs.acceptLegal(this);
-            // 截图时跳过“版本更新”弹窗，避免遮住设置详情。
+            // 截图时跳过“版本更新”和“开源声明”弹窗，避免遮住设置详情。
+            getSharedPreferences("balance_prefs", MODE_PRIVATE).edit()
+                    .putBoolean("oss_notice_shown", true).apply();
             getSharedPreferences("update_notice", MODE_PRIVATE).edit()
                     .putString("shown_version", BuildConfig.VERSION_NAME).apply();
             Intent intent = new Intent(this, MainActivity.class);
