@@ -766,9 +766,10 @@ public class SettingsFragment extends Fragment {
                 int col0 = ThemePrefs.getColorIndex(act0);
                 String[] stn = ThemePrefs.styleNames(act0);
                 String[] cln = ThemePrefs.colorNames(act0);
-                int colIdx = (col0 >= 0 && col0 < cln.length) ? col0 : 0;
+                String colorLabel = (col0 >= 0 && col0 < cln.length)
+                        ? cln[col0] : getString(R.string.tc_color_default);
                 tvThemeMode.setText(stn[style0 % stn.length]
-                        + " · " + cln[colIdx]
+                        + " · " + colorLabel
                         + " · " + (tm0 == 2 ? getString(R.string.j_021) : tm0 == 1 ? getString(R.string.j_022) : getString(R.string.str_026)));
             }
             if (false) btnTheme.setOnClickListener(v -> {
