@@ -34,7 +34,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: 启动模拟器并截图代理弹窗
+      - name: 启动模拟器并截图代理弹窗与新增服务商
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 31
@@ -51,12 +51,22 @@ jobs:
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen proxy --ei theme_id 6
             sleep 2
             adb exec-out screencap -p > proxy-pink.png
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen provider
+            sleep 3
+            adb shell input swipe 540 2050 540 650 300
+            sleep 1
+            adb shell input swipe 540 2050 540 650 300
+            sleep 1
+            adb exec-out screencap -p > provider-new-bottom.png
 
-      - name: 上传代理弹窗截图
+      - name: 上传预览截图
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: proxy-preview
-          path: proxy-pink.png
+          path: |
+            proxy-pink.png
+            provider-new-bottom.png
           if-no-files-found: warn
           retention-days: 15
