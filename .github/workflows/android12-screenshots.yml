@@ -129,6 +129,32 @@ jobs:
             sleep 2
             adb exec-out screencap -p > dev-panel.png
 
+            # 粉色主题专项：设置首页、设置详情、引导页、24 小时弹窗、分享配色
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen settings --ei theme_id 6
+            sleep 2
+            adb exec-out screencap -p > settings-pink.png
+
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen settings_detail --ei theme_id 6
+            sleep 2
+            adb exec-out screencap -p > settings-detail-pink.png
+
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen onboarding --ei theme_id 6
+            sleep 3
+            adb exec-out screencap -p > onboarding-pink.png
+
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen time_dialog --ei theme_id 6
+            sleep 2
+            adb exec-out screencap -p > time-dialog-pink.png
+
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen share_palette --ei theme_id 6
+            sleep 2
+            adb exec-out screencap -p > share-palette-pink.png
+
       - name: 上传截图
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -155,5 +181,10 @@ jobs:
             theme-md-dark.png
             theme-horror.png
             dev-panel.png
+            settings-pink.png
+            settings-detail-pink.png
+            onboarding-pink.png
+            time-dialog-pink.png
+            share-palette-pink.png
           if-no-files-found: warn
           retention-days: 15
