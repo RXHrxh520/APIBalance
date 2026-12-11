@@ -117,20 +117,6 @@
             <TextView android:id="@+id/tv_onboarding_desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/onboarding_desc" android:textColor="@color/text_hint" android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
-    <LinearLayout android:id="@+id/btn_custom_bg" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_image" android:contentDescription="自定义背景" />
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_029" android:textColor="@color/text_primary" android:textSize="15sp" />
-            <TextView android:id="@+id/tv_bg_desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_030" android:textColor="@color/text_hint" android:textSize="12sp" />
-        </LinearLayout>
-    </LinearLayout>
-    <LinearLayout android:id="@+id/btn_icon" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_app_icon" android:contentDescription="更换应用图标" />
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/settings_icon_title" android:textColor="@color/text_primary" android:textSize="15sp" />
-            <TextView android:id="@+id/tv_icon_desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/settings_icon_desc" android:textColor="@color/text_hint" android:textSize="12sp" />
-        </LinearLayout>
-    </LinearLayout>
     <LinearLayout android:id="@+id/row_cat_animation" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
         <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_anim" android:contentDescription="@string/settings_stagger_title" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">

@@ -278,14 +278,7 @@ public class SettingsFragment extends Fragment {
                 if (act != null) act.showExperimentalFragment();
             });
         }
-        View btnCustomBg = view.findViewById(R.id.btn_custom_bg);
-        if (btnCustomBg != null) {
-            btnCustomBg.setOnClickListener(v -> startActivityForResult(
-                    new android.content.Intent(getActivity(), ThemeCenterActivity.class), REQ_THEME));
-        }
-        View btnIcon = view.findViewById(R.id.btn_icon);
         TextView tvFontSize = view.findViewById(R.id.tv_font_size);
-        TextView tvBgDesc = view.findViewById(R.id.tv_bg_desc);
         View btnProxy = view.findViewById(R.id.btn_proxy);
         Switch swProxy = view.findViewById(R.id.sw_proxy);
         TextView tvProxyDesc = view.findViewById(R.id.tv_proxy_desc);
@@ -586,7 +579,7 @@ public class SettingsFragment extends Fragment {
         // 专业模式：关闭后只保留账户与基础个性化，隐藏高级项
         if (rowProMode != null && swProMode != null) {
             final View[] proViews = { btnAdvancedNet, btnProxy, btnNetwork, btnDebug, btnDeps,
-                    btnCustomBg, btnIcon, btnTokenEst, rowNoScreenshot, rowNoNotify, rowAutoDark, rowAutoLock };
+                    btnTokenEst, rowNoScreenshot, rowNoNotify, rowAutoDark, rowAutoLock };
             final View rootView = view;
             final java.util.function.Consumer<Boolean> applyPro = on -> {
                 proEnabled = on;
@@ -921,56 +914,6 @@ public class SettingsFragment extends Fragment {
             });
         }
 
-        if (false) if (btnCustomBg != null) {
-            btnCustomBg.setOnClickListener(v -> {
-                MainActivity act = (MainActivity) getActivity();
-                if (act == null) return;
-                String[] opts = {getString(R.string.j_048), getString(R.string.j_049)};
-                UiDialog.showPickerWithDesc(act, getString(R.string.j_050),
-                        getString(R.string.j_051), opts, 0, w -> {
-                    if (w == 0) {
-                        Intent pick = new Intent(Intent.ACTION_GET_CONTENT);
-                        pick.setType("image/*");
-                        try {
-                            startActivityForResult(pick, 1001);
-                        } catch (Exception ignored) {
-                        }
-                    } else {
-                        AppPrefs.setBgPath(act, null);
-                        act.recreate();
-                    }
-                });
-            });
-        }
-
-        if (btnIcon != null) {
-            btnIcon.setOnClickListener(v -> {
-                MainActivity act = (MainActivity) getActivity();
-                if (act == null) return;
-                String[] opts = {getString(R.string.h_068), getString(R.string.h_069)};
-                UiDialog.showPickerWithDesc(act, getString(R.string.h_070),
-                        getString(R.string.h_071),
-                        opts, -1, w -> {
-                    if (w == 0) {
-                        Intent pick = new Intent(Intent.ACTION_GET_CONTENT);
-                        pick.setType("image/*");
-                        try {
-                            startActivityForResult(pick, 1002);
-                        } catch (Exception ignored) { }
-                    } else if (w == 1) {
-                        AppIconManager.clear(act);
-                        android.widget.Toast.makeText(act, getString(R.string.h_072), android.widget.Toast.LENGTH_SHORT).show();
-                        restartApp(act);
-                    } else {
-                        AppIconManager.clear(act);
-                        android.widget.Toast.makeText(act, getString(R.string.h_072), android.widget.Toast.LENGTH_SHORT).show();
-                        restartApp(act);
-                    }
-                });
-            });
-        }
-
-
         if (btnAdvancedNet != null) {
             btnAdvancedNet.setOnClickListener(v -> AdvancedNetworkPanel.show(getActivity()));
         }
@@ -1237,57 +1180,6 @@ public class SettingsFragment extends Fragment {
             }
             return;
         }
-        if (requestCode == 1002) {
-            handleIconResult(resultCode, data);
-            return;
-        }
-        if (requestCode != 1001 || resultCode != android.app.Activity.RESULT_OK
-                || data == null || data.getData() == null) {
-            return;
-        }
-        MainActivity act = (MainActivity) getActivity();
-        if (act == null) return;
-        try {
-            java.io.InputStream in = act.getContentResolver().openInputStream(data.getData());
-            if (in == null) {
-                android.widget.Toast.makeText(act, getString(R.string.j_097), android.widget.Toast.LENGTH_SHORT).show();
-                return;
-            }
-            java.io.File outFile = new java.io.File(act.getFilesDir(), "custom_bg.png");
-            java.io.FileOutputStream fos = new java.io.FileOutputStream(outFile);
-            byte[] buf = new byte[8192];
-            int n;
-            while ((n = in.read(buf)) != -1) fos.write(buf, 0, n);
-            fos.close();
-            in.close();
-            // 存私有文件 uri，App 重启后仍可读（GET_CONTENT 的临时授权可能失效）
-            AppPrefs.setBgPath(act, android.net.Uri.fromFile(outFile).toString());
-            act.applyCustomBg();
-            android.widget.Toast.makeText(act, getString(R.string.j_098), android.widget.Toast.LENGTH_SHORT).show();
-        } catch (Exception e) {
-            android.widget.Toast.makeText(act, getString(R.string.j_097), android.widget.Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private void handleIconResult(int resultCode, Intent data) {
-        if (resultCode != android.app.Activity.RESULT_OK || data == null || data.getData() == null) return;
-        MainActivity act = (MainActivity) getActivity();
-        if (act == null) return;
-        try {
-            java.io.InputStream in = act.getContentResolver().openInputStream(data.getData());
-            if (in == null) {
-                android.widget.Toast.makeText(act, getString(R.string.h_075), android.widget.Toast.LENGTH_SHORT).show();
-                return;
-            }
-            if (AppIconManager.save(act, in)) {
-                android.widget.Toast.makeText(act, getString(R.string.h_076), android.widget.Toast.LENGTH_SHORT).show();
-                restartApp(act);
-            } else {
-                android.widget.Toast.makeText(act, getString(R.string.h_077), android.widget.Toast.LENGTH_SHORT).show();
-            }
-        } catch (Exception e) {
-            android.widget.Toast.makeText(act, getString(R.string.h_077), android.widget.Toast.LENGTH_SHORT).show();
-        }
     }
 
     /** 强制重启应用，使新图标/头像立即生效。 */
@@ -1352,19 +1244,4 @@ public class SettingsFragment extends Fragment {
         return dns + " · " + NetworkSettingsPanel.ipLabel(c, AppPrefs.getIpMode(c));
     }
 
-    private void restartApp(android.app.Activity act) {
-        try {
-            android.content.Intent i = act.getBaseContext().getPackageManager()
-                    .getLaunchIntentForPackage(act.getBaseContext().getPackageName());
-            if (i != null) {
-                i.addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP
-                        | android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
-                act.getBaseContext().startActivity(i);
-            }
-        } catch (Exception ignored) {
-        }
-        act.finishAffinity();
-        android.os.Process.killProcess(android.os.Process.myPid());
-        System.exit(0);
-    }
 }

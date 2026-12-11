@@ -21,6 +21,7 @@ public class TrendBarChartView extends View {
     private final Paint barPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint gridPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint zeroPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     public TrendBarChartView(Context context) {
         this(context, null);
@@ -30,6 +31,7 @@ public class TrendBarChartView extends View {
         super(context, attrs);
         textPaint.setTextSize(dp(10f));
         gridPaint.setStrokeWidth(1);
+        zeroPaint.setStrokeWidth(dp(1));
         applyTheme();
     }
 
@@ -39,6 +41,7 @@ public class TrendBarChartView extends View {
         barPaint.setColor(accent);
         textPaint.setColor(ThemeUtils.textSecondary(getContext()));
         gridPaint.setColor(ThemeSpec.withAlpha(ThemeUtils.textSecondary(getContext()), 0x22));
+        zeroPaint.setColor(ThemeSpec.withAlpha(ThemeUtils.textSecondary(getContext()), 0x66));
         setBackgroundColor(ThemeUtils.cardBg(getContext()));
         invalidate();
     }
@@ -63,7 +66,9 @@ public class TrendBarChartView extends View {
         int w = getWidth();
         int h = getHeight();
         float padB = dp(18), padT = dp(14);
+        float padL = dp(8), padR = dp(8);
         float chartH = h - padB - padT;
+        float chartW = w - padL - padR;
 
         // 余额可能为负（欠费/超额），柱状图要保留零线，不能把负值画到画布外面。
         double max = 0;
@@ -72,16 +77,34 @@ public class TrendBarChartView extends View {
             if (v > max) max = v;
             if (v < min) min = v;
         }
-        if (max - min < 1e-9) max = min + 1;
+        double span = max - min;
+        if (span < 1e-9) {
+            max = 1;
+            min = 0;
+        } else {
+            // 数据恰好贴着零时，过窄的区间会让一根细小的负值柱子撑满整张图；
+            // 给零附近的区间留出最小跨度，同时上下各留一点余量。
+            double absMax = Math.max(Math.abs(max), Math.abs(min));
+            double minSpan = Math.max(0.05, absMax * 0.25);
+            if (span < minSpan) {
+                double center = (max + min) / 2;
+                max = center + minSpan / 2;
+                min = center - minSpan / 2;
+            }
+            double pad = (max - min) * 0.08;
+            max += pad;
+            min -= pad;
+        }
         double range = max - min;
         float zeroY = padT + chartH * (float) (max / range);
+        canvas.drawLine(padL, zeroY, padL + chartW, zeroY, zeroPaint);
 
         int n = values.size();
-        float slot = w / (float) n;
+        float slot = chartW / (float) n;
         float barW = Math.min(slot * 0.6f, dp(40));
 
         for (int i = 0; i < n; i++) {
-            float cx = slot * i + slot / 2f;
+            float cx = padL + slot * i + slot / 2f;
             float y = padT + chartH * (float) ((max - values.get(i)) / range);
             float top = Math.min(y, zeroY);
             float bottom = Math.max(y, zeroY);
@@ -96,7 +119,9 @@ public class TrendBarChartView extends View {
                 canvas.drawText(labels.get(i), cx - textPaint.measureText(labels.get(i)) / 2, h - dp(4), textPaint);
             }
             String val = String.format("%.1f", values.get(i));
-            float valY = values.get(i) >= 0 ? top - dp(4) : bottom + dp(10);
+            float valY = values.get(i) >= 0
+                    ? Math.max(padT + dp(10), top - dp(4))
+                    : Math.min(h - padB - dp(4), bottom + dp(10));
             canvas.drawText(val, cx - textPaint.measureText(val) / 2, valY, textPaint);
         }
     }

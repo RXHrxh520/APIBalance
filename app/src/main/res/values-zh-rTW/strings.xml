@@ -424,7 +424,7 @@
     <string name="lang_trad">繁體中文</string>
     <string name="pro_mode_title">專業模式</string>
     <string name="pro_mode_desc">顯示進階與實驗性設定</string>
-    <string name="pro_mode_help">專業模式包含：自訂供應商、進階網路、代理、主題中心、自訂背景/圖示、備份與依賴、隱私進階項。\n關閉後僅保留帳戶與基礎個性化。</string>
+    <string name="pro_mode_help">專業模式控制進階網路、代理、Token 估算、偵錯、依賴聲明、實驗性功能及部分隱私與自動化項。\n關閉後僅保留帳戶與基礎個性化。</string>
     <string name="perm_center_title">權限中心</string>
     <string name="perm_center_desc">查看與管理通知、懸浮窗、截圖等系統權限</string>
     <string name="onb_perm_title">權限設定</string>

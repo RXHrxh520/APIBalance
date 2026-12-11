@@ -441,7 +441,7 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="lang_trad">Tradicia ĉina</string>
     <string name="pro_mode_title">Profesia reĝimo</string>
     <string name="pro_mode_desc">Montri altnivelajn kaj eksperimentajn agordojn</string>
-    <string name="pro_mode_help">Profesia reĝimo inkluzivas: propran provizanton, altnivelan reton, prokseon, teman centron, propran fonon kaj ikonon, sekurkopion kaj dependecojn, altnivelajn privatecajn eblojn.\nMalŝaltite restas nur konto kaj bazaj personigoj.</string>
+    <string name="pro_mode_help">Profesia reĝimo regas altnivelan reton, prokseon, ĵetonotakson, sencimigon, dependecajn sciigojn, eksperimentajn funkciojn kaj kelkajn privatecajn kaj aŭtomatajn opciojn.\nMalŝaltite restas nur konto kaj bazaj personigoj.</string>
     <string name="perm_center_title">Permesa centro</string>
     <string name="perm_center_desc">Rigardi kaj peti sistemajn permesojn: sciigoj, flosanta fenestro, preciza alarmo ktp.</string>
     <string name="onb_perm_title">Permesoj</string>

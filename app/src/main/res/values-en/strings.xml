@@ -481,7 +481,7 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="lang_trad">Traditional Chinese</string>
     <string name="pro_mode_title">Pro Mode</string>
     <string name="pro_mode_desc">Show advanced and experimental settings</string>
-    <string name="pro_mode_help">Pro Mode includes: custom provider, advanced network, proxy, theme center, custom background/icon, backup &amp; deps, advanced privacy.\nTurning it off keeps only account &amp; basic personalization.</string>
+    <string name="pro_mode_help">Pro Mode controls advanced network, proxy, token estimator, debugging, dependency notices, experimental features, and some privacy and automation options.\nTurning it off keeps only account and basic personalization.</string>
     <string name="perm_center_title">Permission Center</string>
     <string name="perm_center_desc">View &amp; manage notification, overlay, screenshot permissions</string>
     <string name="onb_perm_title">Permissions</string>

@@ -34,7 +34,7 @@ public final class SettingsCatalog {
 
     public static final String[] ALL_ROWS = {
             "btn_permission_center", "btn_theme", "btn_lang", "btn_onboarding",
-            "btn_custom_bg", "btn_icon", "btn_font_size", "row_auto_dark",
+            "btn_font_size", "row_auto_dark",
             "btn_currency", "btn_accounts", "btn_change_key", "btn_switch_provider", "btn_token_est",
             "row_alert", "row_auto_refresh", "row_quiet", "row_sticky", "row_float",
             "row_lock", "row_lock_limit", "row_auto_lock", "row_hide_balance", "row_no_screenshot", "row_no_notify",
@@ -51,8 +51,8 @@ public final class SettingsCatalog {
         // 通用：语言、字体、货币、超时、自动深色、返回确认
         GROUP_MAP.put("general", new String[]{"btn_lang", "btn_font_size", "btn_currency",
                 "btn_timeout", "btn_retry", "row_auto_dark", "row_back_guard"});
-        // 外观：主题中心、背景、图标、系统主题联动
-        GROUP_MAP.put("appearance", new String[]{"btn_theme", "btn_custom_bg", "btn_icon",
+        // 外观：主题中心集中管理主题、背景与图标，避免设置页出现重复入口
+        GROUP_MAP.put("appearance", new String[]{"btn_theme",
                 "btn_legacy_toggle", "row_cat_animation"});
         // 网络：代理、DNS/IP 协议与高级网络
         GROUP_MAP.put("network", new String[]{"btn_proxy", "btn_network", "btn_advanced_net"});
@@ -77,8 +77,6 @@ public final class SettingsCatalog {
         PRO_IDS.add("btn_network");
         PRO_IDS.add("btn_debug");
         PRO_IDS.add("btn_deps");
-        PRO_IDS.add("btn_custom_bg");
-        PRO_IDS.add("btn_icon");
         PRO_IDS.add("btn_token_est");
         PRO_IDS.add("row_no_screenshot");
         PRO_IDS.add("row_no_notify");

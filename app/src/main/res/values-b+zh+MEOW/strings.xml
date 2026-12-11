@@ -424,7 +424,7 @@
     <string name="lang_trad">繁體中文</string>
     <string name="pro_mode_title">专业模式</string>
     <string name="pro_mode_desc">显示高级和实验选项喵</string>
-    <string name="pro_mode_help">专业模式包含：自定义供应商、高级网络、代理、主题中心、自定义背景/图标、备份和依赖、隐私高级项。\n关掉后只留账户和基础个性化。</string>
+    <string name="pro_mode_help">专业模式控制高级网络、代理、Token 估算、调试、依赖声明、实验性功能，还有一些隐私和自动化选项喵。\n关掉后只留账户和基础个性化。</string>
     <string name="perm_center_title">权限中心</string>
     <string name="perm_center_desc">瞅瞅和管理通知、悬浮窗、精确闹钟等系统权限</string>
     <string name="onb_perm_title">权限设置</string>
