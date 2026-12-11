@@ -34,6 +34,10 @@ public class ScreenshotActivity extends Activity {
     private static final String SCREEN_THEME = "theme";
     private static final String SCREEN_MINE = "mine";
     private static final String SCREEN_SETTINGS = "settings";
+    private static final String SCREEN_SETTINGS_DETAIL = "settings_detail";
+    private static final String SCREEN_ONBOARDING = "onboarding";
+    private static final String SCREEN_TIME_DIALOG = "time_dialog";
+    private static final String SCREEN_SHARE_PALETTE = "share_palette";
     private static final String SCREEN_DEV = "dev";
     private static final String SCREEN_PROVIDER = "provider";
     private static final String SCREEN_CUSTOM = "custom";
@@ -57,6 +61,14 @@ public class ScreenshotActivity extends Activity {
         if (SCREEN_THEME.equals(screen)) {
             seedTheme();
             startActivity(new Intent(this, ThemeCenterActivity.class));
+            finish();
+            return;
+        }
+        if (SCREEN_ONBOARDING.equals(screen)) {
+            seedTheme();
+            AppPrefs.setOnboardingDone(this, false);
+            AppPrefs.acceptLegal(this);
+            startActivity(new Intent(this, OnboardingActivity.class));
             finish();
             return;
         }
@@ -98,6 +110,14 @@ public class ScreenshotActivity extends Activity {
             showMine();
         } else if (SCREEN_SETTINGS.equals(screen)) {
             showSettings();
+        } else if (SCREEN_SETTINGS_DETAIL.equals(screen)) {
+            showSettingsDetail();
+        } else if (SCREEN_TIME_DIALOG.equals(screen)) {
+            showBalance();
+            showTimeDialog();
+        } else if (SCREEN_SHARE_PALETTE.equals(screen)) {
+            showBalance();
+            showSharePalette();
         } else {
             showBalance();
         }
@@ -116,6 +136,40 @@ public class ScreenshotActivity extends Activity {
                 .replace(R.id.container, new SettingsHomeFragment())
                 .commitNow();
         highlight(2);
+    }
+
+    /** 设置详情：用于验证分类图标阶梯、返回箭头和动态行在粉色主题下的表现。 */
+    private void showSettingsDetail() {
+        getFragmentManager().beginTransaction()
+                .replace(R.id.container, SettingsFragment.newInstance("appearance"))
+                .commitNow();
+        highlight(2);
+    }
+
+    /** 24 小时选择器：选中 20:00，验证四列网格和自动滚动。 */
+    private void showTimeDialog() {
+        String[] hours = new String[24];
+        for (int i = 0; i < 24; i++) hours[i] = i + ":00";
+        UiDialog.showPickerWithDesc(this, getString(R.string.auto_dark_start),
+                getString(R.string.auto_dark_desc), hours, 20, null);
+    }
+
+    /** 分享卡片配色：验证两列色块选择器。 */
+    private void showSharePalette() {
+        String[] items = {
+                getString(R.string.share_style_default),
+                getString(R.string.share_style_pink),
+                getString(R.string.share_style_minimal),
+                getString(R.string.share_style_theme),
+                getString(R.string.share_style_orange),
+                getString(R.string.share_style_green),
+                getString(R.string.share_style_purple),
+                getString(R.string.share_style_mono)};
+        int[] swatches = {
+                0xFF101828, 0xFFD81B60, 0xFFE5E7EB, ThemeUtils.accent(this),
+                0xFFEA580C, 0xFF10B981, 0xFF8B5CF6, 0xFF374151};
+        UiDialog.showPalettePicker(this, getString(R.string.share_style_title), null,
+                items, swatches, 3, null);
     }
 
     /** 个人主页用真实 MineFragment 渲染，只把昵称和头像换成演示用的。 */
