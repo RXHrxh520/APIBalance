@@ -223,6 +223,8 @@ public final class UiDialog {
                     : colors[Math.min(i, colors.length - 1)]);
             dotBg.setStroke(dp(ctx, 1), ThemeUtils.divider(ctx));
             dot.setBackground(dotBg);
+            // 配色选择器的颜色是内容本身，不能被主题刷色器改成当前强调色。
+            dot.setTag(R.id.tag_theme_skip, Boolean.TRUE);
             cell.addView(dot, new LinearLayout.LayoutParams(dp(ctx, 26), dp(ctx, 26)));
 
             TextView tv = new TextView(ctx);
@@ -407,7 +409,7 @@ public final class UiDialog {
         LinearLayout area = d.findViewById(R.id.dialog_input_area);
         area.setVisibility(View.VISIBLE);
 
-        final int[] selectedType = {type == 1 ? 1 : 0};
+        final int[] selectedType = {type == 1 ? 1 : type == 2 ? 2 : 0};
 
         TextView typeLabel = smallLabel(ctx, ctx.getString(R.string.proxy_type));
         area.addView(typeLabel);
@@ -416,9 +418,14 @@ public final class UiDialog {
         typeRow.setOrientation(LinearLayout.HORIZONTAL);
         typeRow.setPadding(0, dp(ctx, 6), 0, dp(ctx, 10));
         final TextView http = typeChip(ctx, "HTTP");
+        final TextView https = typeChip(ctx, "HTTPS");
         final TextView socks = typeChip(ctx, "SOCKS5");
         typeRow.addView(http, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        LinearLayout.LayoutParams httpsLp = new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        httpsLp.leftMargin = dp(ctx, 8);
+        typeRow.addView(https, httpsLp);
         LinearLayout.LayoutParams socksLp = new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         socksLp.leftMargin = dp(ctx, 8);
@@ -426,12 +433,17 @@ public final class UiDialog {
         area.addView(typeRow);
 
         final Runnable refreshType = () -> {
-            boolean isSocks = selectedType[0] == 1;
-            styleChip(ctx, http, !isSocks);
-            styleChip(ctx, socks, isSocks);
+            int t = selectedType[0];
+            styleChip(ctx, http, t == 0);
+            styleChip(ctx, https, t == 2);
+            styleChip(ctx, socks, t == 1);
         };
         http.setOnClickListener(v -> {
             selectedType[0] = 0;
+            refreshType.run();
+        });
+        https.setOnClickListener(v -> {
+            selectedType[0] = 2;
             refreshType.run();
         });
         socks.setOnClickListener(v -> {
@@ -450,8 +462,26 @@ public final class UiDialog {
                 | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
         etPass.setTypeface(android.graphics.Typeface.DEFAULT);
 
-        area.addView(etHost);
-        area.addView(etPort);
+        // 主机和端口放在同一行，避免四个输入框纵向堆满、键盘一弹就要滚动。
+        LinearLayout hostPortRow = new LinearLayout(ctx);
+        hostPortRow.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout hostCol = new LinearLayout(ctx);
+        hostCol.setOrientation(LinearLayout.VERTICAL);
+        hostCol.addView(smallLabel(ctx, ctx.getString(R.string.proxy_host)));
+        hostCol.addView(etHost);
+        LinearLayout portCol = new LinearLayout(ctx);
+        portCol.setOrientation(LinearLayout.VERTICAL);
+        portCol.addView(smallLabel(ctx, ctx.getString(R.string.proxy_port)));
+        portCol.addView(etPort);
+        LinearLayout.LayoutParams hostLp = new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 2.2f);
+        hostPortRow.addView(hostCol, hostLp);
+        LinearLayout.LayoutParams portLp = new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        portLp.leftMargin = dp(ctx, 8);
+        hostPortRow.addView(portCol, portLp);
+        area.addView(hostPortRow);
+
         area.addView(etUser);
         area.addView(etPass);
 

@@ -116,6 +116,12 @@ final class NetworkDns {
                 bootstrap.proxy(new Proxy(socks ? Proxy.Type.SOCKS : Proxy.Type.HTTP,
                         new InetSocketAddress(AppPrefs.getProxyHost(ctx),
                                 AppPrefs.getProxyPort(ctx))));
+                if (!socks && !AppPrefs.getProxyUser(ctx).isEmpty()) {
+                    final String pu = AppPrefs.getProxyUser(ctx);
+                    final String pp = AppPrefs.getProxyPass(ctx);
+                    bootstrap.proxyAuthenticator((route, response) -> response.request().newBuilder()
+                            .header("Proxy-Authorization", okhttp3.Credentials.basic(pu, pp)).build());
+                }
             }
             DnsOverHttps built = new DnsOverHttps.Builder()
                     .client(bootstrap.build())

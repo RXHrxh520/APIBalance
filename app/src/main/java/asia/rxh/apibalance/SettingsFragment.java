@@ -26,6 +26,7 @@ public class SettingsFragment extends Fragment {
     private String scrollRow;
     private boolean proEnabled;
     private static final int REQ_PICK_PROVIDER = 3201;
+    private static final int REQ_THEME = 3202;
 
     public static SettingsFragment newInstance(String group) {
         return newInstance(group, null);
@@ -224,18 +225,10 @@ public class SettingsFragment extends Fragment {
             View fv = root.findViewById(fid);
             if (fv != null) fv.setVisibility(View.GONE);
         }
-        // 分类图标不要再写死紫色；统一从当前主题强调色生成深浅阶梯，这样切到粉色/蓝色时分类页和设置首页是同一套颜色。
-        int accentCat = ThemeUtils.accent(getActivity());
-        final int[] PALETTE_CAT = {accentCat,
-                ThemeSpec.blend(accentCat, 0xFFFFFFFF, 0.22f),
-                ThemeSpec.darker(accentCat),
-                ThemeSpec.blend(accentCat, 0xFF000000, 0.25f),
-                ThemeSpec.blend(accentCat, 0xFFFFFFFF, 0.38f),
-                ThemeSpec.blend(accentCat, 0xFF000000, 0.1f),
-                accentCat,
-                ThemeSpec.blend(accentCat, 0xFFFFFFFF, 0.12f),
-                ThemeSpec.darker(accentCat),
-                ThemeSpec.blend(accentCat, 0xFF000000, 0.18f)};
+        // 分类页图标恢复旧版的固定多色；只表达分类，不跟随主题强调色。
+        final int[] PALETTE_CAT = {0xFF6750A4, 0xFF0EA5E9, 0xFF10B981, 0xFFF59E0B,
+                0xFFEF4444, 0xFF8B5CF6, 0xFFEC4899, 0xFF14B8A6,
+                0xFFF97316, 0xFF6366F1};
         String[] tint = SettingsCatalog.rowsOf(groupFilter);
         if (tint != null) {
             for (int i = 0; i < tint.length; i++) {
@@ -247,7 +240,8 @@ public class SettingsFragment extends Fragment {
                 for (int k = 0; k < g.getChildCount(); k++) {
                     View ch = g.getChildAt(k);
                     if (ch instanceof android.widget.ImageView) {
-                        ((android.widget.ImageView) ch).setColorFilter(PALETTE_CAT[i % PALETTE_CAT.length]);
+                        ThemeUtils.tintIconFixed((android.widget.ImageView) ch,
+                                PALETTE_CAT[i % PALETTE_CAT.length]);
                         break;
                     }
                 }
@@ -266,8 +260,8 @@ public class SettingsFragment extends Fragment {
         View btnAccounts = view.findViewById(R.id.btn_accounts);
         View btnTheme = view.findViewById(R.id.btn_theme);
         if (btnTheme != null) {
-            btnTheme.setOnClickListener(v -> startActivity(
-                    new android.content.Intent(getActivity(), ThemeCenterActivity.class)));
+            btnTheme.setOnClickListener(v -> startActivityForResult(
+                    new android.content.Intent(getActivity(), ThemeCenterActivity.class), REQ_THEME));
         }
         View btnTimeout = view.findViewById(R.id.btn_timeout);
         View btnRetry = view.findViewById(R.id.btn_retry);
@@ -286,8 +280,8 @@ public class SettingsFragment extends Fragment {
         }
         View btnCustomBg = view.findViewById(R.id.btn_custom_bg);
         if (btnCustomBg != null) {
-            btnCustomBg.setOnClickListener(v -> startActivity(
-                    new android.content.Intent(getActivity(), ThemeCenterActivity.class)));
+            btnCustomBg.setOnClickListener(v -> startActivityForResult(
+                    new android.content.Intent(getActivity(), ThemeCenterActivity.class), REQ_THEME));
         }
         View btnIcon = view.findViewById(R.id.btn_icon);
         TextView tvFontSize = view.findViewById(R.id.tv_font_size);
@@ -1236,6 +1230,13 @@ public class SettingsFragment extends Fragment {
                     data.getIntExtra(ProviderCenterActivity.EXTRA_PICK, act.getCurrentProviderId()));
             return;
         }
+        if (requestCode == REQ_THEME) {
+            if (resultCode == android.app.Activity.RESULT_OK) {
+                MainActivity act = (MainActivity) getActivity();
+                if (act != null) act.recreate();
+            }
+            return;
+        }
         if (requestCode == 1002) {
             handleIconResult(resultCode, data);
             return;
@@ -1333,7 +1334,8 @@ public class SettingsFragment extends Fragment {
         android.content.Context c = getActivity();
         if (c == null) return "";
         String state = AppPrefs.isProxyEnabled(c) ? getString(R.string.j_037) : getString(R.string.j_038);
-        String type = AppPrefs.getProxyType(c) == 1 ? "SOCKS5" : "HTTP";
+        String type = AppPrefs.getProxyType(c) == 1 ? "SOCKS5"
+                : AppPrefs.getProxyType(c) == 2 ? "HTTPS" : "HTTP";
         return state + " · " + type + " " + AppPrefs.getProxyHost(c)
                 + ":" + AppPrefs.getProxyPort(c);
     }

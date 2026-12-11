@@ -109,7 +109,7 @@ public class MineFragment extends Fragment {
         if (avatarView != null) {
             avatarView.setOnClickListener(v -> pickAvatar(avatarId));
         }
-        // 新版「我的」来点颜色：从当前强调色生成深浅阶梯，切主题时不残留紫色。
+        // 「我的」页图标恢复固定多色，不随主题/取色器变色。
         applyPalette(view);
         ThemeUtils.apply(view);
         return view;
@@ -117,14 +117,8 @@ public class MineFragment extends Fragment {
 
     private void applyPalette(View view) {
         if (view == null || getActivity() == null) return;
-        int accentMine = ThemeUtils.accent(getActivity());
-        final int[] PALETTE = {accentMine,
-                ThemeSpec.blend(accentMine, 0xFFFFFFFF, 0.22f),
-                ThemeSpec.darker(accentMine),
-                ThemeSpec.blend(accentMine, 0xFF000000, 0.18f),
-                ThemeSpec.blend(accentMine, 0xFFFFFFFF, 0.38f),
-                ThemeSpec.blend(accentMine, 0xFF000000, 0.1f),
-                ThemeSpec.blend(accentMine, 0xFFFFFFFF, 0.12f)};
+        final int[] PALETTE = {0xFF6750A4, 0xFF0EA5E9, 0xFF10B981, 0xFFF59E0B,
+                0xFFEF4444, 0xFF8B5CF6, 0xFFEC4899};
         final int[] ROWS = {R.id.row_donate, R.id.row_settings, R.id.row_contributors,
                 R.id.row_developers, R.id.row_update, R.id.row_build_time, R.id.row_build_version};
         for (int i = 0; i < ROWS.length; i++) {
@@ -134,7 +128,8 @@ public class MineFragment extends Fragment {
             for (int k = 0; k < g.getChildCount(); k++) {
                 View ch = g.getChildAt(k);
                 if (ch instanceof android.widget.ImageView) {
-                    ((android.widget.ImageView) ch).setColorFilter(PALETTE[i % PALETTE.length]);
+                    ThemeUtils.tintIconFixed((android.widget.ImageView) ch,
+                            PALETTE[i % PALETTE.length]);
                     break;
                 }
             }

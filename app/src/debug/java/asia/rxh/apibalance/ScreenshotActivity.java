@@ -38,6 +38,7 @@ public class ScreenshotActivity extends Activity {
     private static final String SCREEN_ONBOARDING = "onboarding";
     private static final String SCREEN_TIME_DIALOG = "time_dialog";
     private static final String SCREEN_SHARE_PALETTE = "share_palette";
+    private static final String SCREEN_PROXY = "proxy";
     private static final String SCREEN_DEV = "dev";
     private static final String SCREEN_PROVIDER = "provider";
     private static final String SCREEN_CUSTOM = "custom";
@@ -132,6 +133,9 @@ public class ScreenshotActivity extends Activity {
         } else if (SCREEN_SHARE_PALETTE.equals(screen)) {
             showBalance();
             showSharePalette();
+        } else if (SCREEN_PROXY.equals(screen)) {
+            showBalance();
+            showProxyEditor();
         } else {
             showBalance();
         }
@@ -176,6 +180,13 @@ public class ScreenshotActivity extends Activity {
                 0xFFEA580C, 0xFF10B981, 0xFF8B5CF6, 0xFF374151};
         UiDialog.showPalettePicker(this, getString(R.string.share_style_title), null,
                 items, swatches, 3, null);
+    }
+
+    /** 代理设置：验证 HTTP / HTTPS / SOCKS5 三类型与主机端口同行。 */
+    private void showProxyEditor() {
+        UiDialog.showProxyEditor(this, getString(R.string.j_039),
+                getString(R.string.j_040), "127.0.0.1", 7890,
+                "demo", "demo-pass", 2, null);
     }
 
     /** 个人主页用真实 MineFragment 渲染，只把昵称和头像换成演示用的。 */

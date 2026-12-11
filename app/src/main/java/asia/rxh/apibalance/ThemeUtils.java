@@ -122,6 +122,7 @@ public final class ThemeUtils {
     }
 
     private static void tintPrimaryButtonsInner(View v, int accent, int accentEnd) {
+        if (v == null || v.getTag(R.id.tag_theme_skip) != null) return;
         if (v instanceof TextView) {
             Drawable bg = v.getBackground();
             if (bg instanceof GradientDrawable) {
@@ -161,6 +162,19 @@ public final class ThemeUtils {
         iv.setTag(R.id.tag_theme_icon, Boolean.TRUE);
         try {
             iv.setColorFilter(accent);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /**
+     * 固定色图标：设置页分类图标、分享配色色块等属于内容本身的一部分，
+     * 不能跟着主题强调色走；打上 skip 后通用刷色器也不会再覆盖。
+     */
+    public static void tintIconFixed(ImageView iv, int color) {
+        if (iv == null) return;
+        iv.setTag(R.id.tag_theme_skip, Boolean.TRUE);
+        try {
+            iv.setColorFilter(color);
         } catch (Throwable ignored) {
         }
     }

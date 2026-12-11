@@ -36,6 +36,9 @@ final class ProviderVisuals {
             case ProviderConfig.PROVIDER_STEPFUN: return R.drawable.ic_provider_stepfun;
             case ProviderConfig.PROVIDER_PPIO: return R.drawable.ic_provider_ppio;
             case ProviderConfig.PROVIDER_NOVITA: return R.drawable.ic_provider_novita;
+            case ProviderConfig.PROVIDER_MIMO: return R.drawable.ic_provider_mimo;
+            case ProviderConfig.PROVIDER_ZHIYUN: return R.drawable.ic_provider_zhiyun;
+            case ProviderConfig.PROVIDER_WULIANG: return R.drawable.ic_provider_wuliang;
             default: return 0;
         }
     }
@@ -79,6 +82,8 @@ final class ProviderVisuals {
             bg.setColor(color(id));
             bg.setCornerRadius(size * 0.30f);
             setBackground(bg);
+            // 品牌徽章是固定品牌色，不能被主题刷色器改成当前强调色。
+            setTag(R.id.tag_theme_skip, Boolean.TRUE);
             int res = icon(id);
             if (res != 0) {
                 ImageView iv = new ImageView(c);

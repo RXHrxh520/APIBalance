@@ -52,27 +52,30 @@ public class SettingsHomeFragment extends Fragment {
     }
 
     private void applyTheme(View view) {
-        ThemeUtils.apply(view);
-        int accent = ThemeUtils.accent(getActivity());
-        // 返回箭头不属于分类图标，单独用正文色，避免被当成强调色图标。
-        View back = view.findViewById(R.id.settings_home_back);
-        if (back instanceof android.widget.ImageView) {
-            ((android.widget.ImageView) back).setColorFilter(ThemeUtils.textPrimary(getActivity()));
-        }
+        // 分类图标固定使用原来的多色，不跟随主题变色；点按只走行背景的 ripple。
+        final int[] palette = {0xFF6750A4, 0xFF0EA5E9, 0xFF10B981, 0xFFF59E0B,
+                0xFFEF4444, 0xFF8B5CF6, 0xFFEC4899, 0xFF14B8A6};
         int[] rows = {R.id.cat_general, R.id.cat_privacy, R.id.cat_network,
                 R.id.cat_appearance, R.id.cat_account, R.id.cat_notify,
                 R.id.cat_advanced, R.id.cat_about};
-        for (int id : rows) {
-            View row = view.findViewById(id);
+        for (int i = 0; i < rows.length; i++) {
+            View row = view.findViewById(rows[i]);
             if (!(row instanceof ViewGroup)) continue;
             ViewGroup group = (ViewGroup) row;
-            for (int i = 0; i < group.getChildCount(); i++) {
-                View child = group.getChildAt(i);
+            for (int k = 0; k < group.getChildCount(); k++) {
+                View child = group.getChildAt(k);
                 if (child instanceof android.widget.ImageView) {
-                    ThemeUtils.tintIconAccent((android.widget.ImageView) child, accent);
+                    ThemeUtils.tintIconFixed((android.widget.ImageView) child,
+                            palette[i % palette.length]);
                     break;
                 }
             }
+        }
+        ThemeUtils.apply(view);
+        // 返回箭头不属于分类图标，单独用正文色。
+        View back = view.findViewById(R.id.settings_home_back);
+        if (back instanceof android.widget.ImageView) {
+            ((android.widget.ImageView) back).setColorFilter(ThemeUtils.textPrimary(getActivity()));
         }
     }
 

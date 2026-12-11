@@ -252,7 +252,8 @@ public class ThemeCenterActivity extends Activity {
         if (ts.font == ThemeSpec.FONT_SERIF) aa.setTypeface(Typeface.SERIF, Typeface.BOLD);
         if (ts.font == ThemeSpec.FONT_MONO) aa.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
         line1.addView(aa, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        TextView dot = label("●", 9, spec.accent, false);
+        TextView dot = label("●", 9, ts.accent, false);
+        dot.setTag(R.id.tag_theme_skip, Boolean.TRUE);
         line1.addView(dot);
         inner.addView(line1);
 
@@ -265,7 +266,8 @@ public class ThemeCenterActivity extends Activity {
         inner.addView(bar, blp);
 
         TextView stripe = new TextView(this);
-        stripe.setBackground(shape(spec.accent, 0, 0, 2));
+        stripe.setBackground(shape(ts.accent, 0, 0, 2));
+        stripe.setTag(R.id.tag_theme_skip, Boolean.TRUE);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(4));
         slp.topMargin = dp(4);
@@ -326,6 +328,7 @@ public class ThemeCenterActivity extends Activity {
         int size = pill ? dp(40) : dp(36);
         dot.setBackground(shape(pill ? spec.accentContainer : color,
                 selected ? spec.textPrimary : 0, selected ? 2 : 0, pill ? 12 : 18));
+        if (!pill) dot.setTag(R.id.tag_theme_skip, Boolean.TRUE);
         if (pill) dot.setMinimumWidth(dp(78));
         wrap.addView(dot, pill
                 ? new LinearLayout.LayoutParams(dp(78), size)
@@ -600,6 +603,9 @@ public class ThemeCenterActivity extends Activity {
     }
 
     private void restart() {
+        // 通知宿主 MainActivity：主题/配色/图标/背景已变化，返回时整页重建，
+        // 避免只刷新主题中心、主界面仍停留在旧配色。
+        setResult(RESULT_OK);
         recreate();
     }
 

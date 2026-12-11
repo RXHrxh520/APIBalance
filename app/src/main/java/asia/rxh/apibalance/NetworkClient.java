@@ -414,7 +414,7 @@ public final class NetworkClient {
                             ? Proxy.Type.SOCKS : Proxy.Type.HTTP,
                             new InetSocketAddress(AppPrefs.getProxyHost(ctx), AppPrefs.getProxyPort(ctx)));
                     conn = (HttpURLConnection) url.openConnection(proxy);
-                    if (AppPrefs.getProxyType(ctx) == 0 && !AppPrefs.getProxyUser(ctx).isEmpty()) {
+                    if (AppPrefs.getProxyType(ctx) != 1 && !AppPrefs.getProxyUser(ctx).isEmpty()) {
                         String raw = AppPrefs.getProxyUser(ctx) + ":" + AppPrefs.getProxyPass(ctx);
                         conn.setRequestProperty("Proxy-Authorization", "Basic "
                                 + android.util.Base64.encodeToString(raw.getBytes("UTF-8"),
