@@ -14,7 +14,7 @@
     <string name="query_balance">查钱钱</string>
     <string name="querying">查着呢…</string>
     <string name="captcha_question">3 + 7 = ?</string>
-    <string name="login_footer">支持 15+ 服务商的余额、成本、套餐配额、资源包和 Token 包查询喵，可按类型筛选喵。\n只调用各家官方 API 喵，没有私人服务器喵；密钥用系统级加密存在本机喵。</string>
+    <string name="login_footer">支持 18 服务商的余额、成本、套餐配额、资源包和 Token 包查询喵，可按类型筛选喵。\n只调用各家官方 API 喵，没有私人服务器喵；密钥用系统级加密存在本机喵。</string>
     <string name="err_empty_key">钥匙还没填哦～</string>
     <string name="err_bad_key">钥匙写得不对，再瞅一眼～</string>
     <string name="err_empty_captcha">先证明你不是小人机～</string>
@@ -59,7 +59,7 @@
     <string name="str_005">自个儿进</string>
     <string name="str_006">下次打开直接用这钥匙～</string>
     <string name="str_007">查钱钱</string>
-    <string name="str_008">支持 15+ 服务商的余额、成本、套餐配额、资源包和 Token 包查询喵，可按类型筛选喵。\n只调用各家官方 API 喵，没有私人服务器喵；密钥用系统级加密存在本机喵。</string>
+    <string name="str_008">支持 18 服务商的余额、成本、套餐配额、资源包和 Token 包查询喵，可按类型筛选喵。\n只调用各家官方 API 喵，没有私人服务器喵；密钥用系统级加密存在本机喵。</string>
     <string name="str_009">本程序基于 BSD 3-Clause 许可证发布 · 仅供学习交流</string>
     <string name="str_010">再读读</string>
     <string name="str_011">DeepSeek 账上钱钱</string>
@@ -1251,7 +1251,7 @@
     <string name="lock_enter_system">用系统锁屏密码进来喵</string>
     <string name="lock_system_unavailable">系统锁屏用不了喵，先去系统设置里设个密码</string>
     <string name="onb_welcome_f1_title">一处看完全部余额喵</string>
-    <string name="onb_welcome_f1_desc">15+ 服务商，余额、花费、配额分开看喵</string>
+    <string name="onb_welcome_f1_desc">18 服务商，余额、花费、配额分开看喵</string>
     <string name="onb_welcome_f2_title">钥匙只留在这台手机喵</string>
     <string name="onb_welcome_f2_desc">系统 Keystore 加密，才不上传服务器喵</string>
     <string name="onb_welcome_f3_title">按你的习惯来喵</string>

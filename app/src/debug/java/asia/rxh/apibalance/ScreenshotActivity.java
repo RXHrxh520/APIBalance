@@ -72,6 +72,15 @@ public class ScreenshotActivity extends Activity {
             finish();
             return;
         }
+        if (SCREEN_SETTINGS_DETAIL.equals(screen)) {
+            // SettingsFragment 需要真正的 MainActivity 宿主（内部会强转），不能塞进截图 Activity。
+            seedTheme();
+            Intent intent = new Intent(this, MainActivity.class);
+            intent.putExtra("open_group", "appearance");
+            startActivity(intent);
+            finish();
+            return;
+        }
         if (SCREEN_PROVIDER.equals(screen) || SCREEN_CUSTOM.equals(screen)) {
             seedTheme();
             seedProviderDemo();
@@ -110,8 +119,6 @@ public class ScreenshotActivity extends Activity {
             showMine();
         } else if (SCREEN_SETTINGS.equals(screen)) {
             showSettings();
-        } else if (SCREEN_SETTINGS_DETAIL.equals(screen)) {
-            showSettingsDetail();
         } else if (SCREEN_TIME_DIALOG.equals(screen)) {
             showBalance();
             showTimeDialog();
@@ -134,14 +141,6 @@ public class ScreenshotActivity extends Activity {
         DevGate.tryEnable(this, getIntent());
         getFragmentManager().beginTransaction()
                 .replace(R.id.container, new SettingsHomeFragment())
-                .commitNow();
-        highlight(2);
-    }
-
-    /** 设置详情：用于验证分类图标阶梯、返回箭头和动态行在粉色主题下的表现。 */
-    private void showSettingsDetail() {
-        getFragmentManager().beginTransaction()
-                .replace(R.id.container, SettingsFragment.newInstance("appearance"))
                 .commitNow();
         highlight(2);
     }

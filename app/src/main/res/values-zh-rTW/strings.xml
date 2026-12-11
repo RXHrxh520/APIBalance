@@ -14,7 +14,7 @@
     <string name="query_balance">查詢餘額</string>
     <string name="querying">正在查詢...</string>
     <string name="captcha_question">3 + 7 = ?</string>
-    <string name="login_footer">支援 15+ 服務商的餘額、成本、套餐配額、資源包與 Token 包查詢，可依類型篩選。\n僅呼叫各家官方 API，無私人伺服器；金鑰經系統級加密保存在本機。</string>
+    <string name="login_footer">支援 18 服務商的餘額、成本、套餐配額、資源包與 Token 包查詢，可依類型篩選。\n僅呼叫各家官方 API，無私人伺服器；金鑰經系統級加密保存在本機。</string>
     <string name="err_empty_key">請輸入 API 金鑰</string>
     <string name="err_bad_key">金鑰格式不正確，請檢查後重試</string>
     <string name="err_empty_captcha">請回答人機驗證問題</string>
@@ -59,7 +59,7 @@
     <string name="str_005">自動登入</string>
     <string name="str_006">下次打開直接使用此金鑰</string>
     <string name="str_007">查詢餘額</string>
-    <string name="str_008">支援 15+ 服務商的餘額、成本、套餐配額、資源包與 Token 包查詢，可依類型篩選。\n僅呼叫各家官方 API，無私人伺服器；金鑰經系統級加密保存在本機。</string>
+    <string name="str_008">支援 18 服務商的餘額、成本、套餐配額、資源包與 Token 包查詢，可依類型篩選。\n僅呼叫各家官方 API，無私人伺服器；金鑰經系統級加密保存在本機。</string>
     <string name="str_009">本程序基於 BSD 3-Clause 許可證發佈 · 僅供學習交流</string>
     <string name="str_010">重新載入</string>
     <string name="str_011">DeepSeek 賬戶餘額</string>
@@ -1257,7 +1257,7 @@
     <string name="lock_enter_system">請用系統鎖屏密碼解鎖</string>
     <string name="lock_system_unavailable">系統鎖屏不可用，請先在系統設定裡設定密碼</string>
     <string name="onb_welcome_f1_title">一處看盡餘額</string>
-    <string name="onb_welcome_f1_desc">15+ 服務商，餘額、成本、配額分開看</string>
+    <string name="onb_welcome_f1_desc">18 服務商，餘額、成本、配額分開看</string>
     <string name="onb_welcome_f2_title">Key 只留本機</string>
     <string name="onb_welcome_f2_desc">系統 Keystore 加密，不上傳伺服器</string>
     <string name="onb_welcome_f3_title">照你的習慣來</string>

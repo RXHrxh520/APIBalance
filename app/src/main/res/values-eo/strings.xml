@@ -14,7 +14,7 @@
     <string name="query_balance">Kontroli saldon</string>
     <string name="querying">Kontrolante...</string>
     <string name="captcha_question">3 + 7 = ?</string>
-    <string name="login_footer">Serĉu saldon, koston, pakajn kvotojn, rimedpakaĵojn kaj ĵetonpakaĵojn ĉe 15+ provizantoj, filtreble laŭ tipo.\nNur oficialaj API-oj, sen privataj serviloj. Ŝlosiloj restas ĉifritaj sur ĉi tiu aparato.</string>
+    <string name="login_footer">Serĉu saldon, koston, pakajn kvotojn, rimedpakaĵojn kaj ĵetonpakaĵojn ĉe 18 provizantoj, filtreble laŭ tipo.\nNur oficialaj API-oj, sen privataj serviloj. Ŝlosiloj restas ĉifritaj sur ĉi tiu aparato.</string>
     <string name="err_empty_key">Bonvolu enigi la API-ŝlosilon</string>
     <string name="err_bad_key">Nevalida ŝlosilformato, bonvolu kontroli kaj reprovi</string>
     <string name="err_empty_captcha">Bonvolu respondi la homkontrolan demandon</string>
@@ -59,7 +59,7 @@
     <string name="str_005">Aŭtomata ensaluto</string>
     <string name="str_006">Uzi ĉi tiun ŝlosilon aŭtomate ĉe la sekva malfermo</string>
     <string name="str_007">Kontroli saldon</string>
-    <string name="str_008">Serĉu saldon, koston, pakajn kvotojn, rimedpakaĵojn kaj ĵetonpakaĵojn ĉe 15+ provizantoj, filtreble laŭ tipo.\nNur oficialaj API-oj, sen privataj serviloj. Ŝlosiloj restas ĉifritaj sur ĉi tiu aparato.</string>
+    <string name="str_008">Serĉu saldon, koston, pakajn kvotojn, rimedpakaĵojn kaj ĵetonpakaĵojn ĉe 18 provizantoj, filtreble laŭ tipo.\nNur oficialaj API-oj, sen privataj serviloj. Ŝlosiloj restas ĉifritaj sur ĉi tiu aparato.</string>
     <string name="str_009">Ĉi tiu programo estas publikigita sub la BSD 3-Clause-permesilo · nur por lernado kaj interŝanĝo</string>
     <string name="str_010">Reŝargi</string>
     <string name="str_011">DeepSeek-konta saldo</string>
@@ -1257,7 +1257,7 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="lock_enter_system">Malŝlosu per la sistema ŝlosilo</string>
     <string name="lock_system_unavailable">Sistema ŝlosilo ne disponeblas. Agordu ĝin en sistemaj agordoj.</string>
     <string name="onb_welcome_f1_title">Ĉiuj bilancoj unuloke</string>
-    <string name="onb_welcome_f1_desc">15+ provizantoj, kun apartaj bilanco, kosto kaj kvoto</string>
+    <string name="onb_welcome_f1_desc">18 provizantoj, kun apartaj bilanco, kosto kaj kvoto</string>
     <string name="onb_welcome_f2_title">Ŝlosiloj restas sur la aparato</string>
     <string name="onb_welcome_f2_desc">Ĉifritaj per sistema keystore; neniam alŝutitaj</string>
     <string name="onb_welcome_f3_title">Laŭ via kutimo</string>
