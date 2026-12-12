@@ -553,9 +553,9 @@ public final class EnvChecker {
     }
 
     private static void checkEmulator(Report r) {
-        String fp = Build.FINGERPRINT == null ? "" : Build.FINGERPRINT.toLowerCase();
-        String model = Build.MODEL == null ? "" : Build.MODEL.toLowerCase();
-        String hw = Build.HARDWARE == null ? "" : Build.HARDWARE.toLowerCase();
+        String fp = Build.FINGERPRINT == null ? "" : Build.FINGERPRINT.toLowerCase(java.util.Locale.US);
+        String model = Build.MODEL == null ? "" : Build.MODEL.toLowerCase(java.util.Locale.US);
+        String hw = Build.HARDWARE == null ? "" : Build.HARDWARE.toLowerCase(java.util.Locale.US);
         // 注意风险键必须与展示层一致（"emulator"）；此前写入 "emu"，导致安全中心永远显示“模拟器 traces · OK”，检测形同虚设。
         if (fp.startsWith("generic") || fp.contains("generic_") || fp.contains("vbox")
                 || fp.contains("emulator") || fp.contains("sdk_")
@@ -581,7 +581,7 @@ public final class EnvChecker {
             throw new Exception("probe");
         } catch (Exception e) {
             for (StackTraceElement el : e.getStackTrace()) {
-                String cn = el.getClassName().toLowerCase();
+                String cn = el.getClassName().toLowerCase(java.util.Locale.US);
                 if (cn.contains("xposed") || cn.contains("substrate")) {
                     add(r, "hook");
                     return;
