@@ -360,8 +360,9 @@ public final class UpdateChecker {
 
     static int compareVersions(String a, String b) {
         if (a == null || b == null) return 0;
-        String va = a.replaceAll("[^0-9.]", "");
-        String vb = b.replaceAll("[^0-9.]", "");
+        // 预发布后缀（1.5.7-beta.2）不能参与段比较，否则会被算成 1.5.7.2 而"更新"到测试版。
+        String va = stripPreRelease(a).replaceAll("[^0-9.]", "");
+        String vb = stripPreRelease(b).replaceAll("[^0-9.]", "");
         String[] pa = va.split("\\.");
         String[] pb = vb.split("\\.");
         int len = Math.max(pa.length, pb.length);
@@ -371,6 +372,23 @@ public final class UpdateChecker {
             if (na != nb) return na > nb ? 1 : -1;
         }
         return 0;
+    }
+
+    /** 砍掉版本号里的预发布/构建后缀；"release-1.5.5" 这种前缀不动，只有数字后的 - + 才算后缀。 */
+    private static String stripPreRelease(String v) {
+        int firstDigit = -1;
+        for (int i = 0; i < v.length(); i++) {
+            if (Character.isDigit(v.charAt(i))) {
+                firstDigit = i;
+                break;
+            }
+        }
+        if (firstDigit < 0) return v;
+        for (int i = firstDigit; i < v.length(); i++) {
+            char ch = v.charAt(i);
+            if (ch == '-' || ch == '+') return v.substring(0, i);
+        }
+        return v;
     }
 
     private static long parseSeg(String s) {

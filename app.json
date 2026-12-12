@@ -5,7 +5,7 @@
     {
       "id": "release-v1.5.7",
       "enabled": true,
-      "text": "v1.5.7 已发布：补齐 18 家服务商真实图标，恢复 HTTP / HTTPS / SOCKS5 代理，修复设置图标与主题配色，公告默认只展示 3 天。",
+      "text": "v1.5.7 已发布：补齐 18 家服务商真实图标，修复代理与 DNS 设置、设置图标与主题配色，公告默认只展示 3 天。",
       "url": "https://gitee.com/RXHrxh520/APIBalance/releases",
       "start": "2026-12-12",
       "end": "2026-12-14"

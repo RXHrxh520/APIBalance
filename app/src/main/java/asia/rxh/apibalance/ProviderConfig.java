@@ -126,6 +126,13 @@ public final class ProviderConfig {
     private ProviderConfig() {
     }
 
+    /**
+     * 按服务商 ID 取配置。
+     *
+     * 注意：不能直接拿 providerId 当数组下标——PROVIDER_CUSTOM 不在这张表里，
+     * 从 PROVIDER_VOLCENGINE(6) 开始下标就与 ID 错开一位。用下标会让火山方舟查到
+     * Kimi Code 的地址、CODEX(9) 越界回落成 DeepSeek。改这里请保持按 id 遍历。
+     */
     public static Provider get(int providerId) {
         if (providerId == PROVIDER_CUSTOM) {
             return new Provider(PROVIDER_CUSTOM, "自定义服务商", new String[]{},
@@ -428,10 +435,13 @@ public final class ProviderConfig {
 
         /** 智云河南：data.balance 是账户余额，data.frozenBalance 是冻结金额。 */
         private BalanceResult parseZhiyun(Context ctx, JsonObject root) throws Exception {
-            if (root.has("code") && root.get("code").isJsonPrimitive()
-                    && root.get("code").getAsInt() != 0) {
-                throw new IllegalStateException(str(root, "message",
-                        ctx.getString(R.string.err_provider_response)));
+            // code 可能是数字 0，也可能是字符串 "0"/"000000"；直接 getAsInt 会抛 NumberFormatException。
+            if (root.has("code") && root.get("code").isJsonPrimitive()) {
+                String code = root.get("code").getAsString().trim();
+                if (!code.isEmpty() && !"0".equals(code) && !"200".equals(code)) {
+                    throw new IllegalStateException(str(root, "message",
+                            ctx.getString(R.string.err_provider_response)));
+                }
             }
             JsonObject data = object(root, "data");
             if (data == null || !data.has("balance")) {

@@ -540,7 +540,11 @@ public class BackupActivity extends Activity {
         return body;
     }
 
-    /** AAD 绑定格式元数据：magic || version || kdfId || 迭代次数(大端) || salt。 */
+    /**
+     * AAD 绑定格式元数据：magic || version || kdfId || 迭代次数(大端) || salt。
+     * 换版本、换 KDF、换迭代次数或换 salt 都会让 GCM 直接校验失败，防降级与替换。
+     * 网页转换工具 docs/assets/js/backup-convert.js 里的 aadFor() 必须与此处逐字节一致，改这里要同步改那边。
+     */
     private static byte[] aad(byte[] salt) {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         out.write(MAGIC, 0, MAGIC.length);

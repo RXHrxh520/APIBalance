@@ -122,6 +122,7 @@ final class NetworkDns {
                     bootstrap.proxyAuthenticator((route, response) -> response.request().newBuilder()
                             .header("Proxy-Authorization", okhttp3.Credentials.basic(pu, pp)).build());
                 }
+                if (socks) NetworkClient.installSocksAuth(ctx);
             }
             DnsOverHttps built = new DnsOverHttps.Builder()
                     .client(bootstrap.build())

@@ -50,7 +50,14 @@ public final class PeakOffpeak {
         return morning || afternoon;
     }
 
-    /** 公历固定的法定节假日近似判断（全天视为空闲时段）。 */
+    /**
+     * 公历固定的法定节假日近似判断（全天视为空闲时段）。
+     *
+     * 注意：春节 / 清明 / 端午 / 中秋等农历节日日期逐年漂移，未联网或未内置历表时
+     * 无法精确计算，这里只覆盖日期固定的公历节假日。已知误判：农历节日当天、
+     * 以及调休上班的周末（会被当成空闲时段）。要修必须内置逐年放假安排表，
+     * 不要用"猜"的日期，否则错误会比现在更具体、更难解释。
+     */
     private static boolean isPublicHoliday(int month, int dayOfMonth) {
         if (month == 1 && dayOfMonth == 1) return true;          // 元旦
         if (month == 5 && dayOfMonth >= 1 && dayOfMonth <= 5) return true; // 劳动节

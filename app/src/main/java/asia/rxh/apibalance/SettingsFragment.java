@@ -1226,8 +1226,7 @@ public class SettingsFragment extends Fragment {
         android.content.Context c = getActivity();
         if (c == null) return "";
         String state = AppPrefs.isProxyEnabled(c) ? getString(R.string.j_037) : getString(R.string.j_038);
-        String type = AppPrefs.getProxyType(c) == 1 ? "SOCKS5"
-                : AppPrefs.getProxyType(c) == 2 ? "HTTPS" : "HTTP";
+        String type = AppPrefs.getProxyType(c) == 1 ? "SOCKS5" : "HTTP";
         return state + " · " + type + " " + AppPrefs.getProxyHost(c)
                 + ":" + AppPrefs.getProxyPort(c);
     }

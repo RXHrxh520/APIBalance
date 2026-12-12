@@ -704,6 +704,10 @@ public class MainActivity extends Activity {
 
     private int currentTab = 0;
     private static final String STATE_SETTINGS_ROUTE = "settings_route";
+    /** 已解码的自定义背景：只在路径变化或首次进入时解码一次，避免每次 onResume 都在主线程重解码。 */
+    private String bgPathCache;
+    private android.graphics.drawable.Drawable bgDrawableCache;
+    private boolean bgDecoding;
     /** 密码锁是否已通过；未通过时任何跳转都必须先回锁屏。 */
     private static boolean sessionUnlocked = false;
     private boolean unlocked = true;
@@ -960,7 +964,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** 应用自定义背景图（无则恢复主题背景）。供选图后即时刷新调用。 */
+    /** 应用自定义背景图（无则恢复主题背景）。供选图后即时刷新、onResume 复刷调用。 */
     public void applyCustomBg() {
         View root = findViewById(R.id.container);
         if (root == null) return;
@@ -968,22 +972,62 @@ public class MainActivity extends Activity {
         // 背景换了，ThemeUtils 缓存的原背景也要失效，否则下一轮刷色会把旧图/旧色放回来。
         root.setTag(R.id.tag_theme_orig_bg, null);
         if (bgPath == null) {
+            bgPathCache = null;
+            bgDrawableCache = null;
             root.setBackgroundColor(ThemeManager.spec(this).bg);
             return;
         }
+        // 同一张图已经解过：直接挂回去。1.5.7 每次 onResume 都重新解码，大图会明显卡顿甚至 ANR。
+        if (bgPath.equals(bgPathCache) && bgDrawableCache != null) {
+            root.setBackground(bgDrawableCache);
+            return;
+        }
+        // 首帧还没有缓存时同步解一次，保证开屏就有背景图（与升级前的观感一致）。
+        if (bgPathCache == null) {
+            android.graphics.drawable.Drawable first = decodeBg(bgPath);
+            if (first != null) {
+                bgPathCache = bgPath;
+                bgDrawableCache = first;
+                root.setBackground(first);
+                return;
+            }
+        }
+        // 换图/首次解码失败：先给主题底色，真正的解码放 IO 线程，回来再换。
+        root.setBackgroundColor(ThemeManager.spec(this).bg);
+        if (bgDecoding) return;
+        bgDecoding = true;
+        final String target = bgPath;
+        AppExecutors.io().execute(() -> {
+            final android.graphics.drawable.Drawable decoded = decodeBg(target);
+            runOnUiThread(() -> {
+                bgDecoding = false;
+                if (!target.equals(AppPrefs.getBgPath(MainActivity.this))) return;
+                bgPathCache = target;
+                bgDrawableCache = decoded;
+                View container = findViewById(R.id.container);
+                if (container != null && decoded != null) container.setBackground(decoded);
+            });
+        });
+    }
+
+    /** 解码背景图；只在 IO 线程调用，失败返回 null。 */
+    private android.graphics.drawable.Drawable decodeBg(String stored) {
         try {
-            android.net.Uri bgUri = android.net.Uri.parse(bgPath);
+            android.net.Uri bgUri = android.net.Uri.parse(stored);
             java.io.InputStream is;
             if ("file".equals(bgUri.getScheme())) {
                 is = new java.io.FileInputStream(bgUri.getPath());
             } else {
                 is = getContentResolver().openInputStream(bgUri);
             }
-            if (is != null) {
-                root.setBackground(android.graphics.drawable.Drawable.createFromStream(is, null));
+            if (is == null) return null;
+            try {
+                return android.graphics.drawable.Drawable.createFromStream(is, null);
+            } finally {
                 is.close();
             }
         } catch (Exception ignored) {
+            return null;
         }
     }
 

@@ -120,13 +120,14 @@ public final class AppPrefs {
         sp(c).edit().putInt(KEY_PROXY_PORT, p).apply();
     }
 
-    /** 0=HTTP，1=SOCKS5，2=HTTPS；默认 HTTP，兼容旧版本只有 host/port 的配置。 */
+    /** 0=HTTP，1=SOCKS5；默认 HTTP，兼容旧版本只有 host/port 的配置。 */
     public static int getProxyType(Context c) {
-        return sp(c).getInt("proxy_type", 0);
+        // 旧版本存过 2（HTTPS 代理），这条链路从来没实现过，读出来一律按 HTTP 处理。
+        return sp(c).getInt("proxy_type", 0) == 1 ? 1 : 0;
     }
 
     public static void setProxyType(Context c, int type) {
-        sp(c).edit().putInt("proxy_type", type == 1 || type == 2 ? type : 0).apply();
+        sp(c).edit().putInt("proxy_type", type == 1 ? 1 : 0).apply();
     }
 
     // ---- DNS / IP 协议（只影响本应用，不改系统设置） ----

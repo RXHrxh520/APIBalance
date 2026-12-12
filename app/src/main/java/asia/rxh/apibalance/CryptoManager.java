@@ -23,7 +23,9 @@ import javax.crypto.spec.GCMParameterSpec;
 public final class CryptoManager {
 
     private static final String ANDROID_KEYSTORE = "AndroidKeyStore";
-    // 别名沿用 1.0，改名会导致旧密钥无法解密。
+    // 别名是 1.0 时代留下的字符串，只是 Keystore 里的一个 key 名字。
+    // 不能改名：改名后旧密钥解不出来，用户已保存的 API Key 会全部失效（表现为"要重新填 Key"）。
+    // 文件名已从 ds_* 迁到 secure_prefs，别名保持不动即可。
     private static final String KEY_ALIAS = "rxh_ds_apikey";
     private static final String PREFS = "secure_prefs";
     private static final String KEY_CIPHER = "enc_apikey";

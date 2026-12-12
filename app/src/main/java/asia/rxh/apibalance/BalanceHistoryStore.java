@@ -89,7 +89,7 @@ public final class BalanceHistoryStore {
             JSONArray arr = new JSONArray(sp.getString(KEY_DATA, "[]"));
             JSONArray out = new JSONArray();
             int removed = 0;
-            // 重复条件：同服务商、金额一致、时间差不超过 10 分钟。
+            // 重复条件：同服务商、金额一致、时间差不超过 6 小时（与写入侧的兜底窗口保持一致）。
             final long WINDOW = 6 * 3600_000L;
             java.util.HashMap<String, Long> lastTs = new java.util.HashMap<String, Long>();
             for (int i = 0; i < arr.length(); i++) {
