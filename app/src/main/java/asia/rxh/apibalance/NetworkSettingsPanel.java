@@ -309,9 +309,11 @@ final class NetworkSettingsPanel {
                         .header("User-Agent", AppPrefs.getUserAgent(ctx))
                         .build();
                 try (Response response = NetworkClient.http(ctx).newCall(request).execute()) {
-                    out.append("GET api.deepseek.com/user/balance -> HTTP ")
-                            .append(response.code()).append(" (")
-                            .append(System.currentTimeMillis() - start).append("ms)\n");
+                    int code = response.code();
+                    out.append("GET api.deepseek.com/user/balance -> HTTP ").append(code);
+                    // 探针不带 Key，401/403 只说明 TLS 与 HTTP 都通了，别让用户以为网络或 Key 坏了。
+                    if (code == 401 || code == 403) out.append("（连通正常，未带 Key 属预期）");
+                    out.append(" (").append(System.currentTimeMillis() - start).append("ms)\n");
                     if (BuildConfig.DEBUG) {
                         android.util.Log.d("APIBalance-Net", "diag provider " + response.code()
                                 + " " + (System.currentTimeMillis() - start) + "ms");

@@ -409,7 +409,9 @@ public final class UiDialog {
         LinearLayout area = d.findViewById(R.id.dialog_input_area);
         area.setVisibility(View.VISIBLE);
 
-        final int[] selectedType = {type == 1 ? 1 : type == 2 ? 2 : 0};
+        // 只有 HTTP 与 SOCKS5 两条真实链路。HTTPS 代理（TLS 连到代理再 CONNECT）没有实现，
+        // 留着这个选项等于让用户以为流量加密到了代理，实际是明文，先拿掉。
+        final int[] selectedType = {type == 1 ? 1 : 0};
 
         TextView typeLabel = smallLabel(ctx, ctx.getString(R.string.proxy_type));
         area.addView(typeLabel);
@@ -418,14 +420,9 @@ public final class UiDialog {
         typeRow.setOrientation(LinearLayout.HORIZONTAL);
         typeRow.setPadding(0, dp(ctx, 6), 0, dp(ctx, 10));
         final TextView http = typeChip(ctx, "HTTP");
-        final TextView https = typeChip(ctx, "HTTPS");
         final TextView socks = typeChip(ctx, "SOCKS5");
         typeRow.addView(http, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        LinearLayout.LayoutParams httpsLp = new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        httpsLp.leftMargin = dp(ctx, 8);
-        typeRow.addView(https, httpsLp);
         LinearLayout.LayoutParams socksLp = new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         socksLp.leftMargin = dp(ctx, 8);
@@ -435,15 +432,10 @@ public final class UiDialog {
         final Runnable refreshType = () -> {
             int t = selectedType[0];
             styleChip(ctx, http, t == 0);
-            styleChip(ctx, https, t == 2);
             styleChip(ctx, socks, t == 1);
         };
         http.setOnClickListener(v -> {
             selectedType[0] = 0;
-            refreshType.run();
-        });
-        https.setOnClickListener(v -> {
-            selectedType[0] = 2;
             refreshType.run();
         });
         socks.setOnClickListener(v -> {

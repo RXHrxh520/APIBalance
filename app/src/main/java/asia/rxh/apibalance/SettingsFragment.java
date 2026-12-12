@@ -1086,9 +1086,8 @@ public class SettingsFragment extends Fragment {
         SettingsMotion.enter(view, groupFilter);
         ThemeUtils.apply(view);
         // 分类图标已经按分类做了深浅阶梯，不能再被“所有 ImageView 统一刷成强调色”覆盖。
-        android.view.View back = view.findViewById(R.id.btn_back);
-        if (back instanceof android.widget.ImageView) {
-            ((android.widget.ImageView) back).setColorFilter(ThemeUtils.textPrimary(getActivity()));
+        if (btnBack != null) {
+            btnBack.setColorFilter(ThemeUtils.textPrimary(getActivity()));
         }
         return view;
     }
@@ -1226,8 +1225,7 @@ public class SettingsFragment extends Fragment {
         android.content.Context c = getActivity();
         if (c == null) return "";
         String state = AppPrefs.isProxyEnabled(c) ? getString(R.string.j_037) : getString(R.string.j_038);
-        String type = AppPrefs.getProxyType(c) == 1 ? "SOCKS5"
-                : AppPrefs.getProxyType(c) == 2 ? "HTTPS" : "HTTP";
+        String type = AppPrefs.getProxyType(c) == 1 ? "SOCKS5" : "HTTP";
         return state + " · " + type + " " + AppPrefs.getProxyHost(c)
                 + ":" + AppPrefs.getProxyPort(c);
     }

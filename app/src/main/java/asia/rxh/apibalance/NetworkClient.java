@@ -34,7 +34,10 @@ import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
 
-/** 统一网络请求层：余额查询的所有请求（前台/后台定时刷新）都走这里，保证代理、超时、重试、UA、认证方式等设置行为一致。 */
+/**
+ * 统一网络请求层：余额查询的所有请求（前台/后台定时刷新）都走这里，保证代理、超时、重试、UA、认证方式等设置行为一致。
+ * TLS 证书校验恒开启，不允许关闭（设置里也不提供开关）。
+ */
 public final class NetworkClient {
 
     private NetworkClient() {
@@ -218,6 +221,36 @@ public final class NetworkClient {
         return c;
     }
 
+    /**
+     * SOCKS5 的账号密码只能由 JVM 的 SOCKS 实现读取，OkHttp 没有对应 API。
+     * 不装这个认证器，界面上填的用户名密码等于没填，带认证的 SOCKS5 必然握手失败。
+     */
+    static void installSocksAuth(Context ctx) {
+        String user = AppPrefs.getProxyUser(ctx);
+        if (user == null || user.isEmpty()) return;
+        try {
+            java.net.Authenticator.setDefault(new SocksAuth(user, AppPrefs.getProxyPass(ctx)));
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** 只接管代理认证；服务端 401 必须返回 null 放行。名字被 proguard-rules.pro 固定住。 */
+    static final class SocksAuth extends java.net.Authenticator {
+        private final String user;
+        private final String pass;
+
+        SocksAuth(String user, String pass) {
+            this.user = user;
+            this.pass = pass == null ? "" : pass;
+        }
+
+        @Override
+        protected java.net.PasswordAuthentication getPasswordAuthentication() {
+            if (getRequestorType() != java.net.Authenticator.RequestorType.PROXY) return null;
+            return new java.net.PasswordAuthentication(user, pass.toCharArray());
+        }
+    }
+
     /** 通用请求客户端（GitHub 公开接口、公告、头像下载）。 */
     public static OkHttpClient http(Context ctx) {
         if (ctx == null) return http();
@@ -248,6 +281,7 @@ public final class NetworkClient {
                     b.proxyAuthenticator((route, response) -> response.request().newBuilder()
                             .header("Proxy-Authorization", okhttp3.Credentials.basic(user, pass)).build());
                 }
+                if (socks) installSocksAuth(ctx);
             }
             GENERIC_HTTP_PROXY = b.build();
             GENERIC_HTTP_PROXY_KEY = key;
@@ -293,6 +327,7 @@ public final class NetworkClient {
                 b.proxyAuthenticator((route, response) -> response.request().newBuilder()
                         .header("Proxy-Authorization", okhttp3.Credentials.basic(pu, pp)).build());
             }
+            if (socks) installSocksAuth(ctx);
         }
         OkHttpClient built = b.build();
         FETCH_HTTP = built;
@@ -420,6 +455,7 @@ public final class NetworkClient {
                                 + android.util.Base64.encodeToString(raw.getBytes("UTF-8"),
                                 android.util.Base64.NO_WRAP));
                     }
+                    if (AppPrefs.getProxyType(ctx) == 1) installSocksAuth(ctx);
                 } else {
                     conn = (HttpURLConnection) url.openConnection();
                 }

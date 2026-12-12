@@ -22,7 +22,12 @@ import java.util.List;
 /** 运行环境与完整性检测。 */
 public final class EnvChecker {
 
-    /** 正式发布证书的 SHA-256 指纹，用来提示“这个包是不是官方签的”。 */
+    /**
+     * 正式发布证书的 SHA-256 指纹，用来提示"这个包是不是官方签的"。
+     *
+     * 注意：这个检查跑在同一个 APK 里，重打包者改掉常量或改掉本方法就能绕过，
+     * 它只能当减速带/提示，不能当成安全边界，也不要在文案里承诺"无法重打包"。
+     */
     static final String OFFICIAL_CERT_SHA256 =
             "08:8E:E5:FA:C5:2E:7F:9A:8B:89:7D:6E:D9:E9:9E:E2:22:B1:F8:46:18:4D:74:19:22:DE:A6:6D:DA:BB:92:9A";
 
@@ -548,9 +553,9 @@ public final class EnvChecker {
     }
 
     private static void checkEmulator(Report r) {
-        String fp = Build.FINGERPRINT == null ? "" : Build.FINGERPRINT.toLowerCase();
-        String model = Build.MODEL == null ? "" : Build.MODEL.toLowerCase();
-        String hw = Build.HARDWARE == null ? "" : Build.HARDWARE.toLowerCase();
+        String fp = Build.FINGERPRINT == null ? "" : Build.FINGERPRINT.toLowerCase(java.util.Locale.US);
+        String model = Build.MODEL == null ? "" : Build.MODEL.toLowerCase(java.util.Locale.US);
+        String hw = Build.HARDWARE == null ? "" : Build.HARDWARE.toLowerCase(java.util.Locale.US);
         // 注意风险键必须与展示层一致（"emulator"）；此前写入 "emu"，导致安全中心永远显示“模拟器 traces · OK”，检测形同虚设。
         if (fp.startsWith("generic") || fp.contains("generic_") || fp.contains("vbox")
                 || fp.contains("emulator") || fp.contains("sdk_")
@@ -576,7 +581,7 @@ public final class EnvChecker {
             throw new Exception("probe");
         } catch (Exception e) {
             for (StackTraceElement el : e.getStackTrace()) {
-                String cn = el.getClassName().toLowerCase();
+                String cn = el.getClassName().toLowerCase(java.util.Locale.US);
                 if (cn.contains("xposed") || cn.contains("substrate")) {
                     add(r, "hook");
                     return;

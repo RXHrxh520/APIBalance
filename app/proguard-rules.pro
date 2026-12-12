@@ -42,6 +42,9 @@
 -keepclassmembers class asia.rxh.apibalance.ProviderConfig { *; }
 -keepclassmembers class asia.rxh.apibalance.PeakOffpeak { *; }
 
+# SOCKS5 认证器由 JVM 的 SOCKS 实现回调，混淆或裁剪后会静默失效
+-keep class asia.rxh.apibalance.NetworkClient$SocksAuth { *; }
+
 # 强化混淆：类名并入统一包，允许修改访问权限
 -repackageclasses 'asia.rxh.a'
 -allowaccessmodification
