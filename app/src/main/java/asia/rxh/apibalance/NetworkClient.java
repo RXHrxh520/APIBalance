@@ -226,22 +226,28 @@ public final class NetworkClient {
      * 不装这个认证器，界面上填的用户名密码等于没填，带认证的 SOCKS5 必然握手失败。
      */
     static void installSocksAuth(Context ctx) {
-        final String user = AppPrefs.getProxyUser(ctx);
+        String user = AppPrefs.getProxyUser(ctx);
         if (user == null || user.isEmpty()) return;
-        final String pass = AppPrefs.getProxyPass(ctx);
         try {
-            java.net.Authenticator.setDefault(new java.net.Authenticator() {
-                @Override
-                protected java.net.PasswordAuthentication getPasswordAuthentication() {
-                    // 只接管代理认证，不要碰服务端 401。
-                    if (getRequestorType() != java.net.Authenticator.RequestorType.PROXY) {
-                        return null;
-                    }
-                    return new java.net.PasswordAuthentication(user,
-                            pass == null ? new char[0] : pass.toCharArray());
-                }
-            });
+            java.net.Authenticator.setDefault(new SocksAuth(user, AppPrefs.getProxyPass(ctx)));
         } catch (Throwable ignored) {
+        }
+    }
+
+    /** 只接管代理认证；服务端 401 必须返回 null 放行。名字被 proguard-rules.pro 固定住。 */
+    static final class SocksAuth extends java.net.Authenticator {
+        private final String user;
+        private final String pass;
+
+        SocksAuth(String user, String pass) {
+            this.user = user;
+            this.pass = pass == null ? "" : pass;
+        }
+
+        @Override
+        protected java.net.PasswordAuthentication getPasswordAuthentication() {
+            if (getRequestorType() != java.net.Authenticator.RequestorType.PROXY) return null;
+            return new java.net.PasswordAuthentication(user, pass.toCharArray());
         }
     }
 
