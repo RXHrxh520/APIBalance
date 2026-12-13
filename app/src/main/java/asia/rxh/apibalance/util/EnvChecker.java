@@ -32,7 +32,7 @@ public final class EnvChecker {
      * 注意：这个检查跑在同一个 APK 里，重打包者改掉常量或改掉本方法就能绕过，
      * 它只能当减速带/提示，不能当成安全边界，也不要在文案里承诺"无法重打包"。
      */
-    static final String OFFICIAL_CERT_SHA256 =
+    public static final String OFFICIAL_CERT_SHA256 =
             "08:8E:E5:FA:C5:2E:7F:9A:8B:89:7D:6E:D9:E9:9E:E2:22:B1:F8:46:18:4D:74:19:22:DE:A6:6D:DA:BB:92:9A";
 
     /** 当前安装包实际的签名指纹（SHA-256）。 */

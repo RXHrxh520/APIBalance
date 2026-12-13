@@ -17,7 +17,7 @@ public final class SettingsMotion {
     private SettingsMotion() {
     }
 
-    static void enter(View root, String group) {
+    public static void enter(View root, String group) {
         if (root == null) return;
         boolean stagger = group != null && root.getContext() != null
                 && AppPrefs.isSettingsStagger(root.getContext());

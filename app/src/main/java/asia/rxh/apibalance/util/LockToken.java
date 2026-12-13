@@ -37,7 +37,7 @@ public final class LockToken {
     }
 
     /** 指纹解锁是否可用：KeyStore 里有钥匙，且存过 nonce/密文。 */
-    static boolean isAvailable(Context c) {
+    public static boolean isAvailable(Context c) {
         if (c == null || Build.VERSION.SDK_INT < 28) return false;
         try {
             KeyStore ks = KeyStore.getInstance("AndroidKeyStore");
@@ -65,7 +65,7 @@ public final class LockToken {
     }
 
     /** 设置/修改密码成功后调用：换一把新钥匙，重新加密标记。失败就当作没有指纹解锁。 */
-    static void provision(Context c) {
+    public static void provision(Context c) {
         if (c == null || Build.VERSION.SDK_INT < 28) return;
         try {
             KeyStore ks = KeyStore.getInstance("AndroidKeyStore");
@@ -85,7 +85,7 @@ public final class LockToken {
     }
 
     /** 交给 BiometricPrompt 的 CryptoObject：必须带着它去认证，否则 doFinal 不成立。 */
-    static Cipher decryptCipher(Context c) throws Exception {
+    public static Cipher decryptCipher(Context c) throws Exception {
         byte[] nonce = Base64.decode(sp(c).getString("nonce", ""), Base64.NO_WRAP);
         if (nonce.length != 12) throw new IllegalStateException("bad nonce");
         Cipher ciph = Cipher.getInstance("AES/GCM/NoPadding");
@@ -94,7 +94,7 @@ public final class LockToken {
     }
 
     /** 认证成功后真正干活的地方：把标记解出来比对，成功才解锁。 */
-    static boolean verify(Context c, Cipher ciph) {
+    public static boolean verify(Context c, Cipher ciph) {
         if (c == null || ciph == null) return false;
         try {
             byte[] ct = Base64.decode(sp(c).getString("ct", ""), Base64.NO_WRAP);
@@ -105,7 +105,7 @@ public final class LockToken {
     }
 
     /** 关闭/重置密码、钥匙被系统作废（换指纹）时调用。 */
-    static void invalidate(Context c) {
+    public static void invalidate(Context c) {
         try {
             KeyStore ks = KeyStore.getInstance("AndroidKeyStore");
             ks.load(null);

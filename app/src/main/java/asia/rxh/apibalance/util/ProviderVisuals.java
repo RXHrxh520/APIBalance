@@ -70,7 +70,7 @@ public final class ProviderVisuals {
         }
     }
 
-    static ViewFactory badge(Context c, int id, int sizeDp) {
+    public static ViewFactory badge(Context c, int id, int sizeDp) {
         return new ViewFactory(c, id, sizeDp);
     }
 

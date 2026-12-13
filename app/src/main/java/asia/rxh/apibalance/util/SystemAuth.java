@@ -16,7 +16,7 @@ public final class SystemAuth {
     private SystemAuth() {
     }
 
-    static boolean isDeviceSecure(Context c) {
+    public static boolean isDeviceSecure(Context c) {
         if (c == null) return false;
         try {
             KeyguardManager km = (KeyguardManager) c.getSystemService(Context.KEYGUARD_SERVICE);
@@ -26,7 +26,7 @@ public final class SystemAuth {
         }
     }
 
-    static Intent confirmIntent(Context c, String title, String description) {
+    public static Intent confirmIntent(Context c, String title, String description) {
         if (c == null) return null;
         try {
             KeyguardManager km = (KeyguardManager) c.getSystemService(Context.KEYGUARD_SERVICE);

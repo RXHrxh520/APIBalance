@@ -20,26 +20,26 @@ import asia.rxh.apibalance.ui.MainActivity;
  */
 public final class DebugFixtures {
 
-    static final String EXTRA_PROVIDER = "debug_fixture_provider";
+    public static final String EXTRA_PROVIDER = "debug_fixture_provider";
 
     private static volatile int previewProvider = -1;
 
     private DebugFixtures() {
     }
 
-    static void setPreview(int providerId) {
+    public static void setPreview(int providerId) {
         previewProvider = providerId;
     }
 
-    static void clear() {
+    public static void clear() {
         previewProvider = -1;
     }
 
-    static boolean isEnabled(int providerId) {
+    public static boolean isEnabled(int providerId) {
         return BuildConfig.DEBUG && previewProvider == providerId;
     }
 
-    static String jsonFor(int providerId) {
+    public static String jsonFor(int providerId) {
         switch (providerId) {
             case ProviderConfig.PROVIDER_KIMI_CODE:
                 // 故意把 7 天窗口放在数组第一项，验证解析不是死取 limits[0]。

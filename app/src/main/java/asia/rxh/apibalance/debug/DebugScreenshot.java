@@ -23,7 +23,7 @@ public final class DebugScreenshot {
     private DebugScreenshot() {
     }
 
-    static void capture(Activity activity, View view, String name) {
+    public static void capture(Activity activity, View view, String name) {
         if (!BuildConfig.DEBUG || activity == null || view == null) return;
         try {
             if (view.getWidth() <= 0 || view.getHeight() <= 0) {

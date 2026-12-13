@@ -594,7 +594,7 @@ public final class UiDialog {
     }
 
     /** 弹窗宽度：手机接近满宽，平板封顶，避免固定 320dp 在大屏上变成一条窄缝。 */
-    static int dialogWidth(Context ctx) {
+    public static int dialogWidth(Context ctx) {
         try {
             android.util.DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
             // 按 dp 计算：短边 92%，下限 300dp，上限 520dp。

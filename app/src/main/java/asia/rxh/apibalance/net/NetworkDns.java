@@ -35,14 +35,14 @@ import okhttp3.dnsoverhttps.DnsOverHttps;
  */
 public final class NetworkDns {
 
-    static final int DNS_SYSTEM = 0;
-    static final int DNS_DOH = 1;
+    public static final int DNS_SYSTEM = 0;
+    public static final int DNS_DOH = 1;
 
-    static final int IP_AUTO = 0;
-    static final int IP_V4_FIRST = 1;
-    static final int IP_V6_FIRST = 2;
-    static final int IP_V4_ONLY = 3;
-    static final int IP_V6_ONLY = 4;
+    public static final int IP_AUTO = 0;
+    public static final int IP_V4_FIRST = 1;
+    public static final int IP_V6_FIRST = 2;
+    public static final int IP_V4_ONLY = 3;
+    public static final int IP_V6_ONLY = 4;
 
     private static volatile DnsOverHttps doh;
     private static volatile String dohKey;
@@ -50,7 +50,7 @@ public final class NetworkDns {
     private NetworkDns() {
     }
 
-    static String normalizeDohUrl(String raw) {
+    public static String normalizeDohUrl(String raw) {
         if (raw == null) return null;
         String value = raw.trim();
         if (value.isEmpty()) return null;
@@ -65,11 +65,11 @@ public final class NetworkDns {
         return url.toString();
     }
 
-    static boolean isValidDohUrl(String raw) {
+    public static boolean isValidDohUrl(String raw) {
         return normalizeDohUrl(raw) != null;
     }
 
-    static String dohSummary(Context ctx) {
+    public static String dohSummary(Context ctx) {
         if (AppPrefs.getDnsMode(ctx) != DNS_DOH) return "system";
         String url = normalizeDohUrl(AppPrefs.getDohUrl(ctx));
         if (url == null) return "system";
@@ -82,7 +82,7 @@ public final class NetworkDns {
     }
 
     /** 当前设置对应的 DNS；forcedIpMode 小于 0 时使用用户设置。 */
-    static Dns dnsFor(Context ctx, int forcedIpMode) {
+    public static Dns dnsFor(Context ctx, int forcedIpMode) {
         int ipMode = forcedIpMode >= 0 ? forcedIpMode : AppPrefs.getIpMode(ctx);
         Dns base = baseDns(ctx);
         return hostname -> {
@@ -206,7 +206,7 @@ public final class NetworkDns {
         return AppPrefs.getDnsMode(ctx) + "|" + AppPrefs.getDohUrl(ctx) + "|" + ipMode;
     }
 
-    static String ipLabel(Context ctx) {
+    public static String ipLabel(Context ctx) {
         return ipLabel(AppPrefs.getIpMode(ctx));
     }
 
