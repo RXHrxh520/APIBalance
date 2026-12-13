@@ -145,6 +145,12 @@ jobs:
             sleep 2
             adb exec-out screencap -p > settings-detail-pink.png
 
+            # 关于分类：屏蔽更新与屏蔽公告两个条目
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen settings_detail --es open_group about --ei theme_id 6
+            sleep 2
+            adb exec-out screencap -p > settings-about-pink.png
+
             adb shell am force-stop asia.rxh.apibalance
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen onboarding --ei theme_id 6
             sleep 3
@@ -188,6 +194,7 @@ jobs:
             dev-panel.png
             settings-pink.png
             settings-detail-pink.png
+            settings-about-pink.png
             onboarding-pink.png
             time-dialog-pink.png
             share-palette-pink.png
