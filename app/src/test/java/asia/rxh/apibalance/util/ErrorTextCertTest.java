@@ -55,8 +55,13 @@ public class ErrorTextCertTest {
 
     @Test
     public void selfReferencingCauseDoesNotLoop() {
-        IOException self = new IOException("loop");
-        self.initCause(self);
-        assertFalse(ErrorText.isCertificateFailure(self));
+        // initCause 禁止自引用，只能靠覆盖 getCause 造出这种异常链。
+        Throwable loop = new IOException("loop") {
+            @Override
+            public synchronized Throwable getCause() {
+                return this;
+            }
+        };
+        assertFalse(ErrorText.isCertificateFailure(loop));
     }
 }
