@@ -22,11 +22,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 
-/** 开发人员页面：头像取自设备上的 RXH.jpg，背景板取自 RXH520.jpg。 */
+/** 开发人员页面：头像取自 GitHub，背景默认用内置图，两者都能点一下换成相册里的。 */
 public class DevelopersFragment extends Fragment {
-
-    private static final String AVATAR_PATH = "/storage/emulated/0/RxhAndroid/RXH666/RXH.jpg";
-    private static final String BG_PATH = "/storage/emulated/0/RxhAndroid/RXH666/RXH520.jpg";
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -37,7 +34,7 @@ public class DevelopersFragment extends Fragment {
         // 不再申请文件权限，读不到就让用户点一下自己选
         loadDeveloperAvatar(avatar);
         loadGithubProfile(view);
-        loadInto(bg, BG_PATH, "bg");
+        loadInto(bg, "bg");
         bindBack(view);
         bindLinks(view);
         NavAnim.animateIn(view);
@@ -54,14 +51,14 @@ public class DevelopersFragment extends Fragment {
         String picked = AppPrefs.getDevImage(getActivity(), "avatar");
         boolean userPicked = picked != null && !picked.isEmpty();
         if (userPicked) {
-            loadInto(iv, AVATAR_PATH, "avatar");
+            loadInto(iv, "avatar");
             return;
         }
         final java.io.File cache;
         try {
             cache = ghAvatarFile();
         } catch (Throwable t) {
-            loadInto(iv, AVATAR_PATH, "avatar");
+            loadInto(iv, "avatar");
             return;
         }
         boolean shown = false;
@@ -76,7 +73,7 @@ public class DevelopersFragment extends Fragment {
             }
         } catch (Throwable ignored) {
         }
-        if (!shown) loadInto(iv, AVATAR_PATH, "avatar");
+        if (!shown) loadInto(iv, "avatar");
 
         final android.app.Activity act = getActivity();
         AppExecutors.io().execute(() -> {
@@ -173,15 +170,15 @@ public class DevelopersFragment extends Fragment {
         }
     }
 
-    /** 只在文件可读时替换图片，任何异常都静默回退到占位图。 */
-    private void loadInto(final ImageView iv, final String path, final String key) {
+    /** 读用户选过的图；没选过就挂一个点击，让用户从相册里挑一张。 */
+    private void loadInto(final ImageView iv, final String key) {
         if (iv == null) return;
-        // 优先用用户自己选过的图（SAF 授权，永久有效，不需要任何权限）
-        if (key != null && getActivity() != null) {
-            String uri = AppPrefs.getDevImage(getActivity(), key);
+        android.app.Activity act = getActivity();
+        if (act != null) {
+            String uri = AppPrefs.getDevImage(act, key);
             if (uri != null && !uri.isEmpty()) {
                 try {
-                    java.io.InputStream in = getActivity().getContentResolver().openInputStream(android.net.Uri.parse(uri));
+                    java.io.InputStream in = act.getContentResolver().openInputStream(android.net.Uri.parse(uri));
                     android.graphics.Bitmap bm = BitmapFactory.decodeStream(in);
                     if (in != null) in.close();
                     if (bm != null) {
@@ -193,48 +190,7 @@ public class DevelopersFragment extends Fragment {
                 }
             }
         }
-        // 第一步：直接按路径读（有存储权限时最快）
-        try {
-            java.io.File f = new java.io.File(path);
-            if (f.exists() && f.canRead()) {
-                android.graphics.Bitmap bm = BitmapFactory.decodeFile(path);
-                if (bm != null) {
-                    iv.setImageBitmap(bm);
-                    return;
-                }
-            }
-        } catch (Throwable ignored) {
-        }
-        // 第二步：交给系统相册索引去找同名文件（Android 13+ 不用申请所有文件权限）
-        try {
-            android.app.Activity act = getActivity();
-            if (act == null) return;
-            String name = new java.io.File(path).getName();
-            android.net.Uri col = android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
-            android.database.Cursor c = act.getContentResolver().query(col,
-                    new String[]{android.provider.MediaStore.Images.Media._ID},
-                    android.provider.MediaStore.Images.Media.DISPLAY_NAME + "=?",
-                    new String[]{name}, null);
-            if (c != null) {
-                if (c.moveToFirst()) {
-                    android.net.Uri img = android.content.ContentUris.withAppendedId(col, c.getLong(0));
-                    java.io.InputStream is = act.getContentResolver().openInputStream(img);
-                    android.graphics.Bitmap bm = BitmapFactory.decodeStream(is);
-                    if (is != null) is.close();
-                    if (bm != null) {
-                        iv.setImageBitmap(bm);
-                        c.close();
-                        return;
-                    }
-                }
-                c.close();
-            }
-        } catch (Throwable ignored) {
-        }
-        // 都读不到：点一下自己选一张，全程不申请任何权限
-        if (key != null) {
-            iv.setOnClickListener(v -> pickImage("avatar".equals(key) ? 1 : 2));
-        }
+        iv.setOnClickListener(v -> pickImage("avatar".equals(key) ? 1 : 2));
     }
 
     private static final int REQ_PICK_AVATAR = 8301;
@@ -291,8 +247,8 @@ public class DevelopersFragment extends Fragment {
         }
         AppPrefs.setDevImage(getActivity(), req == REQ_PICK_AVATAR ? "avatar" : "bg", data.getData().toString());
         if (getView() != null) {
-            loadInto((android.widget.ImageView) getView().findViewById(R.id.iv_dev_avatar), AVATAR_PATH, "avatar");
-            loadInto((android.widget.ImageView) getView().findViewById(R.id.iv_dev_bg), BG_PATH, "bg");
+            loadInto((android.widget.ImageView) getView().findViewById(R.id.iv_dev_avatar), "avatar");
+            loadInto((android.widget.ImageView) getView().findViewById(R.id.iv_dev_bg), "bg");
         }
     }
 }
