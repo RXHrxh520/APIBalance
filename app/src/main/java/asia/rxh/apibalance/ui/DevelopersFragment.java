@@ -299,29 +299,4 @@ public class DevelopersFragment extends Fragment {
             loadInto((android.widget.ImageView) getView().findViewById(R.id.iv_dev_bg), BG_PATH, "bg");
         }
     }
-
-    private void askPermission() {
-        try {
-            int sdk = android.os.Build.VERSION.SDK_INT;
-            String perm = sdk >= 33
-                    ? android.Manifest.permission.READ_MEDIA_IMAGES
-                    : android.Manifest.permission.READ_EXTERNAL_STORAGE;
-            if (getActivity() == null) return;
-            if (getActivity().checkSelfPermission(perm)
-                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                requestPermissions(new String[]{perm}, 9001);
-            }
-        } catch (Throwable ignored) {
-        }
-    }
-
-    @Override
-    public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
-        super.onRequestPermissionsResult(code, perms, results);
-        if (code == 9001 && getView() != null) {
-            loadInto((ImageView) getView().findViewById(R.id.iv_dev_avatar), AVATAR_PATH, "avatar");
-            loadInto((ImageView) getView().findViewById(R.id.iv_dev_bg), BG_PATH, "bg");
-        }
-    }
 }
-
