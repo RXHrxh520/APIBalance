@@ -7,6 +7,7 @@ import asia.rxh.apibalance.model.ProviderConfig;
 import asia.rxh.apibalance.util.AppExecutors;
 import asia.rxh.apibalance.util.CryptoManager;
 import asia.rxh.apibalance.util.EnvChecker;
+import asia.rxh.apibalance.util.ThemeManager;
 import asia.rxh.apibalance.util.ThemeUtils;
 import asia.rxh.apibalance.util.WindowInsetsUtil;
 
@@ -63,6 +64,7 @@ public class BackupActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        setTheme(ThemeManager.themeRes(this));
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_backup);
         ((android.widget.ImageView) findViewById(R.id.iv_backup))

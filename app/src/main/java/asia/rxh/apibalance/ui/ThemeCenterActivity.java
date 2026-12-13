@@ -40,6 +40,7 @@ public class ThemeCenterActivity extends Activity {
 
     private LinearLayout body;
     private ThemeSpec spec;
+    private static int pendingScroll = -1;
 
     @Override
     protected void attachBaseContext(android.content.Context base) {
@@ -74,6 +75,12 @@ public class ThemeCenterActivity extends Activity {
         body = findViewById(R.id.tc_body);
         build();
         ThemeUtils.applySystemBars(this);
+        if (pendingScroll >= 0 && body != null) {
+            final int y = pendingScroll;
+            pendingScroll = -1;
+            View p = (View) body.getParent();
+            if (p != null) p.post(() -> p.scrollTo(0, y));
+        }
     }
 
     private void build() {
@@ -460,6 +467,9 @@ public class ThemeCenterActivity extends Activity {
                     ThemeManager.setTheme(this, ThemeCatalog.T_MATERIAL_YOU);
                     ThemePrefs.setColorIndex(this, -1);
                     ThemeManager.setNightMode(this, 0);
+                    AppPrefs.setBgPath(this, null);
+                    AppIconManager.clear(this);
+                    new java.io.File(getFilesDir(), "custom_bg.png").delete();
                     restart();
                 }, null);
     }
@@ -617,6 +627,8 @@ public class ThemeCenterActivity extends Activity {
     private void restart() {
         // 通知宿主 MainActivity：主题/配色/图标/背景已变化，返回时整页重建，
         // 避免只刷新主题中心、主界面仍停留在旧配色。
+        View p = body == null ? null : (View) body.getParent();
+        if (p instanceof ScrollView) pendingScroll = ((ScrollView) p).getScrollY();
         setResult(RESULT_OK);
         recreate();
     }

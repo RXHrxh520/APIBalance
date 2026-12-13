@@ -3,6 +3,7 @@ package asia.rxh.apibalance.ui;
 import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.util.EnvChecker;
+import asia.rxh.apibalance.util.ThemeManager;
 import asia.rxh.apibalance.util.ThemeUtils;
 import asia.rxh.apibalance.util.WindowInsetsUtil;
 
@@ -39,6 +40,7 @@ public class SecurityCenterActivity extends Activity {
     }
 
     protected void onCreate(Bundle savedInstanceState) {
+        setTheme(ThemeManager.themeRes(this));
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_security_center);
         ThemeUtils.apply(findViewById(android.R.id.content));

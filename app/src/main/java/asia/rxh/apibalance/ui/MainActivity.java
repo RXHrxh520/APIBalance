@@ -1411,8 +1411,16 @@ public class MainActivity extends Activity {
                 + ThemePrefs.getColorIndex(this) + "|"
                 + AppPrefs.isExperimentalMd3(this) + "|"
                 + AppPrefs.getCustomQuip(this) + "|"
+                + fileStamp("custom_app_icon.png") + "|"
+                + fileStamp("custom_bg.png") + "|"
                 + (getResources().getConfiguration().uiMode
                     & android.content.res.Configuration.UI_MODE_NIGHT_MASK);
+    }
+
+    /** 自定义图标/背景文件的指纹，换图后能让主界面感知并重建。 */
+    private String fileStamp(String name) {
+        java.io.File f = new java.io.File(getFilesDir(), name);
+        return f.exists() ? f.length() + "-" + f.lastModified() : "0";
     }
 
     @Override

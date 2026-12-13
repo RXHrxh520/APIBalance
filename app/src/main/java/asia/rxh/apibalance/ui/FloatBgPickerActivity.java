@@ -6,6 +6,7 @@ import asia.rxh.apibalance.data.ImageStore;
 import asia.rxh.apibalance.model.ThemeSpec;
 import asia.rxh.apibalance.service.FloatingWindowService;
 import asia.rxh.apibalance.util.AppExecutors;
+import asia.rxh.apibalance.util.ThemeManager;
 import asia.rxh.apibalance.util.ThemeUtils;
 import asia.rxh.apibalance.util.WindowInsetsUtil;
 
@@ -44,6 +45,7 @@ public class FloatBgPickerActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        setTheme(ThemeManager.themeRes(this));
         super.onCreate(savedInstanceState);
         LinearLayout root = buildView();
         setContentView(root);
