@@ -27,6 +27,12 @@ public final class ErrorText {
             if (http.code == 401) {
                 return hint + " " + ctx.getString(R.string.err_key_invalid);
             }
+            if (http.code == 400) {
+                return hint + " " + ctx.getString(R.string.err_bad_request);
+            }
+            if (http.code == 402) {
+                return ctx.getString(R.string.err_insufficient);
+            }
             if (http.code == 403) {
                 String b = http.body == null ? "" : http.body.trim();
                 return hint + " " + ctx.getString(R.string.err_forbidden) + (b.isEmpty() ? "" : " · " + b);
@@ -64,6 +70,13 @@ public final class ErrorText {
         if (error instanceof java.net.UnknownHostException
                 || error instanceof java.net.ConnectException) {
             return ctx.getString(R.string.err_no_network);
+        }
+        // 连接被重置/管道断开：代理不稳或被中途掐断，和“连不上”不是一回事。
+        if (error instanceof java.net.SocketException) {
+            String m = String.valueOf(error.getMessage()).toLowerCase(java.util.Locale.US);
+            if (m.contains("reset") || m.contains("broken pipe") || m.contains("closed")) {
+                return ctx.getString(R.string.err_conn_reset);
+            }
         }
         String raw = error == null ? "" : String.valueOf(error.getMessage());
         if (raw.contains("VOLC_CREDENTIAL_FORMAT")) {

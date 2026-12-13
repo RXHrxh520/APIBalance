@@ -1129,6 +1129,9 @@
     <string name="contrib_count">贡献 %1$d 次</string>
 
     <string name="err_forbidden">没有权限，请确认 Key 具备查询权限</string>
+    <string name="err_bad_request">请求格式不对，请确认 Key 已完整粘贴</string>
+    <string name="err_insufficient">账户余额不足或已欠费</string>
+    <string name="err_conn_reset">连接被中断，可能是代理不稳定</string>
     <string name="err_endpoint_missing">%1$s 的查询接口不存在，可能已下线</string>
     <string name="err_server_busy">服务暂时不可用，请稍后再试</string>
     <string name="err_http_code">请求失败（HTTP %1$d）</string>

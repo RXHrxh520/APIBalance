@@ -1068,6 +1068,9 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="contrib_no_bio">Neniu biografio ankoraŭ</string>
     <string name="contrib_count">%1$d kontribuoj</string>
     <string name="err_forbidden">Neniu permeso; bonvolu kontroli, ke la Ŝlosilo havas kontrolpermeson</string>
+    <string name="err_bad_request">Malbone formita peto — kontrolu ĉu la ŝlosilo estas plene algluita</string>
+    <string name="err_insufficient">Nesufiĉa saldo aŭ ŝuldo</string>
+    <string name="err_conn_reset">La konekto estis interrompita — eble la prokura servilo malstabilas</string>
     <string name="err_endpoint_missing">La kontrola interfaco de %1$s ne ekzistas; ĝi eble estas malaktuala</string>
     <string name="err_server_busy">La servo estas provizore ne disponebla; bonvolu reprovi poste</string>
     <string name="err_http_code">Peto malsukcesis (HTTP %1$d)</string>
