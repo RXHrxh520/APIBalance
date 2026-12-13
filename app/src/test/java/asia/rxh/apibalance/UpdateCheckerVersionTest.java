@@ -1,5 +1,7 @@
 package asia.rxh.apibalance;
 
+import asia.rxh.apibalance.net.UpdateChecker;
+
 /*
  * Copyright (c) 2026, 软小寒
  * SPDX-License-Identifier: BSD-3-Clause

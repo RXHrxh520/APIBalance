@@ -1,5 +1,9 @@
 package asia.rxh.apibalance;
 
+import asia.rxh.apibalance.model.ThemeCatalog;
+import asia.rxh.apibalance.model.ThemeColorMap;
+import asia.rxh.apibalance.model.ThemeSpec;
+
 /*
  * Copyright (c) 2026, 软小寒
  * SPDX-License-Identifier: BSD-3-Clause

@@ -91,7 +91,7 @@
 
         <!-- ================= 主界面 ================= -->
         <activity
-            android:name="asia.rxh.apibalance.MainActivity"
+            android:name="asia.rxh.apibalance.ui.MainActivity"
             android:exported="true"
             android:theme="@style/RxHTheme.FollowSystem">
             <!-- 唯一对外导出的组件：桌面启动入口 -->
@@ -107,58 +107,58 @@
 
         <!-- ================= 崩溃页 ================= -->
         <activity
-            android:name="asia.rxh.apibalance.CrashActivity"
+            android:name="asia.rxh.apibalance.ui.CrashActivity"
             android:exported="false"
             android:theme="@style/RxHTheme" />
 
         <!-- ================= 首次引导 + 协议 ================= -->
         <activity
-            android:name="asia.rxh.apibalance.OnboardingActivity"
+            android:name="asia.rxh.apibalance.ui.OnboardingActivity"
             android:exported="false"
             android:theme="@style/RxHTheme.FollowSystem" />
 
         <!-- ================= 备份与恢复 ================= -->
         <activity
-            android:name="asia.rxh.apibalance.BackupActivity"
+            android:name="asia.rxh.apibalance.ui.BackupActivity"
             android:exported="false" />
 
         <!-- ================= 卸载引导 ================= -->
         <activity
-            android:name="asia.rxh.apibalance.UninstallActivity"
+            android:name="asia.rxh.apibalance.ui.UninstallActivity"
             android:exported="false" />
 
         <!-- ================= 安全中心 ================= -->
         <activity
-            android:name="asia.rxh.apibalance.SecurityCenterActivity"
+            android:name="asia.rxh.apibalance.ui.SecurityCenterActivity"
             android:exported="false" />
 
         <!-- ================= 主题中心 ================= -->
         <activity
-            android:name="asia.rxh.apibalance.ThemeCenterActivity"
+            android:name="asia.rxh.apibalance.ui.ThemeCenterActivity"
             android:exported="false" />
 
         <!-- ================= 查余额 / 自定义服务商 ================= -->
         <activity
-            android:name="asia.rxh.apibalance.ProviderCenterActivity"
+            android:name="asia.rxh.apibalance.ui.ProviderCenterActivity"
             android:exported="false" />
         <activity
-            android:name="asia.rxh.apibalance.CustomProviderActivity"
+            android:name="asia.rxh.apibalance.ui.CustomProviderActivity"
             android:exported="false" />
 
         <!-- ================= 隐藏 Dev 工具 ================= -->
         <activity
-            android:name="asia.rxh.apibalance.DevPanelActivity"
+            android:name="asia.rxh.apibalance.ui.DevPanelActivity"
             android:exported="false" />
 
         <!-- ================= 悬浮窗背景 ================= -->
         <activity
-            android:name="asia.rxh.apibalance.FloatBgPickerActivity"
+            android:name="asia.rxh.apibalance.ui.FloatBgPickerActivity"
             android:exported="false"
             android:theme="@style/RxHTheme" />
 
         <!-- ================= 悬浮球服务 ================= -->
         <service
-            android:name="asia.rxh.apibalance.FloatingWindowService"
+            android:name="asia.rxh.apibalance.service.FloatingWindowService"
             android:exported="false"
             android:foregroundServiceType="specialUse">
             <property
@@ -168,7 +168,7 @@
 
         <!-- ================= 定时自动刷新 ================= -->
         <receiver
-            android:name="asia.rxh.apibalance.BootReceiver"
+            android:name="asia.rxh.apibalance.service.BootReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
@@ -176,19 +176,19 @@
             </intent-filter>
         </receiver>
         <receiver
-            android:name="asia.rxh.apibalance.AutoRefreshReceiver"
+            android:name="asia.rxh.apibalance.service.AutoRefreshReceiver"
             android:exported="false" />
 
         <!-- ================= 更新包读取 ================= -->
         <provider
-            android:name="asia.rxh.apibalance.UpdateFileProvider"
+            android:name="asia.rxh.apibalance.service.UpdateFileProvider"
             android:authorities="asia.rxh.apibalance.updatefile"
             android:exported="false"
             android:grantUriPermissions="true" />
 
         <!-- ================= 桌面小组件 ================= -->
         <receiver
-            android:name="asia.rxh.apibalance.BalanceWidgetProvider"
+            android:name="asia.rxh.apibalance.service.BalanceWidgetProvider"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
