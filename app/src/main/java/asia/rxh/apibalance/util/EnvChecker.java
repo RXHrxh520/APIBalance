@@ -1,5 +1,6 @@
 package asia.rxh.apibalance.util;
 
+import asia.rxh.apibalance.BuildConfig;
 import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.ui.MainActivity;
 import asia.rxh.apibalance.ui.UiDialog;
@@ -143,7 +144,12 @@ public final class EnvChecker {
         }
     }
 
-    /** 安全中心用的详细报告：逐项列出检测结果。 */
+    /**
+     * 安全中心用的详细报告：逐项列出检测结果。
+     *
+     * 判定口径：只有确实影响本应用安全的（签名不符、APK 被改、SELinux 关闭、正式包可调试）算 warn；
+     * 开发者选项、ADB、代理、无障碍、未知来源、root/模拟器这类环境特征算 info，如实说明但不判异常。
+     */
 
     // ================= 隐私优先的全面体检（不申请任何权限）=================
 
@@ -153,24 +159,37 @@ public final class EnvChecker {
         out.add(new String[]{label, state, found, why});
     }
 
+    /** 环境类项目：开启是客观事实，不是故障，统一按提示处理。 */
+    private static String soft(String state) {
+        return "warn".equals(state) ? "info" : state;
+    }
+
     private static boolean risksHas(Report r, String k) {
         return r != null && r.risks != null && r.risks.contains(k);
     }
 
-    public static String mark(String state, Context c) {
-        if ("ok".equals(state)) return "\u2713";
-        if ("warn".equals(state)) return "\u2717";
-        return "?";
-    }
-
+    /**
+     * 状态分四档：ok 正常、info 提示、warn 异常、unknown 读不到。
+     * 开发者选项、ADB、代理这类环境项归 info，说明白了但不算异常。
+     */
     public static String stateText(Context c, String state) {
         if ("ok".equals(state)) return c.getString(R.string.sec_ok);
+        if ("info".equals(state)) return c.getString(R.string.sec_info);
         if ("warn".equals(state)) return c.getString(R.string.sec_warn);
         return c.getString(R.string.sec_unknown);
     }
 
+    /** 安全中心列表用的状态图标，颜色由 {@link #colorOf} 单独给。 */
+    public static int iconOf(String state) {
+        if ("ok".equals(state)) return R.drawable.ic_sec_state_ok;
+        if ("info".equals(state)) return R.drawable.ic_sec_state_info;
+        if ("warn".equals(state)) return R.drawable.ic_sec_state_warn;
+        return R.drawable.ic_sec_state_unknown;
+    }
+
     public static int colorOf(String state) {
         if ("ok".equals(state)) return 0xFF10B981;
+        if ("info".equals(state)) return 0xFF64748B;
         if ("warn".equals(state)) return 0xFFEF4444;
         return 0xFFF59E0B;
     }
@@ -196,25 +215,25 @@ public final class EnvChecker {
                                 : curSig.substring(0, Math.min(17, curSig.length())) + "…"),
                 c.getString(R.string.env_sc_why_sig));
         add(out, c.getString(R.string.env_sc_tee),
-                risksHas(r, "tee") ? "warn" : "ok",
+                risksHas(r, "tee") ? "info" : "ok",
                 c.getString(risksHas(r, "tee") ? R.string.env_sc_tee_warn : R.string.env_sc_tee_ok),
                 c.getString(R.string.env_sc_why_tee));
         add(out, c.getString(R.string.env_sc_root),
-                risksHas(r, "root") ? "warn" : "ok",
+                risksHas(r, "root") ? "info" : "ok",
                 c.getString(risksHas(r, "root") ? R.string.env_sc_root_warn : R.string.env_sc_root_ok),
                 c.getString(R.string.env_sc_why_root));
         add(out, c.getString(R.string.env_sc_hook),
-                risksHas(r, "hook") ? "warn" : "ok",
+                risksHas(r, "hook") ? "info" : "ok",
                 c.getString(risksHas(r, "hook") ? R.string.env_sc_hook_warn : R.string.env_sc_hook_ok),
                 c.getString(R.string.env_sc_why_hook));
         add(out, c.getString(R.string.env_sc_emu),
-                risksHas(r, "emulator") ? "warn" : "ok",
+                risksHas(r, "emulator") ? "info" : "ok",
                 c.getString(risksHas(r, "emulator") ? R.string.env_sc_emu_warn : R.string.env_sc_emu_ok),
                 c.getString(R.string.env_sc_why_emu));
         final boolean dbgConn = android.os.Debug.isDebuggerConnected();
         final boolean dbgRisk = risksHas(r, "debug");
         add(out, c.getString(R.string.env_sc_debug),
-                (dbgConn || dbgRisk) ? "warn" : "ok",
+                (dbgConn || dbgRisk) ? "info" : "ok",
                 c.getString(dbgConn ? R.string.env_sc_debug_warn
                         : (dbgRisk ? R.string.env_sc_debug_trace : R.string.env_sc_debug_ok)),
                 c.getString(R.string.env_sc_why_debug));
@@ -223,6 +242,8 @@ public final class EnvChecker {
                 c.getString(apkIntact(c) ? R.string.env_sc_apk_ok : R.string.env_sc_apk_warn),
                 c.getString(R.string.env_sc_why_apk));
         String debuggable = debuggableState(c);
+        // 调试构建自带 FLAG_DEBUGGABLE 是必然的；正式构建出现才说明包被改过
+        if ("warn".equals(debuggable) && BuildConfig.DEBUG) debuggable = "info";
         add(out, c.getString(R.string.env_sc_debuggable), debuggable,
                 c.getString("warn".equals(debuggable)
                         ? R.string.env_sc_debuggable_on : R.string.env_sc_debuggable_off),
@@ -231,20 +252,20 @@ public final class EnvChecker {
                 installerName(c),
                 c.getString(R.string.env_sc_why_installer));
         add(out, c.getString(R.string.env_sc_devopt),
-                globalFlag(c, "development_settings_enabled"),
+                soft(globalFlag(c, "development_settings_enabled")),
                 flagFound(c, "development_settings_enabled"),
                 c.getString(R.string.env_sc_why_devopt));
         add(out, c.getString(R.string.env_sc_adb),
-                globalFlag(c, "adb_enabled"),
+                soft(globalFlag(c, "adb_enabled")),
                 flagFound(c, "adb_enabled"),
                 c.getString(R.string.env_sc_why_adb));
         String unknown = unknownSourcesState(c);
-        add(out, c.getString(R.string.env_sc_unknown_sources), unknown,
+        add(out, c.getString(R.string.env_sc_unknown_sources), soft(unknown),
                 c.getString("warn".equals(unknown)
                         ? R.string.env_sc_unknown_allow : R.string.env_sc_unknown_deny),
                 c.getString(R.string.env_sc_why_unknown));
         String access = accessibilityState(c);
-        add(out, c.getString(R.string.env_sc_accessibility), access,
+        add(out, c.getString(R.string.env_sc_accessibility), soft(access),
                 c.getString("warn".equals(access)
                         ? R.string.env_sc_access_on : R.string.env_sc_access_off),
                 c.getString(R.string.env_sc_why_accessibility));
@@ -259,11 +280,11 @@ public final class EnvChecker {
                 c.getString("warn".equals(lock) ? R.string.env_sc_lock_none : R.string.env_sc_lock_set),
                 c.getString(R.string.env_sc_why_lock));
         add(out, c.getString(R.string.env_sc_time),
-                autoTimeState(c),
+                soft(autoTimeState(c)),
                 flagFound(c, "auto_time"),
                 c.getString(R.string.env_sc_why_time));
         String proxy = proxyState();
-        add(out, c.getString(R.string.env_sc_proxy), proxy,
+        add(out, c.getString(R.string.env_sc_proxy), soft(proxy),
                 c.getString("warn".equals(proxy) ? R.string.env_sc_proxy_on : R.string.env_sc_proxy_off),
                 c.getString(R.string.env_sc_why_proxy));
         // 悬浮窗是本应用自己要用的（悬浮球），不能再把它当风险项报出来
@@ -403,21 +424,21 @@ public final class EnvChecker {
         }
     }
 
-    /** 渲染成带对勾、叉、问号的文本（每项都带说明）。 */
+    /** 渲染成纯文本报告（每项都带说明），状态用文字而不是符号。 */
     public static String render(java.util.List<String[]> rows, Context c) {
         StringBuilder sb = new StringBuilder();
-        int okN = 0, warnN = 0, unkN = 0;
+        int okN = 0, infoN = 0, warnN = 0, unkN = 0;
         for (String[] p : rows) {
             String st = p.length > 1 ? p[1] : "unknown";
             if ("ok".equals(st)) okN++;
+            else if ("info".equals(st)) infoN++;
             else if ("warn".equals(st)) warnN++;
             else unkN++;
-            sb.append(mark(st, c)).append("  ").append(p[0]).append("\n");
+            sb.append("[").append(stateText(c, st)).append("]  ").append(p[0]).append("\n");
             if (p.length > 2 && p[2] != null) sb.append("     实测：").append(p[2]).append("\n");
             if (p.length > 3 && p[3] != null) sb.append("     说明：").append(p[3]).append("\n");
         }
-        sb.append("\n").append("\u2713 ").append(okN).append("   \u2717 ").append(warnN)
-                .append("   ? ").append(unkN);
+        sb.append("\n").append(c == null ? "" : c.getString(R.string.sec_sum, okN, infoN, warnN, unkN));
         sb.append("\n\n");
         if (c != null) sb.append(c.getString(R.string.env_privacy));
         return sb.toString();

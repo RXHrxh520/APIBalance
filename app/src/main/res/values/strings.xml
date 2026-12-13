@@ -946,6 +946,8 @@
     <string name="sec_unknown">未知</string>
     <string name="sec_ok">正常</string>
     <string name="sec_warn">异常</string>
+    <string name="sec_info">提示</string>
+    <string name="sec_sum">正常 %1$d · 提示 %2$d · 异常 %3$d · 未知 %4$d</string>
     <string name="mine_avatar_hint">点头像换照片，点名字改昵称</string>
     <string name="onb_ui_title">界面版本</string>
     <string name="onb_ui_desc">想用新版还是旧版设置，随时可在这里定</string>

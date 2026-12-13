@@ -16,6 +16,7 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
@@ -81,15 +82,17 @@ public class SecurityCenterActivity extends Activity {
                 if (n < rows.size()) addRow(rows.get(n), n * 40);
                 if (n == total - 1) {
                     if (bar != null) bar.animate().alpha(0f).setDuration(300).start();
-                    int ok = 0, warn = 0, unk = 0;
+                    int ok = 0, info = 0, warn = 0, unk = 0;
                     for (String[] p : rows) {
-                        if ("ok".equals(p[1])) ok++;
-                        else if ("warn".equals(p[1])) warn++;
+                        String st = p.length > 1 ? p[1] : "unknown";
+                        if ("ok".equals(st)) ok++;
+                        else if ("info".equals(st)) info++;
+                        else if ("warn".equals(st)) warn++;
                         else unk++;
                     }
                     if (status != null) {
-                        status.setText(getString(R.string.sec_done) + "  ✓ " + ok
-                                + "   ✗ " + warn + "   ? " + unk);
+                        status.setText(getString(R.string.sec_done) + "  "
+                                + getString(R.string.sec_sum, ok, info, warn, unk));
                     }
                 }
             }, 60L * i);
@@ -112,13 +115,13 @@ public class SecurityCenterActivity extends Activity {
         lp.topMargin = dp(8);
         card.setLayoutParams(lp);
 
-        TextView mk = new TextView(this);
-        mk.setText(EnvChecker.mark(state, this));
-        mk.setTextSize(18);
-        mk.setTextColor(EnvChecker.colorOf(state));
-        mk.setGravity(Gravity.CENTER);
-        mk.setWidth(dp(30));
-        card.addView(mk);
+        ImageView mk = new ImageView(this);
+        mk.setImageResource(EnvChecker.iconOf(state));
+        mk.setColorFilter(EnvChecker.colorOf(state));
+        mk.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        LinearLayout.LayoutParams mkLp = new LinearLayout.LayoutParams(dp(20), dp(20));
+        mkLp.topMargin = dp(2);
+        card.addView(mk, mkLp);
 
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
