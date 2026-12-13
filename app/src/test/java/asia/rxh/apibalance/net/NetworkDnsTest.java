@@ -1,4 +1,4 @@
-package asia.rxh.apibalance;
+package asia.rxh.apibalance.net;
 
 import asia.rxh.apibalance.net.NetworkDns;
 

@@ -1,4 +1,4 @@
-package asia.rxh.apibalance;
+package asia.rxh.apibalance.ui;
 
 import asia.rxh.apibalance.ui.BackupActivity;
 

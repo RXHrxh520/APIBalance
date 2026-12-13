@@ -1,4 +1,4 @@
-package asia.rxh.apibalance;
+package asia.rxh.apibalance.data;
 
 import asia.rxh.apibalance.data.PrivacyPrefs;
 

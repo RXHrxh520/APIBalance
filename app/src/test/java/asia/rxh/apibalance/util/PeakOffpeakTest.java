@@ -1,4 +1,4 @@
-package asia.rxh.apibalance;
+package asia.rxh.apibalance.util;
 
 import asia.rxh.apibalance.model.ProviderConfig;
 import asia.rxh.apibalance.util.PeakOffpeak;
