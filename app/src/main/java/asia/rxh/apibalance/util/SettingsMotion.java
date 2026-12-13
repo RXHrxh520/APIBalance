@@ -1,5 +1,6 @@
 package asia.rxh.apibalance.util;
 
+import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.data.AppPrefs;
 
 /*
@@ -15,6 +16,20 @@ import android.widget.ScrollView;
 public final class SettingsMotion {
 
     private SettingsMotion() {
+    }
+
+    /** 整页入场：淡入 + 上滑。多个页面共用一套参数，避免各写一份。 */
+    public static void enterPage(View root) {
+        if (root == null || root.getContext() == null) return;
+        root.setAlpha(0f);
+        root.setTranslationY(dp(root, 24));
+        root.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(420)
+                .setInterpolator(android.view.animation.AnimationUtils.loadInterpolator(
+                        root.getContext(), android.R.interpolator.decelerate_cubic))
+                .start();
     }
 
     public static void enter(View root, String group) {

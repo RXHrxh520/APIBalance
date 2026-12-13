@@ -1,5 +1,7 @@
 package asia.rxh.apibalance.ui;
 
+import asia.rxh.apibalance.util.SettingsMotion;
+
 import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.data.BalanceHistoryStore;
@@ -134,14 +136,7 @@ public class HistoryFragment extends Fragment {
 
         refresh();
 
-        view.setAlpha(0f);
-        view.setTranslationY(24f);
-        view.animate()
-                .alpha(1f)
-                .translationY(0f)
-                .setDuration(420)
-                .setInterpolator(android.view.animation.AnimationUtils.loadInterpolator(getActivity(), android.R.interpolator.decelerate_cubic))
-                .start();
+        SettingsMotion.enterPage(view);
 
         ThemeUtils.apply(view);
         styleHeader(view);
