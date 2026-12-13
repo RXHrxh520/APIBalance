@@ -53,22 +53,13 @@
 
 ## 历史版本
 
-以下版本没有留下变更记录，仅保留发布产物：
+以下版本没有留下变更记录：
 
-[v1.2] · [v1.3.1] · [v1.4] · [v1.5] · [v1.5.1] · [v1.5.2] · [v1.5.3] · [v1.5.4] · [v1.5.5] · [v1.5.6]
+- v1.2、v1.3.1、v1.4、v1.5、v1.5.1 至 v1.5.6：仅保留发布产物
+- v1.2.1、v1.3：从未发布，仓库中无对应 tag，仅保留本地源码快照
 
-版本 1.1 与 1.3 未找到发布记录。
+版本号 1.1 不存在，编号从 1.0 直接跳到 1.2。
 
 [未发布]: https://github.com/RXHrxh520/APIBalance/compare/v1.5.7...HEAD
 [1.5.7]: https://github.com/RXHrxh520/APIBalance/compare/v1.5.6...v1.5.7
 [1.0.0]: https://github.com/RXHrxh520/APIBalance/releases/tag/v1.0
-[v1.2]: https://github.com/RXHrxh520/APIBalance/releases/tag/v1.2
-[v1.3.1]: https://github.com/RXHrxh520/APIBalance/releases/tag/v1.3.1
-[v1.4]: https://github.com/RXHrxh520/APIBalance/releases/tag/v1.4
-[v1.5]: https://github.com/RXHrxh520/APIBalance/releases/tag/v1.5
-[v1.5.1]: https://github.com/RXHrxh520/APIBalance/releases/tag/v1.5.1
-[v1.5.2]: https://github.com/RXHrxh520/APIBalance/releases/tag/v1.5.2
-[v1.5.3]: https://github.com/RXHrxh520/APIBalance/releases/tag/v1.5.3
-[v1.5.4]: https://github.com/RXHrxh520/APIBalance/releases/tag/v1.5.4
-[v1.5.5]: https://github.com/RXHrxh520/APIBalance/releases/tag/v1.5.5
-[v1.5.6]: https://github.com/RXHrxh520/APIBalance/releases/tag/v1.5.6
