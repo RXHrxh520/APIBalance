@@ -108,7 +108,43 @@ public class MainActivity extends Activity {
         // 只有带 dev_key 启动才打开隐藏的 Dev 入口，平时完全不可见
         DevGate.tryEnable(this, getIntent());
         DevGate.refresh(this);
-        // values-night 跟随系统 uiMode，需手动覆盖 Configuration.uiMode。
+        applyNightMode();
+        setTheme(ThemeManager.themeRes(this));
+
+        super.onCreate(savedInstanceState);
+        // 配置变更/主题重建不算“离开应用”，不能因此重新锁屏。
+        if (savedInstanceState != null) pausedAt = 0;
+        appliedThemeSig = themeSignature();
+        unlocked = sessionUnlocked || !PrivacyPrefs.isLockEnabled(this);
+
+        applyFontScale();
+        setContentView(R.layout.activity_main);
+        applyNavBarPosition();
+        applyThemeBars();
+        applyRootSurface();
+        mainHandler = new Handler(Looper.getMainLooper());
+        bindBottomNav();
+
+        if (handleDebugLaunch()) return;
+        DebugFixtures.clear();
+
+        registerQuickShortcut();
+        handlePendingQuiz();
+        if (handleStartupTasks()) return;
+
+        applyWindowFlags();
+        applyPrivacyFlags();
+        handleLegalAndNotice();
+        checkUpdateQuietly();
+        checkIntegrityQuietly();
+        maybeNightGreeting();
+        handleUninstallAction();
+        if (handleQuickQuery()) return;
+        routeToStart(savedInstanceState);
+    }
+
+    /** values-night 跟随系统 uiMode，这里按用户设置覆盖一次。 */
+    private void applyNightMode() {
         int themeMode = getSharedPreferences(PREFS_NAME, MODE_PRIVATE).getInt(KEY_THEME, 0);
         int nightFlag;
         if (themeMode == 2) {
@@ -123,47 +159,47 @@ public class MainActivity extends Activity {
         Configuration cfg = new Configuration(getResources().getConfiguration());
         cfg.uiMode = (cfg.uiMode & ~Configuration.UI_MODE_NIGHT_MASK) | nightFlag;
         getResources().updateConfiguration(cfg, getResources().getDisplayMetrics());
-        setTheme(ThemeManager.themeRes(this));
+    }
 
-        super.onCreate(savedInstanceState);
-        // 配置变更/主题重建不算“离开应用”，不能因此重新锁屏。
-        if (savedInstanceState != null) pausedAt = 0;
-        appliedThemeSig = themeSignature();
-        unlocked = sessionUnlocked || !PrivacyPrefs.isLockEnabled(this);
-
+    private void applyFontScale() {
         float scale = AppPrefs.getFontScale(this);
         if (scale != 1.0f) {
-            Configuration cfg2 = new Configuration(getResources().getConfiguration());
-            cfg2.fontScale = scale;
-            getResources().updateConfiguration(cfg2, getResources().getDisplayMetrics());
+            Configuration cfg = new Configuration(getResources().getConfiguration());
+            cfg.fontScale = scale;
+            getResources().updateConfiguration(cfg, getResources().getDisplayMetrics());
         }
+    }
 
-        setContentView(R.layout.activity_main);
-        applyNavBarPosition();
-        applyThemeBars();
-
+    /** 页面底色、状态栏内边距、自定义背景与底栏刷色。 */
+    private void applyRootSurface() {
         // 页面底色统一由当前 ThemeSpec 给，自定义背景图会盖在上面
         View rootView = findViewById(R.id.container);
         if (rootView != null) rootView.setBackgroundColor(ThemeManager.spec(this).bg);
         // edge-to-edge 下给内容区补状态栏高度：所有 Fragment 的返回栏不再压到状态栏里
         WindowInsetsUtil.applyTopPadding(rootView);
-
         applyCustomBg();
         // 底栏对比度由 highlightTab 按前景/分节色单独算，不让通用刷色器再覆盖。
         View bottomNav = findViewById(R.id.bottom_nav);
         if (bottomNav != null) bottomNav.setTag(R.id.tag_theme_skip, Boolean.TRUE);
         applyBottomNavTheme();
-        mainHandler = new Handler(Looper.getMainLooper());
+    }
 
+    private void bindBottomNav() {
         try {
             findViewById(R.id.nav_balance).setOnClickListener(v -> switchTab(0));
             findViewById(R.id.nav_trend).setOnClickListener(v -> switchTab(1));
             findViewById(R.id.nav_settings).setOnClickListener(v -> switchTab(2));
         } catch (Exception ignored) {
         }
+    }
 
-        // Debug 构建的本地夹具预览：必须同时带 dev_key 和 debug_fixture_provider，
-        // 直接进入真实 BalanceFragment；NetworkClient 会用预设 JSON 走真实解析与卡片渲染。
+    /**
+     * Debug 构建的本地夹具预览：必须同时带 dev_key 和 debug_fixture_provider，
+     * 直接进入真实 BalanceFragment；NetworkClient 会用预设 JSON 走真实解析与卡片渲染。
+     *
+     * @return true 表示本次启动已被调试流程接管，后面的正常路由不再执行
+     */
+    private boolean handleDebugLaunch() {
         int fixturePid = getIntent() == null ? -1
                 : getIntent().getIntExtra(DebugFixtures.EXTRA_PROVIDER, -1);
         if (BuildConfig.DEBUG && getIntent() != null
@@ -209,7 +245,7 @@ public class MainActivity extends Activity {
                     }, 35000L);
                 }
             }
-            return;
+            return true;
         }
         if (BuildConfig.DEBUG && fixturePid >= 0 && DevGate.isEnabled(this)) {
             DebugFixtures.setPreview(fixturePid);
@@ -221,21 +257,24 @@ public class MainActivity extends Activity {
                 View captureView = getWindow().getDecorView();
                 captureView.postDelayed(() -> DebugScreenshot.capture(this, captureView, captureName), 2200L);
             }
-            return;
+            return true;
         }
-        DebugFixtures.clear();
+        return false;
+    }
 
-        registerQuickShortcut();
-        if (AppPrefs.isPendingProQuiz(this)) {
-            AppPrefs.setPendingProQuiz(this, false);
-            // 等界面真正布局完再弹，onCreate 里直接弹会被吞掉
-            final View quizRoot = findViewById(android.R.id.content);
-            if (quizRoot != null) {
-                quizRoot.post(() -> ProQuiz.start(MainActivity.this,
-                        () -> AppPrefs.setProMode(MainActivity.this, true)));
-            }
+    /** 待办的专业模式答题：等布局完成再弹，onCreate 里直接弹会被吞掉。 */
+    private void handlePendingQuiz() {
+        if (!AppPrefs.isPendingProQuiz(this)) return;
+        AppPrefs.setPendingProQuiz(this, false);
+        final View quizRoot = findViewById(android.R.id.content);
+        if (quizRoot != null) {
+            quizRoot.post(() -> ProQuiz.start(MainActivity.this,
+                    () -> AppPrefs.setProMode(MainActivity.this, true)));
         }
+    }
 
+    /** 崩溃捕获、仓库公告与版本更新说明。@return true 表示检测到上次崩溃并已跳转 */
+    private boolean handleStartupTasks() {
         CrashHandler.install(getApplicationContext());
         // 启动时刷新仓库公告；失败时保留上次缓存，不阻塞首页。
         RemoteConfig.refresh(this);
@@ -250,9 +289,12 @@ public class MainActivity extends Activity {
             crashIntent.putExtra("crash_trace", crashInfo[1]);
             startActivity(crashIntent);
             finish();
-            return;
+            return true;
         }
+        return false;
+    }
 
+    private void applyWindowFlags() {
         Window window = getWindow();
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
         window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
@@ -263,25 +305,26 @@ public class MainActivity extends Activity {
         } else {
             window.setStatusBarColor(0x00000000);
         }
+    }
 
-        applyPrivacyFlags();
-
+    /** 协议版本化与开源声明，只在需要时弹一次。 */
+    private void handleLegalAndNotice() {
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-
         // 协议版本化：已安装用户升级后必须重新阅读并同意，避免新协议只对新装生效
         boolean legalPending = AppPrefs.isOnboardingDone(this) && !AppPrefs.isLegalAccepted(this);
         if (legalPending) {
             showLegalUpdateDialog();
         }
-
         if (!legalPending && !prefs.getBoolean("oss_notice_shown", false)) {
             prefs.edit().putBoolean("oss_notice_shown", true).apply();
             UiDialog.showConfirm(this, getString(R.string.j_136),
                     getString(R.string.j_137),
                     getString(R.string.j_138), null, null, null);
         }
+    }
 
-        // 启动静默检查更新（24 小时节流，有新版才提示）
+    /** 启动静默检查更新（24 小时节流，有新版才提示）。 */
+    private void checkUpdateQuietly() {
         try {
             long lastCheck = AppPrefs.getLastUpdateCheck(this);
             if (System.currentTimeMillis() - lastCheck > 24L * 3600 * 1000) {
@@ -290,44 +333,52 @@ public class MainActivity extends Activity {
             }
         } catch (Exception ignored) {
         }
+    }
 
-        // 运行时完整性 + 环境风险检测（只在本地进行，不采集任何信息）
+    /** 运行时完整性 + 环境风险检测（只在本地进行，不采集任何信息）。 */
+    private void checkIntegrityQuietly() {
         try {
             EnvChecker.markChecked(this);
             checkDowngrade();
         } catch (Throwable ignored) {
         }
+    }
 
-        maybeNightGreeting();
-
+    /** 长按桌面图标「卸载」进入的引导页，处理完必须清掉 action。 */
+    private void handleUninstallAction() {
         String startAction = getIntent() != null ? getIntent().getAction() : null;
         if ("asia.rxh.apibalance.UNINSTALL".equals(startAction)) {
             // 处理完必须清掉，否则 recreate()/重启后会再跳一次卸载页
             getIntent().setAction(null);
             startActivity(new android.content.Intent(this, UninstallActivity.class));
         }
+    }
 
-        if ("QUICK_QUERY".equals(getIntent() != null ? getIntent().getAction() : null)) {
-            int quickPid = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-                    .getInt(KEY_PROVIDER, ProviderConfig.PROVIDER_DEEPSEEK);
-            String qk = CryptoManager.read(this, getProviderKeyName(quickPid));
-            if (qk == null || qk.isEmpty()) {
-                quickPid = ProviderConfig.PROVIDER_DEEPSEEK;
-                qk = CryptoManager.read(this, getProviderKeyName(quickPid));
-            }
-            if (qk != null && !qk.isEmpty()) {
-                currentProviderId = quickPid;
-                currentApiKey = qk;
-                // 安全：启用密码/指纹锁时，快捷方式也必须先验证，不得直接进余额页
-                if (PrivacyPrefs.isLockEnabled(this) && !sessionUnlocked) {
-                    showLockFragment();
-                } else {
-                    showBalanceFragment(qk, currentProviderId, false);
-                }
-                return;
-            }
+    /** 快捷方式「余额查询」直达。@return true 表示已处理并已跳转 */
+    private boolean handleQuickQuery() {
+        if (!"QUICK_QUERY".equals(getIntent() != null ? getIntent().getAction() : null)) return false;
+        int quickPid = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                .getInt(KEY_PROVIDER, ProviderConfig.PROVIDER_DEEPSEEK);
+        String qk = CryptoManager.read(this, getProviderKeyName(quickPid));
+        if (qk == null || qk.isEmpty()) {
+            quickPid = ProviderConfig.PROVIDER_DEEPSEEK;
+            qk = CryptoManager.read(this, getProviderKeyName(quickPid));
         }
+        if (qk == null || qk.isEmpty()) return false;
+        currentProviderId = quickPid;
+        currentApiKey = qk;
+        // 安全：启用密码/指纹锁时，快捷方式也必须先验证，不得直接进余额页
+        if (PrivacyPrefs.isLockEnabled(this) && !sessionUnlocked) {
+            showLockFragment();
+        } else {
+            showBalanceFragment(qk, currentProviderId, false);
+        }
+        return true;
+    }
 
+    /** 按引导状态、锁屏状态与深链参数决定落到哪个页面。 */
+    private void routeToStart(Bundle savedInstanceState) {
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         currentProviderId = prefs.getInt(KEY_PROVIDER, ProviderConfig.PROVIDER_DEEPSEEK);
 
         boolean autoLogin = prefs.getBoolean(KEY_AUTO_LOGIN, false);

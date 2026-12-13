@@ -11,6 +11,7 @@ import asia.rxh.apibalance.ui.MainActivity;
 import asia.rxh.apibalance.ui.MineFragment;
 import asia.rxh.apibalance.ui.OnboardingActivity;
 import asia.rxh.apibalance.ui.ProviderCenterActivity;
+import asia.rxh.apibalance.ui.SecurityCenterActivity;
 import asia.rxh.apibalance.ui.SettingsFragment;
 import asia.rxh.apibalance.ui.SettingsHomeFragment;
 import asia.rxh.apibalance.ui.ThemeCenterActivity;
@@ -61,6 +62,7 @@ public class ScreenshotActivity extends Activity {
     private static final String SCREEN_TIME_DIALOG = "time_dialog";
     private static final String SCREEN_SHARE_PALETTE = "share_palette";
     private static final String SCREEN_PROXY = "proxy";
+    private static final String SCREEN_SECURITY = "security";
     private static final String SCREEN_DEV = "dev";
     private static final String SCREEN_PROVIDER = "provider";
     private static final String SCREEN_CUSTOM = "custom";
@@ -132,6 +134,12 @@ public class ScreenshotActivity extends Activity {
                 || getIntent().hasExtra(EXTRA_COLOR_INDEX)
                 || getIntent().hasExtra("night_mode"))) {
             seedTheme();
+        }
+        if (SCREEN_SECURITY.equals(screen)) {
+            seedTheme();
+            startActivity(new Intent(this, SecurityCenterActivity.class));
+            finish();
+            return;
         }
         if (SCREEN_DEV.equals(screen)) {
             DevGate.tryEnable(this, getIntent());

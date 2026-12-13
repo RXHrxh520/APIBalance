@@ -1,5 +1,7 @@
 package asia.rxh.apibalance.ui;
 
+import asia.rxh.apibalance.util.SettingsMotion;
+
 import asia.rxh.apibalance.BuildConfig;
 import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.model.ThemeSpec;
@@ -74,14 +76,7 @@ public class AboutFragment extends Fragment {
         }
 
         // 内容入场动画：淡入 + 上滑
-        view.setAlpha(0f);
-        view.setTranslationY(24f);
-        view.animate()
-                .alpha(1f)
-                .translationY(0f)
-                .setDuration(420)
-                .setInterpolator(android.view.animation.AnimationUtils.loadInterpolator(getActivity(), android.R.interpolator.decelerate_cubic))
-                .start();
+        SettingsMotion.enterPage(view);
 
         ThemeUtils.apply(view);
         ThemeSpec spec = ThemeUtils.spec(getActivity());
