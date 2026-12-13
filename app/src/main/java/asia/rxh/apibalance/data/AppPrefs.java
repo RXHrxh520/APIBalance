@@ -661,16 +661,6 @@ public final class AppPrefs {
         return !getCustomProviderName(c).trim().isEmpty() && !getCustomProviderUrl(c).trim().isEmpty();
     }
 
-    /** 开发人员页的图片（SAF 授权后的 URI，不需要任何权限）。 */
-    public static String getDevImage(Context c, String which) {
-        return sp(c).getString("dev_img_" + which, "");
-    }
-
-    public static void setDevImage(Context c, String which, String uri) {
-        // apply()：避免在 onActivityResult/主线程做同步磁盘写入（原为 commit）
-        sp(c).edit().putString("dev_img_" + which, uri == null ? "" : uri).apply();
-    }
-
     /** 我的页自定义头像（SAF 授权后的 URI）。 */
     public static String getAvatarUri(Context c) {
         return sp(c).getString("avatar_uri", "");
