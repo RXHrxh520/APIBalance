@@ -1133,6 +1133,7 @@
     <string name="err_server_busy">服务暂时不可用，请稍后再试</string>
     <string name="err_http_code">请求失败（HTTP %1$d）</string>
     <string name="err_parse_simple">%1$s 返回了无法识别的数据，接口可能已变更</string>
+    <string name="err_cert_expired">%1$s 的服务器证书已失效（多半是过期了），安卓拒绝连接。这不是本程序的问题，等对方更新证书后会自动恢复</string>
     <string name="err_unsupported">%1$s 暂不支持自动查询</string>
     <string name="err_network_short">网络请求失败，请检查网络或代理</string>
     <string name="err_volc_credential">火山方舟请填写 AccessKey|SecretKey</string>
