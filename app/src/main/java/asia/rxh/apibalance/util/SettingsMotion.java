@@ -22,7 +22,7 @@ public final class SettingsMotion {
     public static void enterPage(View root) {
         if (root == null || root.getContext() == null) return;
         root.setAlpha(0f);
-        root.setTranslationY(dp(root, 24));
+        root.setTranslationY(24f);
         root.animate()
                 .alpha(1f)
                 .translationY(0f)
