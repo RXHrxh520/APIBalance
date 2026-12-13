@@ -1,4 +1,4 @@
-package asia.rxh.apibalance.ui/view;
+package asia.rxh.apibalance.ui.view;
 
 /*
  * Copyright (c) 2026, 软小寒

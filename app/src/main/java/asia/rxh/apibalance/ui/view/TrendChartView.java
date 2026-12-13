@@ -1,4 +1,4 @@
-package asia.rxh.apibalance.ui/view;
+package asia.rxh.apibalance.ui.view;
 
 import asia.rxh.apibalance.model.ThemeSpec;
 import asia.rxh.apibalance.util.ThemeUtils;

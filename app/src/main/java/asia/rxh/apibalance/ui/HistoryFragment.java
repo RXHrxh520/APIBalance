@@ -6,8 +6,8 @@ import asia.rxh.apibalance.data.BalanceHistoryStore;
 import asia.rxh.apibalance.data.Exporter;
 import asia.rxh.apibalance.model.ProviderConfig;
 import asia.rxh.apibalance.model.ThemeSpec;
-import asia.rxh.apibalance.ui/view.TrendBarChartView;
-import asia.rxh.apibalance.ui/view.TrendChartView;
+import asia.rxh.apibalance.ui.view.TrendBarChartView;
+import asia.rxh.apibalance.ui.view.TrendChartView;
 import asia.rxh.apibalance.util.ThemeUtils;
 
 /*
