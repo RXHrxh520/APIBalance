@@ -424,6 +424,8 @@ public final class ProviderConfig {
             double frozen = num(info, "frozen_balance");
             double total = info.has("total_available")
                     ? num(info, "total_available") : cash + gift + credit;
+            // 官方口径：total_available 已加回冻结部分，真实可用要减掉冻结金额。
+            if (frozen > 0) total = total - frozen;
             BalanceResult result = BalanceResult.balance(currency, total, gift, cash);
             StringBuilder footer = new StringBuilder();
             if (credit > 0) {
