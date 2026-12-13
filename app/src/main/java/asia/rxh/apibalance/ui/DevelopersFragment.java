@@ -30,11 +30,8 @@ public class DevelopersFragment extends Fragment {
 
         View view = inflater.inflate(R.layout.fragment_developer, container, false);
         ImageView avatar = view.findViewById(R.id.iv_dev_avatar);
-        ImageView bg = view.findViewById(R.id.iv_dev_bg);
-        // 不再申请文件权限，读不到就让用户点一下自己选
         loadDeveloperAvatar(avatar);
         loadGithubProfile(view);
-        loadInto(bg, "bg");
         bindBack(view);
         bindLinks(view);
         NavAnim.animateIn(view);
@@ -45,35 +42,25 @@ public class DevelopersFragment extends Fragment {
     private static final String GH_USER = "RXHrxh520";
     private static final String GH_AVATAR_URL = "https://github.com/" + GH_USER + ".png";
 
-    /** 开发者头像（v1.5 起改为从 GitHub 拉取）：优先用户自选图 → 本地 GitHub 头像缓存 → 内置占位图… */
+    /** 开发者头像：只认 GitHub 官方地址，本地缓存优先，离线时用内置占位图。 */
     private void loadDeveloperAvatar(final ImageView iv) {
         if (iv == null || getActivity() == null) return;
-        String picked = AppPrefs.getDevImage(getActivity(), "avatar");
-        boolean userPicked = picked != null && !picked.isEmpty();
-        if (userPicked) {
-            loadInto(iv, "avatar");
-            return;
-        }
         final java.io.File cache;
         try {
             cache = ghAvatarFile();
         } catch (Throwable t) {
-            loadInto(iv, "avatar");
             return;
         }
-        boolean shown = false;
         try {
             if (cache.exists() && cache.length() > 0) {
                 android.graphics.Bitmap bm = BitmapFactory.decodeFile(cache.getAbsolutePath());
                 if (bm != null) {
                     iv.setImageBitmap(bm);
                     iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
-                    shown = true;
                 }
             }
         } catch (Throwable ignored) {
         }
-        if (!shown) loadInto(iv, "avatar");
 
         final android.app.Activity act = getActivity();
         AppExecutors.io().execute(() -> {
@@ -170,45 +157,6 @@ public class DevelopersFragment extends Fragment {
         }
     }
 
-    /** 读用户选过的图；没选过就挂一个点击，让用户从相册里挑一张。 */
-    private void loadInto(final ImageView iv, final String key) {
-        if (iv == null) return;
-        android.app.Activity act = getActivity();
-        if (act != null) {
-            String uri = AppPrefs.getDevImage(act, key);
-            if (uri != null && !uri.isEmpty()) {
-                try {
-                    java.io.InputStream in = act.getContentResolver().openInputStream(android.net.Uri.parse(uri));
-                    android.graphics.Bitmap bm = BitmapFactory.decodeStream(in);
-                    if (in != null) in.close();
-                    if (bm != null) {
-                        iv.setImageBitmap(bm);
-                        iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
-                        return;
-                    }
-                } catch (Throwable ignored) {
-                }
-            }
-        }
-        iv.setOnClickListener(v -> pickImage("avatar".equals(key) ? 1 : 2));
-    }
-
-    private static final int REQ_PICK_AVATAR = 8301;
-    private static final int REQ_PICK_BG = 8302;
-    private int picking = 0;
-
-    /** 不申请任何权限，让用户自己选一次图，之后一直有授权。 */
-    private void pickImage(int which) {
-        picking = which;
-        try {
-            android.content.Intent it = new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT);
-            it.addCategory(android.content.Intent.CATEGORY_OPENABLE);
-            it.setType("image/*");
-            startActivityForResult(it, which == 1 ? REQ_PICK_AVATAR : REQ_PICK_BG);
-        } catch (Throwable ignored) {
-        }
-    }
-
     /** v1.5：相关链接区（GitHub 主页 / 仓库 / QQ 群）。 */
     private void bindLinks(View v) {
         bindUrl(v.findViewById(R.id.row_github), "https://github.com/" + GH_USER);
@@ -233,22 +181,5 @@ public class DevelopersFragment extends Fragment {
     private void bindBack(View v) {
         View b = v.findViewById(R.id.btn_dev_back);
         if (b != null) b.setOnClickListener(x -> Navigator.up(this));
-    }
-
-    @Override
-    public void onActivityResult(int req, int res, android.content.Intent data) {
-        super.onActivityResult(req, res, data);
-        if (res != android.app.Activity.RESULT_OK || data == null || data.getData() == null) return;
-        if (req != REQ_PICK_AVATAR && req != REQ_PICK_BG) return;
-        try {
-            getActivity().getContentResolver().takePersistableUriPermission(data.getData(),
-                    android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        } catch (Throwable ignored) {
-        }
-        AppPrefs.setDevImage(getActivity(), req == REQ_PICK_AVATAR ? "avatar" : "bg", data.getData().toString());
-        if (getView() != null) {
-            loadInto((android.widget.ImageView) getView().findViewById(R.id.iv_dev_avatar), "avatar");
-            loadInto((android.widget.ImageView) getView().findViewById(R.id.iv_dev_bg), "bg");
-        }
     }
 }
