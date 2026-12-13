@@ -46,6 +46,9 @@ public final class Notifier {
         String channel = quiet ? CHANNEL_QUIET : CHANNEL_ID;
         ensureQuietChannel(c);
         Intent i = new Intent(c, MainActivity.class);
+        // 主界面是 standard 启动模式：不带这两个标志时，每点一次通知都会新建一个实例，
+        // 用户按返回键要连按好几次才能退出。SINGLE_TOP + CLEAR_TOP 保证只回到已有实例。
+        i.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent pi = PendingIntent.getActivity(c, 0, i,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder b = android.os.Build.VERSION.SDK_INT >= 26

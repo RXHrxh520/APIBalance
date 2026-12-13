@@ -412,6 +412,25 @@ public final class AppPrefs {
         sp(c).edit().putInt(KEY_REFRESH_INTERVAL, sec).apply();
     }
 
+    /**
+     * 真正生效的刷新间隔。小于 60 秒（手动刷新或旧版本残留值）一律回落到 1 小时。
+     * 定时闹钟与开机恢复都必须走这里，否则会出现「重启后每分钟请求一次」。
+     */
+    public static int getEffectiveRefreshIntervalSec(Context c) {
+        int sec = getRefreshIntervalSec(c);
+        return sec < 60 ? 3600 : sec;
+    }
+
+    // ---- 当前服务商 ----
+    /**
+     * 服务商选择存在 balance_prefs（历史原因，与 settings 分文件存放）。
+     * 主界面、悬浮球、小组件、后台刷新统一从这里读，避免各处各写一份键名。
+     */
+    public static int getProviderId(Context c) {
+        return c.getSharedPreferences("balance_prefs", Context.MODE_PRIVATE)
+                .getInt("provider_id", ProviderConfig.PROVIDER_DEEPSEEK);
+    }
+
     // ---- 语言：0=跟随系统 1=中文 2=English ----
     private static final String KEY_LANG = "language";
     private static final String KEY_LAST_UPDATE_CHECK = "last_update_check";

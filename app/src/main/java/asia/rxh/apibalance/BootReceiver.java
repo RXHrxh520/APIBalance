@@ -28,7 +28,8 @@ public class BootReceiver extends BroadcastReceiver {
         Intent i = new Intent(context, AutoRefreshReceiver.class);
         PendingIntent pi = PendingIntent.getBroadcast(context, 0, i,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        long interval = Math.max(60, AppPrefs.getRefreshIntervalSec(context)) * 1000L;
+        // 与主界面共用同一套间隔规则，否则重启后会把「手动/历史残留值」当成 60 秒。
+        long interval = AppPrefs.getEffectiveRefreshIntervalSec(context) * 1000L;
         long first = System.currentTimeMillis() + 60 * 1000L;
         am.setInexactRepeating(AlarmManager.RTC_WAKEUP, first, interval, pi);
     }

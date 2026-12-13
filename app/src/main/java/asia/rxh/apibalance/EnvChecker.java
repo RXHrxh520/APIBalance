@@ -42,7 +42,7 @@ public final class EnvChecker {
             StringBuilder sb = new StringBuilder();
             for (int i = 0; i < d.length; i++) {
                 if (i > 0) sb.append(':');
-                sb.append(String.format("%02X", d[i]));
+                sb.append(String.format(java.util.Locale.US, "%02X", d[i]));
             }
             return sb.toString();
         } catch (Throwable t) {
@@ -130,12 +130,11 @@ public final class EnvChecker {
         return c.getString(id);
     }
 
-    /** 启动时提醒：只在发现风险时弹一次，不打断使用。 */
-    /** 记录一次检测时间（供安全中心显示）。 */
+    /** 记录一次检测时间（供安全中心显示）。纯展示用途，用 apply 即可，不必同步写盘。 */
     public static void markChecked(Context c) {
         try {
             c.getSharedPreferences("env", Context.MODE_PRIVATE).edit()
-                    .putLong("last_check", System.currentTimeMillis()).commit();
+                    .putLong("last_check", System.currentTimeMillis()).apply();
         } catch (Throwable ignored) {
         }
     }
@@ -592,7 +591,7 @@ public final class EnvChecker {
 
     private static String hex(byte[] data) {
         StringBuilder sb = new StringBuilder();
-        for (byte b : data) sb.append(String.format("%02x", b));
+        for (byte b : data) sb.append(String.format(java.util.Locale.US, "%02x", b));
         return sb.toString();
     }
 }

@@ -24,7 +24,8 @@ public final class BalanceHistoryStore {
     private BalanceHistoryStore() {
     }
 
-    public static void add(Context ctx, int providerId, ProviderConfig.BalanceResult result) {
+    /** 读写同一段 JSON 数组：UI、悬浮球、定时刷新会并发调用，必须串行，否则后写的覆盖先写的。 */
+    public static synchronized void add(Context ctx, int providerId, ProviderConfig.BalanceResult result) {
         try {
             SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
             JSONArray arr = new JSONArray(sp.getString(KEY_DATA, "[]"));
@@ -83,7 +84,7 @@ public final class BalanceHistoryStore {
     }
 
     /** 一键清掉重复数据：相邻的「同服务商 + 同金额」只留一条。返回清掉多少条。 */
-    public static int dedupe(Context ctx) {
+    public static synchronized int dedupe(Context ctx) {
         try {
             SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
             JSONArray arr = new JSONArray(sp.getString(KEY_DATA, "[]"));
@@ -112,7 +113,7 @@ public final class BalanceHistoryStore {
         }
     }
 
-    public static void clear(Context ctx) {
+    public static synchronized void clear(Context ctx) {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY_DATA).apply();
     }
 

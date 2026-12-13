@@ -7,8 +7,6 @@ package asia.rxh.apibalance;
 
 import android.app.Fragment;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -37,7 +35,6 @@ public class BalanceFragment extends Fragment {
     private android.widget.ProgressBar quotaProgress;
     private View cardPeak;
     private TextView tvPeakName, tvPeakQuip, tvPeakBadge;
-    private Handler handler;
     private boolean isFirstLoad = true;
     private String lastCurrency = "";
     private double lastTotal = 0, lastGranted = 0, lastTopped = 0;
@@ -58,7 +55,6 @@ public class BalanceFragment extends Fragment {
             apiKey = getArguments().getString(ARG_API_KEY);
             providerId = getArguments().getInt(ARG_PROVIDER, ProviderConfig.PROVIDER_DEEPSEEK);
         }
-        handler = new Handler(Looper.getMainLooper());
     }
 
     @Override

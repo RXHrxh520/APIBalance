@@ -910,8 +910,7 @@ public class MainActivity extends Activity {
         android.app.PendingIntent pi = android.app.PendingIntent.getBroadcast(this, 0, i,
                 android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
         if (enable) {
-            int sec = AppPrefs.getRefreshIntervalSec(this);
-            if (sec < 60) sec = 3600; // 手动刷新模式下开启自动刷新，回落到默认 1 小时
+            int sec = AppPrefs.getEffectiveRefreshIntervalSec(this);
             long interval = sec * 1000L;
             long first = System.currentTimeMillis() + 60 * 1000L; // 1 分钟后首次
             am.setInexactRepeating(android.app.AlarmManager.RTC_WAKEUP, first, interval, pi);
@@ -1244,12 +1243,12 @@ public class MainActivity extends Activity {
         anim.setInterpolator(android.view.animation.AnimationUtils.loadInterpolator(this, R.interpolator.fast_out_slow_in));
         anim.addUpdateListener(animation -> {
             float val = (float) animation.getAnimatedValue();
-            tv.setText(String.format("%s%.2f%s", prefix, val, suffix));
+            tv.setText(String.format(java.util.Locale.US, "%s%.2f%s", prefix, val, suffix));
         });
         anim.addListener(new android.animation.AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(android.animation.Animator animation) {
-                tv.setText(String.format("%s%.2f%s", prefix, to, suffix));
+                tv.setText(String.format(java.util.Locale.US, "%s%.2f%s", prefix, to, suffix));
             }
         });
         anim.start();
