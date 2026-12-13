@@ -13,6 +13,7 @@ import asia.rxh.apibalance.net.NetworkClient;
 import asia.rxh.apibalance.util.AndroidThemeManager;
 import asia.rxh.apibalance.util.AppExecutors;
 import asia.rxh.apibalance.util.CryptoManager;
+import asia.rxh.apibalance.util.ErrorText;
 import asia.rxh.apibalance.util.ProviderVisuals;
 import asia.rxh.apibalance.util.ThemeManager;
 import asia.rxh.apibalance.util.ThemeUtils;
@@ -631,7 +632,7 @@ public class OnboardingActivity extends Activity {
             } catch (Exception e) {
                 runOnUiThread(() -> {
                     testState = 3;
-                    testError = e.getMessage();
+                    testError = ErrorText.message(OnboardingActivity.this, providerId, e);
                     updateTestUi();
                     btnNext.setText(getString(R.string.onb_retry));
                 });
