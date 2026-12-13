@@ -320,6 +320,32 @@ public final class AppPrefs {
         sp(c).edit().clear().apply();
     }
 
+    /** 屏蔽更新提示的截止时间戳；0 表示未屏蔽。 */
+    public static long getMuteUpdateUntil(Context c) {
+        return sp(c).getLong("mute_update_until", 0L);
+    }
+
+    public static void setMuteUpdateUntil(Context c, long until) {
+        sp(c).edit().putLong("mute_update_until", until).apply();
+    }
+
+    public static boolean isUpdateMuted(Context c) {
+        return System.currentTimeMillis() < getMuteUpdateUntil(c);
+    }
+
+    /** 屏蔽公告提示的截止时间戳；0 表示未屏蔽。 */
+    public static long getMuteNoticeUntil(Context c) {
+        return sp(c).getLong("mute_notice_until", 0L);
+    }
+
+    public static void setMuteNoticeUntil(Context c, long until) {
+        sp(c).edit().putLong("mute_notice_until", until).apply();
+    }
+
+    public static boolean isNoticeMuted(Context c) {
+        return System.currentTimeMillis() < getMuteNoticeUntil(c);
+    }
+
     /** 引导页选了专业模式，进主界面后补答 5 道安全题。 */
     public static boolean isPendingProQuiz(Context c) {
         return sp(c).getBoolean("pending_pro_quiz", false);

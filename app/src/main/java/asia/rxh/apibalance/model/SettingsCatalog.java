@@ -45,6 +45,7 @@ public final class SettingsCatalog {
             "row_lock", "row_lock_limit", "row_auto_lock", "row_hide_balance", "row_no_screenshot", "row_no_notify",
             "btn_timeout", "btn_retry", "btn_proxy", "btn_network", "btn_advanced_net", "btn_update", "btn_deps",
             "btn_about", "btn_clear_data", "btn_debug", "row_pro_mode",
+            "btn_mute_update", "btn_mute_notice",
             "btn_lock_delay", "btn_lock_method", "btn_f2a", "btn_legacy_toggle",
             "btn_security_center", "btn_backup", "btn_experimental",
             "row_cat_animation", "row_back_guard"};
@@ -75,7 +76,8 @@ public final class SettingsCatalog {
         GROUP_MAP.put("advanced", new String[]{"row_pro_mode", "btn_experimental", "btn_deps",
                 "btn_debug", "btn_backup"});
         // 关于：关于本应用、检查更新、引导页
-        GROUP_MAP.put("about", new String[]{"btn_about", "btn_update", "btn_onboarding"});
+        GROUP_MAP.put("about", new String[]{"btn_about", "btn_update", "btn_mute_update",
+                "btn_mute_notice", "btn_onboarding"});
 
         PRO_IDS.add("btn_advanced_net");
         PRO_IDS.add("btn_proxy");

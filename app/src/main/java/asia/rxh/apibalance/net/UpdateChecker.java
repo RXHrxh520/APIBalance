@@ -47,6 +47,8 @@ public final class UpdateChecker {
     }
 
     public static void check(final Context ctx, final boolean manual) {
+        // 用户主动点“检查更新”时不受屏蔽影响，自动检查才跳过
+        if (!manual && asia.rxh.apibalance.data.AppPrefs.isUpdateMuted(ctx)) return;
         AppExecutors.io().execute(() -> {
             int resultCode = 0;
             String version = null;

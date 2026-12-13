@@ -1419,4 +1419,22 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="interval_sec">%1$d s</string>
     <string name="hist_clear_title">Clear history</string>
     <string name="hist_clear_msg">This will delete all balance history and cannot be undone.</string>
+
+    <!-- Mute update and notice prompts -->
+    <string name="mute_update_title">Mute update prompts</string>
+    <string name="mute_update_desc">Automatic checks stay quiet until the set date</string>
+    <string name="mute_notice_title">Mute notice prompts</string>
+    <string name="mute_notice_desc">Automatic checks stay quiet until the set date</string>
+    <string name="mute_state_days">Muted, %1$d days left</string>
+    <string name="mute_opt_15d">Mute for 15 days</string>
+    <string name="mute_opt_custom">Pick an end date</string>
+    <string name="mute_opt_restore">Restore now</string>
+    <string name="mute_toast_until">Muted until %1$s</string>
+    <string name="mute_toast_restored">Prompts restored</string>
+    <string name="mute_pick_date">Pick the restore date</string>
+    <string name="mute_date_past">Pick a date after today</string>
+
+    <string name="mine_avatar_title">Avatar</string>
+    <string name="mine_avatar_pick">Choose from gallery</string>
+    <string name="mine_avatar_clear">Restore default avatar</string>
 </resources>

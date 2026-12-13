@@ -985,6 +985,9 @@ public class SettingsFragment extends Fragment {
             });
         }
 
+        bindMuteRow(view, R.id.btn_mute_update, R.id.tv_mute_update_desc, true);
+        bindMuteRow(view, R.id.btn_mute_notice, R.id.tv_mute_notice_desc, false);
+
         if (btnDeps != null) {
             btnDeps.setOnClickListener(v -> {
                 MainActivity act = (MainActivity) getActivity();
@@ -1262,5 +1265,89 @@ public class SettingsFragment extends Fragment {
         }
         return dns + " · " + NetworkSettingsPanel.ipLabel(c, AppPrefs.getIpMode(c));
     }
+    /** 屏蔽行：显示剩余天数，点击可关闭 15 天、自定义截止日期或立即恢复。 */
+    private void bindMuteRow(View root, int rowId, int descId, final boolean forUpdate) {
+        final View row = root.findViewById(rowId);
+        final TextView desc = root.findViewById(descId);
+        if (row == null) return;
+        refreshMuteState(desc, forUpdate);
+        row.setOnClickListener(v -> {
+            final android.content.Context act = getActivity();
+            if (act == null) return;
+            final String title = getString(forUpdate
+                    ? R.string.mute_update_title : R.string.mute_notice_title);
+            final String[] opts = {getString(R.string.mute_opt_15d),
+                    getString(R.string.mute_opt_custom), getString(R.string.mute_opt_restore),
+                    getString(R.string.dlg_cancel)};
+            UiDialog.showActions(act, title, null, opts, index -> {
+                if (index == 0) {
+                    setMuteUntil(act, forUpdate,
+                            System.currentTimeMillis() + 15L * 24L * 3600L * 1000L);
+                    refreshMuteState(desc, forUpdate);
+                } else if (index == 1) {
+                    showMuteDatePicker(act, desc, forUpdate);
+                } else if (index == 2) {
+                    setMuteUntil(act, forUpdate, 0L);
+                    refreshMuteState(desc, forUpdate);
+                }
+            });
+        });
+    }
 
+    private void setMuteUntil(android.content.Context act, boolean forUpdate, long until) {
+        if (forUpdate) {
+            AppPrefs.setMuteUpdateUntil(act, until);
+        } else {
+            AppPrefs.setMuteNoticeUntil(act, until);
+        }
+        if (until > System.currentTimeMillis()) {
+            String day = new java.text.SimpleDateFormat("yyyy-MM-dd",
+                    java.util.Locale.getDefault()).format(new java.util.Date(until));
+            android.widget.Toast.makeText(act, getString(R.string.mute_toast_until, day),
+                    android.widget.Toast.LENGTH_SHORT).show();
+        } else {
+            android.widget.Toast.makeText(act, getString(R.string.mute_toast_restored),
+                    android.widget.Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void refreshMuteState(TextView desc, boolean forUpdate) {
+        if (desc == null || getActivity() == null) return;
+        long until = forUpdate ? AppPrefs.getMuteUpdateUntil(getActivity())
+                : AppPrefs.getMuteNoticeUntil(getActivity());
+        long left = until - System.currentTimeMillis();
+        if (left > 0) {
+            // 不足一天也按一天算，避免显示“还剩 0 天”却仍然屏蔽
+            int days = (int) Math.ceil(left / (24.0 * 3600.0 * 1000.0));
+            desc.setText(getString(R.string.mute_state_days, days));
+        } else {
+            desc.setText(getString(forUpdate
+                    ? R.string.mute_update_desc : R.string.mute_notice_desc));
+        }
+    }
+
+    /** 系统日期选择器：最早只能选今天，选完当天 23:59:59 解除。 */
+    private void showMuteDatePicker(android.content.Context ctx, final TextView desc,
+                                    final boolean forUpdate) {
+        java.util.Calendar init = java.util.Calendar.getInstance();
+        init.add(java.util.Calendar.DAY_OF_MONTH, 15);
+        final android.app.DatePickerDialog dlg = new android.app.DatePickerDialog(ctx,
+                (picker, year, month, dayOfMonth) -> {
+                    java.util.Calendar pick = java.util.Calendar.getInstance();
+                    pick.set(year, month, dayOfMonth, 23, 59, 59);
+                    pick.set(java.util.Calendar.MILLISECOND, 0);
+                    if (pick.getTimeInMillis() <= System.currentTimeMillis()) {
+                        android.widget.Toast.makeText(ctx, getString(R.string.mute_date_past),
+                                android.widget.Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    setMuteUntil(ctx, forUpdate, pick.getTimeInMillis());
+                    refreshMuteState(desc, forUpdate);
+                },
+                init.get(java.util.Calendar.YEAR), init.get(java.util.Calendar.MONTH),
+                init.get(java.util.Calendar.DAY_OF_MONTH));
+        dlg.setTitle(getString(R.string.mute_pick_date));
+        dlg.getDatePicker().setMinDate(System.currentTimeMillis());
+        dlg.show();
+    }
 }

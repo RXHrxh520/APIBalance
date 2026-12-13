@@ -37,6 +37,7 @@ public final class UpdateNotice {
     public static void check(final Activity activity) {
         if (activity == null || activity.isFinishing()) return;
         final Context app = activity.getApplicationContext();
+        if (asia.rxh.apibalance.data.AppPrefs.isNoticeMuted(activity)) return;
         final SharedPreferences sp = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         final String version = BuildConfig.VERSION_NAME;
         if (version.equals(sp.getString("shown_version", ""))) return;

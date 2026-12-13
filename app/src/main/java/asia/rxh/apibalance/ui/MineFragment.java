@@ -28,6 +28,8 @@ public class MineFragment extends Fragment {
 
     private TextView tvName;
     private TextView tvSub;
+    private android.widget.EditText etName;
+    private boolean editingName;
     private View content;
 
     @Override
@@ -36,6 +38,21 @@ public class MineFragment extends Fragment {
         content = view;
         tvName = view.findViewById(R.id.tv_mine_name);
         tvSub = view.findViewById(R.id.tv_mine_sub);
+        etName = view.findViewById(R.id.et_mine_name);
+        if (tvName != null) tvName.setOnClickListener(v -> beginEditName());
+        if (tvSub != null) {
+            tvSub.setClickable(true);
+            tvSub.setOnClickListener(v -> beginEditName());
+        }
+        if (etName != null) {
+            etName.setOnEditorActionListener((v, action, e) -> {
+                commitName();
+                return true;
+            });
+            etName.setOnFocusChangeListener((v, hasFocus) -> {
+                if (!hasFocus) commitName();
+            });
+        }
         TextView tvBuildTime = view.findViewById(R.id.tv_build_time);
         TextView tvBuildVersion = view.findViewById(R.id.tv_build_version);
         refreshAccount();
@@ -47,10 +64,6 @@ public class MineFragment extends Fragment {
             tvBuildVersion.setText("v" + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")");
         }
 
-        View cardUser = view.findViewById(R.id.card_user);
-        if (cardUser != null) {
-            cardUser.setOnClickListener(v -> editNickname());
-        }
         View rowDonate = view.findViewById(R.id.row_donate);
         if (rowDonate != null) {
             rowDonate.setOnClickListener(v -> {
@@ -114,7 +127,7 @@ public class MineFragment extends Fragment {
         // 点头像换照片，点名字改昵称，两者互不抢
         View avatarView = view.findViewById(avatarId);
         if (avatarView != null) {
-            avatarView.setOnClickListener(v -> pickAvatar(avatarId));
+            avatarView.setOnClickListener(v -> showAvatarActions());
         }
         // 「我的」页图标恢复固定多色，不随主题/取色器变色。
         applyPalette(view);
@@ -215,6 +228,8 @@ public class MineFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        // 切页离开时可能还停在编辑态，回来先落盘，避免输入内容丢失
+        if (editingName) commitName();
         refreshAccount();
         applyAvatar();
         if (content != null) {
@@ -236,13 +251,61 @@ public class MineFragment extends Fragment {
         }
     }
 
-    private void editNickname() {
+    /** 昵称就地编辑：点一下名字，原地变成输入框，回车或点别处保存。 */
+    private void beginEditName() {
+        if (tvName == null || etName == null || getActivity() == null) return;
+        if (editingName) return;
+        editingName = true;
+        String cur = AppPrefs.getNickname(getActivity());
+        etName.setText(cur == null ? "" : cur);
+        etName.setSelection(etName.getText().length());
+        tvName.setVisibility(View.GONE);
+        etName.setVisibility(View.VISIBLE);
+        etName.requestFocus();
+        try {
+            android.view.inputmethod.InputMethodManager imm =
+                    (android.view.inputmethod.InputMethodManager) getActivity()
+                            .getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
+            if (imm != null) {
+                imm.showSoftInput(etName, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void commitName() {
+        if (!editingName || etName == null || getActivity() == null) return;
+        editingName = false;
+        AppPrefs.setNickname(getActivity(), etName.getText().toString().trim());
+        try {
+            android.view.inputmethod.InputMethodManager imm =
+                    (android.view.inputmethod.InputMethodManager) getActivity()
+                            .getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
+            if (imm != null) imm.hideSoftInputFromWindow(etName.getWindowToken(), 0);
+        } catch (Throwable ignored) {
+        }
+        etName.setVisibility(View.GONE);
+        if (tvName != null) tvName.setVisibility(View.VISIBLE);
+        refreshAccount();
+    }
+
+    /** 点头像弹操作表：选图或恢复默认，比直接跳相册多一层确认。 */
+    private void showAvatarActions() {
         if (getActivity() == null) return;
-        UiDialog.showInputWithDesc(getActivity(), getString(R.string.mine_account_hint),
-                getString(R.string.mine_account_desc), getString(R.string.mine_default_name),
-                AppPrefs.getNickname(getActivity()), value -> {
-                    AppPrefs.setNickname(getActivity(), value == null ? "" : value.trim());
-                    refreshAccount();
+        String uri = AppPrefs.getAvatarUri(getActivity());
+        final boolean hasCustom = uri != null && !uri.isEmpty();
+        final String[] opts = hasCustom
+                ? new String[]{getString(R.string.mine_avatar_pick),
+                        getString(R.string.mine_avatar_clear), getString(R.string.dlg_cancel)}
+                : new String[]{getString(R.string.mine_avatar_pick), getString(R.string.dlg_cancel)};
+        UiDialog.showActions(getActivity(), getString(R.string.mine_avatar_title), null, opts,
+                index -> {
+                    if (index == 0) {
+                        pickAvatar(avatarId);
+                    } else if (hasCustom && index == 1) {
+                        AppPrefs.setAvatarUri(getActivity(), "");
+                        applyAvatar();
+                    }
                 });
     }
 }
