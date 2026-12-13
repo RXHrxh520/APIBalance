@@ -258,7 +258,7 @@ public final class ProviderConfig {
         public final String balancePath;
         public final String modeLabel;
 
-        Provider(int id, String name, String[] keyPrefixes, String balanceUrl,
+        public Provider(int id, String name, String[] keyPrefixes, String balanceUrl,
                  int authType, String defaultCurrency, int type, String balancePath,
                  String modeLabel) {
             this.id = id;
@@ -801,7 +801,7 @@ public final class ProviderConfig {
             this.mainPercent = mainPercent;
         }
 
-        static BalanceResult balance(String currency, double total, double granted, double topped) {
+        public static BalanceResult balance(String currency, double total, double granted, double topped) {
             return new BalanceResult(currency, total, granted, topped, false,
                     null, null, null, null, null);
         }
