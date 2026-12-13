@@ -6,6 +6,7 @@ import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.data.EmergencyBackup;
 import asia.rxh.apibalance.debug.CrashHandler;
 import asia.rxh.apibalance.util.AndroidThemeManager;
+import asia.rxh.apibalance.util.ThemeManager;
 import asia.rxh.apibalance.util.ThemeUtils;
 
 /*
@@ -46,6 +47,10 @@ public class CrashActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        try {
+            setTheme(ThemeManager.themeRes(this));
+        } catch (Throwable ignored) {
+        }
         super.onCreate(savedInstanceState);
         // 隐藏彩蛋：上次是故意崩的，就给一个不一样的画面
         if (AppPrefs.isBrokenTapped(this)) {
