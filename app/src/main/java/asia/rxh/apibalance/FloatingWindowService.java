@@ -117,7 +117,10 @@ public class FloatingWindowService extends Service {
                 }
             }
             android.content.Intent open = new android.content.Intent(this, MainActivity.class);
-            open.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            // 常驻通知点多次也只回同一个主界面，不叠实例
+            open.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+                    | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    | android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP);
             android.app.PendingIntent pi = android.app.PendingIntent.getActivity(
                     this, 0, open,
                     android.app.PendingIntent.FLAG_UPDATE_CURRENT
@@ -239,8 +242,7 @@ public class FloatingWindowService extends Service {
 
     /** 从最近历史取余额，紧凑显示（如 ¥12.34）。 */
     private String compactBalance() {
-        int currentPid = getSharedPreferences("balance_prefs", 0)
-                .getInt("provider_id", ProviderConfig.PROVIDER_DEEPSEEK);
+        int currentPid = AppPrefs.getProviderId(this);
         ProviderConfig.Provider cp = ProviderConfig.get(this, currentPid);
         if (cp.isQuotaMode()) return getString(R.string.float_mode_quota);
         if (cp.isCostMode()) return getString(R.string.float_mode_cost);
@@ -264,8 +266,7 @@ public class FloatingWindowService extends Service {
     private void refreshAndUpdate() {
         final android.widget.TextView ball = (android.widget.TextView) floatBall;
         if (ball != null) ball.setText("…");
-        final int pid = getSharedPreferences("balance_prefs", 0)
-                .getInt("provider_id", ProviderConfig.PROVIDER_DEEPSEEK);
+        final int pid = AppPrefs.getProviderId(this);
         final String key = CryptoManager.read(this, "provider_" + pid + "_api_key");
         if (key == null || key.isEmpty()) {
             if (ball != null) ball.setText(compactBalance());
@@ -474,8 +475,7 @@ public class FloatingWindowService extends Service {
         try {
             TextView tvBalance = floatPanel.findViewById(R.id.float_balance);
             TextView tvProvider = floatPanel.findViewById(R.id.float_provider);
-            int pid = getSharedPreferences("balance_prefs", 0)
-                    .getInt("provider_id", ProviderConfig.PROVIDER_DEEPSEEK);
+            int pid = AppPrefs.getProviderId(this);
             ProviderConfig.Provider cp = ProviderConfig.get(this, pid);
             tvProvider.setText(cp.name);
             if (lastPanelPid == pid && lastPanelResult != null) {

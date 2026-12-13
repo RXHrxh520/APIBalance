@@ -348,7 +348,7 @@ public final class UpdateChecker {
                 StringBuilder sb = new StringBuilder();
                 for (int i = 0; i < d.length; i++) {
                     if (i > 0) sb.append(':');
-                    sb.append(String.format("%02X", d[i]));
+                    sb.append(String.format(java.util.Locale.US, "%02X", d[i]));
                 }
                 if (sb.toString().equalsIgnoreCase(EnvChecker.OFFICIAL_CERT_SHA256)) return true;
             }

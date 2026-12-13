@@ -29,7 +29,8 @@ public final class TokenUsageStore {
     }
 
     /** 记录一次估算用量（按天累加）。 */
-    public static void add(Context c, int tokens) {
+    /** 同上：多入口同时累加会有丢失，串行化写入。 */
+    public static synchronized void add(Context c, int tokens) {
         if (tokens <= 0) return;
         try {
             String today = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
@@ -102,7 +103,7 @@ public final class TokenUsageStore {
         return 0;
     }
 
-    public static void clear(Context c) {
+    public static synchronized void clear(Context c) {
         sp(c).edit().remove(KEY_DATA).apply();
     }
 }

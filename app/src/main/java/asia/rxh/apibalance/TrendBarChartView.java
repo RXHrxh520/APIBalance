@@ -118,7 +118,7 @@ public class TrendBarChartView extends View {
             if (labels != null && i < labels.size()) {
                 canvas.drawText(labels.get(i), cx - textPaint.measureText(labels.get(i)) / 2, h - dp(4), textPaint);
             }
-            String val = String.format("%.1f", values.get(i));
+            String val = String.format(java.util.Locale.US, "%.1f", values.get(i));
             float valY = values.get(i) >= 0
                     ? Math.max(padT + dp(10), top - dp(4))
                     : Math.min(h - padB - dp(4), bottom + dp(10));

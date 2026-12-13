@@ -73,7 +73,7 @@ public class TrendChartView extends View {
                 float cx = getWidth() / 2f;
                 float cy = getHeight() / 2f;
                 canvas.drawCircle(cx, cy, dp(4), dotPaint);
-                canvas.drawText(String.format("%.2f", values.get(0)), cx - dp(20), cy + dp(4), textPaint);
+                canvas.drawText(String.format(java.util.Locale.US, "%.2f", values.get(0)), cx - dp(20), cy + dp(4), textPaint);
             }
             return;
         }
@@ -119,8 +119,8 @@ public class TrendChartView extends View {
         }
 
         // 首尾值
-        canvas.drawText(String.format("%.2f", values.get(0)), padL, h - dp(6), textPaint);
-        String last = String.format("%.2f", values.get(n - 1));
+        canvas.drawText(String.format(java.util.Locale.US, "%.2f", values.get(0)), padL, h - dp(6), textPaint);
+        String last = String.format(java.util.Locale.US, "%.2f", values.get(n - 1));
         float lw = textPaint.measureText(last);
         canvas.drawText(last, w - padR - lw, h - dp(6), textPaint);
     }

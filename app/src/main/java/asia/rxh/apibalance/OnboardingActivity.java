@@ -612,7 +612,7 @@ public class OnboardingActivity extends Activity {
                 ProviderConfig.BalanceResult r = NetworkClient.fetch(OnboardingActivity.this, providerId, apiKey);
                 runOnUiThread(() -> {
                     testState = 2;
-                    testError = String.format("%.2f %s", r.totalBalance, r.currency);
+                    testError = String.format(java.util.Locale.US, "%.2f %s", r.totalBalance, r.currency);
                     updateTestUi();
                     btnNext.setText(getString(R.string.onb_next));
                 });
