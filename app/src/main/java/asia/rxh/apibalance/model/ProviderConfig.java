@@ -364,7 +364,8 @@ public final class ProviderConfig {
             if (total == 0 && gift == 0 && cash == 0 && !data.has("totalBalance")) {
                 throw new IllegalStateException(ctx.getString(R.string.err_provider_response));
             }
-            return BalanceResult.balance("CNY", total, gift, cash);
+            // 国际站（api.siliconflow.com）按美元计价，币种跟着 provider 走。
+            return BalanceResult.balance(defaultCurrency, total, gift, cash);
         }
 
         /** OpenRouter credits：total_credits - total_usage；管理 Key 才能读账户总额。 */
@@ -692,8 +693,38 @@ public final class ProviderConfig {
             JsonObject membershipObj = user == null ? null : object(user, "membership");
             if (membershipObj != null) membership = str(membershipObj, "level", "");
             String footer = joinFooter(ctx, reset, weeklyReset, membership);
+            String monthly = monthlyQuotaText(ctx, root);
+            if (!monthly.isEmpty()) {
+                footer = footer.isEmpty() ? monthly : footer + " · " + monthly;
+            }
             return BalanceResult.quota(ctx.getString(R.string.quota_5h_left), main, mainPct,
                     ctx.getString(R.string.quota_weekly_left), sub, footer);
+        }
+
+        /**
+         * 月额度：新计划在 usages.limit_month_total 里按 used_ratio 上报，
+         * 老计划没有这个字段，读不到就当没有，不影响 5 小时和周两条。
+         */
+        private String monthlyQuotaText(Context ctx, JsonObject root) {
+            JsonObject usages = object(root, "usages");
+            JsonObject window = null;
+            for (JsonObject src : new JsonObject[]{usages, root}) {
+                if (src == null) continue;
+                for (String key : new String[]{"limit_month_total", "monthTotal",
+                        "limit_month_code", "monthCode"}) {
+                    JsonObject w = object(src, key);
+                    if (w != null) {
+                        window = w;
+                        break;
+                    }
+                }
+                if (window != null) break;
+            }
+            if (window == null) return "";
+            double ratio = dbl(window, "used_ratio", dbl(window, "usedRatio", -1));
+            if (ratio < 0 || ratio > 1) return "";
+            int left = (int) Math.round((1 - ratio) * 100);
+            return ctx.getString(R.string.quota_30d_left) + " " + left + "%";
         }
 
         /** GLM Coding：data.limits[] 的 type 可能是 TOKENS_LIMIT，也可能已经变成 CREDIT_LIMIT；unit=3 表示 5 小时，unit=6 表示每周。 */
