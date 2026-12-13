@@ -47,7 +47,7 @@ public final class OneApiBilling {
     }
 
     /** 兼容 one-api / new-api / 多数 OpenAI 兼容中转的旧 billing 路径。 */
-    static String usageUrl(String subscriptionUrl) {
+    public static String usageUrl(String subscriptionUrl) {
         String u = subscriptionUrl.trim();
         int q = u.indexOf('?');
         String base = q >= 0 ? u.substring(0, q) : u;
