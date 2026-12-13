@@ -35,7 +35,38 @@ public final class ThemeColorMap {
     private ThemeColorMap() {
     }
 
+    /** 背景色 → 角色：先按当前主题的色板认，认不出再退回历史色表。 */
+    public static int backgroundRole(int color, ThemeSpec s) {
+        int r = specBackgroundRole(color, s);
+        return r != NONE ? r : legacyBackgroundRole(color);
+    }
+
+    /** 无主题上下文时的兼容入口。 */
     public static int backgroundRole(int color) {
+        return legacyBackgroundRole(color);
+    }
+
+    /** 用当前主题自己的色值比对，新增主题不必再登记颜色表。 */
+    private static int specBackgroundRole(int color, ThemeSpec s) {
+        if (s == null || (color >>> 24) == 0) return NONE;
+        if (color == s.bg) return BG;
+        if (color == s.section) return SECTION;
+        if (color == s.input) return INPUT;
+        if (color == s.card) return CARD;
+        if (color == s.surfaceVariant) return SURFACE_VARIANT;
+        if (color == s.surface) return SURFACE;
+        if (color == s.accent) return PRIMARY;
+        if (color == s.accentContainer) return BANNER;
+        if (color == s.divider) return DIVIDER;
+        if (color == s.outline) return OUTLINE;
+        if (color == s.error) return ERROR;
+        if (color == s.errorContainer) return ERROR_CONTAINER;
+        if (color == s.warning) return WARNING;
+        if (color == s.success) return SUCCESS;
+        return NONE;
+    }
+
+    private static int legacyBackgroundRole(int color) {
         if ((color >>> 24) == 0) return NONE;
         switch (color) {
             case 0xFFF6F3FA: // background
@@ -150,8 +181,36 @@ public final class ThemeColorMap {
         return NONE;
     }
 
-    /** 文字色 → 角色；白色要看它压在什么背景上。 */
+    /** 文字色 → 角色：先按当前主题的色板认，再看历史色表。 */
+    public static int textRole(int color, ThemeSpec s, int bgRole) {
+        int r = specTextRole(color, s, bgRole);
+        return r != NONE ? r : legacyTextRole(color, bgRole);
+    }
+
+    /** 兼容旧签名。 */
     public static int textRole(int color, int bgRole) {
+        return legacyTextRole(color, bgRole);
+    }
+
+    private static int specTextRole(int color, ThemeSpec s, int bgRole) {
+        if (s == null || (color >>> 24) == 0) return NONE;
+        if (color == s.textPrimary) return TEXT_PRIMARY;
+        if (color == s.textSecondary) return TEXT_SECONDARY;
+        if (color == s.textDisabled) return TEXT_DISABLED;
+        if (color == 0xFFFFFFFF || color == s.onAccent) {
+            if (bgRole == PRIMARY || bgRole == ACCENT || bgRole == ERROR) return ON_PRIMARY;
+            if (bgRole == SECTION) return ON_SECTION;
+            if (color == 0xFFFFFFFF) return TEXT_PRIMARY;
+        }
+        if (bgRole == SECTION && color == s.sectionText) return ON_SECTION;
+        if (color == s.accent) return ACCENT;
+        if (color == s.error) return ERROR;
+        if (color == s.warning) return WARNING;
+        if (color == s.success) return SUCCESS;
+        return NONE;
+    }
+
+    private static int legacyTextRole(int color, int bgRole) {
         if ((color >>> 24) == 0) return NONE;
         switch (color) {
             case 0xFFFFFFFF:
