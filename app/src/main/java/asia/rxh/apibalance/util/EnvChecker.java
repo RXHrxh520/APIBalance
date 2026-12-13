@@ -409,22 +409,7 @@ public final class EnvChecker {
         }
     }
 
-    private static String overlayState(Context c) {
-        try {
-            return android.provider.Settings.canDrawOverlays(c) ? "warn" : "ok";
-        } catch (Throwable t) {
-            return "unknown";
-        }
-    }
 
-    private static String deviceInfo() {
-        try {
-            String d = android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL;
-            return d.trim().isEmpty() ? "unknown" : "ok";
-        } catch (Throwable t) {
-            return "unknown";
-        }
-    }
 
     /** 渲染成纯文本报告（每项都带说明），状态用文字而不是符号。 */
     public static String render(java.util.List<String[]> rows, Context c) {
