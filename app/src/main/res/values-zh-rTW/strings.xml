@@ -1072,6 +1072,7 @@
     <string name="err_server_busy">服務暫時不可用，請稍後再試</string>
     <string name="err_http_code">請求失敗（HTTP %1$d）</string>
     <string name="err_parse_simple">%1$s 返回了無法識別的數據，接口可能已變更</string>
+    <string name="err_cert_expired">%1$s 的伺服器憑證已失效（多半是過期了），安卓拒絕連線。這不是本程式的問題，等對方更新憑證後會自動恢復</string>
     <string name="err_unsupported">%1$s 暫不支持自動查詢</string>
     <string name="err_network_short">網路請求失敗，請檢查網路或代理</string>
     <string name="err_volc_credential">火山方舟請填寫 AccessKey|SecretKey</string>

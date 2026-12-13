@@ -53,6 +53,11 @@ public final class ErrorText {
         if (error instanceof NetworkClient.UnsupportedException) {
             return ctx.getString(R.string.err_unsupported, provider.name);
         }
+        // 证书问题要排在超时/连不上之前：安卓在 TLS 握手阶段就掐断，
+        // 用户看到“连不上”会以为是网络或本程序的锅。
+        if (isCertificateFailure(error) && provider != null) {
+            return ctx.getString(R.string.err_cert_expired, provider.name);
+        }
         if (error instanceof java.net.SocketTimeoutException) {
             return ctx.getString(R.string.err_timeout);
         }
@@ -68,6 +73,27 @@ public final class ErrorText {
             return ctx.getString(R.string.err_volc_sign);
         }
         return ctx.getString(R.string.err_network_short);
+    }
+
+    /**
+     * 证书类失败：安卓在 TLS 握手段就会掐断，最外层通常是 SSLHandshakeException，
+     * 真正的原因藏在 cause 链里的 CertificateExpiredException / CertPathValidatorException。
+     * 这里只认证书相关特征，不把普通 TLS 错误一并吞掉。
+     */
+    static boolean isCertificateFailure(Throwable error) {
+        Throwable t = error;
+        for (int depth = 0; t != null && depth < 8; depth++) {
+            if (t instanceof java.security.cert.CertificateExpiredException) return true;
+            if (t instanceof java.security.cert.CertPathValidatorException) return true;
+            if (t instanceof javax.net.ssl.SSLHandshakeException) {
+                String m = String.valueOf(t.getMessage()).toLowerCase(java.util.Locale.US);
+                if (m.contains("cert") || m.contains("trust") || m.contains("ssl")) return true;
+            }
+            Throwable cause = t.getCause();
+            if (cause == t) break;
+            t = cause;
+        }
+        return false;
     }
 
     private static String keyHint(Context ctx, ProviderConfig.Provider provider) {
