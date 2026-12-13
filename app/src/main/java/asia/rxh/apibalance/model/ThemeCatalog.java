@@ -71,98 +71,152 @@ public final class ThemeCatalog {
 
     /** Material You 亮色：近白底 + 紫强调，卡片用 1dp 描边代替阴影。 */
     private static ThemeSpec materialYouLight() {
-        return new ThemeSpec(T_MATERIAL_YOU, false,
-                0xFFF7F8FA, 0xFFFFFFFF, 0xFFEEF0F3, 0xFFFFFFFF, 0xFFF1F3F6,
-                0xFFF7F8FA, 0xFF1C1B1F, 0xFF1C1B1F, 0xFF49454F, 0xFF73777F,
-                0xFF6750A4, 0xFFFFFFFF, 0xFFEADDFF, 0xFF21005D,
-                0xFFDDE1E6, 0xFF74777D, 0xFFB3261E, 0xFFFFFFFF, 0xFFF9DEDC,
-                0xFF2E7D32, 0xFFE65100,
-                1, 0xFFDDE1E6, 28f, ThemeSpec.FONT_SANS, false);
+        return ThemeSpec.builder(T_MATERIAL_YOU)
+                .dark(false)
+                .bg(0xFFF7F8FA).surface(0xFFFFFFFF).surfaceVariant(0xFFEEF0F3)
+                .card(0xFFFFFFFF).input(0xFFF1F3F6).section(0xFFF7F8FA)
+                .sectionText(0xFF1C1B1F).textPrimary(0xFF1C1B1F).textSecondary(0xFF49454F)
+                .textDisabled(0xFF73777F).accent(0xFF6750A4).onAccent(0xFFFFFFFF)
+                .accentContainer(0xFFEADDFF).onAccentContainer(0xFF21005D)
+                .divider(0xFFDDE1E6).outline(0xFF74777D)
+                .error(0xFFB3261E).onError(0xFFFFFFFF).errorContainer(0xFFF9DEDC)
+                .success(0xFF2E7D32).warning(0xFFE65100)
+                .border(1, 0xFFDDE1E6).corner(28f)
+                .font(ThemeSpec.FONT_SANS).bevelButtons(false)
+                .build();
     }
 
     private static ThemeSpec materialYouDark() {
-        return new ThemeSpec(T_MATERIAL_YOU, true,
-                0xFF141218, 0xFF1C1B1F, 0xFF2B2930, 0xFF211F26, 0xFF2B2930,
-                0xFF141218, 0xFFE6E1E5, 0xFFE6E1E5, 0xFFCAC4D0, 0xFF938F99,
-                0xFFD0BCFF, 0xFF381E72, 0xFF4F378B, 0xFFEADDFF,
-                0xFF49454F, 0xFF938F99, 0xFFF2B8B5, 0xFF601410, 0xFF8C1D18,
-                0xFF81C784, 0xFFFFB74D,
-                1, 0xFF49454F, 28f, ThemeSpec.FONT_SANS, false);
+        return ThemeSpec.builder(T_MATERIAL_YOU)
+                .dark(true)
+                .bg(0xFF141218).surface(0xFF1C1B1F).surfaceVariant(0xFF2B2930)
+                .card(0xFF211F26).input(0xFF2B2930).section(0xFF141218)
+                .sectionText(0xFFE6E1E5).textPrimary(0xFFE6E1E5).textSecondary(0xFFCAC4D0)
+                .textDisabled(0xFF938F99).accent(0xFFD0BCFF).onAccent(0xFF381E72)
+                .accentContainer(0xFF4F378B).onAccentContainer(0xFFEADDFF)
+                .divider(0xFF49454F).outline(0xFF938F99)
+                .error(0xFFF2B8B5).onError(0xFF601410).errorContainer(0xFF8C1D18)
+                .success(0xFF81C784).warning(0xFFFFB74D)
+                .border(1, 0xFF49454F).corner(28f)
+                .font(ThemeSpec.FONT_SANS).bevelButtons(false)
+                .build();
     }
 
     /** Holo：纯黑、全息蓝、直角、无描边。 */
     private static ThemeSpec kitkat() {
-        return new ThemeSpec(T_KITKAT, true,
-                0xFF000000, 0xFF111111, 0xFF262626, 0xFF1C1C1C, 0xFF262626,
-                0xFF1A1A1A, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFB3B3B3, 0xFF808080,
-                0xFF33B5E5, 0xFF000000, 0xFF123A47, 0xFF9BE7FF,
-                0xFF333333, 0xFF5A5A5A, 0xFFFF6E6E, 0xFF2A0000, 0xFF4A1010,
-                0xFF7CD47C, 0xFFFFB74D,
-                0, 0x00000000, 0f, ThemeSpec.FONT_SANS, false);
+        return ThemeSpec.builder(T_KITKAT)
+                .dark(true)
+                .bg(0xFF000000).surface(0xFF111111).surfaceVariant(0xFF262626)
+                .card(0xFF1C1C1C).input(0xFF262626).section(0xFF1A1A1A)
+                .sectionText(0xFFFFFFFF).textPrimary(0xFFFFFFFF).textSecondary(0xFFB3B3B3)
+                .textDisabled(0xFF808080).accent(0xFF33B5E5).onAccent(0xFF000000)
+                .accentContainer(0xFF123A47).onAccentContainer(0xFF9BE7FF)
+                .divider(0xFF333333).outline(0xFF5A5A5A)
+                .error(0xFFFF6E6E).onError(0xFF2A0000).errorContainer(0xFF4A1010)
+                .success(0xFF7CD47C).warning(0xFFFFB74D)
+                .border(0, 0x00000000).corner(0f)
+                .font(ThemeSpec.FONT_SANS).bevelButtons(false)
+                .build();
     }
 
     /** Material 深色：深灰层次 + teal，2dp 小圆角。 */
     private static ThemeSpec lollipop() {
-        return new ThemeSpec(T_LOLLIPOP, true,
-                0xFF21272B, 0xFF2B3238, 0xFF37474F, 0xFF303A40, 0xFF37474F,
-                0xFF263238, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFB3B3B3, 0xFF808080,
-                0xFF26A69A, 0xFF00251F, 0xFF12443E, 0xFFB2DFDB,
-                0xFF3E4A52, 0xFF5F6F78, 0xFFFF8A80, 0xFF3A0000, 0xFF5A1515,
-                0xFF81C784, 0xFFFFB74D,
-                0, 0x00000000, 2f, ThemeSpec.FONT_SANS, false);
+        return ThemeSpec.builder(T_LOLLIPOP)
+                .dark(true)
+                .bg(0xFF21272B).surface(0xFF2B3238).surfaceVariant(0xFF37474F)
+                .card(0xFF303A40).input(0xFF37474F).section(0xFF263238)
+                .sectionText(0xFFFFFFFF).textPrimary(0xFFFFFFFF).textSecondary(0xFFB3B3B3)
+                .textDisabled(0xFF808080).accent(0xFF26A69A).onAccent(0xFF00251F)
+                .accentContainer(0xFF12443E).onAccentContainer(0xFFB2DFDB)
+                .divider(0xFF3E4A52).outline(0xFF5F6F78)
+                .error(0xFFFF8A80).onError(0xFF3A0000).errorContainer(0xFF5A1515)
+                .success(0xFF81C784).warning(0xFFFFB74D)
+                .border(0, 0x00000000).corner(2f)
+                .font(ThemeSpec.FONT_SANS).bevelButtons(false)
+                .build();
     }
 
     /** Material 浅色：灰白 + Blue Grey 标题 + teal，4dp 圆角。 */
     private static ThemeSpec oreo() {
-        return new ThemeSpec(T_OREO, false,
-                0xFFF7F8F9, 0xFFFFFFFF, 0xFFF1F3F4, 0xFFFFFFFF, 0xFFF1F3F4,
-                0xFF263238, 0xFFFFFFFF, 0xFF212121, 0xFF5F6368, 0xFF9AA0A6,
-                0xFF008577, 0xFFFFFFFF, 0xFFB2DFDB, 0xFF00332E,
-                0xFFE0E0E0, 0xFF9E9E9E, 0xFFC62828, 0xFFFFFFFF, 0xFFFFCDD2,
-                0xFF2E7D32, 0xFFE65100,
-                1, 0xFFE4E6E8, 4f, ThemeSpec.FONT_SANS, false);
+        return ThemeSpec.builder(T_OREO)
+                .dark(false)
+                .bg(0xFFF7F8F9).surface(0xFFFFFFFF).surfaceVariant(0xFFF1F3F4)
+                .card(0xFFFFFFFF).input(0xFFF1F3F4).section(0xFF263238)
+                .sectionText(0xFFFFFFFF).textPrimary(0xFF212121).textSecondary(0xFF5F6368)
+                .textDisabled(0xFF9AA0A6).accent(0xFF008577).onAccent(0xFFFFFFFF)
+                .accentContainer(0xFFB2DFDB).onAccentContainer(0xFF00332E)
+                .divider(0xFFE0E0E0).outline(0xFF9E9E9E)
+                .error(0xFFC62828).onError(0xFFFFFFFF).errorContainer(0xFFFFCDD2)
+                .success(0xFF2E7D32).warning(0xFFE65100)
+                .border(1, 0xFFE4E6E8).corner(4f)
+                .font(ThemeSpec.FONT_SANS).bevelButtons(false)
+                .build();
     }
 
     /** 复古 2000：千禧年前后的个人主页 / 门户网站。 */
     private static ThemeSpec y2k() {
-        return new ThemeSpec(T_Y2K, false,
-                0xFFC0C0C0, 0xFFFFFFFF, 0xFFE8E8E8, 0xFFFFFFFF, 0xFFFFFFFF,
-                0xFF000080, 0xFFFFFFFF, 0xFF000000, 0xFF333333, 0xFF666666,
-                0xFF0000EE, 0xFFFFFFFF, 0xFFFFFFCC, 0xFF000066,
-                0xFF808080, 0xFF000080, 0xFFCC0000, 0xFFFFFFFF, 0xFFFFCCCC,
-                0xFF006600, 0xFFCC6600,
-                1, 0xFF808080, 0f, ThemeSpec.FONT_SERIF, true);
+        return ThemeSpec.builder(T_Y2K)
+                .dark(false)
+                .bg(0xFFC0C0C0).surface(0xFFFFFFFF).surfaceVariant(0xFFE8E8E8)
+                .card(0xFFFFFFFF).input(0xFFFFFFFF).section(0xFF000080)
+                .sectionText(0xFFFFFFFF).textPrimary(0xFF000000).textSecondary(0xFF333333)
+                .textDisabled(0xFF666666).accent(0xFF0000EE).onAccent(0xFFFFFFFF)
+                .accentContainer(0xFFFFFFCC).onAccentContainer(0xFF000066)
+                .divider(0xFF808080).outline(0xFF000080)
+                .error(0xFFCC0000).onError(0xFFFFFFFF).errorContainer(0xFFFFCCCC)
+                .success(0xFF006600).warning(0xFFCC6600)
+                .border(1, 0xFF808080).corner(0f)
+                .font(ThemeSpec.FONT_SERIF).bevelButtons(true)
+                .build();
     }
 
     /** Code CLI：终端深色 + 荧光绿 + 等宽字体。 */
     private static ThemeSpec code() {
-        return new ThemeSpec(T_CODE, true,
-                0xFF0D1117, 0xFF11161D, 0xFF1B242E, 0xFF161B22, 0xFF0F1720,
-                0xFF10151C, 0xFF00E676, 0xFFC9FFE0, 0xFF66D9A0, 0xFF4E7A63,
-                0xFF00E676, 0xFF001B0A, 0xFF0B3A24, 0xFFB9FFD9,
-                0xFF2A3A34, 0xFF3E5A4C, 0xFFFF6E6E, 0xFF2A0000, 0xFF4A1010,
-                0xFF00E676, 0xFFFFD54F,
-                1, 0xFF24322C, 2f, ThemeSpec.FONT_MONO, false);
+        return ThemeSpec.builder(T_CODE)
+                .dark(true)
+                .bg(0xFF0D1117).surface(0xFF11161D).surfaceVariant(0xFF1B242E)
+                .card(0xFF161B22).input(0xFF0F1720).section(0xFF10151C)
+                .sectionText(0xFF00E676).textPrimary(0xFFC9FFE0).textSecondary(0xFF66D9A0)
+                .textDisabled(0xFF4E7A63).accent(0xFF00E676).onAccent(0xFF001B0A)
+                .accentContainer(0xFF0B3A24).onAccentContainer(0xFFB9FFD9)
+                .divider(0xFF2A3A34).outline(0xFF3E5A4C)
+                .error(0xFFFF6E6E).onError(0xFF2A0000).errorContainer(0xFF4A1010)
+                .success(0xFF00E676).warning(0xFFFFD54F)
+                .border(1, 0xFF24322C).corner(2f)
+                .font(ThemeSpec.FONT_MONO).bevelButtons(false)
+                .build();
     }
 
     /** 隐藏粉色：白卡片 + 粉页面，避免以前卡片和页面同色看不见。 */
     private static ThemeSpec pink() {
-        return new ThemeSpec(T_PINK, false,
-                0xFFFFF0F6, 0xFFFFFFFF, 0xFFFFE3EF, 0xFFFFFFFF, 0xFFFFE9F2,
-                0xFFFFE3EF, 0xFF4A1F33, 0xFF4A1F33, 0xFF8A4B68, 0xFFB08A9C,
-                0xFFC2185B, 0xFFFFFFFF, 0xFFFFD6E7, 0xFF5A0F2E,
-                0xFFF3C6D8, 0xFFD48AA6, 0xFFB00020, 0xFFFFFFFF, 0xFFFFCDD2,
-                0xFF2E7D32, 0xFFE65100,
-                1, 0xFFF3C6D8, 18f, ThemeSpec.FONT_SANS, false);
+        return ThemeSpec.builder(T_PINK)
+                .dark(false)
+                .bg(0xFFFFF0F6).surface(0xFFFFFFFF).surfaceVariant(0xFFFFE3EF)
+                .card(0xFFFFFFFF).input(0xFFFFE9F2).section(0xFFFFE3EF)
+                .sectionText(0xFF4A1F33).textPrimary(0xFF4A1F33).textSecondary(0xFF8A4B68)
+                .textDisabled(0xFFB08A9C).accent(0xFFC2185B).onAccent(0xFFFFFFFF)
+                .accentContainer(0xFFFFD6E7).onAccentContainer(0xFF5A0F2E)
+                .divider(0xFFF3C6D8).outline(0xFFD48AA6)
+                .error(0xFFB00020).onError(0xFFFFFFFF).errorContainer(0xFFFFCDD2)
+                .success(0xFF2E7D32).warning(0xFFE65100)
+                .border(1, 0xFFF3C6D8).corner(18f)
+                .font(ThemeSpec.FONT_SANS).bevelButtons(false)
+                .build();
     }
 
     private static ThemeSpec horror() {
-        return new ThemeSpec(T_HORROR, true,
-                0xFF0A0203, 0xFF13070A, 0xFF2A0E12, 0xFF1A0A0E, 0xFF2A0E12,
-                0xFF1A0809, 0xFFEF5350, 0xFFE6D2D4, 0xFFB08A90, 0xFF7A5A60,
-                0xFFEF5350, 0xFF1A0000, 0xFF4A1518, 0xFFFFD9D9,
-                0xFF4A1A1A, 0xFF6A2A2A, 0xFFFF5252, 0xFF2A0000, 0xFF5A1010,
-                0xFF81C784, 0xFFFFB74D,
-                1, 0xFF4A1A1A, 2f, ThemeSpec.FONT_SANS, false);
+        return ThemeSpec.builder(T_HORROR)
+                .dark(true)
+                .bg(0xFF0A0203).surface(0xFF13070A).surfaceVariant(0xFF2A0E12)
+                .card(0xFF1A0A0E).input(0xFF2A0E12).section(0xFF1A0809)
+                .sectionText(0xFFEF5350).textPrimary(0xFFE6D2D4).textSecondary(0xFFB08A90)
+                .textDisabled(0xFF7A5A60).accent(0xFFEF5350).onAccent(0xFF1A0000)
+                .accentContainer(0xFF4A1518).onAccentContainer(0xFFFFD9D9)
+                .divider(0xFF4A1A1A).outline(0xFF6A2A2A)
+                .error(0xFFFF5252).onError(0xFF2A0000).errorContainer(0xFF5A1010)
+                .success(0xFF81C784).warning(0xFFFFB74D)
+                .border(1, 0xFF4A1A1A).corner(2f)
+                .font(ThemeSpec.FONT_SANS).bevelButtons(false)
+                .build();
     }
 }

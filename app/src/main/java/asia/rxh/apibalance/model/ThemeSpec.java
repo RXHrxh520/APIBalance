@@ -5,7 +5,11 @@ package asia.rxh.apibalance.model;
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
-/** 一套主题的完整语义色板。 */
+/**
+ * 一套主题的完整语义色板。
+ *
+ * <p>只能通过 {@link #builder(int)} 构造：每个颜色都带名字，避免位置参数错位。
+ */
 public final class ThemeSpec {
 
     public static final int FONT_SANS = 0;
@@ -48,12 +52,12 @@ public final class ThemeSpec {
     /** 复古 2000：主按钮画成 Win98 那种凸起灰按钮。 */
     public final boolean bevelButtons;
 
-    public ThemeSpec(int id, boolean dark, int bg, int surface, int surfaceVariant, int card,
-                     int input, int section, int sectionText, int textPrimary, int textSecondary,
-                     int textDisabled, int accent, int onAccent, int accentContainer,
-                     int onAccentContainer, int divider, int outline, int error, int onError,
-                     int errorContainer, int success, int warning, int borderWidthDp,
-                     int borderColor, float cornerDp, int font, boolean bevelButtons) {
+    private ThemeSpec(int id, boolean dark, int bg, int surface, int surfaceVariant, int card,
+                      int input, int section, int sectionText, int textPrimary, int textSecondary,
+                      int textDisabled, int accent, int onAccent, int accentContainer,
+                      int onAccentContainer, int divider, int outline, int error, int onError,
+                      int errorContainer, int success, int warning, int borderWidthDp,
+                      int borderColor, float cornerDp, int font, boolean bevelButtons) {
         this.id = id;
         this.dark = dark;
         this.bg = bg;
@@ -84,24 +88,38 @@ public final class ThemeSpec {
         this.bevelButtons = bevelButtons;
     }
 
+    public static Builder builder(int id) {
+        return new Builder(id);
+    }
+
+    public Builder toBuilder() {
+        return new Builder(id)
+                .dark(dark).bg(bg).surface(surface).surfaceVariant(surfaceVariant)
+                .card(card).input(input).section(section).sectionText(sectionText)
+                .textPrimary(textPrimary).textSecondary(textSecondary).textDisabled(textDisabled)
+                .accent(accent).onAccent(onAccent)
+                .accentContainer(accentContainer).onAccentContainer(onAccentContainer)
+                .divider(divider).outline(outline)
+                .error(error).onError(onError).errorContainer(errorContainer)
+                .success(success).warning(warning)
+                .border(borderWidthDp, borderColor).corner(cornerDp)
+                .font(font).bevelButtons(bevelButtons);
+    }
+
     public ThemeSpec withAccent(int color) {
         int on = bestOn(color);
         int container = blend(card, color, dark ? 0.26f : 0.14f);
         int onContainer = contrast(textPrimary, container) >= 4.5f ? textPrimary : bestOn(container);
-        return new ThemeSpec(id, dark, bg, surface, surfaceVariant, card, input, section,
-                sectionText, textPrimary, textSecondary, textDisabled, color, on, container,
-                onContainer, divider, outline, error, onError, errorContainer, success, warning,
-                borderWidthDp, borderColor, cornerDp, font, bevelButtons);
+        return toBuilder().accent(color).onAccent(on)
+                .accentContainer(container).onAccentContainer(onContainer).build();
     }
 
     /** 实验性 MD3：更明显的色调表面 + 32dp 圆角；不改布局结构。 */
     public ThemeSpec withMd3() {
         int tonalCard = blend(surface, accent, dark ? 0.16f : 0.10f);
         int tonalInput = blend(input, accent, dark ? 0.12f : 0.07f);
-        return new ThemeSpec(id, dark, bg, surface, surfaceVariant, tonalCard, tonalInput,
-                section, sectionText, textPrimary, textSecondary, textDisabled, accent,
-                onAccent, accentContainer, onAccentContainer, divider, outline, error, onError,
-                errorContainer, success, warning, 0, borderColor, 32f, font, bevelButtons);
+        return toBuilder().card(tonalCard).input(tonalInput)
+                .border(0, borderColor).corner(32f).build();
     }
 
     /** 白/黑里选一个和背景对比更高的前景色。 */
@@ -152,5 +170,181 @@ public final class ThemeSpec {
 
     public static int withAlpha(int color, int alpha) {
         return (color & 0x00FFFFFF) | ((alpha & 0xFF) << 24);
+    }
+
+    /** 具名构造器：所有颜色都必须显式指定，杜绝位置错位。 */
+    public static final class Builder {
+
+        private final int id;
+        private boolean dark;
+        private int bg;
+        private int surface;
+        private int surfaceVariant;
+        private int card;
+        private int input;
+        private int section;
+        private int sectionText;
+        private int textPrimary;
+        private int textSecondary;
+        private int textDisabled;
+        private int accent;
+        private int onAccent;
+        private int accentContainer;
+        private int onAccentContainer;
+        private int divider;
+        private int outline;
+        private int error;
+        private int onError;
+        private int errorContainer;
+        private int success;
+        private int warning;
+        private int borderWidthDp;
+        private int borderColor;
+        private float cornerDp;
+        private int font;
+        private boolean bevelButtons;
+
+        private Builder(int id) {
+            this.id = id;
+        }
+
+        public Builder dark(boolean v) {
+            this.dark = v;
+            return this;
+        }
+
+        public Builder bg(int v) {
+            this.bg = v;
+            return this;
+        }
+
+        public Builder surface(int v) {
+            this.surface = v;
+            return this;
+        }
+
+        public Builder surfaceVariant(int v) {
+            this.surfaceVariant = v;
+            return this;
+        }
+
+        public Builder card(int v) {
+            this.card = v;
+            return this;
+        }
+
+        public Builder input(int v) {
+            this.input = v;
+            return this;
+        }
+
+        public Builder section(int v) {
+            this.section = v;
+            return this;
+        }
+
+        public Builder sectionText(int v) {
+            this.sectionText = v;
+            return this;
+        }
+
+        public Builder textPrimary(int v) {
+            this.textPrimary = v;
+            return this;
+        }
+
+        public Builder textSecondary(int v) {
+            this.textSecondary = v;
+            return this;
+        }
+
+        public Builder textDisabled(int v) {
+            this.textDisabled = v;
+            return this;
+        }
+
+        public Builder accent(int v) {
+            this.accent = v;
+            return this;
+        }
+
+        public Builder onAccent(int v) {
+            this.onAccent = v;
+            return this;
+        }
+
+        public Builder accentContainer(int v) {
+            this.accentContainer = v;
+            return this;
+        }
+
+        public Builder onAccentContainer(int v) {
+            this.onAccentContainer = v;
+            return this;
+        }
+
+        public Builder divider(int v) {
+            this.divider = v;
+            return this;
+        }
+
+        public Builder outline(int v) {
+            this.outline = v;
+            return this;
+        }
+
+        public Builder error(int v) {
+            this.error = v;
+            return this;
+        }
+
+        public Builder onError(int v) {
+            this.onError = v;
+            return this;
+        }
+
+        public Builder errorContainer(int v) {
+            this.errorContainer = v;
+            return this;
+        }
+
+        public Builder success(int v) {
+            this.success = v;
+            return this;
+        }
+
+        public Builder warning(int v) {
+            this.warning = v;
+            return this;
+        }
+
+        public Builder border(int widthDp, int color) {
+            this.borderWidthDp = widthDp;
+            this.borderColor = color;
+            return this;
+        }
+
+        public Builder corner(float v) {
+            this.cornerDp = v;
+            return this;
+        }
+
+        public Builder font(int v) {
+            this.font = v;
+            return this;
+        }
+
+        public Builder bevelButtons(boolean v) {
+            this.bevelButtons = v;
+            return this;
+        }
+
+        public ThemeSpec build() {
+            return new ThemeSpec(id, dark, bg, surface, surfaceVariant, card, input, section,
+                    sectionText, textPrimary, textSecondary, textDisabled, accent, onAccent,
+                    accentContainer, onAccentContainer, divider, outline, error, onError,
+                    errorContainer, success, warning, borderWidthDp, borderColor, cornerDp,
+                    font, bevelButtons);
+        }
     }
 }

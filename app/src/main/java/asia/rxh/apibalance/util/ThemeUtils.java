@@ -123,10 +123,10 @@ public final class ThemeUtils {
         if (root == null) return;
         int accent = accent(root.getContext());
         int accentEnd = ThemeSpec.blend(accent, 0xFF000000, 0.18f);
-        tintPrimaryButtonsInner(root, accent, accentEnd);
+        tintPrimaryButtonsInner(root, accent, accentEnd, ThemeManager.spec(root.getContext()));
     }
 
-    private static void tintPrimaryButtonsInner(View v, int accent, int accentEnd) {
+    private static void tintPrimaryButtonsInner(View v, int accent, int accentEnd, ThemeSpec s) {
         if (v == null || v.getTag(R.id.tag_theme_skip) != null) return;
         if (v instanceof TextView) {
             Drawable bg = v.getBackground();
@@ -136,8 +136,8 @@ public final class ThemeUtils {
                 if (colors != null && colors.length >= 2) {
                     // 不再只认 #6750A4/#4F378B：粉色、蓝色等主题的默认渐变也要能被替换，
                     // 否则在主题中心选过强调色后，主按钮会停在主题自带的旧颜色上。
-                    int r0 = ThemeColorMap.backgroundRole(colors[0]);
-                    int r1 = ThemeColorMap.backgroundRole(colors[colors.length - 1]);
+                    int r0 = ThemeColorMap.backgroundRole(colors[0], s);
+                    int r1 = ThemeColorMap.backgroundRole(colors[colors.length - 1], s);
                     if ((r0 == ThemeColorMap.PRIMARY || r0 == ThemeColorMap.ACCENT)
                             && (r1 == ThemeColorMap.PRIMARY || r1 == ThemeColorMap.ACCENT)) {
                         GradientDrawable ng = new GradientDrawable(
@@ -152,7 +152,7 @@ public final class ThemeUtils {
         if (v instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v;
             for (int i = 0; i < g.getChildCount(); i++) {
-                tintPrimaryButtonsInner(g.getChildAt(i), accent, accentEnd);
+                tintPrimaryButtonsInner(g.getChildAt(i), accent, accentEnd, s);
             }
         }
     }
@@ -401,7 +401,7 @@ public final class ThemeUtils {
         if (d instanceof ColorDrawable) {
             int color = ((ColorDrawable) d).getColor();
             if ((color >>> 24) == 0) return new Painted(d, ThemeColorMap.NONE);
-            int role = ThemeColorMap.backgroundRole(color);
+            int role = ThemeColorMap.backgroundRole(color, s);
             if (role == ThemeColorMap.NONE) return new Painted(d, ThemeColorMap.NONE);
             if (color == 0xFFFFFFFF && isPageLike(host)) role = ThemeColorMap.BG;
             if (color == 0xFF000000 || color == 0xFF121212) {
@@ -425,13 +425,13 @@ public final class ThemeUtils {
             int color = csl == null ? 0 : csl.getDefaultColor();
 
             if (grad != null && grad.length >= 2) {
-                int r0 = ThemeColorMap.backgroundRole(grad[0]);
+                int r0 = ThemeColorMap.backgroundRole(grad[0], s);
                 if (r0 == ThemeColorMap.NONE) return new Painted(gd, ThemeColorMap.NONE);
                 if (s.bevelButtons && isTextButton(host)) {
                     return bevel(s, host, density, r0);
                 }
                 int a = ThemeColorMap.colorFor(s, r0);
-                int r1 = ThemeColorMap.backgroundRole(grad[grad.length - 1]);
+                int r1 = ThemeColorMap.backgroundRole(grad[grad.length - 1], s);
                 int b = r1 == ThemeColorMap.NONE ? ThemeSpec.darker(a) : ThemeColorMap.colorFor(s, r1);
                 try {
                     gd.setColors(new int[]{a, b});
@@ -455,7 +455,7 @@ public final class ThemeUtils {
             }
             if (color == 0) return new Painted(gd, ThemeColorMap.NONE);
 
-            int role = ThemeColorMap.backgroundRole(color);
+            int role = ThemeColorMap.backgroundRole(color, s);
             if (role == ThemeColorMap.NONE && host instanceof EditText) role = ThemeColorMap.INPUT;
             if (role == ThemeColorMap.NONE) return new Painted(gd, ThemeColorMap.NONE);
 
@@ -543,7 +543,7 @@ public final class ThemeUtils {
         if (forced != null) {
             color = forced;
         } else {
-            role = ThemeColorMap.textRole(original, bgRole);
+            role = ThemeColorMap.textRole(original, s, bgRole);
             if (role == ThemeColorMap.NONE
                     && (bgRole == ThemeColorMap.PRIMARY
                     || bgRole == ThemeColorMap.ACCENT
@@ -621,7 +621,7 @@ public final class ThemeUtils {
                 iv.setTag(R.id.tag_theme_orig_tint, original);
             }
             int bg = ancestorRole(iv);
-            int role = ThemeColorMap.textRole(original, bg);
+            int role = ThemeColorMap.textRole(original, s, bg);
             if (role == ThemeColorMap.NONE
                     && (bg == ThemeColorMap.PRIMARY || bg == ThemeColorMap.ACCENT
                     || bg == ThemeColorMap.ERROR)) {
