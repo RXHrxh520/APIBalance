@@ -242,11 +242,13 @@ public final class EnvChecker {
                 c.getString(apkIntact(c) ? R.string.env_sc_apk_ok : R.string.env_sc_apk_warn),
                 c.getString(R.string.env_sc_why_apk));
         String debuggable = debuggableState(c);
+        // 文案先按原始状态取，否则降档后会把“已打开”显示成“已关闭”
+        String debuggableText = c.getString("warn".equals(debuggable)
+                ? R.string.env_sc_debuggable_on : R.string.env_sc_debuggable_off);
         // 调试构建自带 FLAG_DEBUGGABLE 是必然的；正式构建出现才说明包被改过
         if ("warn".equals(debuggable) && BuildConfig.DEBUG) debuggable = "info";
         add(out, c.getString(R.string.env_sc_debuggable), debuggable,
-                c.getString("warn".equals(debuggable)
-                        ? R.string.env_sc_debuggable_on : R.string.env_sc_debuggable_off),
+                debuggableText,
                 c.getString(R.string.env_sc_why_debuggable));
         add(out, c.getString(R.string.env_sc_installer), installerState(c),
                 installerName(c),
