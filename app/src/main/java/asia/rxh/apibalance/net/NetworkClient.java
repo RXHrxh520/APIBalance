@@ -82,6 +82,34 @@ public final class NetworkClient {
     /** 内部入口：允许 One-API 两段式构造临时 Provider，但仍复用同一套网络/认证/重试。 */
     static ProviderConfig.BalanceResult fetchProvider(Context ctx,
             ProviderConfig.Provider provider, String apiKey) throws Exception {
+        try {
+            return fetchProviderOnce(ctx, provider, apiKey);
+        } catch (Exception first) {
+            // 硅基流动有国内站和国际站两套域名，key 归属决定哪套能通；
+            // 国内站失败时换国际站再试一次，仍失败就报原始错误。
+            ProviderConfig.Provider alt = alternateProvider(provider);
+            if (alt == null) throw first;
+            try {
+                return fetchProviderOnce(ctx, alt, apiKey);
+            } catch (Exception ignored) {
+                throw first;
+            }
+        }
+    }
+
+    /** 备用站点；只为已知双域名服务商返回，其余返回 null。 */
+    private static ProviderConfig.Provider alternateProvider(ProviderConfig.Provider p) {
+        if (p.id == ProviderConfig.PROVIDER_SILICONFLOW
+                && p.balanceUrl.contains("api.siliconflow.cn")) {
+            return new ProviderConfig.Provider(p.id, p.name, p.keyPrefixes,
+                    p.balanceUrl.replace("api.siliconflow.cn", "api.siliconflow.com"),
+                    p.authType, "USD", p.type, p.balancePath, p.modeLabel);
+        }
+        return null;
+    }
+
+    private static ProviderConfig.BalanceResult fetchProviderOnce(Context ctx,
+            ProviderConfig.Provider provider, String apiKey) throws Exception {
         if (!provider.isQuerySupported()) {
             throw new UnsupportedException(ctx, provider.name);
         }
