@@ -37,7 +37,7 @@ public class DevelopersFragment extends Fragment {
         // 不再申请文件权限，读不到就让用户点一下自己选
         loadDeveloperAvatar(avatar);
         loadGithubProfile(view);
-        loadInto(bg, BG_PATH);
+        loadInto(bg, BG_PATH, "bg");
         bindBack(view);
         bindLinks(view);
         NavAnim.animateIn(view);
@@ -174,10 +174,6 @@ public class DevelopersFragment extends Fragment {
     }
 
     /** 只在文件可读时替换图片，任何异常都静默回退到占位图。 */
-    private void loadInto(final ImageView iv, final String path) {
-        loadInto(iv, path, null);
-    }
-
     private void loadInto(final ImageView iv, final String path, final String key) {
         if (iv == null) return;
         // 优先用用户自己选过的图（SAF 授权，永久有效，不需要任何权限）
