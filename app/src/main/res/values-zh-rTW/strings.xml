@@ -1068,6 +1068,9 @@
     <string name="contrib_no_bio">暫無簡介</string>
     <string name="contrib_count">貢獻 %1$d 次</string>
     <string name="err_forbidden">沒有權限，請確認 Key 具備查詢權限</string>
+    <string name="err_bad_request">請求格式不對，請確認 Key 已完整貼上</string>
+    <string name="err_insufficient">帳戶餘額不足或已欠費</string>
+    <string name="err_conn_reset">連線被中斷，可能是代理不穩定</string>
     <string name="err_endpoint_missing">%1$s 的查詢接口不存在，可能已下線</string>
     <string name="err_server_busy">服務暫時不可用，請稍後再試</string>
     <string name="err_http_code">請求失敗（HTTP %1$d）</string>

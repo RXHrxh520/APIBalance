@@ -1062,6 +1062,9 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="contrib_count">%1$d contributions</string>
 
     <string name="err_forbidden">Permission denied; make sure this key can query usage</string>
+    <string name="err_bad_request">Malformed request — check that the key was pasted in full</string>
+    <string name="err_insufficient">Insufficient balance or outstanding charges</string>
+    <string name="err_conn_reset">Connection was reset — the proxy may be unstable</string>
     <string name="err_endpoint_missing">The %1$s endpoint is missing or retired</string>
     <string name="err_server_busy">Service is temporarily unavailable; try later</string>
     <string name="err_http_code">Request failed (HTTP %1$d)</string>
