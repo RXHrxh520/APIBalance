@@ -6,15 +6,15 @@
 -keepattributes SourceFile,LineNumberTable
 
 # 入口组件必须保持原类名，否则系统无法启动
--keep class asia.rxh.apibalance.MainActivity { *; }
--keep class asia.rxh.apibalance.CrashActivity { *; }
--keep class asia.rxh.apibalance.OnboardingActivity { *; }
--keep class asia.rxh.apibalance.FloatingWindowService { *; }
--keep class asia.rxh.apibalance.AutoRefreshReceiver { *; }
--keep class asia.rxh.apibalance.BalanceWidgetProvider { *; }
+-keep class asia.rxh.apibalance.ui.MainActivity { *; }
+-keep class asia.rxh.apibalance.ui.CrashActivity { *; }
+-keep class asia.rxh.apibalance.ui.OnboardingActivity { *; }
+-keep class asia.rxh.apibalance.service.FloatingWindowService { *; }
+-keep class asia.rxh.apibalance.service.AutoRefreshReceiver { *; }
+-keep class asia.rxh.apibalance.service.BalanceWidgetProvider { *; }
 
 # Fragment 由框架创建，保持类名与无参构造
--keep class asia.rxh.apibalance.*Fragment { *; }
+-keep class asia.rxh.apibalance.ui.*Fragment { *; }
 
 # 系统基类兜底
 -keep public class * extends android.app.Activity
@@ -39,11 +39,11 @@
 }
 
 # 内部私有构造的常量类不参与裁剪
--keepclassmembers class asia.rxh.apibalance.ProviderConfig { *; }
--keepclassmembers class asia.rxh.apibalance.PeakOffpeak { *; }
+-keepclassmembers class asia.rxh.apibalance.model.ProviderConfig { *; }
+-keepclassmembers class asia.rxh.apibalance.util.PeakOffpeak { *; }
 
 # SOCKS5 认证器由 JVM 的 SOCKS 实现回调，混淆或裁剪后会静默失效
--keep class asia.rxh.apibalance.NetworkClient$SocksAuth { *; }
+-keep class asia.rxh.apibalance.net.NetworkClient$SocksAuth { *; }
 
 # 强化混淆：类名并入统一包，允许修改访问权限
 -repackageclasses 'asia.rxh.a'

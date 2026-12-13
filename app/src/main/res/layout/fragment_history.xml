@@ -130,7 +130,7 @@
                 android:visibility="gone" />
 
             <!-- 趋势图 -->
-            <asia.rxh.apibalance.TrendChartView
+            <asia.rxh.apibalance.ui.view.TrendChartView
                 android:id="@+id/trend_chart"
                 android:layout_width="match_parent"
                 android:layout_height="220dp"
@@ -138,7 +138,7 @@
                 android:padding="8dp" />
 
             <!-- 月度柱状图 -->
-            <asia.rxh.apibalance.TrendBarChartView
+            <asia.rxh.apibalance.ui.view.TrendBarChartView
                 android:id="@+id/month_bar_chart"
                 android:layout_width="match_parent"
                 android:layout_height="140dp"

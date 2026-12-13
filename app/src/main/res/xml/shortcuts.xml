@@ -6,6 +6,6 @@
         android:shortcutLongLabel="@string/uninstall_title">
         <intent android:action="asia.rxh.apibalance.UNINSTALL"
             android:targetPackage="asia.rxh.apibalance"
-            android:targetClass="asia.rxh.apibalance.MainActivity" />
+            android:targetClass="asia.rxh.apibalance.ui.MainActivity" />
     </shortcut>
 </shortcuts>

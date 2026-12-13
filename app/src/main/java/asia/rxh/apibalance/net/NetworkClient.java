@@ -1,0 +1,645 @@
+package asia.rxh.apibalance.net;
+
+import asia.rxh.apibalance.BuildConfig;
+import asia.rxh.apibalance.R;
+import asia.rxh.apibalance.data.AppPrefs;
+import asia.rxh.apibalance.debug.DebugFixtures;
+import asia.rxh.apibalance.model.ProviderConfig;
+
+/*
+ * Copyright (c) 2026, 软小寒
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+
+import android.content.Context;
+
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.InetSocketAddress;
+import java.net.Proxy;
+import java.net.SocketTimeoutException;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.TimeZone;
+import java.util.concurrent.TimeUnit;
+
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+
+import okhttp3.HttpUrl;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
+
+/**
+ * 统一网络请求层：余额查询的所有请求（前台/后台定时刷新）都走这里，保证代理、超时、重试、UA、认证方式等设置行为一致。
+ * TLS 证书校验恒开启，不允许关闭（设置里也不提供开关）。
+ */
+public final class NetworkClient {
+
+    private NetworkClient() {
+    }
+
+    public static final class HttpException extends Exception {
+        public final int code;
+        public final String body;
+
+        HttpException(int code, String body) {
+            super("HTTP " + code);
+            this.code = code;
+            this.body = body;
+        }
+    }
+
+    public static final class ParseException extends Exception {
+        public ParseException(String msg) {
+            super(msg);
+        }
+    }
+
+    public static final class UnsupportedException extends Exception {
+        public final String providerName;
+
+        UnsupportedException(Context ctx, String providerName) {
+            super(providerName + ctx.getString(R.string.x_002));
+            this.providerName = providerName;
+        }
+    }
+
+    public static ProviderConfig.BalanceResult fetch(Context ctx, int providerId, String apiKey) throws Exception {
+        return fetchProvider(ctx, ProviderConfig.get(ctx, providerId), apiKey);
+    }
+
+    /** 内部入口：允许 One-API 两段式构造临时 Provider，但仍复用同一套网络/认证/重试。 */
+    static ProviderConfig.BalanceResult fetchProvider(Context ctx,
+            ProviderConfig.Provider provider, String apiKey) throws Exception {
+        if (!provider.isQuerySupported()) {
+            throw new UnsupportedException(ctx, provider.name);
+        }
+        if (provider.id == ProviderConfig.PROVIDER_CUSTOM
+                && AppPrefs.getCustomProviderMode(ctx) == AppPrefs.CUSTOM_MODE_ONEAPI) {
+            return OneApiBilling.fetch(ctx, provider, apiKey);
+        }
+        // Debug 夹具：仍走 provider.parse()，保证验证的是真实解析与 UI，而不是硬编码结果。
+        if (DebugFixtures.isEnabled(provider.id)) {
+            String fixture = DebugFixtures.jsonFor(provider.id);
+            if (fixture != null) return provider.parse(ctx, fixture);
+        }
+        if (okHttpAvailable()) {
+            try {
+                return fetchViaOkHttp(ctx, provider, apiKey);
+            } catch (HttpException | ParseException | UnsupportedException e) {
+                throw e;
+            } catch (java.io.IOException e) {
+                throw e;
+            } catch (Throwable ignored) {
+                // OKHttp 运行时不可用时走内置实现。
+            }
+        }
+        return fetchViaHttpUrlConnection(ctx, provider, apiKey);
+    }
+
+    private static boolean okHttpAvailable() {
+        try {
+            Class.forName("okhttp3.OkHttpClient");
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private static ProviderConfig.BalanceResult fetchViaOkHttp(Context ctx,
+            ProviderConfig.Provider provider, String apiKey) throws Exception {
+        int timeoutSec = AppPrefs.getTimeoutSec(ctx);
+        int retryCount = AppPrefs.getRetryCount(ctx);
+        int configuredIpMode = AppPrefs.getIpMode(ctx);
+        int activeIpMode = NetworkDns.initialMode(configuredIpMode);
+        int fallbackIpMode = NetworkDns.fallbackMode(configuredIpMode);
+        OkHttpClient client = buildOkHttpClient(ctx, timeoutSec, true, activeIpMode);
+        Request request = buildRequest(ctx, provider, apiKey);
+        int attempt = 0;
+        boolean proxyFallbackDone = !AppPrefs.isProxyEnabled(ctx);
+        boolean ipFallbackDone = fallbackIpMode < 0;
+        boolean openRouterKeyFallback = false;
+
+        if (BuildConfig.DEBUG) {
+            android.util.Log.d("APIBalance-Net", "fetch " + provider.name
+                    + " dns=" + AppPrefs.getDnsMode(ctx) + " ip=" + activeIpMode);
+        }
+
+        while (true) {
+            long started = System.currentTimeMillis();
+            try (Response resp = client.newCall(request).execute()) {
+                int code = resp.code();
+                if (BuildConfig.DEBUG) {
+                    android.util.Log.d("APIBalance-Net", "http " + code + " "
+                            + (System.currentTimeMillis() - started) + "ms "
+                            + resp.request().url().host());
+                }
+                if (code == 200) {
+                    String json = resp.body() == null ? "" : resp.body().string();
+                    try {
+                        return provider.parse(ctx, json);
+                    } catch (Exception parseEx) {
+                        throw new ParseException(parseEx.getMessage() == null
+                                ? "unknown" : parseEx.getMessage());
+                    }
+                } else if (code == 401) {
+                    if (provider.id == ProviderConfig.PROVIDER_OPENROUTER && !openRouterKeyFallback) {
+                        openRouterKeyFallback = true;
+                        request = request.newBuilder()
+                                .url("https://openrouter.ai/api/v1/key").build();
+                        continue;
+                    }
+                    throw new HttpException(401, null);
+                } else if (code == 429) {
+                    if (attempt < retryCount) {
+                        attempt++;
+                        sleepQuiet(1500);
+                        continue;
+                    }
+                    throw new HttpException(429, null);
+                } else {
+                    String body = resp.body() == null ? null : resp.body().string();
+                    if (attempt < retryCount) {
+                        attempt++;
+                        sleepQuiet(1000);
+                        continue;
+                    }
+                    throw new HttpException(code, truncate(body, 200));
+                }
+            } catch (java.io.IOException ioe) {
+                if (BuildConfig.DEBUG) {
+                    android.util.Log.w("APIBalance-Net", "io " + ioe.getClass().getSimpleName()
+                            + " after " + (System.currentTimeMillis() - started) + "ms"
+                            + " ip=" + activeIpMode + " proxy=" + AppPrefs.isProxyEnabled(ctx));
+                }
+                // 代理失败先摘掉代理再试一次；代理关掉后仍失败，再尝试另一协议族。
+                if (!proxyFallbackDone) {
+                    proxyFallbackDone = true;
+                    client = buildOkHttpClient(ctx, timeoutSec, false, activeIpMode);
+                    continue;
+                }
+                if (!ipFallbackDone) {
+                    ipFallbackDone = true;
+                    activeIpMode = fallbackIpMode;
+                    client = buildOkHttpClient(ctx, timeoutSec, false, activeIpMode);
+                    continue;
+                }
+                if (ioe instanceof SocketTimeoutException && attempt < retryCount) {
+                    attempt++;
+                    sleepQuiet(1000);
+                    continue;
+                }
+                throw ioe;
+            }
+        }
+    }
+
+    private static volatile OkHttpClient GENERIC_HTTP;
+    private static volatile OkHttpClient GENERIC_HTTP_PROXY;
+    private static volatile String GENERIC_HTTP_PROXY_KEY;
+
+    public static OkHttpClient http() {
+        OkHttpClient c = GENERIC_HTTP;
+        if (c == null) {
+            synchronized (NetworkClient.class) {
+                c = GENERIC_HTTP;
+                if (c == null) {
+                    c = new OkHttpClient.Builder()
+                            .connectTimeout(15, TimeUnit.SECONDS)
+                            .readTimeout(15, TimeUnit.SECONDS)
+                            .writeTimeout(15, TimeUnit.SECONDS)
+                            .build();
+                    GENERIC_HTTP = c;
+                }
+            }
+        }
+        return c;
+    }
+
+    /**
+     * SOCKS5 的账号密码只能由 JVM 的 SOCKS 实现读取，OkHttp 没有对应 API。
+     * 不装这个认证器，界面上填的用户名密码等于没填，带认证的 SOCKS5 必然握手失败。
+     */
+    static void installSocksAuth(Context ctx) {
+        String user = AppPrefs.getProxyUser(ctx);
+        if (user == null || user.isEmpty()) return;
+        try {
+            java.net.Authenticator.setDefault(new SocksAuth(user, AppPrefs.getProxyPass(ctx)));
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** 只接管代理认证；服务端 401 必须返回 null 放行。名字被 proguard-rules.pro 固定住。 */
+    static final class SocksAuth extends java.net.Authenticator {
+        private final String user;
+        private final String pass;
+
+        SocksAuth(String user, String pass) {
+            this.user = user;
+            this.pass = pass == null ? "" : pass;
+        }
+
+        @Override
+        protected java.net.PasswordAuthentication getPasswordAuthentication() {
+            if (getRequestorType() != java.net.Authenticator.RequestorType.PROXY) return null;
+            return new java.net.PasswordAuthentication(user, pass.toCharArray());
+        }
+    }
+
+    /** 通用请求客户端（GitHub 公开接口、公告、头像下载）。 */
+    public static OkHttpClient http(Context ctx) {
+        if (ctx == null) return http();
+        boolean proxyOn = AppPrefs.isProxyEnabled(ctx);
+        if (!proxyOn && !NetworkDns.isCustom(ctx)) return http();
+        boolean socks = AppPrefs.getProxyType(ctx) == 1;
+        final String user = AppPrefs.getProxyUser(ctx);
+        final String pass = AppPrefs.getProxyPass(ctx);
+        String key = proxyOn + ":" + AppPrefs.getProxyHost(ctx) + ":" + AppPrefs.getProxyPort(ctx)
+                + ":" + (socks ? 1 : 0) + ":" + user
+                + "|" + NetworkDns.cacheKey(ctx, -1);
+        OkHttpClient cached = GENERIC_HTTP_PROXY;
+        if (cached != null && key.equals(GENERIC_HTTP_PROXY_KEY)) return cached;
+        synchronized (NetworkClient.class) {
+            if (GENERIC_HTTP_PROXY != null && key.equals(GENERIC_HTTP_PROXY_KEY)) {
+                return GENERIC_HTTP_PROXY;
+            }
+            OkHttpClient.Builder b = new OkHttpClient.Builder()
+                    .connectTimeout(15, TimeUnit.SECONDS)
+                    .readTimeout(15, TimeUnit.SECONDS)
+                    .writeTimeout(15, TimeUnit.SECONDS)
+                    .dns(NetworkDns.dnsFor(ctx, -1));
+            if (proxyOn) {
+                b.proxy(new Proxy(socks ? Proxy.Type.SOCKS : Proxy.Type.HTTP,
+                        new InetSocketAddress(AppPrefs.getProxyHost(ctx),
+                                AppPrefs.getProxyPort(ctx))));
+                if (!socks && !user.isEmpty()) {
+                    b.proxyAuthenticator((route, response) -> response.request().newBuilder()
+                            .header("Proxy-Authorization", okhttp3.Credentials.basic(user, pass)).build());
+                }
+                if (socks) installSocksAuth(ctx);
+            }
+            GENERIC_HTTP_PROXY = b.build();
+            GENERIC_HTTP_PROXY_KEY = key;
+            return GENERIC_HTTP_PROXY;
+        }
+    }
+
+    private static volatile OkHttpClient FETCH_HTTP;
+    private static volatile String FETCH_HTTP_KEY;
+
+    private static OkHttpClient buildOkHttpClient(Context ctx, int timeoutSec) {
+        return buildOkHttpClient(ctx, timeoutSec, true, -1);
+    }
+
+    private static synchronized OkHttpClient buildOkHttpClient(Context ctx, int timeoutSec,
+            boolean useProxy) {
+        return buildOkHttpClient(ctx, timeoutSec, useProxy, -1);
+    }
+
+    private static synchronized OkHttpClient buildOkHttpClient(Context ctx, int timeoutSec,
+            boolean useProxy, int ipModeOverride) {
+        boolean proxyOn = useProxy && AppPrefs.isProxyEnabled(ctx);
+        String key = timeoutSec + "|" + proxyOn + "|" + (proxyOn
+                ? AppPrefs.getProxyHost(ctx) + ":" + AppPrefs.getProxyPort(ctx) + ":"
+                + AppPrefs.getProxyType(ctx) + ":" + AppPrefs.getProxyUser(ctx)
+                : "") + "|" + NetworkDns.cacheKey(ctx, ipModeOverride);
+        OkHttpClient cached = FETCH_HTTP;
+        if (cached != null && key.equals(FETCH_HTTP_KEY)) return cached;
+
+        OkHttpClient.Builder b = new OkHttpClient.Builder()
+                .connectTimeout(timeoutSec, TimeUnit.SECONDS)
+                .readTimeout(timeoutSec, TimeUnit.SECONDS)
+                .writeTimeout(timeoutSec, TimeUnit.SECONDS)
+                .dns(NetworkDns.dnsFor(ctx, ipModeOverride));
+        if (proxyOn) {
+            boolean socks = AppPrefs.getProxyType(ctx) == 1;
+            b.proxy(new Proxy(socks ? Proxy.Type.SOCKS : Proxy.Type.HTTP,
+                    new InetSocketAddress(AppPrefs.getProxyHost(ctx), AppPrefs.getProxyPort(ctx))));
+            // SOCKS5 的账号密码由 JVM 的 SOCKS 认证器处理；HTTP 代理走 proxyAuthenticator。
+            if (!socks && !AppPrefs.getProxyUser(ctx).isEmpty()) {
+                final String pu = AppPrefs.getProxyUser(ctx);
+                final String pp = AppPrefs.getProxyPass(ctx);
+                b.proxyAuthenticator((route, response) -> response.request().newBuilder()
+                        .header("Proxy-Authorization", okhttp3.Credentials.basic(pu, pp)).build());
+            }
+            if (socks) installSocksAuth(ctx);
+        }
+        OkHttpClient built = b.build();
+        FETCH_HTTP = built;
+        FETCH_HTTP_KEY = key;
+        return built;
+    }
+
+    private static Request buildRequest(Context ctx, ProviderConfig.Provider provider, String apiKey) {
+        String clean = cleanKey(apiKey);
+        Request.Builder rb = new Request.Builder()
+                .url(buildUrl(ctx, provider))
+                .header("Accept", "application/json")
+                .header("User-Agent", AppPrefs.getUserAgent(ctx));
+        switch (provider.authType) {
+            case ProviderConfig.AUTH_X_API_KEY:
+                rb.header("x-api-key", clean);
+                rb.header("anthropic-version", ProviderConfig.ANTHROPIC_VERSION);
+                break;
+            case ProviderConfig.AUTH_RAW:
+                rb.header("Authorization", clean);
+                break;
+            case ProviderConfig.AUTH_GLM:
+                rb.header("Authorization", GlmAuth.authorization(clean));
+                break;
+            case ProviderConfig.AUTH_CODEX: {
+                String[] parts = clean.split("\\|", 2);
+                rb.header("Authorization", "Bearer " + parts[0].trim());
+                rb.header("User-Agent", "codex-cli");
+                if (parts.length > 1 && !parts[1].trim().isEmpty()) {
+                    rb.header("ChatGPT-Account-Id", parts[1].trim());
+                }
+                break;
+            }
+            case ProviderConfig.AUTH_VOLC: {
+                String[] parts = clean.split("\\|", 2);
+                if (parts.length < 2) {
+                    throw new IllegalArgumentException("VOLC_CREDENTIAL_FORMAT");
+                }
+                Map<String, String> headers = VolcSigner.headers(parts[0].trim(), parts[1].trim());
+                for (Map.Entry<String, String> e : headers.entrySet()) {
+                    rb.header(e.getKey(), e.getValue());
+                }
+                break;
+            }
+            default:
+                rb.header("Authorization", "Bearer " + clean);
+                break;
+        }
+        return rb.build();
+    }
+
+    /** 调试页/探测按钮统一拿当前生效的地址，避免 Kimi 区域或新端点仍走旧静态值。 */
+    public static String endpointFor(Context ctx, ProviderConfig.Provider provider) {
+        return buildUrl(ctx, provider);
+    }
+
+    private static String buildUrl(Context ctx, ProviderConfig.Provider provider) {
+        String balanceUrl = provider.balanceUrl;
+        if (provider.id == ProviderConfig.PROVIDER_KIMI) {
+            String host = AppPrefs.getKimiRegion(ctx) == 1
+                    ? "https://api.moonshot.ai" : "https://api.moonshot.cn";
+            balanceUrl = host + "/v1/users/me/balance";
+        }
+        HttpUrl base = HttpUrl.parse(balanceUrl);
+        if (base == null) return balanceUrl;
+        HttpUrl.Builder b = base.newBuilder();
+        long now = System.currentTimeMillis();
+        if (provider.id == ProviderConfig.PROVIDER_ANTHROPIC) {
+            Calendar start = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+            start.set(Calendar.DAY_OF_MONTH, 1);
+            start.set(Calendar.HOUR_OF_DAY, 0);
+            start.set(Calendar.MINUTE, 0);
+            start.set(Calendar.SECOND, 0);
+            start.set(Calendar.MILLISECOND, 0);
+            b.addQueryParameter("starting_at", iso(start.getTime()));
+            b.addQueryParameter("ending_at", iso(new Date(now + 24L * 60 * 60 * 1000)));
+            b.addQueryParameter("bucket_width", "1d");
+            b.addQueryParameter("limit", "31");
+        } else if (provider.id == ProviderConfig.PROVIDER_OPENAI) {
+            long start = (now - 30L * 24 * 60 * 60 * 1000) / 1000L;
+            long end = now / 1000L;
+            b.addQueryParameter("start_time", String.valueOf(start));
+            b.addQueryParameter("end_time", String.valueOf(end));
+            b.addQueryParameter("bucket_width", "1d");
+            b.addQueryParameter("limit", "31");
+        }
+        return b.build().toString();
+    }
+
+    private static String iso(Date date) {
+        SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US);
+        f.setTimeZone(TimeZone.getTimeZone("UTC"));
+        return f.format(date);
+    }
+
+    private static String cleanKey(String key) {
+        if (key == null) return "";
+        String k = key.trim();
+        if (k.regionMatches(true, 0, "Bearer ", 0, 7)) k = k.substring(7).trim();
+        if (k.regionMatches(true, 0, "Authorization:", 0, 14)) {
+            k = k.substring(14).trim();
+        }
+        return k;
+    }
+
+    private static ProviderConfig.BalanceResult fetchViaHttpUrlConnection(Context ctx,
+            ProviderConfig.Provider provider, String apiKey) throws Exception {
+        int timeoutSec = AppPrefs.getTimeoutSec(ctx);
+        int retryCount = AppPrefs.getRetryCount(ctx);
+        int attempt = 0;
+        String clean = cleanKey(apiKey);
+
+        while (true) {
+            HttpURLConnection conn = null;
+            try {
+                URL url = new URL(buildUrl(ctx, provider));
+                if (AppPrefs.isProxyEnabled(ctx)) {
+                    Proxy proxy = new Proxy(AppPrefs.getProxyType(ctx) == 1
+                            ? Proxy.Type.SOCKS : Proxy.Type.HTTP,
+                            new InetSocketAddress(AppPrefs.getProxyHost(ctx), AppPrefs.getProxyPort(ctx)));
+                    conn = (HttpURLConnection) url.openConnection(proxy);
+                    if (AppPrefs.getProxyType(ctx) != 1 && !AppPrefs.getProxyUser(ctx).isEmpty()) {
+                        String raw = AppPrefs.getProxyUser(ctx) + ":" + AppPrefs.getProxyPass(ctx);
+                        conn.setRequestProperty("Proxy-Authorization", "Basic "
+                                + android.util.Base64.encodeToString(raw.getBytes("UTF-8"),
+                                android.util.Base64.NO_WRAP));
+                    }
+                    if (AppPrefs.getProxyType(ctx) == 1) installSocksAuth(ctx);
+                } else {
+                    conn = (HttpURLConnection) url.openConnection();
+                }
+                conn.setRequestMethod("GET");
+                conn.setRequestProperty("Accept", "application/json");
+                conn.setRequestProperty("User-Agent", AppPrefs.getUserAgent(ctx));
+                applyAuth(conn, provider, clean);
+                conn.setConnectTimeout(timeoutSec * 1000);
+                conn.setReadTimeout(timeoutSec * 1000);
+
+                int responseCode = conn.getResponseCode();
+                if (responseCode == 200) {
+                    String json = readStream(conn.getInputStream());
+                    try {
+                        return provider.parse(ctx, json);
+                    } catch (Exception parseEx) {
+                        throw new ParseException(parseEx.getMessage() == null
+                                ? "unknown" : parseEx.getMessage());
+                    }
+                } else if (responseCode == 401) {
+                    throw new HttpException(401, null);
+                } else if (responseCode == 429) {
+                    if (attempt < retryCount) {
+                        attempt++;
+                        sleepQuiet(1500);
+                        continue;
+                    }
+                    throw new HttpException(429, null);
+                } else {
+                    InputStream es = conn.getErrorStream();
+                    String body = es == null ? null : readStream(es);
+                    if (attempt < retryCount) {
+                        attempt++;
+                        sleepQuiet(1000);
+                        continue;
+                    }
+                    throw new HttpException(responseCode, truncate(body, 200));
+                }
+            } catch (SocketTimeoutException e) {
+                if (attempt < retryCount) {
+                    attempt++;
+                    sleepQuiet(1000);
+                    continue;
+                }
+                throw e;
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        }
+    }
+
+    private static void applyAuth(HttpURLConnection conn, ProviderConfig.Provider provider, String key) {
+        switch (provider.authType) {
+            case ProviderConfig.AUTH_X_API_KEY:
+                conn.setRequestProperty("x-api-key", key);
+                conn.setRequestProperty("anthropic-version", ProviderConfig.ANTHROPIC_VERSION);
+                break;
+            case ProviderConfig.AUTH_RAW:
+                conn.setRequestProperty("Authorization", key);
+                break;
+            case ProviderConfig.AUTH_GLM:
+                conn.setRequestProperty("Authorization", GlmAuth.authorization(key));
+                break;
+            case ProviderConfig.AUTH_CODEX: {
+                String[] parts = key.split("\\|", 2);
+                conn.setRequestProperty("Authorization", "Bearer " + parts[0].trim());
+                conn.setRequestProperty("User-Agent", "codex-cli");
+                if (parts.length > 1 && !parts[1].trim().isEmpty()) {
+                    conn.setRequestProperty("ChatGPT-Account-Id", parts[1].trim());
+                }
+                break;
+            }
+            case ProviderConfig.AUTH_VOLC: {
+                String[] parts = key.split("\\|", 2);
+                if (parts.length < 2) throw new IllegalArgumentException("VOLC_CREDENTIAL_FORMAT");
+                for (Map.Entry<String, String> e
+                        : VolcSigner.headers(parts[0].trim(), parts[1].trim()).entrySet()) {
+                    conn.setRequestProperty(e.getKey(), e.getValue());
+                }
+                break;
+            }
+            default:
+                conn.setRequestProperty("Authorization", "Bearer " + key);
+                break;
+        }
+    }
+
+    /** 火山引擎签名：HMAC-SHA256，固定 billing 服务的 QueryBalanceAcct。 */
+    static final class VolcSigner {
+        private static final String HOST = ProviderConfig.VOLC_BILLING_HOST;
+        private static final String QUERY = "Action=QueryBalanceAcct&Version=2022-01-01";
+        private static final String REGION = "cn-north-1";
+        private static final String SERVICE = "billing";
+
+        static Map<String, String> headers(String ak, String sk) {
+            try {
+                String xDate = utcDate();
+                String shortDate = xDate.substring(0, 8);
+                String payloadHash = sha256Hex("");
+                String canonicalHeaders = "host:" + HOST + "\n"
+                        + "x-content-sha256:" + payloadHash + "\n"
+                        + "x-date:" + xDate + "\n";
+                String signedHeaders = "host;x-content-sha256;x-date";
+                String canonicalRequest = "GET\n/\n" + QUERY + "\n" + canonicalHeaders
+                        + "\n" + signedHeaders + "\n" + payloadHash;
+                String scope = shortDate + "/" + REGION + "/" + SERVICE + "/request";
+                String stringToSign = "HMAC-SHA256\n" + xDate + "\n" + scope + "\n"
+                        + sha256Hex(canonicalRequest);
+                byte[] kDate = hmac(sk.getBytes(StandardCharsets.UTF_8),
+                        shortDate.getBytes(StandardCharsets.UTF_8));
+                byte[] kRegion = hmac(kDate, REGION.getBytes(StandardCharsets.UTF_8));
+                byte[] kService = hmac(kRegion, SERVICE.getBytes(StandardCharsets.UTF_8));
+                byte[] kSigning = hmac(kService, "request".getBytes(StandardCharsets.UTF_8));
+                String signature = hex(hmac(kSigning, stringToSign.getBytes(StandardCharsets.UTF_8)));
+                Map<String, String> out = new HashMap<>();
+                out.put("X-Date", xDate);
+                out.put("X-Content-Sha256", payloadHash);
+                out.put("Authorization", "HMAC-SHA256 Credential=" + ak + "/" + scope
+                        + ", SignedHeaders=" + signedHeaders + ", Signature=" + signature);
+                return out;
+            } catch (Throwable t) {
+                throw new IllegalStateException("VOLC_SIGN_FAILED");
+            }
+        }
+
+        private static String utcDate() {
+            SimpleDateFormat f = new SimpleDateFormat("yyyyMMdd'T'HHmmss'Z'", Locale.US);
+            f.setTimeZone(TimeZone.getTimeZone("UTC"));
+            return f.format(new Date());
+        }
+    }
+
+    private static byte[] hmac(byte[] key, byte[] data) {
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(key, "HmacSHA256"));
+            return mac.doFinal(data);
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static String sha256Hex(String text) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            return hex(md.digest(text.getBytes(StandardCharsets.UTF_8)));
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static String hex(byte[] data) {
+        StringBuilder sb = new StringBuilder(data.length * 2);
+        for (byte b : data) {
+            sb.append(Character.forDigit((b >> 4) & 0xF, 16));
+            sb.append(Character.forDigit(b & 0xF, 16));
+        }
+        return sb.toString();
+    }
+
+    private static String readStream(InputStream is) throws Exception {
+        BufferedReader reader = new BufferedReader(new InputStreamReader(is, "UTF-8"));
+        StringBuilder sb = new StringBuilder();
+        String line;
+        while ((line = reader.readLine()) != null) sb.append(line);
+        reader.close();
+        return sb.toString();
+    }
+
+    private static String truncate(String s, int max) {
+        if (s == null) return "";
+        return s.length() <= max ? s : s.substring(0, max) + "...";
+    }
+
+    private static void sleepQuiet(long ms) {
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException ignored) {
+        }
+    }
+}

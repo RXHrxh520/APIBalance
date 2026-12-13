@@ -21,7 +21,7 @@ printf '%s\n' "$CERT_OUT"
 ACTUAL=$(printf '%s\n' "$CERT_OUT" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1 | tr -d ': \r' | tr 'A-F' 'a-f')
 
 if [ "${2:-}" != "--any-cert" ]; then
-  ENV_CHECKER="$ROOT/app/src/main/java/asia/rxh/apibalance/EnvChecker.java"
+  ENV_CHECKER="$ROOT/app/src/main/java/asia/rxh/apibalance/util/EnvChecker.java"
   [ -f "$ENV_CHECKER" ] || { echo "找不到 EnvChecker.java：$ENV_CHECKER" >&2; exit 1; }
   EXPECTED=$(grep -oE '"([0-9A-Fa-f]{2}:){31}[0-9A-Fa-f]{2}"' "$ENV_CHECKER" | head -1 | tr -d '"' | tr -d ': ' | tr 'A-F' 'a-f')
   [ -n "$EXPECTED" ] || { echo "无法从 EnvChecker.java 读取官方证书指纹" >&2; exit 1; }

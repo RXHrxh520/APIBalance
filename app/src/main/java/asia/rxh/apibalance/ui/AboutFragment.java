@@ -1,0 +1,111 @@
+package asia.rxh.apibalance.ui;
+
+import asia.rxh.apibalance.BuildConfig;
+import asia.rxh.apibalance.R;
+import asia.rxh.apibalance.model.ThemeSpec;
+import asia.rxh.apibalance.util.ThemeUtils;
+import asia.rxh.apibalance.util.WindowInsetsUtil;
+
+/*
+ * Copyright (c) 2026, 软小寒
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+
+import android.app.Fragment;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.View;
+import android.widget.TextView;
+
+public class AboutFragment extends Fragment {
+
+    @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        View view = inflater.inflate(R.layout.fragment_about, container, false);
+
+        TextView tvVersion = view.findViewById(R.id.tv_version);
+        tvVersion.setText("v" + BuildConfig.VERSION_NAME);
+        tvVersion.setClickable(false);
+
+        View top = view.findViewById(R.id.about_top);
+        if (top != null) WindowInsetsUtil.applyTopInset(top);
+        View back = view.findViewById(R.id.about_back);
+        if (back != null) {
+            back.setOnClickListener(v -> {
+                if (getFragmentManager() != null) getFragmentManager().popBackStack();
+            });
+        }
+
+        TextView tvRepo = view.findViewById(R.id.tv_repo);
+        tvRepo.setText("GitHub");
+        tvRepo.setTextColor(ThemeUtils.accent(getActivity()));
+        tvRepo.setClickable(true);
+        tvRepo.setFocusable(true);
+        tvRepo.setOnClickListener(v2 -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW,
+                        Uri.parse("https://github.com/RXHrxh520/APIBalance")));
+            } catch (Exception e) { /* no browser */ }
+        });
+
+
+        TextView tvAgreement = view.findViewById(R.id.tv_agreement);
+        if (tvAgreement != null) {
+            tvAgreement.setOnClickListener(v -> UiDialog.showInfo(getActivity(),
+                    getString(R.string.about_policy_user), getString(R.string.agreement_user)));
+        }
+        TextView tvPrivacy = view.findViewById(R.id.tv_privacy);
+        if (tvPrivacy != null) {
+            tvPrivacy.setOnClickListener(v -> UiDialog.showInfo(getActivity(),
+                    getString(R.string.about_policy_privacy), getString(R.string.agreement_privacy)));
+        }
+
+        TextView tvLicense = view.findViewById(R.id.tv_license);
+        if (tvLicense != null) {
+            tvLicense.setOnClickListener(v -> UiDialog.showInfo(getActivity(),
+                    getString(R.string.dep_section_license),
+                    readAsset("licenses/APIBalance-LICENSE.txt") + "\n\n" +
+                            readAsset("licenses/THIRD_PARTY_NOTICES.txt") + "\n\n" +
+                            readAsset("licenses/Apache-2.0.txt")));
+        }
+
+        // 内容入场动画：淡入 + 上滑
+        view.setAlpha(0f);
+        view.setTranslationY(24f);
+        view.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(420)
+                .setInterpolator(android.view.animation.AnimationUtils.loadInterpolator(getActivity(), android.R.interpolator.decelerate_cubic))
+                .start();
+
+        ThemeUtils.apply(view);
+        ThemeSpec spec = ThemeUtils.spec(getActivity());
+        if (top != null) top.setBackgroundColor(spec.bg);
+        if (back instanceof android.widget.ImageView) {
+            ((android.widget.ImageView) back).setColorFilter(spec.textSecondary);
+        }
+        TextView title = view.findViewById(R.id.about_title);
+        if (title != null) title.setTextColor(spec.textPrimary);
+        return view;
+    }
+
+    private String readAsset(String name) {
+        try (java.io.InputStream in = getActivity().getAssets().open(name);
+             java.io.BufferedReader reader = new java.io.BufferedReader(
+                     new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8))) {
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) {
+                sb.append(line).append('\n');
+            }
+            return sb.toString().trim();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+}

@@ -33,7 +33,7 @@
                 android:layout_width="match_parent" android:layout_height="match_parent"
                 android:gravity="center" android:text="@string/donate_qr_placeholder"
                 android:textColor="@color/text_secondary" android:textSize="14sp" />
-            <asia.rxh.apibalance.QrShimmerView
+            <asia.rxh.apibalance.ui.view.QrShimmerView
                 android:layout_width="match_parent" android:layout_height="match_parent"
                 android:clickable="false" android:focusable="false" />
         </FrameLayout>
