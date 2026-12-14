@@ -25,6 +25,7 @@ public class TrendChartView extends View {
     private final Paint dotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint zeroPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     public TrendChartView(Context context) {
         this(context, null);
@@ -37,6 +38,8 @@ public class TrendChartView extends View {
         linePaint.setStrokeCap(Paint.Cap.ROUND);
         dotPaint.setStyle(Paint.Style.FILL);
         fillPaint.setStyle(Paint.Style.FILL);
+        zeroPaint.setStyle(Paint.Style.STROKE);
+        zeroPaint.setStrokeWidth(dp(1f));
         textPaint.setTextSize(dp(11f));
         applyTheme();
     }
@@ -48,6 +51,7 @@ public class TrendChartView extends View {
         linePaint.setColor(accent);
         dotPaint.setColor(accent);
         fillPaint.setColor(ThemeSpec.withAlpha(accent, 0x33));
+        zeroPaint.setColor(ThemeSpec.withAlpha(ThemeUtils.textSecondary(getContext()), 0x66));
         textPaint.setColor(ThemeUtils.textSecondary(getContext()));
         if (getParent() instanceof View) {
             setBackgroundColor(ThemeUtils.cardBg(getContext()));
@@ -91,25 +95,44 @@ public class TrendChartView extends View {
             if (v < min) min = v;
             if (v > max) max = v;
         }
-        if (max - min < 1e-9) { max = min + 1; }
-        float span = (float) (max - min);
+        double rawSpan = max - min;
+        if (rawSpan < 1e-9) {
+            // 数值长期不变时以该值为中心撑开区间，线落在中间。
+            // 以前这里把底边当作基线，整条线贴在最下面，看着像余额掉到 0。
+            double pad = Math.max(Math.abs(min) * 0.1, 0.5);
+            min -= pad;
+            max += pad;
+        } else {
+            // 上下各留一点余量，避免首尾点贴边被裁
+            double pad = rawSpan * 0.12;
+            min -= pad;
+            max += pad;
+        }
+        double span = max - min;
 
         int n = values.size();
+        boolean crossing = min < 0 && max > 0;
+        float zeroY = padT + chartH * (float) (max / span);
+        float baseY = crossing ? zeroY : padT + chartH;
+
+        if (crossing) {
+            canvas.drawLine(padL, zeroY, padL + chartW, zeroY, zeroPaint);
+        }
+
         Path line = new Path();
-        Path area = new Path();
         for (int i = 0; i < n; i++) {
             float x = padL + chartW * i / (n - 1);
             float y = padT + chartH * (1f - (float) ((values.get(i) - min) / span));
             if (i == 0) {
                 line.moveTo(x, y);
-                area.moveTo(x, y);
             } else {
                 line.lineTo(x, y);
-                area.lineTo(x, y);
             }
         }
-        area.lineTo(padL + chartW, padT + chartH);
-        area.lineTo(padL, padT + chartH);
+        // 面积只填到零线为止：跨零时再往下填，会让负值看着像正值
+        Path area = new Path(line);
+        area.lineTo(padL + chartW, baseY);
+        area.lineTo(padL, baseY);
         area.close();
         canvas.drawPath(area, fillPaint);
         canvas.drawPath(line, linePaint);
