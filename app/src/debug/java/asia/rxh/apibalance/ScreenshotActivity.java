@@ -321,14 +321,12 @@ public class ScreenshotActivity extends Activity {
             1.32, 0.87, 2.11, 1.65, 0.94, 1.28, 2.43,
             1.72, 0.88, 1.51, 1.94, 1.12, 0.76, 1.02};
 
-    private void bindCostBlock(FrameLayout content, double[] daily) {
+    private void bindCostBlock(View content, double[] daily) {
         View block = content.findViewById(R.id.block_cost);
         if (block == null || daily == null || daily.length == 0) return;
         block.setVisibility(View.VISIBLE);
         CostBarsView bars = content.findViewById(R.id.cost_bars);
-        if (bars != null) {
-            bars.setData(daily, androidx.core.content.ContextCompat.getColor(this, R.color.primary));
-        }
+        if (bars != null) bars.setData(daily);
         TextView summary = content.findViewById(R.id.tv_cost_summary);
         if (summary != null) {
             double sum = 0;

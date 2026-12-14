@@ -7,7 +7,8 @@ import android.graphics.RectF;
 import android.util.AttributeSet;
 import android.view.View;
 
-import androidx.annotation.Nullable;
+import asia.rxh.apibalance.R;
+
 
 /**
  * 成本型服务商的每日消耗柱状图。
@@ -28,7 +29,7 @@ public class CostBarsView extends View {
         this(context, null);
     }
 
-    public CostBarsView(Context context, @Nullable AttributeSet attrs) {
+    public CostBarsView(Context context, AttributeSet attrs) {
         super(context, attrs);
         paint.setStyle(Paint.Style.FILL);
         gap = dp(3f);
@@ -38,14 +39,14 @@ public class CostBarsView extends View {
         return value * getResources().getDisplayMetrics().density;
     }
 
-    /** data 里是每日金额，按时间升序；color 一般取主题主色。 */
-    public void setData(double[] data, int color) {
+    /** data 里是每日金额，按时间升序。 */
+    public void setData(double[] data) {
         this.values = data == null ? new double[0] : data;
         this.max = 0;
         for (double v : this.values) {
             if (v > max) max = v;
         }
-        paint.setColor(color);
+        paint.setColor(getResources().getColor(R.color.primary, getContext().getTheme()));
         invalidate();
     }
 

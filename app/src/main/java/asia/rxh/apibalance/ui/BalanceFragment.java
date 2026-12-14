@@ -392,8 +392,7 @@ public class BalanceFragment extends Fragment {
             return;
         }
         blockCost.setVisibility(View.VISIBLE);
-        costBars.setData(daily, androidx.core.content.ContextCompat.getColor(
-                requireContext(), R.color.primary));
+        costBars.setData(daily);
         double sum = 0;
         double peak = 0;
         for (double value : daily) {
