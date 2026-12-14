@@ -534,7 +534,20 @@ public class BalanceFragment extends Fragment {
         tvPeakName.setText(PeakOffpeak.name(getActivity()));
         tvPeakBadge.setText(PeakOffpeak.iconText(getActivity()));
         tvPeakQuip.setText(PeakOffpeak.displayQuip(getActivity()));
-        tvPeakBadge.setBackgroundColor(PeakOffpeak.isPeak() ? 0xFFE65100 : 0xFF2E7D32);
+        applyPeakBadge(PeakOffpeak.isPeak() ? 0xFFE65100 : 0xFF2E7D32);
+    }
+
+    /**
+     * 峰谷徽章底色：必须保持圆角。直接 setBackgroundColor 会把布局里的圆角抹成直角方块，
+     * 所以这里自己造一个带圆角的 shape，颜色随峰谷切换。
+     */
+    private void applyPeakBadge(int color) {
+        if (tvPeakBadge == null || getResources() == null) return;
+        android.graphics.drawable.GradientDrawable gd = new android.graphics.drawable.GradientDrawable();
+        gd.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
+        gd.setColor(color);
+        gd.setCornerRadius(20f * getResources().getDisplayMetrics().density);
+        tvPeakBadge.setBackground(gd);
     }
 
     @Override
