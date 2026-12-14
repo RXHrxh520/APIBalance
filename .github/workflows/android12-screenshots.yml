@@ -62,6 +62,24 @@ jobs:
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen balance --es balance_variant anthropic
             sleep 2
             adb exec-out screencap -p > balance-anthropic.png
+            # 新增余额服务商：夹具 JSON 走真实 parse，核对字段与明细标签
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen balance --es balance_variant zai
+            sleep 2
+            adb exec-out screencap -p > balance-zai.png
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen balance --es balance_variant aihubmix
+            sleep 2
+            adb exec-out screencap -p > balance-aihubmix.png
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen balance --es balance_variant vercel
+            sleep 2
+            adb exec-out screencap -p > balance-vercel.png
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen balance --es balance_variant ollama
+            sleep 2
+            adb exec-out screencap -p > balance-ollama.png
+
             adb shell am force-stop asia.rxh.apibalance
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen provider
             sleep 3

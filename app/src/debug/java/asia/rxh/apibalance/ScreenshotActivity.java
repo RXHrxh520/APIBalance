@@ -3,6 +3,7 @@ package asia.rxh.apibalance;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.data.BalanceHistoryStore;
 import asia.rxh.apibalance.data.ThemePrefs;
+import asia.rxh.apibalance.debug.DebugFixtures;
 import asia.rxh.apibalance.model.ProviderConfig;
 import asia.rxh.apibalance.model.ThemeCatalog;
 import asia.rxh.apibalance.ui.CostBarsView;
@@ -21,6 +22,7 @@ import asia.rxh.apibalance.ui.view.TrendBarChartView;
 import asia.rxh.apibalance.ui.view.TrendChartView;
 import asia.rxh.apibalance.util.CryptoManager;
 import asia.rxh.apibalance.util.DevGate;
+import asia.rxh.apibalance.util.MoneyFmt;
 import asia.rxh.apibalance.util.ThemeManager;
 import asia.rxh.apibalance.util.ThemeUtils;
 
@@ -281,7 +283,31 @@ public class ScreenshotActivity extends Activity {
         // 这里按 BalanceFragment 的真实渲染规则摆位，不额外加工。
         String variant = getIntent() == null ? null : getIntent().getStringExtra("balance_variant");
         boolean costMode = "openai".equals(variant) || "anthropic".equals(variant);
-        if ("openai".equals(variant)) {
+        int fixturePid = fixtureProviderId(variant);
+        if (fixturePid >= 0) {
+            // 新增余额服务商走真实解析：夹具 JSON → Provider.parse() → 卡片，验证字段与标签，
+            // 不是摆一套静态数字。
+            ProviderConfig.Provider fp = ProviderConfig.get(this, fixturePid);
+            ProviderConfig.BalanceResult r = fp.parse(this, DebugFixtures.jsonFor(fixturePid));
+            provider.setText(fp.name + " · " + fp.modeLabel);
+            total.setText(MoneyFmt.format(r.totalBalance));
+            symbol.setText(r.currency != null && r.currency.contains("CNY") ? "¥" : "$");
+            granted.setText(MoneyFmt.format(r.grantedBalance));
+            topped.setText(MoneyFmt.format(r.toppedUpBalance));
+            TextView grantedLabel = content.findViewById(R.id.tv_granted_label);
+            TextView toppedLabel = content.findViewById(R.id.tv_topped_label);
+            if (grantedLabel != null) {
+                grantedLabel.setText(r.grantedLabel == null
+                        ? getString(R.string.str_018) : r.grantedLabel);
+            }
+            if (toppedLabel != null) {
+                toppedLabel.setText(r.toppedLabel == null
+                        ? getString(R.string.str_019) : r.toppedLabel);
+            }
+            currency.setText(r.currency + (r.footer == null || r.footer.isEmpty()
+                    ? "" : " · " + r.footer));
+            hideById(content, R.id.card_peak);
+        } else if ("openai".equals(variant)) {
             provider.setText("OpenAI · " + getString(R.string.mode_cost_30d));
             total.setText("42.87");
             symbol.setText("$");
@@ -315,6 +341,18 @@ public class ScreenshotActivity extends Activity {
         content.findViewById(R.id.tv_balance_error).setVisibility(View.GONE);
         content.findViewById(R.id.tv_app_notice).setVisibility(View.GONE);
         highlight(0);
+    }
+
+    /** 余额服务商夹具：变体名对应 ProviderConfig 里的 ID，0 表示不是这类变体。 */
+    private static int fixtureProviderId(String variant) {
+        if (variant == null) return -1;
+        switch (variant) {
+            case "zai": return ProviderConfig.PROVIDER_ZAI;
+            case "aihubmix": return ProviderConfig.PROVIDER_AIHUBMIX;
+            case "vercel": return ProviderConfig.PROVIDER_VERCEL;
+            case "ollama": return ProviderConfig.PROVIDER_OLLAMA;
+            default: return -1;
+        }
     }
 
     /** 占位数据，只为看清成本页的形态，不代表真实用量。 */
