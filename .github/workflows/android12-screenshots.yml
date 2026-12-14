@@ -221,6 +221,10 @@ jobs:
             balance.png
             balance-openai.png
             balance-anthropic.png
+            balance-zai.png
+            balance-aihubmix.png
+            balance-vercel.png
+            balance-ollama.png
             provider-md.png
             provider-bottom.png
             provider-kimi-intl.png
