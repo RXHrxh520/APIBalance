@@ -21,7 +21,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.View;
 import android.widget.TextView;
 
 public class AboutFragment extends Fragment {
@@ -54,8 +53,10 @@ public class AboutFragment extends Fragment {
                         Uri.parse("https://github.com/RXHrxh520/APIBalance")));
             } catch (Exception e) {
                 Diag.w("AboutFragment.repo", e);
-                android.widget.Toast.makeText(requireContext(), getString(R.string.link_open_failed),
-                        android.widget.Toast.LENGTH_SHORT).show();
+                if (getActivity() != null) {
+                    android.widget.Toast.makeText(getActivity(), getString(R.string.link_open_failed),
+                            android.widget.Toast.LENGTH_SHORT).show();
+                }
             }
         });
 
