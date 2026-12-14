@@ -37,19 +37,6 @@ public final class ThemeCatalog {
         return ACCENTS.clone();
     }
 
-    public static int defaultAccent(int id) {
-        switch (id) {
-            case T_KITKAT: return 0xFF33B5E5;
-            case T_LOLLIPOP: return 0xFF26A69A;
-            case T_OREO: return 0xFF008577;
-            case T_Y2K: return 0xFF0000EE;
-            case T_CODE: return 0xFF00E676;
-            case T_PINK: return 0xFFC2185B;
-            case T_HORROR: return 0xFFEF5350;
-            default: return 0xFF6750A4;
-        }
-    }
-
     public static ThemeSpec spec(int id, boolean night) {
         switch (id) {
             case T_KITKAT: return kitkat();

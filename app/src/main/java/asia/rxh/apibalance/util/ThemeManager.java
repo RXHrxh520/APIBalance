@@ -25,54 +25,29 @@ public final class ThemeManager {
     }
 
     public static int themeId(Context c) {
-        int style = ThemePrefs.getStyle(c);
-        if (style == ThemePrefs.STYLE_Y2K) return ThemeCatalog.T_Y2K;
-        if (style == ThemePrefs.STYLE_CODE) return ThemeCatalog.T_CODE;
-        if (style == ThemePrefs.STYLE_PINK) {
-            return AppPrefs.isPink(c) ? ThemeCatalog.T_PINK : ThemeCatalog.T_MATERIAL_YOU;
+        // 界面风格优先：Y2K / Code / 粉色会盖住安卓主题层的选择
+        ThemeRegistry.Entry byStyle = ThemeRegistry.byStyle(ThemePrefs.getStyle(c));
+        if (byStyle != null) {
+            return ThemeRegistry.unlocked(c, byStyle) ? byStyle.id : ThemeCatalog.T_MATERIAL_YOU;
         }
-        switch (AndroidThemeManager.get(c)) {
-            case AndroidThemeManager.THEME_KITKAT: return ThemeCatalog.T_KITKAT;
-            case AndroidThemeManager.THEME_LOLLIPOP: return ThemeCatalog.T_LOLLIPOP;
-            case AndroidThemeManager.THEME_OREO: return ThemeCatalog.T_OREO;
-            case AndroidThemeManager.THEME_HORROR:
-                return AppPrefs.isHorror(c) ? ThemeCatalog.T_HORROR : ThemeCatalog.T_MATERIAL_YOU;
-            default: return ThemeCatalog.T_MATERIAL_YOU;
+        ThemeRegistry.Entry byAndroid = ThemeRegistry.byAndroid(AndroidThemeManager.get(c));
+        if (byAndroid == null || !ThemeRegistry.unlocked(c, byAndroid)) {
+            return ThemeCatalog.T_MATERIAL_YOU;
         }
+        return byAndroid.id;
     }
 
     /** 切换主题：同时写回旧的两套 key，保证引导页/设置的旧入口也能用。 */
     public static void setTheme(Context c, int id) {
-        switch (id) {
-            case ThemeCatalog.T_KITKAT:
-                ThemePrefs.setStyle(c, ThemePrefs.STYLE_DEFAULT);
-                AndroidThemeManager.set(c, AndroidThemeManager.THEME_KITKAT);
-                break;
-            case ThemeCatalog.T_LOLLIPOP:
-                ThemePrefs.setStyle(c, ThemePrefs.STYLE_DEFAULT);
-                AndroidThemeManager.set(c, AndroidThemeManager.THEME_LOLLIPOP);
-                break;
-            case ThemeCatalog.T_OREO:
-                ThemePrefs.setStyle(c, ThemePrefs.STYLE_DEFAULT);
-                AndroidThemeManager.set(c, AndroidThemeManager.THEME_OREO);
-                break;
-            case ThemeCatalog.T_Y2K:
-                ThemePrefs.setStyle(c, ThemePrefs.STYLE_Y2K);
-                break;
-            case ThemeCatalog.T_CODE:
-                ThemePrefs.setStyle(c, ThemePrefs.STYLE_CODE);
-                break;
-            case ThemeCatalog.T_PINK:
-                ThemePrefs.setStyle(c, ThemePrefs.STYLE_PINK);
-                break;
-            case ThemeCatalog.T_HORROR:
-                ThemePrefs.setStyle(c, ThemePrefs.STYLE_DEFAULT);
-                AndroidThemeManager.set(c, AndroidThemeManager.THEME_HORROR);
-                break;
-            default:
-                ThemePrefs.setStyle(c, ThemePrefs.STYLE_DEFAULT);
-                AndroidThemeManager.set(c, AndroidThemeManager.THEME_MATERIAL_YOU);
-                break;
+        ThemeRegistry.Entry e = ThemeRegistry.byId(id);
+        if (e == null) {
+            ThemePrefs.setStyle(c, ThemePrefs.STYLE_DEFAULT);
+            AndroidThemeManager.set(c, AndroidThemeManager.THEME_MATERIAL_YOU);
+            return;
+        }
+        ThemePrefs.setStyle(c, e.styleConst);
+        if (e.androidConst != ThemeRegistry.NO_ANDROID_KEY) {
+            AndroidThemeManager.set(c, e.androidConst);
         }
     }
 
@@ -98,23 +73,19 @@ public final class ThemeManager {
 
     /** 主题是否已解锁（粉色/崩坏是隐藏主题）。 */
     public static boolean isUnlocked(Context c, int id) {
-        if (id == ThemeCatalog.T_PINK) return AppPrefs.isPink(c);
-        if (id == ThemeCatalog.T_HORROR) return AppPrefs.isHorror(c);
-        return true;
+        ThemeRegistry.Entry e = ThemeRegistry.byId(id);
+        return e == null || ThemeRegistry.unlocked(c, e);
+    }
+
+    /** 主题中心要显示的 id 列表，由注册表顺序与解锁状态决定。 */
+    public static int[] visibleThemes(Context c) {
+        return ThemeRegistry.visibleIds(c);
     }
 
     /** 主题显示名（沿用现有资源，避免再维护一套翻译）。 */
     public static String name(Context c, int id) {
-        switch (id) {
-            case ThemeCatalog.T_KITKAT: return c.getString(R.string.theme_name_kitkat);
-            case ThemeCatalog.T_LOLLIPOP: return c.getString(R.string.theme_name_lollipop);
-            case ThemeCatalog.T_OREO: return c.getString(R.string.theme_name_oreo);
-            case ThemeCatalog.T_Y2K: return c.getString(R.string.theme_name_y2k);
-            case ThemeCatalog.T_CODE: return c.getString(R.string.theme_name_code);
-            case ThemeCatalog.T_PINK: return c.getString(R.string.theme_name_pink);
-            case ThemeCatalog.T_HORROR: return c.getString(R.string.theme_name_horror);
-            default: return c.getString(R.string.theme_name_md);
-        }
+        ThemeRegistry.Entry e = ThemeRegistry.byId(id);
+        return c.getString(e == null ? R.string.theme_name_md : e.nameRes);
     }
 
     /** 当前 App 是否处于夜间。经典主题各自固定明暗，只有 Material You 跟随。 */
@@ -140,16 +111,10 @@ public final class ThemeManager {
 
     /** 当前主题对应的平台 style：让 Holo / Material 的控件形态也尽量跟上。 */
     public static int themeRes(Context c) {
-        switch (themeId(c)) {
-            case ThemeCatalog.T_KITKAT: return R.style.RxHTheme_KitKat;
-            case ThemeCatalog.T_LOLLIPOP: return R.style.RxHTheme_Lollipop;
-            case ThemeCatalog.T_OREO: return R.style.RxHTheme_Oreo;
-            case ThemeCatalog.T_Y2K: return R.style.RxHTheme_Y2K;
-            case ThemeCatalog.T_CODE: return R.style.RxHTheme_Code;
-            case ThemeCatalog.T_PINK: return R.style.RxHTheme_Pink;
-            case ThemeCatalog.T_HORROR: return R.style.RxHTheme_Horror;
-            default:
-                return isNight(c) ? R.style.RxHTheme_Dark : R.style.RxHTheme_FollowSystem;
+        ThemeRegistry.Entry e = ThemeRegistry.byId(themeId(c));
+        if (e == null || e.themeRes == ThemeRegistry.NO_THEME_RES) {
+            return isNight(c) ? R.style.RxHTheme_Dark : R.style.RxHTheme_FollowSystem;
         }
+        return e.themeRes;
     }
 }

@@ -485,8 +485,9 @@ public final class ThemeUtils {
     }
 
     private static float specCorner(ThemeSpec s) {
-        // 只给「年代感」明显的主题改圆角；Material You 只有在实验性 MD3 打开时才用 32dp。
-        if (s.id == ThemeCatalog.T_Y2K || s.id == ThemeCatalog.T_KITKAT) return s.cornerDp;
+        // 年代感主题保留自己的圆角，由注册表声明；Material You 只有实验性 MD3 打开时才用 32dp。
+        ThemeRegistry.Entry e = ThemeRegistry.byId(s.id);
+        if (e != null && e.ownCorner) return s.cornerDp;
         if (s.id == ThemeCatalog.T_MATERIAL_YOU && s.cornerDp >= 32f) return s.cornerDp;
         return -1f;
     }
