@@ -576,8 +576,10 @@ public final class UiDialog {
             d.show();
             centerWindow(d);
             capBodyToScreen(d);
-        } catch (android.view.WindowManager.BadTokenException ignored) {
-        } catch (Exception diagErr) { Diag.w("UiDialog", diagErr); }
+        } catch (android.view.WindowManager.BadTokenException diagErr) {
+            // 页面已销毁时 show() 必然抛这个，属于正常竞态：留痕即可，不打扰用户。
+            Diag.w("UiDialog.show", diagErr);
+        } catch (Exception otherErr) { Diag.w("UiDialog", otherErr); }
     }
 
     /**

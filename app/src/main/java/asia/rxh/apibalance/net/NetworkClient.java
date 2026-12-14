@@ -130,8 +130,9 @@ public final class NetworkClient {
                 throw e;
             } catch (java.io.IOException e) {
                 throw e;
-            } catch (Throwable ignored) {
-                // OKHttp 运行时不可用时走内置实现。
+            } catch (Throwable diagErr) {
+                // OKHttp 运行时不可用（或被裁剪）时走内置实现，但要知道是哪一步挂的。
+                Diag.w("NetworkClient.okhttp", diagErr);
             }
         }
         return fetchViaHttpUrlConnection(ctx, provider, apiKey);

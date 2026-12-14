@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.net;
 
 import asia.rxh.apibalance.BuildConfig;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.data.AppPrefs;
 
 /*
@@ -58,6 +59,7 @@ public final class FxRateFetcher {
             AppPrefs.setRateJson(ctx, cache.toString());
             return rate;
         } catch (Exception e) {
+            Diag.w("FxRateFetcher", e);
             return -1;
         } finally {
             if (conn != null) conn.disconnect();

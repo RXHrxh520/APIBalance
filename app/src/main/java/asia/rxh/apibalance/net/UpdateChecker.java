@@ -74,8 +74,10 @@ public final class UpdateChecker {
                             && (apkUrl == null || apkUrl.isEmpty()) && u != null && !u.isEmpty()) {
                         apkUrl = u;
                     }
-                } catch (Exception ignored) {
-                    // 单个源失败不影响另一个源，继续试下一个
+                } catch (Exception sourceErr) {
+                    // 单个源失败不影响另一个源，但要能看出是哪个源挂了。
+                    Diag.w("UpdateChecker.source", sourceErr);
+                    continue;
                 }
             }
             resultCode = version != null ? 2 : (anyParsed ? 1 : 0);
