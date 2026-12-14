@@ -167,6 +167,40 @@
                 android:visibility="gone" />
         </LinearLayout>
 
+        <!-- 成本型服务商的每日消耗：不属于余额语义，单独一格 -->
+        <LinearLayout
+            android:id="@+id/block_cost"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card_balance"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tv_cost_caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/cost_daily_caption"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp" />
+
+            <asia.rxh.apibalance.ui.CostBarsView
+                android:id="@+id/cost_bars"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:layout_marginTop="10dp" />
+
+            <TextView
+                android:id="@+id/tv_cost_summary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+        </LinearLayout>
+
         <!-- 峰谷趣味卡片 -->
         <LinearLayout
             android:id="@+id/card_peak"

@@ -1417,4 +1417,6 @@
     <string name="mine_avatar_pick">从相册挑一张</string>
     <string name="mine_avatar_clear">换回默认那个</string>
     <string name="cost_window_30d">这 30 天</string>
+    <string name="cost_daily_caption">每天花了多少</string>
+    <string name="cost_daily_summary">这 %1$d 天平均 %2$s，最多一天 %3$s</string>
 </resources>

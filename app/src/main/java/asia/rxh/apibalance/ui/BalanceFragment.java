@@ -50,6 +50,9 @@ public class BalanceFragment extends Fragment {
     private android.widget.ProgressBar quotaProgress;
     private View cardPeak;
     private TextView tvPeakName, tvPeakQuip, tvPeakBadge;
+    private View blockCost;
+    private CostBarsView costBars;
+    private TextView tvCostSummary;
     private boolean isFirstLoad = true;
     private String lastCurrency = "";
     private double lastTotal = 0, lastGranted = 0, lastTopped = 0;
@@ -96,6 +99,9 @@ public class BalanceFragment extends Fragment {
         tvBalanceError = view.findViewById(R.id.tv_balance_error);
         layoutLoading = view.findViewById(R.id.layout_loading);
         cardTotal = view.findViewById(R.id.card_total);
+        blockCost = view.findViewById(R.id.block_cost);
+        costBars = view.findViewById(R.id.cost_bars);
+        tvCostSummary = view.findViewById(R.id.tv_cost_summary);
         cardGranted = view.findViewById(R.id.card_granted);
         cardTopped = view.findViewById(R.id.card_topped);
         cardDetails = view.findViewById(R.id.card_details);
@@ -317,6 +323,7 @@ public class BalanceFragment extends Fragment {
         if (cardDetails != null) cardDetails.setVisibility(provider.isCostMode() ? View.GONE : View.VISIBLE);
         if (cardPeak != null && provider.isCostMode()) cardPeak.setVisibility(View.GONE);
         applyBreakdownVisibility(provider);
+        applyCostBlock(provider, result);
 
         double[] conv = convertBalance(result);
         lastCurrency = currencyLabel(result.currency);
@@ -369,6 +376,32 @@ public class BalanceFragment extends Fragment {
                 && provider.id != ProviderConfig.PROVIDER_STEPFUN;
         if (cardGranted != null) cardGranted.setVisibility(show ? View.VISIBLE : View.GONE);
         if (cardTopped != null) cardTopped.setVisibility(show ? View.VISIBLE : View.GONE);
+        // 成本区块默认收起，等真正的分桶数据到位再展开
+        if (blockCost != null) blockCost.setVisibility(View.GONE);
+    }
+
+    /**
+     * 成本型服务商没有“剩余余额”这个概念，接口按天分桶返回的消耗才是它真正的形态。
+     * 有分桶就画每日柱状并给日均与峰值，没有数据就整块收起，不留空卡。
+     */
+    private void applyCostBlock(ProviderConfig.Provider provider, ProviderConfig.BalanceResult result) {
+        if (blockCost == null || costBars == null || tvCostSummary == null) return;
+        double[] daily = result == null ? null : result.dailyCosts;
+        if (provider == null || !provider.isCostMode() || daily == null || daily.length == 0) {
+            blockCost.setVisibility(View.GONE);
+            return;
+        }
+        blockCost.setVisibility(View.VISIBLE);
+        costBars.setData(daily, androidx.core.content.ContextCompat.getColor(
+                requireContext(), R.color.primary));
+        double sum = 0;
+        double peak = 0;
+        for (double value : daily) {
+            sum += value;
+            if (value > peak) peak = value;
+        }
+        tvCostSummary.setText(getString(R.string.cost_daily_summary,
+                daily.length, MoneyFmt.format(sum / daily.length), MoneyFmt.format(peak)));
     }
 
     private static String appendFooter(String base, String footer) {
@@ -417,6 +450,7 @@ public class BalanceFragment extends Fragment {
             cardDetails.setVisibility(provider.isCostMode() ? View.GONE : View.VISIBLE);
         }
         applyBreakdownVisibility(provider);
+        applyCostBlock(provider, result);
         double[] conv = convertBalance(result);
         tvCurrency.setText(appendFooter(provider.isCostMode()
                 ? costWindowLabel(provider) + " · " + currencyLabel(result.currency)
@@ -605,6 +639,10 @@ public class BalanceFragment extends Fragment {
     }
 
     private double[] convertBalance(ProviderConfig.BalanceResult r) {
+        // 成本是平台自己的计费口径，按汇率换成别的货币只会让数字对不上账单
+        if (r != null && r.dailyCosts != null) {
+            return new double[]{r.totalBalance, 0, 0};
+        }
         double total = r.totalBalance;
         double granted = r.grantedBalance;
         double topped = r.toppedUpBalance;

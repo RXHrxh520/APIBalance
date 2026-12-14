@@ -1458,4 +1458,6 @@
     <string name="mine_avatar_pick">从相册选择</string>
     <string name="mine_avatar_clear">恢复默认头像</string>
     <string name="cost_window_30d">近 30 天</string>
+    <string name="cost_daily_caption">每日消耗</string>
+    <string name="cost_daily_summary">共 %1$d 天 · 日均 %2$s · 峰值 %3$s</string>
 </resources>
