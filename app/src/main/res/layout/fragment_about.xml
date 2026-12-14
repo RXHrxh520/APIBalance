@@ -187,7 +187,7 @@
                     android:layout_height="28dp"
                     android:src="@drawable/ic_github"
                     android:scaleType="fitCenter"
-                    android:contentDescription="GitHub" />
+                    android:contentDescription="@string/dev_github" />
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -201,7 +201,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:gravity="end"
-                    android:text="GitHub"
+                    android:text="@string/dev_github"
                     android:textColor="@color/primary"
                     android:textSize="13sp" />
             </LinearLayout>

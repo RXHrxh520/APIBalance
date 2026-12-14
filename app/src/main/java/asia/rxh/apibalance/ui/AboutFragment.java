@@ -48,7 +48,6 @@ public class AboutFragment extends Fragment {
                 R.drawable.ic_github);
 
         TextView tvRepo = view.findViewById(R.id.tv_repo);
-        tvRepo.setText("GitHub");
         tvRepo.setTextColor(ThemeUtils.accent(getActivity()));
         tvRepo.setClickable(true);
         tvRepo.setFocusable(true);
