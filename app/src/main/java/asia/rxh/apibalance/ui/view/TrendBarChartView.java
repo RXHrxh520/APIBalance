@@ -68,9 +68,13 @@ public class TrendBarChartView extends View {
         if (values == null || values.isEmpty()) return;
         int w = getWidth();
         int h = getHeight();
-        float padB = dp(26), padT = dp(14);
+        float padB = dp(26), padT = dp(10);
         float padL = dp(8), padR = dp(8);
-        float chartH = h - padB - padT;
+        // 柱顶还要写数值，图表区顶部先给文字让出一行高度，
+        // 否则最高那根柱子的数值会被画布边缘裁掉半截。
+        float labelRoom = textPaint.getTextSize() + dp(4);
+        float topLimit = padT + labelRoom;
+        float chartH = h - padB - topLimit;
         float chartW = w - padL - padR;
 
         // 余额可能为负（欠费/超额），柱状图要保留零线，不能把负值画到画布外面。
@@ -99,14 +103,14 @@ public class TrendBarChartView extends View {
             min -= pad;
         }
         double range = max - min;
-        float zeroY = padT + chartH * (float) (max / range);
+        float zeroY = topLimit + chartH * (float) (max / range);
         canvas.drawLine(padL, zeroY, padL + chartW, zeroY, zeroPaint);
 
         int n = values.size();
         float slot = chartW / (float) n;
         float barW = Math.min(slot * 0.6f, dp(40));
 
-        float chartBottom = padT + chartH;
+        float chartBottom = topLimit + chartH;
         for (int i = 0; i < n; i++) {
             float cx = padL + slot * i + slot / 2f;
             float y = padT + chartH * (float) ((max - values.get(i)) / range);
@@ -128,10 +132,12 @@ public class TrendBarChartView extends View {
             if (textPaint.measureText(val) > slot - dp(2)) continue;
             float valY;
             if (values.get(i) >= 0) {
-                valY = Math.max(padT + dp(10), top - dp(4));
+                // 正值写在柱顶上方：顶部已预留文字高度，不会出界
+                valY = Math.max(topLimit, top - dp(3));
             } else {
-                // 负值标签要压在日期行之上，否则负号会被日期盖掉，看着像正数
-                valY = Math.min(chartBottom - dp(2), bottom + dp(10));
+                // 负值写在零线上方：柱子向下长，这块空间是空的，
+                // 以前写在柱底会压在日期上，负号直接被日期盖掉。
+                valY = Math.max(topLimit, zeroY - dp(4));
             }
             canvas.drawText(val, cx - textPaint.measureText(val) / 2, valY, textPaint);
         }

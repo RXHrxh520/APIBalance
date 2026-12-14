@@ -108,6 +108,10 @@ public class ScreenshotActivity extends Activity {
                     .putBoolean("oss_notice_shown", true).apply();
             getSharedPreferences("update_notice", MODE_PRIVATE).edit()
                     .putString("shown_version", BuildConfig.VERSION_NAME).apply();
+            // 模拟器时钟常在半夜，跳过“夜深了”问候弹窗，否则会盖住设置详情。
+            getSharedPreferences("balance_prefs", MODE_PRIVATE).edit()
+                    .putString("night_greet_day", new java.text.SimpleDateFormat("yyyyMMdd",
+                            java.util.Locale.US).format(new java.util.Date())).apply();
             String group = getIntent() == null ? null : getIntent().getStringExtra("open_group");
             if (group == null || group.isEmpty()) group = "appearance";
             Intent intent = new Intent(this, MainActivity.class);
