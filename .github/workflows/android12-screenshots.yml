@@ -94,8 +94,7 @@ jobs:
             adb shell am force-stop asia.rxh.apibalance
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen provider --ei kimi_region 1
             sleep 3
-            adb shell input swipe 540 2050 540 650 300
-            sleep 1
+            # 区域组件只在选中 Kimi 时出现在顶部，所以这张要停在顶部拍
             adb exec-out screencap -p > provider-kimi-intl.png
             adb shell am force-stop asia.rxh.apibalance
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen provider --ei theme_id 4
