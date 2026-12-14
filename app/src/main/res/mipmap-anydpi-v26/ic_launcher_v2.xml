@@ -2,4 +2,6 @@
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/launcher_bg_v2" />
     <foreground android:drawable="@drawable/ic_app_logo" />
+    <!-- Android 13+ 系统主题图标：缺这一层时系统只能自己给整张图套色，观感会发灰 -->
+    <monochrome android:drawable="@drawable/ic_app_logo" />
 </adaptive-icon>
