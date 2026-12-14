@@ -15,6 +15,7 @@ import asia.rxh.apibalance.net.UpdateChecker;
 import asia.rxh.apibalance.service.FloatingWindowService;
 import asia.rxh.apibalance.util.AppExecutors;
 import asia.rxh.apibalance.util.CryptoManager;
+import asia.rxh.apibalance.util.LauncherIconSwitcher;
 import asia.rxh.apibalance.util.Notifier;
 import asia.rxh.apibalance.util.SettingsMotion;
 import asia.rxh.apibalance.util.SystemAuth;
@@ -271,6 +272,26 @@ public class SettingsFragment extends Fragment {
     }
 
 
+    /** 桌面图标只能在预置的几套里切换，选项与清单里的别名一一对应。 */
+    private void bindLauncherIcon(View view) {
+        View row = view.findViewById(R.id.btn_launcher_icon);
+        TextView desc = view.findViewById(R.id.tv_launcher_icon_desc);
+        if (row == null) return;
+        final int[] labels = {R.string.icon_default, R.string.icon_v1, R.string.icon_v2, R.string.icon_v3};
+        if (desc != null) desc.setText(labels[LauncherIconSwitcher.current(requireContext())]);
+        row.setOnClickListener(v -> {
+            String[] options = new String[labels.length];
+            for (int i = 0; i < labels.length; i++) options[i] = getString(labels[i]);
+            UiDialog.showPicker(requireContext(), getString(R.string.settings_icon_title), options,
+                    LauncherIconSwitcher.current(requireContext()), which -> {
+                        LauncherIconSwitcher.apply(requireContext(), which);
+                        if (desc != null) desc.setText(labels[which]);
+                        android.widget.Toast.makeText(requireContext(),
+                                getString(R.string.icon_applied), android.widget.Toast.LENGTH_SHORT).show();
+                    });
+        });
+    }
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_settings, container, false);
@@ -284,6 +305,7 @@ public class SettingsFragment extends Fragment {
             btnTheme.setOnClickListener(v -> startActivityForResult(
                     new android.content.Intent(getActivity(), ThemeCenterActivity.class), REQ_THEME));
         }
+        bindLauncherIcon(view);
         View btnTimeout = view.findViewById(R.id.btn_timeout);
         View btnRetry = view.findViewById(R.id.btn_retry);
         TextView tvRetryDesc = view.findViewById(R.id.tv_retry_desc);

@@ -154,6 +154,12 @@ public class ScreenshotActivity extends Activity {
         }
 
         setContentView(R.layout.activity_main);
+        if ("icon_switch".equals(screen)) {
+            int v = getIntent() == null ? 0 : getIntent().getIntExtra("icon_variant", 0);
+            asia.rxh.apibalance.util.LauncherIconSwitcher.apply(this, v);
+            finish();
+            return;
+        }
         if (SCREEN_TREND.equals(screen)) {
             showTrend();
         } else if (SCREEN_MINE.equals(screen)) {
