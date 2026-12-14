@@ -84,7 +84,7 @@ public class ProviderConfigTest {
     @Test
     public void providerIdsAreAlignedWithList() {
         // 回归：PROVIDER_CUSTOM 不在数组里，直接拿 ID 当下标会让火山方舟取到 Kimi Code 的配置。
-        assertEquals(18, ProviderConfig.list().length);
+        assertEquals(22, ProviderConfig.list().length);
         assertEquals("Codex", ProviderConfig.get(ProviderConfig.PROVIDER_CODEX).name);
         assertEquals("火山方舟", ProviderConfig.get(ProviderConfig.PROVIDER_VOLCENGINE).name);
         assertEquals("魔搭 ModelScope", ProviderConfig.get(ProviderConfig.PROVIDER_MODELSCOPE).name);
@@ -102,5 +102,23 @@ public class ProviderConfigTest {
         assertEquals("无量AI", ProviderConfig.get(ProviderConfig.PROVIDER_WULIANG).name);
         assertEquals("https://open.dieyuyun.com/v1/balance",
                 ProviderConfig.get(ProviderConfig.PROVIDER_WULIANG).balanceUrl);
+        assertEquals("Z.ai", ProviderConfig.get(ProviderConfig.PROVIDER_ZAI).name);
+        assertEquals("https://api.z.ai/api/biz/account/query-customer-account-report",
+                ProviderConfig.get(ProviderConfig.PROVIDER_ZAI).balanceUrl);
+        assertEquals("USD", ProviderConfig.get(ProviderConfig.PROVIDER_ZAI).defaultCurrency);
+        assertEquals("AiHubMix", ProviderConfig.get(ProviderConfig.PROVIDER_AIHUBMIX).name);
+        assertEquals("https://aihubmix.com/dashboard/billing/remain",
+                ProviderConfig.get(ProviderConfig.PROVIDER_AIHUBMIX).balanceUrl);
+        assertEquals("Vercel AI Gateway", ProviderConfig.get(ProviderConfig.PROVIDER_VERCEL).name);
+        assertEquals("https://ai-gateway.vercel.sh/v1/credits",
+                ProviderConfig.get(ProviderConfig.PROVIDER_VERCEL).balanceUrl);
+        assertEquals("Ollama Cloud", ProviderConfig.get(ProviderConfig.PROVIDER_OLLAMA).name);
+        assertEquals("https://ollama.com/api/balance",
+                ProviderConfig.get(ProviderConfig.PROVIDER_OLLAMA).balanceUrl);
+        // 新增服务商都必须是余额型，不能落到成本或配额通道上。
+        assertEquals(ProviderConfig.TYPE_BALANCE,
+                ProviderConfig.get(ProviderConfig.PROVIDER_OLLAMA).type);
+        assertEquals(ProviderConfig.TYPE_BALANCE,
+                ProviderConfig.get(ProviderConfig.PROVIDER_AIHUBMIX).type);
     }
 }
