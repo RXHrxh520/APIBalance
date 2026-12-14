@@ -3,6 +3,7 @@ package asia.rxh.apibalance.ui;
 import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.model.AccountManager;
+import asia.rxh.apibalance.model.CustomProviderStore;
 import asia.rxh.apibalance.model.ProviderConfig;
 import asia.rxh.apibalance.util.AppExecutors;
 import asia.rxh.apibalance.util.CryptoManager;
@@ -195,6 +196,11 @@ public class BackupActivity extends Activity {
     /** 主 Key 和多账户 Key 都写入 keys.txt；账户名用 Base64，避免分隔符冲突。 */
     private void addKeys(ZipOutputStream zos) throws Throwable {
         StringBuilder sb = new StringBuilder();
+        // 自定义配置也带上，否则恢复后 Key 找不到对应条目。
+        for (CustomProviderStore.Item it : CustomProviderStore.list(this)) {
+            sb.append("C\t").append(it.id).append('\t')
+                    .append(b64(CustomProviderStore.encode(it))).append('\n');
+        }
         for (int pid = 0; pid <= ProviderConfig.PROVIDER_MAX; pid++) {
             String v = safeRead("provider_" + pid + "_api_key");
             if (v == null || v.isEmpty()) continue;
@@ -376,6 +382,11 @@ public class BackupActivity extends Activity {
         return failed;
     }
 
+    /** 内置服务商或已恢复的自定义服务商，其它 id 一律丢弃。 */
+    private static boolean isKnownProvider(int pid) {
+        return pid >= 0 && (pid <= ProviderConfig.PROVIDER_MAX || ProviderConfig.isCustomId(pid));
+    }
+
     /** keys.txt：P=主 Key，A=多账户；同时兼容旧版“pid\tBase64”格式。返回写失败的条数。 */
     private int readKeysInto(ZipInputStream zis) throws Throwable {
         int failed = 0;
@@ -385,17 +396,20 @@ public class BackupActivity extends Activity {
             String[] parts = line.split("\t");
             try {
                 boolean ok;
-                if ("P".equals(parts[0]) && parts.length >= 3) {
+                if ("C".equals(parts[0]) && parts.length >= 3) {
+                    CustomProviderStore.Item it = CustomProviderStore.decode(unb64(parts[2]));
+                    ok = it != null && CustomProviderStore.restore(this, it);
+                } else if ("P".equals(parts[0]) && parts.length >= 3) {
                     int pid = Integer.parseInt(parts[1]);
-                    if (pid < 0 || pid > ProviderConfig.PROVIDER_MAX) continue;
+                    if (!isKnownProvider(pid)) continue;
                     ok = CryptoManager.save(this, "provider_" + pid + "_api_key", unb64(parts[2]));
                 } else if ("A".equals(parts[0]) && parts.length >= 4) {
                     int pid = Integer.parseInt(parts[1]);
-                    if (pid < 0 || pid > ProviderConfig.PROVIDER_MAX) continue;
+                    if (!isKnownProvider(pid)) continue;
                     ok = AccountManager.saveAccount(this, pid, unb64(parts[2]), unb64(parts[3]));
                 } else if (parts.length >= 2) {
                     int pid = Integer.parseInt(parts[0]);
-                    if (pid < 0 || pid > ProviderConfig.PROVIDER_MAX) continue;
+                    if (!isKnownProvider(pid)) continue;
                     ok = CryptoManager.save(this, "provider_" + pid + "_api_key", unb64(parts[1]));
                 } else {
                     ok = false;
@@ -431,6 +445,10 @@ public class BackupActivity extends Activity {
 
     private static void addKeysStatic(android.content.Context ctx, ZipOutputStream zos) throws Throwable {
         StringBuilder sb = new StringBuilder();
+        for (CustomProviderStore.Item it : CustomProviderStore.list(ctx)) {
+            sb.append("C\t").append(it.id).append('\t')
+                    .append(b64(CustomProviderStore.encode(it))).append('\n');
+        }
         for (int pid = 0; pid <= ProviderConfig.PROVIDER_MAX; pid++) {
             String v = safeReadStatic(ctx, "provider_" + pid + "_api_key");
             if (v == null || v.isEmpty()) continue;

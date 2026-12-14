@@ -9,6 +9,7 @@ import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.debug.ProQuiz;
+import asia.rxh.apibalance.model.CustomProviderStore;
 import asia.rxh.apibalance.model.ProviderConfig;
 import asia.rxh.apibalance.net.NetworkClient;
 import asia.rxh.apibalance.util.AndroidThemeManager;
@@ -870,26 +871,33 @@ public class OnboardingActivity extends Activity {
 
     private void showCustomProviderEditor() {
         UiDialog.showInput(this, getString(R.string.custom_title), getString(R.string.custom_name_hint),
-                AppPrefs.getCustomProviderName(this), name -> {
+                "", name -> {
             UiDialog.showInput(this, getString(R.string.custom_title), getString(R.string.custom_url_hint),
-                    AppPrefs.getCustomProviderUrl(this), url -> {
+                    "", url -> {
                 UiDialog.showPicker(this, getString(R.string.custom_auth),
                         new String[]{getString(R.string.custom_auth_bearer), getString(R.string.custom_auth_xkey)},
-                        AppPrefs.getCustomProviderAuth(this), auth -> {
+                        0, auth -> {
                     UiDialog.showInput(this, getString(R.string.h_050),
                             getString(R.string.custom_path_hint),
-                            AppPrefs.getCustomProviderPath(this), path -> {
+                            "", path -> {
                         String err = ProviderConfig.validateCustom(this,name, url, auth, path, "CNY");
                         if (err != null) {
                             toast(err);
                             return;
                         }
-                        AppPrefs.setCustomProviderName(this, name.trim());
-                        AppPrefs.setCustomProviderUrl(this, url.trim());
-                        AppPrefs.setCustomProviderAuth(this, auth);
-                        AppPrefs.setCustomProviderCurrency(this, "CNY");
-                        AppPrefs.setCustomProviderPath(this, path.trim());
-                        providerId = ProviderConfig.PROVIDER_CUSTOM;
+                        CustomProviderStore.Item item = new CustomProviderStore.Item();
+                        item.name = name.trim();
+                        item.url = url.trim();
+                        item.auth = auth;
+                        item.currency = "CNY";
+                        item.path = path.trim();
+                        item.mode = AppPrefs.CUSTOM_MODE_SINGLE;
+                        int newId = CustomProviderStore.add(this, item);
+                        if (newId < 0) {
+                            toast(getString(R.string.custom_limit_reached));
+                            return;
+                        }
+                        providerId = newId;
                         toast(getString(R.string.custom_saved) + name.trim());
                         showStep(1); // 刷新下拉
                     });

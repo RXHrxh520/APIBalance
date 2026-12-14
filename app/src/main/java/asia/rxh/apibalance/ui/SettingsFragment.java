@@ -1040,61 +1040,11 @@ public class SettingsFragment extends Fragment {
                     });
         });
 
-        // 账户管理：选择账户后可切换 / 重命名 / 删除
+        // 账户管理：一条列表看全，谁在用有标记，改名不再“删了重建”。
         if (btnAccounts != null) {
             btnAccounts.setOnClickListener(v -> {
                 MainActivity act = (MainActivity) getActivity();
-                if (act == null) return;
-                final int pid = act.getCurrentProviderId();
-                final java.util.List<AccountManager.Account> accounts =
-                        AccountManager.getAccounts(act, pid);
-                if (accounts.isEmpty()) {
-                    // 未保存账户时只显示「知道了」，不提供重复按钮。
-                    UiDialog.showInfo(act, getString(R.string.j_079),
-                            getString(R.string.j_080));
-                    return;
-                }
-                String[] names = new String[accounts.size()];
-                for (int i = 0; i < accounts.size(); i++) names[i] = accounts.get(i).name;
-                UiDialog.showPicker(act, getString(R.string.j_081, ProviderConfig.get(pid).name),
-                        names, -1, w -> {
-                            final AccountManager.Account acc = accounts.get(w);
-                            String[] ops = {getString(R.string.j_082), getString(R.string.j_083), getString(R.string.j_084)};
-                            UiDialog.showPickerWithDesc(act, getString(R.string.j_085) + acc.name + getString(R.string.j_086),
-                                    getString(R.string.j_087),
-                                    ops, -1, op -> {
-                                        if (op == 0) {
-                                            act.onLoginSuccess(acc.key, pid, true);
-                                        } else if (op == 1) {
-                                            UiDialog.showInput(act, getString(R.string.j_088), getString(R.string.j_089), acc.name, newName -> {
-                                                if (newName == null || newName.trim().isEmpty()) {
-                                                    android.widget.Toast.makeText(act, getString(R.string.j_090),
-                                                            android.widget.Toast.LENGTH_SHORT).show();
-                                                    return;
-                                                }
-                                                AccountManager.removeAccount(act, pid, acc.name);
-                                                if (AccountManager.saveAccount(act, pid, newName.trim(), acc.key)) {
-                                                    android.widget.Toast.makeText(act, getString(R.string.j_091) + newName.trim(),
-                                                            android.widget.Toast.LENGTH_SHORT).show();
-                                                } else {
-                                                    // 失败回滚，恢复原账户
-                                                    AccountManager.saveAccount(act, pid, acc.name, acc.key);
-                                                    android.widget.Toast.makeText(act, getString(R.string.j_092),
-                                                            android.widget.Toast.LENGTH_SHORT).show();
-                                                }
-                                            });
-                                        } else if (op == 2) {
-                                            UiDialog.showConfirm(act, getString(R.string.j_093),
-                                                    getString(R.string.j_094) + acc.name + getString(R.string.j_095),
-                                                    getString(R.string.j_084), getString(R.string.j_016),
-                                                    () -> {
-                                                        AccountManager.removeAccount(act, pid, acc.name);
-                                                        android.widget.Toast.makeText(act, getString(R.string.j_096) + acc.name,
-                                                                android.widget.Toast.LENGTH_SHORT).show();
-                                                    }, null);
-                                        }
-                                    });
-                        });
+                if (act != null) showAccountManager(act, act.getCurrentProviderId());
             });
         }
 
@@ -1368,4 +1318,98 @@ public class SettingsFragment extends Fragment {
         dlg.getDatePicker().setMinDate(System.currentTimeMillis());
         dlg.show();
     }
+
+    /** 账户列表：当前账户带标记，末尾是“新增账户”。 */
+    private void showAccountManager(final MainActivity act, final int pid) {
+        final java.util.List<AccountManager.Account> accounts =
+                AccountManager.getAccounts(act, pid);
+        final AccountManager.Account active = AccountManager.active(act, pid);
+
+        String[] names = new String[accounts.size() + 1];
+        for (int i = 0; i < accounts.size(); i++) {
+            AccountManager.Account a = accounts.get(i);
+            StringBuilder sb = new StringBuilder(a.name);
+            if (active != null && active.id.equals(a.id)) sb.append(" · ").append(getString(R.string.account_in_use));
+            if (a.keyMissing) sb.append(" · ").append(getString(R.string.account_unavailable));
+            names[i] = sb.toString();
+        }
+        names[accounts.size()] = getString(R.string.account_add_new);
+        if (accounts.isEmpty() && names.length == 1) {
+            // 没有账户时直接进新增，避免只弹一条“新增账户”的空列表。
+            showAddAccount(act, pid);
+            return;
+        }
+
+        UiDialog.showPicker(act, getString(R.string.j_081, ProviderConfig.get(pid).name),
+                names, -1, w -> {
+                    if (w == accounts.size()) {
+                        showAddAccount(act, pid);
+                        return;
+                    }
+                    final AccountManager.Account acc = accounts.get(w);
+                    String[] ops = {getString(R.string.account_use),
+                            getString(R.string.account_rename), getString(R.string.custom_delete)};
+                    UiDialog.showPickerWithDesc(act,
+                            getString(R.string.j_085) + acc.name + getString(R.string.j_086),
+                            getString(R.string.j_087), ops, -1, op -> {
+                                if (op == 0) {
+                                    if (acc.keyMissing) {
+                                        toastAct(act, getString(R.string.account_activate_failed));
+                                    } else if (AccountManager.activate(act, pid, acc.id)) {
+                                        act.onLoginSuccess(acc.key, pid, true);
+                                    } else {
+                                        toastAct(act, getString(R.string.account_activate_failed));
+                                    }
+                                } else if (op == 1) {
+                                    UiDialog.showInput(act, getString(R.string.account_rename),
+                                            getString(R.string.j_089), acc.name, newName -> {
+                                                if (newName == null || newName.trim().isEmpty()) {
+                                                    toastAct(act, getString(R.string.j_090));
+                                                    return;
+                                                }
+                                                if (AccountManager.rename(act, pid, acc.id, newName.trim())) {
+                                                    toastAct(act, getString(R.string.j_091) + newName.trim());
+                                                } else {
+                                                    toastAct(act, getString(R.string.account_rename_failed));
+                                                }
+                                            });
+                                } else if (op == 2) {
+                                    UiDialog.showConfirm(act, getString(R.string.j_093),
+                                            getString(R.string.j_094) + acc.name + getString(R.string.j_095),
+                                            getString(R.string.custom_delete), getString(R.string.j_016),
+                                            () -> {
+                                                AccountManager.removeById(act, pid, acc.id);
+                                                toastAct(act, getString(R.string.account_deleted) + acc.name);
+                                            }, null);
+                                }
+                            });
+                });
+    }
+
+    /** 新增账户：名字 + Key，保存后直接加密落到该服务商名下。 */
+    private void showAddAccount(final MainActivity act, final int pid) {
+        UiDialog.showInput(act, act.getString(R.string.account_add_new),
+                act.getString(R.string.j_100), "", name -> {
+                    if (name == null || name.trim().isEmpty()) {
+                        toastAct(act, act.getString(R.string.j_101));
+                        return;
+                    }
+                    UiDialog.showInputWithDesc(act, act.getString(R.string.account_add_key),
+                            act.getString(R.string.settings_update_key_desc),
+                            keyHintFor(pid), "", key -> {
+                                if (key == null || key.trim().isEmpty()) return;
+                                if (AccountManager.saveAccount(act.getApplicationContext(), pid,
+                                        name.trim(), key.trim())) {
+                                    toastAct(act, act.getString(R.string.j_102) + name.trim());
+                                } else {
+                                    toastAct(act, act.getString(R.string.account_add_failed));
+                                }
+                            });
+                });
+    }
+
+    private void toastAct(android.app.Activity act, String msg) {
+        android.widget.Toast.makeText(act, msg, android.widget.Toast.LENGTH_SHORT).show();
+    }
+
 }

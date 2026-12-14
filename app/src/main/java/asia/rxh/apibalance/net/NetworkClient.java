@@ -114,8 +114,7 @@ public final class NetworkClient {
         if (!provider.isQuerySupported()) {
             throw new UnsupportedException(ctx, provider.name);
         }
-        if (provider.id == ProviderConfig.PROVIDER_CUSTOM
-                && AppPrefs.getCustomProviderMode(ctx) == AppPrefs.CUSTOM_MODE_ONEAPI) {
+        if (ProviderConfig.isOneApiCustom(ctx, provider.id)) {
             return OneApiBilling.fetch(ctx, provider, apiKey);
         }
         // Debug 夹具：仍走 provider.parse()，保证验证的是真实解析与 UI，而不是硬编码结果。
