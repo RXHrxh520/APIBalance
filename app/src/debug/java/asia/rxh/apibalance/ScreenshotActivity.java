@@ -318,6 +318,10 @@ public class ScreenshotActivity extends Activity {
                 currency.setText(r.currency + (r.footer == null || r.footer.isEmpty()
                         ? "" : " · " + r.footer));
                 hideById(content, R.id.card_peak);
+                // 与 BalanceFragment 一致：只报一个数的服务商不摆两张 0.00 卡。
+                if (r.grantedBalance == 0 && r.toppedUpBalance == 0) {
+                    hideById(content, R.id.card_granted, R.id.card_topped);
+                }
             }
         } else if ("openai".equals(variant)) {
             provider.setText("OpenAI · " + getString(R.string.mode_cost_30d));
