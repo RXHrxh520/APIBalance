@@ -276,17 +276,20 @@ public class SettingsFragment extends Fragment {
     private void bindLauncherIcon(View view) {
         View row = view.findViewById(R.id.btn_launcher_icon);
         TextView desc = view.findViewById(R.id.tv_launcher_icon_desc);
-        if (row == null) return;
+        final android.content.Context ctx = getActivity();
+        if (row == null || ctx == null) return;
         final int[] labels = {R.string.icon_default, R.string.icon_v1, R.string.icon_v2, R.string.icon_v3};
-        if (desc != null) desc.setText(labels[LauncherIconSwitcher.current(requireContext())]);
+        if (desc != null) desc.setText(labels[LauncherIconSwitcher.current(ctx)]);
         row.setOnClickListener(v -> {
+            final android.content.Context c = getActivity();
+            if (c == null) return;
             String[] options = new String[labels.length];
             for (int i = 0; i < labels.length; i++) options[i] = getString(labels[i]);
-            UiDialog.showPicker(requireContext(), getString(R.string.settings_icon_title), options,
-                    LauncherIconSwitcher.current(requireContext()), which -> {
-                        LauncherIconSwitcher.apply(requireContext(), which);
+            UiDialog.showPicker(c, getString(R.string.settings_icon_title), options,
+                    LauncherIconSwitcher.current(c), which -> {
+                        LauncherIconSwitcher.apply(c, which);
                         if (desc != null) desc.setText(labels[which]);
-                        android.widget.Toast.makeText(requireContext(),
+                        android.widget.Toast.makeText(c,
                                 getString(R.string.icon_applied), android.widget.Toast.LENGTH_SHORT).show();
                     });
         });
