@@ -137,7 +137,10 @@ public class ScreenshotActivity extends Activity {
             }
             if (SCREEN_PROVIDER.equals(screen)) {
                 Intent intent = new Intent(this, ProviderCenterActivity.class);
-                intent.putExtra(ProviderCenterActivity.EXTRA_CURRENT, ProviderConfig.PROVIDER_DEEPSEEK);
+                // 带 kimi_region 时把当前服务商设成 Kimi，否则区域组件按设计不会出现，截不到。
+                int current = getIntent() != null && getIntent().hasExtra("kimi_region")
+                        ? ProviderConfig.PROVIDER_KIMI : ProviderConfig.PROVIDER_DEEPSEEK;
+                intent.putExtra(ProviderCenterActivity.EXTRA_CURRENT, current);
                 startActivity(intent);
             } else {
                 startActivity(new Intent(this, CustomProviderActivity.class));
