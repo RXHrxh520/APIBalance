@@ -535,18 +535,8 @@ public class ThemeCenterActivity extends Activity {
     }
 
     private int[] visibleThemes() {
-        int[] all = {ThemeCatalog.T_MATERIAL_YOU, ThemeCatalog.T_KITKAT,
-                ThemeCatalog.T_LOLLIPOP, ThemeCatalog.T_OREO, ThemeCatalog.T_Y2K,
-                ThemeCatalog.T_CODE};
-        int extra = 0;
-        if (ThemeManager.isUnlocked(this, ThemeCatalog.T_PINK)) extra++;
-        if (ThemeManager.isUnlocked(this, ThemeCatalog.T_HORROR)) extra++;
-        int[] out = new int[all.length + extra];
-        System.arraycopy(all, 0, out, 0, all.length);
-        int p = all.length;
-        if (ThemeManager.isUnlocked(this, ThemeCatalog.T_PINK)) out[p++] = ThemeCatalog.T_PINK;
-        if (ThemeManager.isUnlocked(this, ThemeCatalog.T_HORROR)) out[p] = ThemeCatalog.T_HORROR;
-        return out;
+        // 列表由主题注册表推导，不再在这里手写数组
+        return ThemeManager.visibleThemes(this);
     }
 
     private TextView label(String text, float size, int color, boolean bold) {
