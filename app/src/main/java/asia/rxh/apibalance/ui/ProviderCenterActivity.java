@@ -108,15 +108,16 @@ public class ProviderCenterActivity extends Activity {
 
         body.addView(currentCard());
 
-        section(getString(R.string.select_provider));
-        body.addView(typeFilterRow());
-        body.addView(providerGrid());
-
         // 区域切换只对 Kimi 有意义：以前它固定挂在页面底部，选别家也摆着，像没做完的半成品。
+        // 现在只在选中 Kimi 时出现，而且紧跟当前服务商卡片，不用滚到最下面去找。
         if (currentProviderId == ProviderConfig.PROVIDER_KIMI) {
             section(getString(R.string.provider_center_kimi_region));
             body.addView(kimiRegionCard());
         }
+
+        section(getString(R.string.select_provider));
+        body.addView(typeFilterRow());
+        body.addView(providerGrid());
 
         section(getString(R.string.custom_title));
         body.addView(customSection());
