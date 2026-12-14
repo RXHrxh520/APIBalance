@@ -322,7 +322,7 @@ public class BalanceFragment extends Fragment {
                 : provider.isCostMode() ? getString(R.string.cost_note_label) : getString(R.string.str_019));
         if (cardDetails != null) cardDetails.setVisibility(provider.isCostMode() ? View.GONE : View.VISIBLE);
         if (cardPeak != null && provider.isCostMode()) cardPeak.setVisibility(View.GONE);
-        applyBreakdownVisibility(provider);
+        applyBreakdownVisibility(provider, result);
         applyCostBlock(provider, result);
 
         double[] conv = convertBalance(result);
@@ -370,10 +370,21 @@ public class BalanceFragment extends Fragment {
     }
 
     private void applyBreakdownVisibility(ProviderConfig.Provider provider) {
+        applyBreakdownVisibility(provider, null);
+    }
+
+    private void applyBreakdownVisibility(ProviderConfig.Provider provider,
+            ProviderConfig.BalanceResult result) {
         // 阶跃星辰的 total_cash_balance / total_voucher_balance 是累计值，不是当前余额；
         // 当前版本没有“累计”卡片位，隐藏两张 0.00 卡，累计值放在 footer。
         boolean show = provider != null && !provider.isCostMode()
                 && provider.id != ProviderConfig.PROVIDER_STEPFUN;
+        // 只报一个数字的服务商（AiHubMix、Vercel AI Gateway 这类）没有赠金/充值之分，
+        // 摆两张 0.00 会让人以为余额被拆错，直接收起，只留总额。
+        if (show && result != null && !result.isQuota() && !result.isCredit()
+                && result.grantedBalance == 0 && result.toppedUpBalance == 0) {
+            show = false;
+        }
         if (cardGranted != null) cardGranted.setVisibility(show ? View.VISIBLE : View.GONE);
         if (cardTopped != null) cardTopped.setVisibility(show ? View.VISIBLE : View.GONE);
         // 成本区块默认收起，等真正的分桶数据到位再展开
@@ -445,10 +456,15 @@ public class BalanceFragment extends Fragment {
                 : provider.isCostMode() ? getString(R.string.cost_note_label) : getString(R.string.str_018));
         tvToppedLabel.setText(oneApi ? getString(R.string.custom_used)
                 : provider.isCostMode() ? getString(R.string.cost_note_label) : getString(R.string.str_019));
+        // 套餐额度、已购积分不是赠金/充值：服务商自带说法时照它的标签，别硬套默认两栏。
+        if (!oneApi && !provider.isCostMode() && result != null) {
+            if (result.grantedLabel != null) tvGrantedLabel.setText(result.grantedLabel);
+            if (result.toppedLabel != null) tvToppedLabel.setText(result.toppedLabel);
+        }
         if (cardDetails != null) {
             cardDetails.setVisibility(provider.isCostMode() ? View.GONE : View.VISIBLE);
         }
-        applyBreakdownVisibility(provider);
+        applyBreakdownVisibility(provider, result);
         applyCostBlock(provider, result);
         double[] conv = convertBalance(result);
         tvCurrency.setText(appendFooter(provider.isCostMode()

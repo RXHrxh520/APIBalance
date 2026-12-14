@@ -90,6 +90,19 @@ public final class DebugFixtures {
                 return "{\"availableBalance\":123456,\"cashBalance\":100000,"
                         + "\"creditLimit\":50000,\"pendingCharges\":2500,"
                         + "\"outstandingInvoices\":3000}";
+            case ProviderConfig.PROVIDER_ZAI:
+                return "{\"code\":200,\"msg\":\"ok\",\"success\":true,"
+                        + "\"data\":{\"balance\":\"120.00\",\"availableBalance\":\"100.00\","
+                        + "\"frozenBalance\":\"20.00\",\"giveAmount\":\"20.00\"}}";
+            case ProviderConfig.PROVIDER_AIHUBMIX:
+                return "{\"object\":\"list\",\"total_usage\":12.5}";
+            case ProviderConfig.PROVIDER_VERCEL:
+                return "{\"balance\":\"25.00\",\"total_used\":\"12.34\"}";
+            case ProviderConfig.PROVIDER_OLLAMA:
+                return "{\"included\":{\"balance_usd\":\"72.5\",\"allowance_usd\":\"100\","
+                        + "\"period\":{\"from\":\"2026-12-01T00:00:00Z\","
+                        + "\"until\":\"2027-01-01T00:00:00Z\"}},"
+                        + "\"purchased\":{\"balance_usd\":\"25.0\"}}";
             default:
                 return null;
         }

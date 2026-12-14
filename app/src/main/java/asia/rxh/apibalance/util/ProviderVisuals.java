@@ -42,6 +42,10 @@ public final class ProviderVisuals {
             case ProviderConfig.PROVIDER_MIMO: return R.drawable.ic_provider_mimo;
             case ProviderConfig.PROVIDER_ZHIYUN: return R.drawable.ic_provider_zhiyun;
             case ProviderConfig.PROVIDER_WULIANG: return R.drawable.ic_provider_wuliang;
+            case ProviderConfig.PROVIDER_ZAI: return R.drawable.ic_provider_zai;
+            case ProviderConfig.PROVIDER_AIHUBMIX: return R.drawable.ic_provider_aihubmix;
+            case ProviderConfig.PROVIDER_VERCEL: return R.drawable.ic_provider_vercel;
+            case ProviderConfig.PROVIDER_OLLAMA: return R.drawable.ic_provider_ollama;
             default: return 0;
         }
     }
@@ -66,6 +70,10 @@ public final class ProviderVisuals {
             case ProviderConfig.PROVIDER_MIMO: return 0xFFFF6900;
             case ProviderConfig.PROVIDER_ZHIYUN: return 0xFF0066B3;
             case ProviderConfig.PROVIDER_WULIANG: return 0xFF7C3AED;
+            case ProviderConfig.PROVIDER_ZAI: return 0xFF2B5CFF;
+            case ProviderConfig.PROVIDER_AIHUBMIX: return 0xFF006FFB;
+            case ProviderConfig.PROVIDER_VERCEL: return 0xFF111111;
+            case ProviderConfig.PROVIDER_OLLAMA: return 0xFF111111;
             default: return 0xFF6B7280;
         }
     }

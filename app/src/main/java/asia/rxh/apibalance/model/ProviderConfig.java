@@ -48,8 +48,12 @@ public final class ProviderConfig {
     public static final int PROVIDER_MIMO = 16;
     public static final int PROVIDER_ZHIYUN = 17;
     public static final int PROVIDER_WULIANG = 18;
+    public static final int PROVIDER_ZAI = 19;
+    public static final int PROVIDER_AIHUBMIX = 20;
+    public static final int PROVIDER_VERCEL = 21;
+    public static final int PROVIDER_OLLAMA = 22;
     /** 当前最大的内置服务商 ID，备份/恢复遍历用这个。 */
-    public static final int PROVIDER_MAX = PROVIDER_WULIANG;
+    public static final int PROVIDER_MAX = PROVIDER_OLLAMA;
 
     public static final int AUTH_BEARER = 0;
     public static final int AUTH_X_API_KEY = 1;
@@ -128,6 +132,18 @@ public final class ProviderConfig {
         new Provider(PROVIDER_WULIANG, "无量AI", new String[]{},
                 "https://open.dieyuyun.com/v1/balance", AUTH_BEARER, "CNY",
                 TYPE_BALANCE, null, "@balance"),
+        new Provider(PROVIDER_ZAI, "Z.ai", new String[]{},
+                "https://api.z.ai/api/biz/account/query-customer-account-report",
+                AUTH_GLM, "USD", TYPE_BALANCE, null, "@balance"),
+        new Provider(PROVIDER_AIHUBMIX, "AiHubMix", new String[]{"sk-"},
+                "https://aihubmix.com/dashboard/billing/remain", AUTH_BEARER, "USD",
+                TYPE_BALANCE, null, "@balance"),
+        new Provider(PROVIDER_VERCEL, "Vercel AI Gateway", new String[]{},
+                "https://ai-gateway.vercel.sh/v1/credits", AUTH_BEARER, "USD",
+                TYPE_BALANCE, null, "@balance"),
+        new Provider(PROVIDER_OLLAMA, "Ollama Cloud", new String[]{},
+                "https://ollama.com/api/balance", AUTH_BEARER, "USD",
+                TYPE_BALANCE, null, "@balance"),
     };
 
     private ProviderConfig() {
@@ -187,7 +203,8 @@ public final class ProviderConfig {
                 PROVIDER_GLM_CODE, PROVIDER_CODEX, PROVIDER_MODELSCOPE,
                 PROVIDER_SILICONFLOW, PROVIDER_OPENROUTER, PROVIDER_STEPFUN,
                 PROVIDER_PPIO, PROVIDER_NOVITA, PROVIDER_MIMO, PROVIDER_ZHIYUN,
-                PROVIDER_WULIANG};
+                PROVIDER_WULIANG, PROVIDER_ZAI, PROVIDER_AIHUBMIX,
+                PROVIDER_VERCEL, PROVIDER_OLLAMA};
     }
 
     public static int count() {
@@ -331,6 +348,10 @@ public final class ProviderConfig {
                 case PROVIDER_MIMO: return parseMimo(ctx, root);
                 case PROVIDER_ZHIYUN: return parseZhiyun(ctx, root);
                 case PROVIDER_WULIANG: return parseWuliang(ctx, root);
+                case PROVIDER_ZAI: return parseGlm(ctx, root);
+                case PROVIDER_AIHUBMIX: return parseAiHubMix(ctx, root);
+                case PROVIDER_VERCEL: return parseVercel(ctx, root);
+                case PROVIDER_OLLAMA: return parseOllama(ctx, root);
                 default:
                     throw new IllegalStateException(ctx.getString(R.string.g_012));
             }
@@ -480,6 +501,95 @@ public final class ProviderConfig {
             return BalanceResult.balance(currency, balance, 0, balance);
         }
 
+        /**
+         * AiHubMix：total_usage 名字是「已用」，实际是**这个 Key 上还剩的美元**，不能当消耗。
+         * 该 Key 没有单独额度时接口回 -1，此时它只报 Key 的剩余，不报账户余额。
+         */
+        private BalanceResult parseAiHubMix(Context ctx, JsonObject root) throws Exception {
+            JsonObject data = object(root, "data");
+            JsonObject scope = data != null && data.has("total_usage") ? data : root;
+            if (!scope.has("total_usage")) {
+                throw new IllegalStateException(str(root, "message",
+                        ctx.getString(R.string.err_provider_response)));
+            }
+            double remain = num(scope, "total_usage");
+            if (remain < 0) throw new IllegalStateException(ctx.getString(R.string.aihubmix_no_key_limit));
+            return BalanceResult.balance(defaultCurrency, remain, 0, 0);
+        }
+
+        /** Vercel AI Gateway：balance 是团队剩余美元，total_used 是累计消耗，两个都是十进制字符串。 */
+        private BalanceResult parseVercel(Context ctx, JsonObject root) throws Exception {
+            if (!root.has("balance") || root.get("balance").isJsonNull()) {
+                throw new IllegalStateException(str(root, "error",
+                        ctx.getString(R.string.err_provider_response)));
+            }
+            double balance = num(root, "balance");
+            double used = num(root, "total_used");
+            return BalanceResult.balance(defaultCurrency, balance, 0, 0)
+                    .withFooter(ctx.getString(R.string.vercel_used_fmt, MoneyFmt.format(used)));
+        }
+
+        /**
+         * Ollama Cloud：included 是本期套餐额度，purchased 是额外买的积分，两笔都能花。
+         * 套餐额度与充值不是同一笔钱，所以总额相加、两块分开列，标签也跟着换，不套「赠金/充值」。
+         */
+        private BalanceResult parseOllama(Context ctx, JsonObject root) throws Exception {
+            JsonObject included = object(root, "included");
+            JsonObject purchased = object(root, "purchased");
+            if (included == null && purchased == null) {
+                throw new IllegalStateException(ctx.getString(R.string.err_provider_response));
+            }
+            boolean hasPlan = included != null
+                    && (included.has("balance_usd") || included.has("allowance_usd"));
+            double planLeft = hasPlan ? dbl(included, "balance_usd", 0) : 0;
+            double allowance = hasPlan ? dbl(included, "allowance_usd", 0) : 0;
+            double credits = purchased == null ? 0 : dbl(purchased, "balance_usd", 0);
+            if (!hasPlan && credits <= 0) {
+                // 早期套餐只上报会话/每周的剩余百分比，没有美元余额可算。
+                throw new IllegalStateException(ctx.getString(R.string.ollama_window_only));
+            }
+            BalanceResult result = BalanceResult.balance(defaultCurrency,
+                    Math.max(0, planLeft) + Math.max(0, credits),
+                    Math.max(0, planLeft), Math.max(0, credits))
+                    .withLabels(ctx.getString(R.string.ollama_plan_left),
+                            ctx.getString(R.string.ollama_credits));
+            StringBuilder footer = new StringBuilder();
+            if (hasPlan && allowance > 0) {
+                footer.append(ctx.getString(R.string.ollama_allowance_fmt,
+                        MoneyFmt.format(allowance)));
+                JsonObject period = object(included, "period");
+                String until = period == null ? "" : resetText(rawText(period, "until"));
+                if (!until.isEmpty()) {
+                    footer.append(" · ").append(ctx.getString(R.string.ollama_reset_fmt, until));
+                }
+            }
+            String legacy = ollamaLegacyText(ctx, included);
+            if (!legacy.isEmpty()) {
+                if (footer.length() > 0) footer.append(" · ");
+                footer.append(legacy);
+            }
+            return footer.length() == 0 ? result : result.withFooter(footer.toString());
+        }
+
+        /** 早期套餐的会话/每周剩余百分比，只作为附加说明，不画进度条。 */
+        private String ollamaLegacyText(Context ctx, JsonObject included) {
+            if (included == null) return "";
+            JsonObject session = object(included, "session");
+            JsonObject weekly = object(included, "weekly");
+            StringBuilder sb = new StringBuilder();
+            if (session != null && session.has("remaining_percent")) {
+                sb.append(Math.round(Math.max(0, Math.min(100, num(session, "remaining_percent")))))
+                        .append("%");
+            }
+            if (weekly != null && weekly.has("remaining_percent")) {
+                if (sb.length() > 0) sb.append(" / ");
+                sb.append(Math.round(Math.max(0, Math.min(100, num(weekly, "remaining_percent")))))
+                        .append("%");
+            }
+            return sb.length() == 0 ? ""
+                    : sb.append(" ").append(ctx.getString(R.string.ollama_session_weekly)).toString();
+        }
+
         private BalanceResult parseTenThousand(JsonObject root, String currency, Context ctx) throws Exception {
             if (!root.has("availableBalance") && !root.has("cashBalance")) {
                 throw new IllegalStateException(str(root, "message", ctx.getString(R.string.err_provider_response)));
@@ -545,10 +655,20 @@ public final class ProviderConfig {
             double available = dbl(data, "available_balance", 0);
             double voucher = dbl(data, "voucher_balance", 0);
             double cash = dbl(data, "cash_balance", 0);
-            return BalanceResult.balance("CNY", available, voucher, cash);
+            // 国际站（api.moonshot.ai）按美元计价，币种跟着区域开关走。
+            String currency = id == PROVIDER_KIMI && AppPrefs.getKimiRegion(ctx) == 1
+                    ? "USD" : defaultCurrency;
+            return BalanceResult.balance(currency, available, voucher, cash);
         }
 
         private BalanceResult parseGlm(Context ctx, JsonObject root) throws Exception {
+            // 平台把拒绝写在 HTTP 200 里：success=false + msg，必须先看信封再取 data。
+            if (root.has("success") && root.get("success").isJsonPrimitive()
+                    && root.get("success").getAsJsonPrimitive().isBoolean()
+                    && !root.get("success").getAsBoolean()) {
+                throw new IllegalStateException(str(root, "msg",
+                        ctx.getString(R.string.err_provider_response)));
+            }
             JsonElement dataEl = root.get("data");
             if (dataEl == null || !dataEl.isJsonObject()) {
                 throw new IllegalStateException(ctx.getString(R.string.g_014));
@@ -559,7 +679,7 @@ public final class ProviderConfig {
             double recharge = dbl(data, "rechargeAmount", 0);
             // 直接用 available - grant 推导充值额；rechargeAmount 字段在赠金混算时会把赠金算进充值，只有接口没给 available 时才退回使用它。
             double topped = available > 0 ? Math.max(0, available - grant) : Math.max(0, recharge);
-            return BalanceResult.balance("CNY", available, grant, topped);
+            return BalanceResult.balance(defaultCurrency, available, grant, topped);
         }
 
         /** Anthropic Cost Report 的 amount 单位是美分。 */
@@ -831,6 +951,9 @@ public final class ProviderConfig {
         public final boolean credit;
         /** 成本型服务商的每日分桶金额；其他类型为 null。 */
         public double[] dailyCosts;
+        /** 明细卡标签；为 null 时用默认的「赠金余额/充值余额」，套餐额度这类不是赠金的服务商另给标签。 */
+        public String grantedLabel;
+        public String toppedLabel;
 
         private BalanceResult(String currency, double total, double granted, double topped,
                               boolean quota, String mainLabel, String mainValue,
@@ -879,8 +1002,19 @@ public final class ProviderConfig {
         }
 
         public BalanceResult withFooter(String footerText) {
-            return new BalanceResult(currency, totalBalance, grantedBalance, toppedUpBalance,
-                    quota, credit, mainPercent, mainLabel, mainValue, subLabel, subValue, footerText);
+            BalanceResult copy = new BalanceResult(currency, totalBalance, grantedBalance,
+                    toppedUpBalance, quota, credit, mainPercent, mainLabel, mainValue,
+                    subLabel, subValue, footerText);
+            copy.grantedLabel = grantedLabel;
+            copy.toppedLabel = toppedLabel;
+            return copy;
+        }
+
+        /** 明细卡换标签；非赠金语义的服务商靠这个避免把套餐额度说成赠金。 */
+        public BalanceResult withLabels(String granted, String topped) {
+            this.grantedLabel = granted;
+            this.toppedLabel = topped;
+            return this;
         }
 
         public boolean isQuota() {

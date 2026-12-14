@@ -282,6 +282,15 @@ public class LoginFragment extends Fragment {
                 return getString(R.string.key_hint_zhiyun);
             case ProviderConfig.PROVIDER_WULIANG:
                 return getString(R.string.key_hint_wuliang);
+            case ProviderConfig.PROVIDER_ZAI:
+                return getString(R.string.key_hint_zai);
+
+            case ProviderConfig.PROVIDER_AIHUBMIX:
+                return getString(R.string.key_hint_aihubmix);
+            case ProviderConfig.PROVIDER_VERCEL:
+                return getString(R.string.key_hint_vercel);
+            case ProviderConfig.PROVIDER_OLLAMA:
+                return getString(R.string.key_hint_ollama);
             default:
                 return getString(R.string.key_hint_default);
         }

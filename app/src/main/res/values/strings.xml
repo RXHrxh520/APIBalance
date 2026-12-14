@@ -18,7 +18,7 @@
     <string name="query_balance">查询余额</string>
     <string name="querying">正在查询...</string>
     <string name="captcha_question">3 + 7 = ?</string>
-    <string name="login_footer">支持 18 服务商的余额、成本、套餐配额、资源包与 Token 包查询，可按类型筛选。\n仅调用各家官方 API，无私人服务器；密钥经系统级加密保存在本机。</string>
+    <string name="login_footer">支持 22 服务商的余额、成本、套餐配额、资源包与 Token 包查询，可按类型筛选。\n仅调用各家官方 API，无私人服务器；密钥经系统级加密保存在本机。</string>
 
     <!-- 错误提示 -->
     <string name="err_empty_key">请输入 API 密钥</string>
@@ -75,7 +75,7 @@
     <string name="str_005">自动登录</string>
     <string name="str_006">下次打开直接使用此密钥</string>
     <string name="str_007">查询余额</string>
-    <string name="str_008">支持 18 服务商的余额、成本、套餐配额、资源包与 Token 包查询，可按类型筛选。\n仅调用各家官方 API，无私人服务器；密钥经系统级加密保存在本机。</string>
+    <string name="str_008">支持 22 服务商的余额、成本、套餐配额、资源包与 Token 包查询，可按类型筛选。\n仅调用各家官方 API，无私人服务器；密钥经系统级加密保存在本机。</string>
     <string name="str_009">本程序基于 BSD 3-Clause 许可证发布 · 仅供学习交流</string>
     <string name="str_010">重载</string>
     <string name="str_011">DeepSeek 账户余额</string>
@@ -1333,7 +1333,7 @@
     <string name="lock_enter_system">请用系统锁屏密码解锁</string>
     <string name="lock_system_unavailable">系统锁屏不可用，请先在系统设置里设置密码</string>
     <string name="onb_welcome_f1_title">一处看尽余额</string>
-    <string name="onb_welcome_f1_desc">18 服务商，余额、成本、配额分开看</string>
+    <string name="onb_welcome_f1_desc">22 服务商，余额、成本、配额分开看</string>
     <string name="onb_welcome_f2_title">Key 只留本机</string>
     <string name="onb_welcome_f2_desc">系统 Keystore 加密，不上传服务器</string>
     <string name="onb_welcome_f3_title">按你的习惯来</string>
@@ -1455,4 +1455,16 @@
     <string name="cost_window_30d">近 30 天</string>
     <string name="cost_daily_caption">每日消耗</string>
     <string name="cost_daily_summary">共 %1$d 天 · 日均 %2$s · 峰值 %3$s</string>
+    <string name="key_hint_zai">Z.ai API Key（直接放 Authorization，不加 Bearer）</string>
+    <string name="key_hint_aihubmix">AiHubMix API Key（Bearer）</string>
+    <string name="key_hint_vercel">Vercel AI Gateway API Key（Bearer）</string>
+    <string name="key_hint_ollama">Ollama Cloud API Key（Bearer）</string>
+    <string name="aihubmix_no_key_limit">这个 Key 没有单独额度上限，AiHubMix 只给 Key 报剩余额度；请换成账号级 Token，或先给 Key 设置额度</string>
+    <string name="vercel_used_fmt">累计已用 %1$s</string>
+    <string name="ollama_window_only">这个套餐只上报窗口剩余百分比，没有美元余额可算</string>
+    <string name="ollama_plan_left">套餐剩余</string>
+    <string name="ollama_credits">已购积分</string>
+    <string name="ollama_allowance_fmt">本期额度 %1$s</string>
+    <string name="ollama_reset_fmt">%1$s 刷新</string>
+    <string name="ollama_session_weekly">会话/每周剩余</string>
 </resources>
