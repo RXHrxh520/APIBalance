@@ -278,7 +278,7 @@ public class ScreenshotActivity extends Activity {
             provider.setText("OpenAI · " + getString(R.string.mode_cost_30d));
             total.setText("42.87");
             symbol.setText("$");
-            currency.setText(getString(R.string.cost_since_month) + " · USD");
+            currency.setText(getString(R.string.cost_window_30d) + " · USD");
             hideById(content, R.id.card_details, R.id.card_granted, R.id.card_topped, R.id.card_peak);
         } else if ("anthropic".equals(variant)) {
             provider.setText("Anthropic · " + getString(R.string.mode_cost_month));
