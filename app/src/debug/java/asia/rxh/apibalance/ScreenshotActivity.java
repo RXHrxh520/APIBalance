@@ -359,13 +359,34 @@ public class ScreenshotActivity extends Activity {
         stats.setText("近 3 个月 · 10 条记录 · 余额下降 31.0%");
 
         TrendChartView chart = content.findViewById(R.id.trend_chart);
-        chart.setValues(Arrays.asList(
-                186.42, 178.30, 168.42, 156.18, 149.90,
-                141.20, 138.60, 132.44, 130.12, 128.66));
-
         TrendBarChartView bar = content.findViewById(R.id.month_bar_chart);
         bar.setVisibility(View.VISIBLE);
-        bar.setData(Arrays.asList(168.4, 149.9, 128.7), Arrays.asList("26-09", "26-10", "26-11"));
+        String variant = getIntent() == null ? null : getIntent().getStringExtra("trend_variant");
+        if ("mixed".equals(variant)) {
+            // 混合：0、负数、正数都有，专门看零线和柱子方向
+            chart.setValues(Arrays.asList(
+                    0.0, -12.5, 8.2, 0.0, 24.6, -3.4, 15.1, 0.0, 6.7, -0.8));
+            bar.setData(Arrays.asList(0.0, -12.5, 24.6, -3.4),
+                    Arrays.asList("26-09", "26-10", "26-11", "26-12"));
+            stats.setText("混合数据 · 含 0 与负数");
+        } else if ("flat".equals(variant)) {
+            // 数值长期不变：折线最容易在这里贴底
+            chart.setValues(Arrays.asList(5.0, 5.0, 5.0, 5.0, 5.0, 5.0));
+            bar.setData(Arrays.asList(120.0, 120.0, 120.0),
+                    Arrays.asList("26-09", "26-10", "26-11"));
+            stats.setText("数值不变 · 6 条记录");
+        } else if ("zero".equals(variant)) {
+            chart.setValues(Arrays.asList(0.0, 0.0, 0.0, 0.0));
+            bar.setData(Arrays.asList(0.0, 0.0, 0.0),
+                    Arrays.asList("26-09", "26-10", "26-11"));
+            stats.setText("全部为 0 · 4 条记录");
+        } else {
+            chart.setValues(Arrays.asList(
+                    186.42, 178.30, 168.42, 156.18, 149.90,
+                    141.20, 138.60, 132.44, 130.12, 128.66));
+            bar.setData(Arrays.asList(168.4, 149.9, 128.7),
+                    Arrays.asList("26-09", "26-10", "26-11"));
+        }
         content.findViewById(R.id.tv_trend_empty).setVisibility(View.GONE);
 
         TextView providerFilter = content.findViewById(R.id.btn_filter_provider);
