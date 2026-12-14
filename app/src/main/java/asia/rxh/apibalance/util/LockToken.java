@@ -110,8 +110,7 @@ public final class LockToken {
             KeyStore ks = KeyStore.getInstance("AndroidKeyStore");
             ks.load(null);
             if (ks.containsAlias(ALIAS)) ks.deleteEntry(ALIAS);
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable diagErr) { Diag.w("LockToken", diagErr); }
         if (c != null) sp(c).edit().clear().apply();
     }
 }

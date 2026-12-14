@@ -74,8 +74,10 @@ public final class UpdateChecker {
                             && (apkUrl == null || apkUrl.isEmpty()) && u != null && !u.isEmpty()) {
                         apkUrl = u;
                     }
-                } catch (Exception ignored) {
-                    // 单个源失败不影响另一个源，继续试下一个
+                } catch (Exception sourceErr) {
+                    // 单个源失败不影响另一个源，但要能看出是哪个源挂了。
+                    Diag.w("UpdateChecker.source", sourceErr);
+                    continue;
                 }
             }
             resultCode = version != null ? 2 : (anyParsed ? 1 : 0);
@@ -285,14 +287,14 @@ public final class UpdateChecker {
                 if (!verifySignature(apk, act.getApplicationContext())) {
                     apk.delete();
                     act.runOnUiThread(() -> {
-                        try { dlg.dismiss(); } catch (Throwable ignored) { }
+                        try { dlg.dismiss(); } catch (Throwable diagErr) { Diag.w("UpdateChecker", diagErr); }
                         android.widget.Toast.makeText(act, act.getString(R.string.update_sig_mismatch),
                                 android.widget.Toast.LENGTH_LONG).show();
                     });
                     return;
                 }
                 act.runOnUiThread(() -> {
-                    try { dlg.dismiss(); } catch (Throwable ignored) { }
+                    try { dlg.dismiss(); } catch (Throwable diagErr) { Diag.w("UpdateChecker", diagErr); }
                     try {
                         Intent install = new Intent(Intent.ACTION_VIEW);
                         install.setDataAndType(UpdateFileProvider.uriFor(apk),
@@ -309,7 +311,7 @@ public final class UpdateChecker {
             } catch (Throwable t) {
                 apk.delete();
                 act.runOnUiThread(() -> {
-                    try { dlg.dismiss(); } catch (Throwable ignored) { }
+                    try { dlg.dismiss(); } catch (Throwable diagErr) { Diag.w("UpdateChecker", diagErr); }
                     android.widget.Toast.makeText(act, act.getString(R.string.update_fail),
                             android.widget.Toast.LENGTH_SHORT).show();
                 });

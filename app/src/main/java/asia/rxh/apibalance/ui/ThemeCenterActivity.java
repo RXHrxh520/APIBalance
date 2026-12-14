@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.ui;
 
 import asia.rxh.apibalance.R;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.data.ThemePrefs;
 import asia.rxh.apibalance.model.ThemeCatalog;
@@ -508,8 +509,7 @@ public class ThemeCenterActivity extends Activity {
                         pick.setType("image/*");
                         try {
                             startActivityForResult(pick, REQ_BG);
-                        } catch (Throwable ignored) {
-                        }
+                        } catch (Throwable diagErr) { Diag.w("ThemeCenterActivity", diagErr); }
                     } else {
                         AppPrefs.setBgPath(this, null);
                         restart();
@@ -526,8 +526,7 @@ public class ThemeCenterActivity extends Activity {
                         pick.setType("image/*");
                         try {
                             startActivityForResult(pick, REQ_ICON);
-                        } catch (Throwable ignored) {
-                        }
+                        } catch (Throwable diagErr) { Diag.w("ThemeCenterActivity", diagErr); }
                     } else {
                         AppIconManager.clear(this);
                         android.widget.Toast.makeText(this, getString(R.string.h_072),

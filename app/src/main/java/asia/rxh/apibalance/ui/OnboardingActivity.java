@@ -723,7 +723,7 @@ public class OnboardingActivity extends Activity {
                 i.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName());
                 startActivity(i);
             } catch (Exception ex) {
-                try { startActivity(new android.content.Intent(android.provider.Settings.ACTION_SETTINGS)); } catch (Exception ignored) { }
+                try { startActivity(new android.content.Intent(android.provider.Settings.ACTION_SETTINGS)); } catch (Exception diagErr) { Diag.w("OnboardingActivity", diagErr); }
             }
         });
         root.addView(btn);

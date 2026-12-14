@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.ui;
 
 import asia.rxh.apibalance.R;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.util.ThemeUtils;
 import asia.rxh.apibalance.util.WindowInsetsUtil;
 
@@ -30,8 +31,7 @@ public final class UiDialog {
     private static void dismissActive() {
         try {
             if (activeDialog != null && activeDialog.isShowing()) activeDialog.dismiss();
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable diagErr) { Diag.w("UiDialog", diagErr); }
         activeDialog = null;
     }
 
@@ -576,9 +576,10 @@ public final class UiDialog {
             d.show();
             centerWindow(d);
             capBodyToScreen(d);
-        } catch (android.view.WindowManager.BadTokenException ignored) {
-        } catch (Exception ignored) {
-        }
+        } catch (android.view.WindowManager.BadTokenException diagErr) {
+            // 页面已销毁时 show() 必然抛这个，属于正常竞态：留痕即可，不打扰用户。
+            Diag.w("UiDialog.show", diagErr);
+        } catch (Exception otherErr) { Diag.w("UiDialog", otherErr); }
     }
 
     /**
@@ -609,8 +610,7 @@ public final class UiDialog {
                         lp.height = max;
                         body.setLayoutParams(lp);
                     }
-                } catch (Throwable ignored) {
-                }
+                } catch (Throwable diagErr) { Diag.w("UiDialog", diagErr); }
             }
         });
     }
@@ -637,8 +637,7 @@ public final class UiDialog {
             if (w == null) return;
             w.setGravity(Gravity.CENTER);
             w.setLayout(dialogWidth(d.getContext()), ViewGroup.LayoutParams.WRAP_CONTENT);
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable diagErr) { Diag.w("UiDialog", diagErr); }
     }
 
     private static Dialog baseDialog(Context ctx) {
@@ -655,8 +654,7 @@ public final class UiDialog {
             w.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
             try {
                 w.setWindowAnimations(android.R.style.Animation_Dialog);
-            } catch (Throwable ignored) {
-            }
+            } catch (Throwable diagErr) { Diag.w("UiDialog", diagErr); }
         }
         d.setCanceledOnTouchOutside(true);
         d.setCancelable(true);

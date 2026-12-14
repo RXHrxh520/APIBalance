@@ -546,7 +546,7 @@ public class BalanceFragment extends Fragment {
             java.util.regex.Matcher m = java.util.regex.Pattern
                     .compile("(\\d{1,3})\\%").matcher(mainValue);
             if (m.find()) {
-                try { pct = Integer.parseInt(m.group(1)); } catch (Throwable ignored) { }
+                try { pct = Integer.parseInt(m.group(1)); } catch (Throwable diagErr) { Diag.w("BalanceFragment", diagErr); }
             }
         }
         if (pct < 0) {

@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.ui;
 
 import asia.rxh.apibalance.BuildConfig;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.data.ThemePrefs;
@@ -545,8 +546,7 @@ public class DevPanelActivity extends Activity {
             for (ProviderConfig.Provider p : ProviderConfig.list()) {
                 try {
                     hostSet.add(new java.net.URL(NetworkClient.endpointFor(this, p)).getHost());
-                } catch (Throwable ignored) {
-                }
+                } catch (Throwable diagErr) { Diag.w("DevPanelActivity", diagErr); }
             }
             String[] hosts = hostSet.toArray(new String[0]);
             for (String h : hosts) {

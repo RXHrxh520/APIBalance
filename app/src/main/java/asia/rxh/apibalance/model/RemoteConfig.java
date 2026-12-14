@@ -66,8 +66,7 @@ public final class RemoteConfig {
                         }
                     }
                 }
-            } catch (Throwable ignored) {
-            } finally {
+            } catch (Throwable diagErr) { Diag.w("RemoteConfig", diagErr); } finally {
                 loading.set(false);
             }
         });

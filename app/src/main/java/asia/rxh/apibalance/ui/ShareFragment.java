@@ -474,7 +474,7 @@ public class ShareFragment extends Fragment {
                     return null;
                 }
             } finally {
-                try { os.close(); } catch (Exception ignored) { }
+                try { os.close(); } catch (Exception diagErr) { Diag.w("ShareFragment", diagErr); }
             }
             return uri;
         } catch (Exception e) {

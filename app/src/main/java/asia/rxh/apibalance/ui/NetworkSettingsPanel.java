@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.ui;
 
 import asia.rxh.apibalance.BuildConfig;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.net.NetworkClient;
@@ -102,12 +103,10 @@ public final class NetworkSettingsPanel {
                 w.setGravity(Gravity.CENTER);
                 w.setLayout(UiDialog.dialogWidth(ctx), ViewGroup.LayoutParams.WRAP_CONTENT);
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable diagErr) { Diag.w("NetworkSettingsPanel", diagErr); }
         try {
             dialog.show();
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable diagErr) { Diag.w("NetworkSettingsPanel", diagErr); }
         return dialog;
     }
 

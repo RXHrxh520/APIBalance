@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.model;
 
 import asia.rxh.apibalance.R;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.ui.BalanceFragment;
 import asia.rxh.apibalance.util.MoneyFmt;
@@ -1041,7 +1042,7 @@ public final class ProviderConfig {
         if (v == null || v.isJsonNull() || !v.isJsonPrimitive()) return def;
         if (v.getAsJsonPrimitive().isNumber()) return v.getAsDouble();
         if (v.getAsJsonPrimitive().isString()) {
-            try { return Double.parseDouble(v.getAsString().trim()); } catch (Exception ignored) { }
+            try { return Double.parseDouble(v.getAsString().trim()); } catch (Exception diagErr) { Diag.w("ProviderConfig", diagErr); }
         }
         return def;
     }
@@ -1050,7 +1051,7 @@ public final class ProviderConfig {
         if (v == null || v.isJsonNull() || !v.isJsonPrimitive()) return def;
         if (v.getAsJsonPrimitive().isNumber()) return v.getAsDouble();
         if (v.getAsJsonPrimitive().isString()) {
-            try { return Double.parseDouble(v.getAsString().trim()); } catch (Exception ignored) { }
+            try { return Double.parseDouble(v.getAsString().trim()); } catch (Exception diagErr) { Diag.w("ProviderConfig", diagErr); }
         }
         return def;
     }
@@ -1078,7 +1079,7 @@ public final class ProviderConfig {
             if (amt != null && amt.isJsonPrimitive()) {
                 if (amt.getAsJsonPrimitive().isNumber()) sum += amt.getAsDouble();
                 else if (amt.getAsJsonPrimitive().isString()) {
-                    try { sum += Double.parseDouble(amt.getAsString().trim()); } catch (Exception ignored) { }
+                    try { sum += Double.parseDouble(amt.getAsString().trim()); } catch (Exception diagErr) { Diag.w("ProviderConfig", diagErr); }
                 }
             }
             for (Map.Entry<String, JsonElement> e : o.entrySet()) {

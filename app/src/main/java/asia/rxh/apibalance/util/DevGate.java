@@ -56,8 +56,7 @@ public final class DevGate {
                     return true;
                 }
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable diagErr) { Diag.w("DevGate", diagErr); }
         return false;
     }
 
@@ -71,7 +70,7 @@ public final class DevGate {
         } catch (Throwable t) {
             return null;
         } finally {
-            try { if (in != null) in.close(); } catch (Throwable ignored) { }
+            try { if (in != null) in.close(); } catch (Throwable diagErr) { Diag.w("DevGate", diagErr); }
         }
     }
 

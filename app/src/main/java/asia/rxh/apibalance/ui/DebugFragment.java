@@ -158,12 +158,10 @@ public class DebugFragment extends Fragment {
                 if (act != null) {
                     try {
                         deleteRecursive(act.getCacheDir());
-                    } catch (Exception ignored) {
-                    }
+                    } catch (Exception diagErr) { Diag.w("DebugFragment", diagErr); }
                     try {
                         deleteRecursive(act.getExternalCacheDir());
-                    } catch (Exception ignored) {
-                    }
+                    } catch (Exception diagErr) { Diag.w("DebugFragment", diagErr); }
                     showResult(getString(R.string.h_002));
                 }
             });
@@ -227,8 +225,7 @@ public class DebugFragment extends Fragment {
                 android.widget.Toast.makeText(getActivity(), getString(R.string.debug_closed),
                         android.widget.Toast.LENGTH_SHORT).show();
                 if (getActivity() != null) getActivity().getFragmentManager().popBackStack();
-            } catch (Throwable ignored) {
-            }
+            } catch (Throwable diagErr) { Diag.w("DebugFragment", diagErr); }
         });
     }
 
@@ -258,12 +255,10 @@ public class DebugFragment extends Fragment {
                 act.runOnUiThread(() -> {
                     try {
                         UiDialog.showConfirm(act, getString(R.string.h_003), text, getString(R.string.h_004), null, null, null);
-                    } catch (Exception ignored) {
-                    }
+                    } catch (Exception diagErr) { Diag.w("DebugFragment", diagErr); }
                 });
             }
-        } catch (Exception ignored) {
-        }
+        } catch (Exception diagErr) { Diag.w("DebugFragment", diagErr); }
     }
 
     /** 分级崩溃测试：选择崩溃类型，异常消息统一带 [测试崩溃] 标记。 */
@@ -626,8 +621,7 @@ public class DebugFragment extends Fragment {
             try {
                 java.net.URL u = new java.net.URL(NetworkClient.endpointFor(getContext(), p));
                 set.add(u.getProtocol() + "://" + u.getHost());
-            } catch (Throwable ignored) {
-            }
+            } catch (Throwable diagErr) { Diag.w("DebugFragment", diagErr); }
         }
         return set.toArray(new String[0]);
     }
@@ -638,8 +632,7 @@ public class DebugFragment extends Fragment {
         for (ProviderConfig.Provider p : ProviderConfig.list()) {
             try {
                 set.add(new java.net.URL(NetworkClient.endpointFor(getContext(), p)).getHost());
-            } catch (Throwable ignored) {
-            }
+            } catch (Throwable diagErr) { Diag.w("DebugFragment", diagErr); }
         }
         return set.toArray(new String[0]);
     }

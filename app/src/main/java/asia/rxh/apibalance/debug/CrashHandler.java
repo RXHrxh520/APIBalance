@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.debug;
 
 import asia.rxh.apibalance.R;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.ui.CrashActivity;
 
 /*
@@ -73,12 +74,13 @@ public class CrashHandler implements Thread.UncaughtExceptionHandler {
             intent.putExtra("crash_message", message);
             intent.putExtra("crash_trace", trace);
             appContext.startActivity(intent);
-        } catch (Exception ignored) {
-            // 如果弹出失败也没关系，下次启动会检测到
+        } catch (Exception diagErr) {
+            // 弹出失败不影响记录：下次启动仍会检测到，但要留下失败原因。
+            Diag.w("CrashHandler.launch", diagErr);
         }
 
         // 4. 等待一小会让 Activity 有机会启动，然后交给默认处理器（杀死进程）
-        try { Thread.sleep(500); } catch (InterruptedException ignored) {}
+        try { Thread.sleep(500); } catch (InterruptedException diagErr) { Diag.w("CrashHandler", diagErr); }
 
         if (defaultHandler != null && defaultHandler != this) {
             defaultHandler.uncaughtException(thread, throwable);
