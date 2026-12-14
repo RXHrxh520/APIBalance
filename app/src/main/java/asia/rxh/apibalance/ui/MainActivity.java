@@ -566,21 +566,35 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** 注册动态快捷方式：长按图标 → 一键查余额。 */
+    /**
+     * 注册长按图标的快捷方式。
+     * 卸载项与 shortcuts.xml 里同 ID 一并动态注册：部分桌面在存在动态项时只渲染动态列表，
+     * 只靠清单里的静态项会导致「卸载软件」看不到；同 ID 动态项会覆盖静态项，不会重复。
+     */
     private void registerQuickShortcut() {
         try {
-            if (android.os.Build.VERSION.SDK_INT >= 25) {
-                android.content.pm.ShortcutManager sm = getSystemService(android.content.pm.ShortcutManager.class);
-                if (sm == null) return;
-                Intent quick = new Intent(this, MainActivity.class).setAction("QUICK_QUERY");
-                android.content.pm.ShortcutInfo info = new android.content.pm.ShortcutInfo.Builder(this, "quick_query")
+            if (android.os.Build.VERSION.SDK_INT < 25) return;
+            android.content.pm.ShortcutManager sm = getSystemService(android.content.pm.ShortcutManager.class);
+            if (sm == null) return;
+            int max = sm.getMaxShortcutCountPerActivity();
+            if (max <= 0) return;
+            java.util.ArrayList<android.content.pm.ShortcutInfo> list = new java.util.ArrayList<>();
+            list.add(new android.content.pm.ShortcutInfo.Builder(this, "uninstall_app")
+                    .setShortLabel(getString(R.string.uninstall_title))
+                    .setLongLabel(getString(R.string.uninstall_title))
+                    .setIcon(android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_warn))
+                    .setIntent(new Intent(this, MainActivity.class)
+                            .setAction("asia.rxh.apibalance.UNINSTALL"))
+                    .build());
+            if (max > 1) {
+                list.add(new android.content.pm.ShortcutInfo.Builder(this, "quick_query")
                         .setShortLabel(getString(R.string.h_051))
                         .setLongLabel(getString(R.string.h_052))
                         .setIcon(android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_wallet))
-                        .setIntent(quick)
-                        .build();
-                sm.setDynamicShortcuts(java.util.Collections.singletonList(info));
+                        .setIntent(new Intent(this, MainActivity.class).setAction("QUICK_QUERY"))
+                        .build());
             }
+            sm.setDynamicShortcuts(list);
         } catch (Exception ignored) {
         }
     }
