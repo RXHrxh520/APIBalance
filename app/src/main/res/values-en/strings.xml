@@ -1476,4 +1476,5 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="account_activate_failed">This account’s key cannot be read and is unusable</string>
     <string name="account_add_key">Account key</string>
     <string name="account_add_failed">Could not save; the limit (20) may be reached</string>
+    <string name="github_trademark">GitHub and the GitHub logo are trademarks of GitHub, Inc., used here only to link to this project repository.</string>
 </resources>

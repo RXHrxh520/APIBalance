@@ -1455,4 +1455,5 @@
     <string name="account_activate_failed">这个账户的钥匙读不出来喵，用不了喵</string>
     <string name="account_add_key">账户钥匙喵</string>
     <string name="account_add_failed">存不进去喵，可能满了（20 个）</string>
+    <string name="github_trademark">GitHub 名称搭标志是 GitHub, Inc. 个商标，此地只用来指向本项目仓库。</string>
 </resources>

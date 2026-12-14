@@ -182,11 +182,12 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
                 <ImageView
+                    android:id="@+id/about_github_icon"
                     android:layout_width="28dp"
                     android:layout_height="28dp"
                     android:src="@drawable/ic_github"
                     android:scaleType="fitCenter"
-                    android:contentDescription="仓库地址" />
+                    android:contentDescription="GitHub" />
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -204,6 +205,18 @@
                     android:textColor="@color/primary"
                     android:textSize="13sp" />
             </LinearLayout>
+
+            <!-- 商标归属声明：使用第三方名称与标志时写明权利人，避免被误认为官方合作 -->
+            <TextView
+                android:id="@+id/tv_github_trademark"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:layout_marginBottom="6dp"
+                android:lineSpacingExtra="2dp"
+                android:text="@string/github_trademark"
+                android:textColor="@color/text_secondary"
+                android:textSize="10sp" />
         </LinearLayout>
 
         <LinearLayout

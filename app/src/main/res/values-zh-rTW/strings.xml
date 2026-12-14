@@ -1461,4 +1461,5 @@
     <string name="account_activate_failed">這個帳戶的密鑰讀不出來，不能用</string>
     <string name="account_add_key">帳戶密鑰</string>
     <string name="account_add_failed">儲存失敗，可能已達上限（20 個）</string>
+    <string name="github_trademark">GitHub 名稱與標誌是 GitHub, Inc. 的商標，此處僅用於指向本專案儲存庫。</string>
 </resources>

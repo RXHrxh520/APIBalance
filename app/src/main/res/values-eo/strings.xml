@@ -1463,4 +1463,5 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="account_activate_failed">La ŝlosilo de ĉi tiu konto ne legeblas kaj ne uzeblas</string>
     <string name="account_add_key">Konta ŝlosilo</string>
     <string name="account_add_failed">Konservo malsukcesis; la limo (20) eble atingiĝis</string>
+    <string name="github_trademark">GitHub kaj la GitHub-emblemo estas markoj de GitHub, Inc., uzataj ĉi tie nur por ligi al la deponejo de ĉi tiu projekto.</string>
 </resources>

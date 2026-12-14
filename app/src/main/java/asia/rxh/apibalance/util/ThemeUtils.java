@@ -173,6 +173,24 @@ public final class ThemeUtils {
     }
 
     /**
+     * 第三方品牌图标（GitHub 等）：不能被主题染色，也不拉伸出别的颜色。
+     * 商标规范只允许在官方黑 / 官方白之间切换，所以这里按背景明暗二选一，
+     * 并打上 skip 标记，避免通用刷色器把它刷成强调色。
+     */
+    public static void applyBrandIcon(ImageView iv, int drawableRes) {
+        if (iv == null) return;
+        iv.setTag(R.id.tag_theme_skip, Boolean.TRUE);
+        try {
+            iv.setImageResource(drawableRes);
+            ThemeSpec s = spec(iv.getContext());
+            boolean darkBackground = !ThemeSpec.isLight(s.card);
+            iv.setColorFilter(darkBackground ? 0xFFFFFFFF : 0xFF181717);
+        } catch (Throwable diagErr) {
+            Diag.w("ThemeUtils.applyBrandIcon", diagErr);
+        }
+    }
+
+    /**
      * 固定色图标：设置页分类图标、分享配色色块等属于内容本身的一部分，
      * 不能跟着主题强调色走；打上 skip 后通用刷色器也不会再覆盖。
      */
