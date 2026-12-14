@@ -471,8 +471,19 @@ public final class UiDialog {
         hostPortRow.addView(portCol, portLp);
         area.addView(hostPortRow);
 
-        area.addView(etUser);
-        area.addView(etPass);
+        // 用户名和密码也补上标签，和主机/端口一样有名字，不然两个空框连着排看不出是什么。
+        etUser.setHint("");
+        etPass.setHint("");
+        LinearLayout userCol = new LinearLayout(ctx);
+        userCol.setOrientation(LinearLayout.VERTICAL);
+        userCol.addView(smallLabel(ctx, ctx.getString(R.string.proxy_user)));
+        userCol.addView(etUser);
+        area.addView(userCol);
+        LinearLayout passCol = new LinearLayout(ctx);
+        passCol.setOrientation(LinearLayout.VERTICAL);
+        passCol.addView(smallLabel(ctx, ctx.getString(R.string.proxy_pass)));
+        passCol.addView(etPass);
+        area.addView(passCol);
 
         TextView posBtn = d.findViewById(R.id.dialog_positive);
         TextView negBtn = d.findViewById(R.id.dialog_negative);

@@ -103,6 +103,8 @@ public class ScreenshotActivity extends Activity {
             seedTheme();
             AppPrefs.setOnboardingDone(this, true);
             AppPrefs.acceptLegal(this);
+            // 文档要拍的是新版设置，别落到旧版首页
+            AppPrefs.setLegacyUi(this, false);
             // 截图时跳过“版本更新”和“开源声明”弹窗，避免遮住设置详情。
             getSharedPreferences("balance_prefs", MODE_PRIVATE).edit()
                     .putBoolean("oss_notice_shown", true).apply();
