@@ -168,6 +168,20 @@ jobs:
             sleep 2
             adb exec-out screencap -p > settings-detail-pink.png
 
+            # 桌面图标别名：切换前后各查一次当前启用的启动组件
+            echo "启动组件（切换前）:"
+            adb shell cmd package resolve-activity --brief asia.rxh.apibalance | tail -1
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen icon_switch --ei icon_variant 1
+            sleep 2
+            echo "启动组件（切到紫色后）:"
+            adb shell cmd package resolve-activity --brief asia.rxh.apibalance | tail -1
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen icon_switch --ei icon_variant 0
+            sleep 2
+            echo "启动组件（切回默认后）:"
+            adb shell cmd package resolve-activity --brief asia.rxh.apibalance | tail -1
+
             # 关于分类：屏蔽更新与屏蔽公告两个条目
             adb shell am force-stop asia.rxh.apibalance
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen settings_detail --es open_group about --ei theme_id 6
