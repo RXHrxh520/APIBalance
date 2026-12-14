@@ -2,6 +2,7 @@ package asia.rxh.apibalance;
 
 import asia.rxh.apibalance.data.PrefsMigrator;
 import asia.rxh.apibalance.service.FloatingWindowService;
+import asia.rxh.apibalance.util.Diag;
 
 /*
  * Copyright (c) 2026, 软小寒
@@ -21,6 +22,8 @@ public class App extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        // 先给诊断日志装上上下文，后面任何地方记录失败才不会丢。
+        Diag.init(this);
         PrefsMigrator.migrate(this);
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override public void onActivityCreated(Activity a, Bundle b) { }

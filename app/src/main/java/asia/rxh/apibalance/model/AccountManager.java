@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.model;
 
 import asia.rxh.apibalance.R;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.util.CryptoManager;
 
 /*
@@ -55,7 +56,8 @@ public final class AccountManager {
                     list.add(a);
                 }
             }
-        } catch (Exception ignored) {
+        } catch (Exception diagErr) {
+            Diag.w("AccountManager", diagErr);
         }
         return list;
     }
@@ -103,7 +105,8 @@ public final class AccountManager {
                 cleaned.put(o);
             }
             sp(c).edit().putString(KEY_DATA, cleaned.toString()).apply();
-        } catch (Exception ignored) {
+        } catch (Exception diagErr) {
+            Diag.w("AccountManager", diagErr);
         }
     }
 
@@ -115,7 +118,8 @@ public final class AccountManager {
                 JSONObject o = arr.getJSONObject(i);
                 CryptoManager.remove(c, keyId(o.optInt("provider", -1), o.optString("name", "")));
             }
-        } catch (Exception ignored) {
+        } catch (Exception diagErr) {
+            Diag.w("AccountManager", diagErr);
         }
         sp(c).edit().remove(KEY_DATA).apply();
     }

@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.model;
 
 import asia.rxh.apibalance.BuildConfig;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.net.NetworkClient;
 import asia.rxh.apibalance.util.AppExecutors;
 
@@ -95,7 +96,8 @@ public final class RemoteConfig {
                             if (parsed != null) cached = parsed;
                         }
                     }
-                } catch (Throwable ignored) {
+                } catch (Throwable diagErr) {
+                    Diag.w("RemoteConfig", diagErr);
                 }
             }
             final Config result = parsed;

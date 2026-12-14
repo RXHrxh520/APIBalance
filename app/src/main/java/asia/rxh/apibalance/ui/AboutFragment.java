@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.ui;
 
 import asia.rxh.apibalance.util.SettingsMotion;
+import asia.rxh.apibalance.util.Diag;
 
 import asia.rxh.apibalance.BuildConfig;
 import asia.rxh.apibalance.R;
@@ -20,7 +21,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.View;
 import android.widget.TextView;
 
 public class AboutFragment extends Fragment {
@@ -51,7 +51,13 @@ public class AboutFragment extends Fragment {
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW,
                         Uri.parse("https://github.com/RXHrxh520/APIBalance")));
-            } catch (Exception e) { /* no browser */ }
+            } catch (Exception e) {
+                Diag.w("AboutFragment.repo", e);
+                if (getActivity() != null) {
+                    android.widget.Toast.makeText(getActivity(), getString(R.string.link_open_failed),
+                            android.widget.Toast.LENGTH_SHORT).show();
+                }
+            }
         });
 
 

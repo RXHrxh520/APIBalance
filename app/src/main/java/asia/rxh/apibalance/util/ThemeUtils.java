@@ -167,7 +167,8 @@ public final class ThemeUtils {
         iv.setTag(R.id.tag_theme_icon, Boolean.TRUE);
         try {
             iv.setColorFilter(accent);
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("ThemeUtils", diagErr);
         }
     }
 
@@ -180,7 +181,8 @@ public final class ThemeUtils {
         iv.setTag(R.id.tag_theme_skip, Boolean.TRUE);
         try {
             iv.setColorFilter(color);
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("ThemeUtils", diagErr);
         }
     }
 
@@ -222,7 +224,8 @@ public final class ThemeUtils {
             if (ThemeSpec.isLight(s.section)) flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
             if (ThemeSpec.isLight(s.bg)) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
             w.getDecorView().setSystemUiVisibility(flags);
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("ThemeUtils", diagErr);
         }
     }
 
@@ -388,7 +391,8 @@ public final class ThemeUtils {
                 if (p != null) {
                     try {
                         ld.setDrawable(i, p.drawable);
-                    } catch (Throwable ignored) {
+                    } catch (Throwable diagErr) {
+                        Diag.w("ThemeUtils", diagErr);
                     }
                     if (role == ThemeColorMap.NONE && p.role != ThemeColorMap.NONE) {
                         role = p.role;
@@ -415,12 +419,14 @@ public final class ThemeUtils {
             int[] grad = null;
             try {
                 grad = gd.getColors();
-            } catch (Throwable ignored) {
+            } catch (Throwable diagErr) {
+                Diag.w("ThemeUtils", diagErr);
             }
             ColorStateList csl = null;
             try {
                 csl = gd.getColor();
-            } catch (Throwable ignored) {
+            } catch (Throwable diagErr) {
+                Diag.w("ThemeUtils", diagErr);
             }
             int color = csl == null ? 0 : csl.getDefaultColor();
 
@@ -435,7 +441,8 @@ public final class ThemeUtils {
                 int b = r1 == ThemeColorMap.NONE ? ThemeSpec.darker(a) : ThemeColorMap.colorFor(s, r1);
                 try {
                     gd.setColors(new int[]{a, b});
-                } catch (Throwable ignored) {
+                } catch (Throwable diagErr) {
+                    Diag.w("ThemeUtils", diagErr);
                 }
                 return new Painted(gd, r0);
             }
@@ -447,7 +454,8 @@ public final class ThemeUtils {
                     int overlay = ThemeSpec.withAlpha(s.textPrimary, color >>> 24);
                     try {
                         gd.setColor(overlay);
-                    } catch (Throwable ignored) {
+                    } catch (Throwable diagErr) {
+                        Diag.w("ThemeUtils", diagErr);
                     }
                     return new Painted(gd, ThemeColorMap.NONE);
                 }
@@ -475,7 +483,8 @@ public final class ThemeUtils {
                         gd.setStroke(Math.max(1, (int) (s.borderWidthDp * density)), s.borderColor);
                     }
                 }
-            } catch (Throwable ignored) {
+            } catch (Throwable diagErr) {
+                Diag.w("ThemeUtils", diagErr);
             }
             return new Painted(gd, role);
         }
@@ -530,7 +539,8 @@ public final class ThemeUtils {
             if (right != null) { right = right.mutate(); right.setTint(accent); et.setTextSelectHandleRight(right); }
             Drawable center = et.getTextSelectHandle();
             if (center != null) { center = center.mutate(); center.setTint(accent); et.setTextSelectHandle(center); }
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("ThemeUtils", diagErr);
         }
     }
 
@@ -578,7 +588,8 @@ public final class ThemeUtils {
                 ColorStateList hint = (ColorStateList) tv.getTag(R.id.tag_theme_orig_hint);
                 if (hint != null) tv.setHintTextColor(hint);
             }
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("ThemeUtils", diagErr);
         }
         applyTypeface(tv, s);
     }
@@ -606,7 +617,8 @@ public final class ThemeUtils {
             } else {
                 tv.setTypeface(orig == null ? Typeface.DEFAULT : orig, bold ? Typeface.BOLD : Typeface.NORMAL);
             }
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("ThemeUtils", diagErr);
         }
     }
 
@@ -634,7 +646,8 @@ public final class ThemeUtils {
             if (role != ThemeColorMap.NONE) {
                 try {
                     iv.setImageTintList(ColorStateList.valueOf(ThemeColorMap.colorFor(s, role)));
-                } catch (Throwable ignored) {
+                } catch (Throwable diagErr) {
+                    Diag.w("ThemeUtils", diagErr);
                 }
             }
             return;
@@ -642,7 +655,8 @@ public final class ThemeUtils {
         if (iv.getTag(R.id.tag_theme_icon) != null) {
             try {
                 iv.setColorFilter(s.accent);
-            } catch (Throwable ignored) {
+            } catch (Throwable diagErr) {
+                Diag.w("ThemeUtils", diagErr);
             }
         }
     }

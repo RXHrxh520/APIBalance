@@ -1434,4 +1434,14 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="ollama_allowance_fmt">Limito %1$s</string>
     <string name="ollama_reset_fmt">renoviĝas %1$s</string>
     <string name="ollama_session_weekly">sesio/semajno resta</string>
+    <string name="key_save_failed">La ŝlosilo ne povis esti konservita en la aparata ŝlosilujo; post restarto eble necesos reenigi ĝin</string>
+    <string name="diag_title">Diagnostiko</string>
+    <string name="diag_recent">Lastaj fiaskoj</string>
+    <string name="diag_clear">Malplenigi</string>
+    <string name="diag_empty">Protokolo malplenas</string>
+    <string name="diag_cleared">Malplenigita</string>
+    <string name="backup_restored_partial">%1$d ŝlosilo(j) ne povis esti skribitaj; eble necesos reenigi ilin en Agordoj</string>
+    <string name="uninstall_failed">Neniu butiko aŭ malinstala ekrano disponeblas; malinstalu en sistemaj agordoj</string>
+    <string name="link_open_failed">Neniu aplikaĵo povas malfermi ĉi tiun ligilon</string>
+    <string name="key_read_failed">La aparata ŝlosilujo ne povis esti legita; la konservita ŝlosilo ne plu uzeblas. Bonvolu reenigi ĝin</string>
 </resources>

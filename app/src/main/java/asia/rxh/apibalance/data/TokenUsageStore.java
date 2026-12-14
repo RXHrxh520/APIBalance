@@ -6,6 +6,7 @@ package asia.rxh.apibalance.data;
  */
 
 import android.content.Context;
+import asia.rxh.apibalance.util.Diag;
 import android.content.SharedPreferences;
 
 import org.json.JSONArray;
@@ -55,7 +56,8 @@ public final class TokenUsageStore {
                 arr.remove(0);
             }
             sp(c).edit().putString(KEY_DATA, arr.toString()).apply();
-        } catch (Exception ignored) {
+        } catch (Exception diagErr) {
+            Diag.w("TokenUsageStore", diagErr);
         }
     }
 
@@ -69,7 +71,8 @@ public final class TokenUsageStore {
                     return o.optLong("tokens", 0);
                 }
             }
-        } catch (Exception ignored) {
+        } catch (Exception diagErr) {
+            Diag.w("TokenUsageStore", diagErr);
         }
         return 0;
     }
@@ -94,11 +97,13 @@ public final class TokenUsageStore {
                     if (d != null && d.getTime() >= limit) {
                         total += o.optLong("tokens", 0);
                     }
-                } catch (Exception ignored) {
+                } catch (Exception diagErr) {
+                    Diag.w("TokenUsageStore", diagErr);
                 }
             }
             return total;
-        } catch (Exception ignored) {
+        } catch (Exception diagErr) {
+            Diag.w("TokenUsageStore", diagErr);
         }
         return 0;
     }

@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.ui;
 
 import asia.rxh.apibalance.BuildConfig;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.data.BalanceHistoryStore;
@@ -189,7 +190,8 @@ public class MainActivity extends Activity {
             findViewById(R.id.nav_balance).setOnClickListener(v -> switchTab(0));
             findViewById(R.id.nav_trend).setOnClickListener(v -> switchTab(1));
             findViewById(R.id.nav_settings).setOnClickListener(v -> switchTab(2));
-        } catch (Exception ignored) {
+        } catch (Exception diagErr) {
+            Diag.w("MainActivity", diagErr);
         }
     }
 
@@ -331,7 +333,8 @@ public class MainActivity extends Activity {
                 AppPrefs.setLastUpdateCheck(this, System.currentTimeMillis());
                 UpdateChecker.check(this, false);
             }
-        } catch (Exception ignored) {
+        } catch (Exception diagErr) {
+            Diag.w("MainActivity", diagErr);
         }
     }
 
@@ -340,7 +343,8 @@ public class MainActivity extends Activity {
         try {
             EnvChecker.markChecked(this);
             checkDowngrade();
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("MainActivity", diagErr);
         }
     }
 
@@ -383,6 +387,9 @@ public class MainActivity extends Activity {
 
         boolean autoLogin = prefs.getBoolean(KEY_AUTO_LOGIN, false);
         String savedKey = CryptoManager.read(this, getProviderKeyName(currentProviderId));
+        // 有密文却读不出明文 = 密钥库失效（换机恢复、系统重置 Keystore），不是“用户没配”。
+        final boolean keyUnreadable = (savedKey == null || savedKey.isEmpty())
+                && CryptoManager.hasStored(this, getProviderKeyName(currentProviderId));
 
         // 首次引导：新装且无 Key 时进入引导（老用户有 Key 不强制）
         if (!AppPrefs.isOnboardingDone(this)
@@ -406,6 +413,10 @@ public class MainActivity extends Activity {
             showBalanceFragment(savedKey, currentProviderId, false);
         } else {
             showLoginFragment(false);
+            if (keyUnreadable) {
+                android.widget.Toast.makeText(this, getString(R.string.key_read_failed),
+                        android.widget.Toast.LENGTH_LONG).show();
+            }
         }
         boolean hasDeepGroup = getIntent() != null && getIntent().hasExtra("open_group");
         handleOpenGroup();
@@ -432,7 +443,8 @@ public class MainActivity extends Activity {
                     outState.putString(STATE_SETTINGS_ROUTE, group);
                 }
             }
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("MainActivity", diagErr);
         }
     }
 
@@ -499,7 +511,8 @@ public class MainActivity extends Activity {
                 root.addView(nav, new android.widget.LinearLayout.LayoutParams(
                         dp(72), android.view.ViewGroup.LayoutParams.MATCH_PARENT));
             }
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("MainActivity", diagErr);
         }
     }
 
@@ -549,7 +562,8 @@ public class MainActivity extends Activity {
         applyThemeToVisibleUi();
         try {
             highlightTab((android.widget.LinearLayout) findViewById(R.id.bottom_nav), currentTab);
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("MainActivity", diagErr);
         }
         // 定时自动锁：离开超过设定分钟数后，回来需重新验证
         int minutes = AppPrefs.getAutoLockMinutes(this);
@@ -595,7 +609,8 @@ public class MainActivity extends Activity {
                         .build());
             }
             sm.setDynamicShortcuts(list);
-        } catch (Exception ignored) {
+        } catch (Exception diagErr) {
+            Diag.w("MainActivity", diagErr);
         }
     }
 
@@ -704,7 +719,8 @@ public class MainActivity extends Activity {
                 getFragmentManager().popBackStackImmediate(null,
                         android.app.FragmentManager.POP_BACK_STACK_INCLUSIVE);
             }
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("MainActivity", diagErr);
         }
         // 安全：没解锁就一律回锁屏，任何入口都不能绕
         if (!unlocked) {
@@ -749,12 +765,14 @@ public class MainActivity extends Activity {
                         () -> {
                             try {
                                 startActivity(new android.content.Intent(self, BackupActivity.class));
-                            } catch (Throwable ignored) {
+                            } catch (Throwable diagErr) {
+                                Diag.w("MainActivity", diagErr);
                             }
                         }, null);
             }
             AppPrefs.setLastVersionCode(this, cur);
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("MainActivity", diagErr);
         }
     }
 
@@ -1054,7 +1072,8 @@ public class MainActivity extends Activity {
             try {
                 startService(new android.content.Intent(this, FloatingWindowService.class)
                         .setAction("theme"));
-            } catch (Throwable ignored) {
+            } catch (Throwable diagErr) {
+                Diag.w("MainActivity", diagErr);
             }
         }
     }
@@ -1146,10 +1165,15 @@ public class MainActivity extends Activity {
             startActivity(new Intent(Intent.ACTION_DELETE,
                     android.net.Uri.parse("package:" + getPackageName())));
         } catch (Throwable t) {
+            Diag.w("MainActivity.doUninstall", t);
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW,
                         android.net.Uri.parse("package:" + getPackageName())));
-            } catch (Throwable ignored) {
+            } catch (Throwable diagErr) {
+                // 两条路都走不通时不能再无声：用户点“卸载”后什么都没发生是最糟的体验。
+                Diag.w("MainActivity.doUninstall.view", diagErr);
+                android.widget.Toast.makeText(this, getString(R.string.uninstall_failed),
+                        android.widget.Toast.LENGTH_LONG).show();
             }
         }
     }
@@ -1168,7 +1192,8 @@ public class MainActivity extends Activity {
             String text = rid == 0 ? getString(R.string.night_title) : getString(rid);
             UiDialog.showConfirm(this, getString(R.string.night_title), text,
                     getString(R.string.h_004), null, null, null);
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("MainActivity", diagErr);
         }
     }
 
@@ -1187,13 +1212,15 @@ public class MainActivity extends Activity {
                 if (dbs != null) {
                     for (String db : dbs) deleteDatabase(db);
                 }
-            } catch (Throwable ignored) {
+            } catch (Throwable diagErr) {
+                Diag.w("MainActivity", diagErr);
             }
             // 3) 外部私有目录
             try {
                 deleteRecursive(getExternalFilesDir(null));
                 deleteRecursive(getExternalCacheDir());
-            } catch (Throwable ignored) {
+            } catch (Throwable diagErr) {
+                Diag.w("MainActivity", diagErr);
             }
             // 4) 其它可能落盘的位置
             for (String name : new String[]{"onboarding_tmp", "secure_prefs", "privacy", "app_prefs",
@@ -1203,20 +1230,24 @@ public class MainActivity extends Activity {
                     "ds_theme", "rxh_env_baseline", "balance_history", "ds_history"}) {
                 try {
                     getSharedPreferences(name, MODE_PRIVATE).edit().clear().commit();
-                } catch (Throwable ignored) {
+                } catch (Throwable diagErr) {
+                    Diag.w("MainActivity", diagErr);
                 }
                 try {
                     deleteDatabase(name + ".db");
-                } catch (Throwable ignored) {
+                } catch (Throwable diagErr) {
+                    Diag.w("MainActivity", diagErr);
                 }
             }
             // 5) 快捷方式
             try {
                 android.content.pm.ShortcutManager sm = getSystemService(android.content.pm.ShortcutManager.class);
                 if (sm != null) sm.removeAllDynamicShortcuts();
-            } catch (Throwable ignored) {
+            } catch (Throwable diagErr) {
+                Diag.w("MainActivity", diagErr);
             }
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("MainActivity", diagErr);
         }
         try {
             Intent it = new Intent(this, MainActivity.class);
@@ -1224,7 +1255,8 @@ public class MainActivity extends Activity {
             startActivity(it);
             finish();
             android.os.Process.killProcess(android.os.Process.myPid());
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("MainActivity", diagErr);
         }
     }
 
@@ -1238,7 +1270,8 @@ public class MainActivity extends Activity {
                 }
             }
             f.delete();
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("MainActivity", diagErr);
         }
     }
 
@@ -1260,7 +1293,11 @@ public class MainActivity extends Activity {
         editor.putBoolean(KEY_AUTO_LOGIN, autoLogin);
         editor.putInt(KEY_PROVIDER, providerId);
         if (autoLogin) {
-            CryptoManager.save(this, getProviderKeyName(providerId), apiKey);
+            // 存不进去必须当场说：否则下次启动读不到 Key，只会表现成“没配置”。
+            if (!CryptoManager.save(this, getProviderKeyName(providerId), apiKey)) {
+                android.widget.Toast.makeText(this, getString(R.string.key_save_failed),
+                        android.widget.Toast.LENGTH_LONG).show();
+            }
         } else {
             CryptoManager.remove(this, getProviderKeyName(providerId));
         }
@@ -1278,7 +1315,8 @@ public class MainActivity extends Activity {
         try {
             stopService(new Intent(this, FloatingWindowService.class));
             AppPrefs.setFloatWin(this, false);
-        } catch (Exception ignored) {
+        } catch (Exception diagErr) {
+            Diag.w("MainActivity", diagErr);
         }
         updateBottomNavVisibility();
         showLoginFragment(true);
@@ -1414,7 +1452,8 @@ public class MainActivity extends Activity {
                 else if ("donate".equals(g)) showDonateFragment();
                 else showSettingsGroup(g);
             }
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("MainActivity", diagErr);
         }
     }
 

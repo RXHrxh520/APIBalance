@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.ui;
 
 import asia.rxh.apibalance.R;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.data.BalanceHistoryStore;
 import asia.rxh.apibalance.data.ThemePrefs;
@@ -353,7 +354,8 @@ public class ShareFragment extends Fragment {
         try {
             List<BalanceHistoryStore.HistoryItem> items = BalanceHistoryStore.getAll(getActivity());
             if (!items.isEmpty()) return items.get(items.size() - 1).total;
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("ShareFragment", diagErr);
         }
         return 0;
     }
@@ -421,10 +423,15 @@ public class ShareFragment extends Fragment {
             if (!items.isEmpty()) {
                 total = items.get(items.size() - 1).total;
             }
-            Intent share = new Intent(Intent.ACTION_SEND);
-            share.setType("text/plain");
-            share.putExtra(Intent.EXTRA_TEXT, buildShareText(ProviderConfig.get(currentPid()).name, total));
-            startActivity(Intent.createChooser(share, getString(R.string.j_172)));
+            try {
+                Intent share = new Intent(Intent.ACTION_SEND);
+                share.setType("text/plain");
+                share.putExtra(Intent.EXTRA_TEXT, buildShareText(ProviderConfig.get(currentPid()).name, total));
+                startActivity(Intent.createChooser(share, getString(R.string.j_172)));
+            } catch (Exception e) {
+                Diag.w("ShareFragment.text", e);
+                Toast.makeText(ctx, getString(R.string.j_168) + e.getMessage(), Toast.LENGTH_SHORT).show();
+            }
         }
     }
 

@@ -6,6 +6,7 @@
 package asia.rxh.apibalance.ui;
 
 import asia.rxh.apibalance.R;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.debug.ProQuiz;
 import asia.rxh.apibalance.model.ProviderConfig;
@@ -166,7 +167,8 @@ public class OnboardingActivity extends Activity {
             AppPrefs.setProMode(this, proMode);
             AppPrefs.setPendingProQuiz(this, false);
             AppPrefs.setLegacyUi(this, legacyUi);
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("OnboardingActivity", diagErr);
         }
         AppPrefs.setOnboardingDone(this, true);
         gotoMain();
@@ -698,7 +700,8 @@ public class OnboardingActivity extends Activity {
                     startActivity(new android.content.Intent(
                             android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                             android.net.Uri.parse("package:" + getPackageName())));
-                } catch (Throwable ignored) {
+                } catch (Throwable diagErr) {
+                    Diag.w("OnboardingActivity", diagErr);
                 }
             });
         }
@@ -848,7 +851,10 @@ public class OnboardingActivity extends Activity {
                 .putInt(KEY_PROVIDER, providerId)
                 .putBoolean(KEY_AUTO_LOGIN, true)
                 .apply();
-        CryptoManager.save(this, "provider_" + providerId + "_" + KEY_API_KEY, apiKey);
+        if (!CryptoManager.save(this, "provider_" + providerId + "_" + KEY_API_KEY, apiKey)) {
+            android.widget.Toast.makeText(this, getString(R.string.key_save_failed),
+                    android.widget.Toast.LENGTH_LONG).show();
+        }
 
         // 保存个性化
         AppPrefs.setLanguage(this, langChoice);
@@ -911,7 +917,8 @@ public class OnboardingActivity extends Activity {
                     getString(R.string.agreement_reject),
                     () -> AppPrefs.acceptLegal(this),
                     this::finish);
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("OnboardingActivity", diagErr);
         }
     }
 }

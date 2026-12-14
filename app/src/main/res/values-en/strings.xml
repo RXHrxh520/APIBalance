@@ -1447,4 +1447,14 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="ollama_allowance_fmt">Allowance %1$s</string>
     <string name="ollama_reset_fmt">resets %1$s</string>
     <string name="ollama_session_weekly">session/weekly left</string>
+    <string name="key_save_failed">The key could not be stored in the device keystore; you may need to re-enter it after restart</string>
+    <string name="diag_title">Diagnostics</string>
+    <string name="diag_recent">Recent failures</string>
+    <string name="diag_clear">Clear</string>
+    <string name="diag_empty">Log is empty</string>
+    <string name="diag_cleared">Cleared</string>
+    <string name="backup_restored_partial">%1$d key(s) could not be written and may need to be re-entered in Settings</string>
+    <string name="uninstall_failed">No app store or uninstall screen is available on this device; uninstall from system settings</string>
+    <string name="link_open_failed">No app can open this link</string>
+    <string name="key_read_failed">The device keystore could not be read; the saved key is no longer usable. Please enter it again</string>
 </resources>
