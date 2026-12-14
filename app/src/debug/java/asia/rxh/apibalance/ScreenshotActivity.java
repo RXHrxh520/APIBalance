@@ -5,6 +5,7 @@ import asia.rxh.apibalance.data.BalanceHistoryStore;
 import asia.rxh.apibalance.data.ThemePrefs;
 import asia.rxh.apibalance.model.ProviderConfig;
 import asia.rxh.apibalance.model.ThemeCatalog;
+import asia.rxh.apibalance.ui.CostBarsView;
 import asia.rxh.apibalance.ui.CustomProviderActivity;
 import asia.rxh.apibalance.ui.DevPanelActivity;
 import asia.rxh.apibalance.ui.MainActivity;
@@ -280,12 +281,14 @@ public class ScreenshotActivity extends Activity {
             symbol.setText("$");
             currency.setText(getString(R.string.cost_window_30d) + " · USD");
             hideById(content, R.id.card_details, R.id.card_granted, R.id.card_topped, R.id.card_peak);
+            bindCostBlock(content, MOCK_OPENAI_DAILY);
         } else if ("anthropic".equals(variant)) {
             provider.setText("Anthropic · " + getString(R.string.mode_cost_month));
             total.setText("18.35");
             symbol.setText("$");
             currency.setText(getString(R.string.cost_since_month) + " · USD");
             hideById(content, R.id.card_details, R.id.card_granted, R.id.card_topped, R.id.card_peak);
+            bindCostBlock(content, MOCK_ANTHROPIC_DAILY);
         } else {
             provider.setText("DeepSeek · " + getString(R.string.mode_balance));
             total.setText("128.66");
@@ -306,6 +309,36 @@ public class ScreenshotActivity extends Activity {
         content.findViewById(R.id.tv_balance_error).setVisibility(View.GONE);
         content.findViewById(R.id.tv_app_notice).setVisibility(View.GONE);
         highlight(0);
+    }
+
+    /** 占位数据，只为看清成本页的形态，不代表真实用量。 */
+    private static final double[] MOCK_OPENAI_DAILY = {
+            1.18, 0.92, 2.35, 3.07, 1.64, 0.88, 0.00, 1.43, 2.81, 4.16,
+            1.09, 0.74, 0.95, 1.82, 2.53, 1.31, 0.66, 0.00, 1.27, 2.04,
+            3.42, 1.55, 0.81, 1.13, 1.96, 2.72, 1.38, 0.92, 1.61, 2.18};
+
+    private static final double[] MOCK_ANTHROPIC_DAILY = {
+            1.32, 0.87, 2.11, 1.65, 0.94, 1.28, 2.43,
+            1.72, 0.88, 1.51, 1.94, 1.12, 0.76, 1.02};
+
+    private void bindCostBlock(View content, double[] daily) {
+        View block = content.findViewById(R.id.block_cost);
+        if (block == null || daily == null || daily.length == 0) return;
+        block.setVisibility(View.VISIBLE);
+        CostBarsView bars = content.findViewById(R.id.cost_bars);
+        if (bars != null) bars.setData(daily);
+        TextView summary = content.findViewById(R.id.tv_cost_summary);
+        if (summary != null) {
+            double sum = 0;
+            double peak = 0;
+            for (double value : daily) {
+                sum += value;
+                if (value > peak) peak = value;
+            }
+            summary.setText(getString(R.string.cost_daily_summary, daily.length,
+                    String.format(java.util.Locale.US, "%.2f", sum / daily.length),
+                    String.format(java.util.Locale.US, "%.2f", peak)));
+        }
     }
 
     private static void hideById(View root, int... ids) {

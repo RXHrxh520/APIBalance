@@ -18,7 +18,9 @@ import com.google.gson.JsonParser;
 import android.content.Context;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -563,43 +565,62 @@ public final class ProviderConfig {
         /** Anthropic Cost Report 的 amount 单位是美分。 */
         private BalanceResult parseAnthropicCost(Context ctx, JsonObject root) throws Exception {
             double cents = 0;
+            List<Double> daily = new ArrayList<>();
             JsonElement data = root.get("data");
             if (data != null && data.isJsonArray()) {
                 for (JsonElement bucket : data.getAsJsonArray()) {
                     if (!bucket.isJsonObject()) continue;
                     JsonElement results = bucket.getAsJsonObject().get("results");
                     if (results == null || !results.isJsonArray()) continue;
+                    double bucketCents = 0;
                     for (JsonElement row : results.getAsJsonArray()) {
                         if (!row.isJsonObject()) continue;
                         JsonElement amount = row.getAsJsonObject().get("amount");
-                        cents += primitiveNumber(amount, 0);
+                        bucketCents += primitiveNumber(amount, 0);
                     }
+                    daily.add(bucketCents / 100.0);
+                    cents += bucketCents;
                 }
             } else {
                 cents = sumAmounts(root);
             }
-            return BalanceResult.balance("USD", cents / 100.0, 0, 0);
+            BalanceResult result = BalanceResult.balance("USD", cents / 100.0, 0, 0);
+            result.dailyCosts = toArray(daily);
+            return result;
         }
 
         /** OpenAI Organization Costs：amount.value 单位是美元。 */
         private BalanceResult parseOpenAiCost(Context ctx, JsonObject root) throws Exception {
             double total = 0;
+            List<Double> daily = new ArrayList<>();
             JsonElement data = root.get("data");
             if (data != null && data.isJsonArray()) {
                 for (JsonElement bucket : data.getAsJsonArray()) {
                     if (!bucket.isJsonObject()) continue;
                     JsonElement results = bucket.getAsJsonObject().get("results");
                     if (results == null || !results.isJsonArray()) continue;
+                    double bucketUsd = 0;
                     for (JsonElement row : results.getAsJsonArray()) {
                         if (!row.isJsonObject()) continue;
                         JsonElement amount = row.getAsJsonObject().get("amount");
                         if (amount != null && amount.isJsonObject()) {
-                            total += primitiveNumber(amount.getAsJsonObject().get("value"), 0);
+                            bucketUsd += primitiveNumber(amount.getAsJsonObject().get("value"), 0);
                         }
                     }
+                    daily.add(bucketUsd);
+                    total += bucketUsd;
                 }
             }
-            return BalanceResult.balance("USD", total, 0, 0);
+            BalanceResult result = BalanceResult.balance("USD", total, 0, 0);
+            result.dailyCosts = toArray(daily);
+            return result;
+        }
+
+        private static double[] toArray(List<Double> values) {
+            if (values == null || values.isEmpty()) return null;
+            double[] out = new double[values.size()];
+            for (int i = 0; i < out.length; i++) out[i] = values.get(i);
+            return out;
         }
 
         /** 火山引擎 QueryBalanceAcct 的 Result 字段。 */
@@ -808,6 +829,8 @@ public final class ProviderConfig {
         public final int mainPercent;
         /** 魔粒/积分余额，不按货币符号展示。 */
         public final boolean credit;
+        /** 成本型服务商的每日分桶金额；其他类型为 null。 */
+        public double[] dailyCosts;
 
         private BalanceResult(String currency, double total, double granted, double topped,
                               boolean quota, String mainLabel, String mainValue,

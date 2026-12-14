@@ -1425,4 +1425,6 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="mine_avatar_pick">Elekti el galerio</string>
     <string name="mine_avatar_clear">Restarigi defaŭltan profilbildon</string>
     <string name="cost_window_30d">Lastaj 30 tagoj</string>
+    <string name="cost_daily_caption">Ĉiutaga elspezo</string>
+    <string name="cost_daily_summary">%1$d tagoj · meze %2$s · pinto %3$s</string>
 </resources>

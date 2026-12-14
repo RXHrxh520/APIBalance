@@ -1438,4 +1438,6 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="mine_avatar_pick">Choose from gallery</string>
     <string name="mine_avatar_clear">Restore default avatar</string>
     <string name="cost_window_30d">Last 30 days</string>
+    <string name="cost_daily_caption">Daily spend</string>
+    <string name="cost_daily_summary">%1$d days · avg %2$s · peak %3$s</string>
 </resources>
