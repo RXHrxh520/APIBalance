@@ -640,6 +640,8 @@ public final class UiDialog {
             w.setBackgroundDrawable(new GradientDrawable());
             w.setLayout(dialogWidth(ctx), ViewGroup.LayoutParams.WRAP_CONTENT);
             w.setGravity(Gravity.CENTER);
+            // 输入类弹窗弹键盘时整体上移压缩，别让键盘盖住按钮
+            w.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
             try {
                 w.setWindowAnimations(android.R.style.Animation_Dialog);
             } catch (Throwable ignored) {
