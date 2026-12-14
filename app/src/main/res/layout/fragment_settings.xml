@@ -311,6 +311,20 @@
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_073" android:textColor="@color/text_hint" android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
+    <LinearLayout android:id="@+id/btn_mute_update" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_update" android:contentDescription="@string/mute_update_title" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/mute_update_title" android:textColor="@color/text_primary" android:textSize="15sp" />
+            <TextView android:id="@+id/tv_mute_update_desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/mute_update_desc" android:textColor="@color/text_hint" android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/btn_mute_notice" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_n_bell" android:contentDescription="@string/mute_notice_title" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/mute_notice_title" android:textColor="@color/text_primary" android:textSize="15sp" />
+            <TextView android:id="@+id/tv_mute_notice_desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/mute_notice_desc" android:textColor="@color/text_hint" android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
     <LinearLayout android:id="@+id/btn_deps" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
         <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_tools" android:contentDescription="依赖统计" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">

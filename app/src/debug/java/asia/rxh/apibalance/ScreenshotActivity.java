@@ -107,8 +107,10 @@ public class ScreenshotActivity extends Activity {
                     .putBoolean("oss_notice_shown", true).apply();
             getSharedPreferences("update_notice", MODE_PRIVATE).edit()
                     .putString("shown_version", BuildConfig.VERSION_NAME).apply();
+            String group = getIntent() == null ? null : getIntent().getStringExtra("open_group");
+            if (group == null || group.isEmpty()) group = "appearance";
             Intent intent = new Intent(this, MainActivity.class);
-            intent.putExtra("open_group", "appearance");
+            intent.putExtra("open_group", group);
             startActivity(intent);
             finish();
             return;

@@ -1439,4 +1439,22 @@
     <string name="interval_sec">%1$d 秒</string>
     <string name="hist_clear_title">清空历史记录</string>
     <string name="hist_clear_msg">将删除全部余额历史，此操作无法撤销。</string>
+
+    <!-- 屏蔽更新与公告 -->
+    <string name="mute_update_title">屏蔽更新提示</string>
+    <string name="mute_update_desc">自动检查时不再弹出，随时可以恢复</string>
+    <string name="mute_notice_title">屏蔽公告提示</string>
+    <string name="mute_notice_desc">自动检查时不再弹出，随时可以恢复</string>
+    <string name="mute_state_days">已屏蔽，还剩 %1$d 天</string>
+    <string name="mute_opt_15d">关闭 15 天</string>
+    <string name="mute_opt_custom">自定义截止日期</string>
+    <string name="mute_opt_restore">立即恢复</string>
+    <string name="mute_toast_until">已屏蔽至 %1$s</string>
+    <string name="mute_toast_restored">已恢复提示</string>
+    <string name="mute_pick_date">选择恢复日期</string>
+    <string name="mute_date_past">请选择今天之后的日期</string>
+
+    <string name="mine_avatar_title">头像</string>
+    <string name="mine_avatar_pick">从相册选择</string>
+    <string name="mine_avatar_clear">恢复默认头像</string>
 </resources>

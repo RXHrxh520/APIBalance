@@ -1404,4 +1404,22 @@
     <string name="net_settings_title">網路設定</string>
     <string name="stepfun_history_fmt">累計儲值 ¥%1$s · 累計贈送 ¥%2$s</string>
     <string name="zhiyun_frozen_fmt">凍結 ¥%1$s</string>
+
+    <!-- 屏蔽更新與公告 -->
+    <string name="mute_update_title">屏蔽更新提示</string>
+    <string name="mute_update_desc">自動檢查時不再彈出，隨時可以恢復</string>
+    <string name="mute_notice_title">屏蔽公告提示</string>
+    <string name="mute_notice_desc">自動檢查時不再彈出，隨時可以恢復</string>
+    <string name="mute_state_days">已屏蔽，還剩 %1$d 天</string>
+    <string name="mute_opt_15d">關閉 15 天</string>
+    <string name="mute_opt_custom">自訂截止日期</string>
+    <string name="mute_opt_restore">立即恢復</string>
+    <string name="mute_toast_until">已屏蔽至 %1$s</string>
+    <string name="mute_toast_restored">已恢復提示</string>
+    <string name="mute_pick_date">選擇恢復日期</string>
+    <string name="mute_date_past">請選擇今天之後的日期</string>
+
+    <string name="mine_avatar_title">頭像</string>
+    <string name="mine_avatar_pick">從相簿選擇</string>
+    <string name="mine_avatar_clear">恢復預設頭像</string>
 </resources>

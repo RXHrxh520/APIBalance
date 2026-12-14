@@ -1406,4 +1406,22 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="mimo_credit_fmt">Disponebla kredito ¥%1$s</string>
     <string name="mimo_frozen_fmt">Frostigita ¥%1$s</string>
     <string name="zhiyun_frozen_fmt">Frostigita ¥%1$s</string>
+
+    <!-- Silentigi ĝisdatigajn memorigojn -->
+    <string name="mute_update_title">Silentigi ĝisdatigajn memorigojn</string>
+    <string name="mute_update_desc">Aŭtomataj kontroloj restas silentaj ĝis la elektita dato</string>
+    <string name="mute_notice_title">Silentigi anoncojn</string>
+    <string name="mute_notice_desc">Aŭtomataj kontroloj restas silentaj ĝis la elektita dato</string>
+    <string name="mute_state_days">Silentigita, %1$d tagoj restas</string>
+    <string name="mute_opt_15d">Silentigi 15 tagojn</string>
+    <string name="mute_opt_custom">Elekti finan daton</string>
+    <string name="mute_opt_restore">Restarigi nun</string>
+    <string name="mute_toast_until">Silentigita ĝis %1$s</string>
+    <string name="mute_toast_restored">Memorigoj restarigitaj</string>
+    <string name="mute_pick_date">Elektu la restarigan daton</string>
+    <string name="mute_date_past">Elektu daton post hodiaŭ</string>
+
+    <string name="mine_avatar_title">Profilbildo</string>
+    <string name="mine_avatar_pick">Elekti el galerio</string>
+    <string name="mine_avatar_clear">Restarigi defaŭltan profilbildon</string>
 </resources>

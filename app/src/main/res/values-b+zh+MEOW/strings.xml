@@ -1398,4 +1398,22 @@
     <string name="net_settings_title">网络设置喵</string>
     <string name="stepfun_history_fmt">累计充值 ¥%1$s · 累计赠送 ¥%2$s 喵</string>
     <string name="zhiyun_frozen_fmt">冻结 ¥%1$s 喵</string>
+
+    <!-- 屏蔽更新与公告 -->
+    <string name="mute_update_title">不听更新唠叨</string>
+    <string name="mute_update_desc">自动检查时就不吭声啦，想听随时叫醒</string>
+    <string name="mute_notice_title">不听公告唠叨</string>
+    <string name="mute_notice_desc">自动检查时就不吭声啦，想听随时叫醒</string>
+    <string name="mute_state_days">先安静着，还剩 %1$d 天</string>
+    <string name="mute_opt_15d">安静 15 天</string>
+    <string name="mute_opt_custom">自己挑个日子</string>
+    <string name="mute_opt_restore">现在就恢复</string>
+    <string name="mute_toast_until">安静到 %1$s 啦</string>
+    <string name="mute_toast_restored">又开始唠叨啦</string>
+    <string name="mute_pick_date">挑个恢复的日子</string>
+    <string name="mute_date_past">要挑今天以后的喵</string>
+
+    <string name="mine_avatar_title">头像喵</string>
+    <string name="mine_avatar_pick">从相册挑一张</string>
+    <string name="mine_avatar_clear">换回默认那个</string>
 </resources>
