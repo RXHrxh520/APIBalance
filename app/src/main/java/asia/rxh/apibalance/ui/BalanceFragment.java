@@ -445,13 +445,17 @@ public class BalanceFragment extends Fragment {
                 : provider.isCostMode() ? getString(R.string.cost_note_label) : getString(R.string.str_018));
         tvToppedLabel.setText(oneApi ? getString(R.string.custom_used)
                 : provider.isCostMode() ? getString(R.string.cost_note_label) : getString(R.string.str_019));
+        // 套餐额度、已购积分不是赠金/充值：服务商自带说法时照它的标签，别硬套默认两栏。
+        if (!oneApi && !provider.isCostMode() && result != null) {
+            if (result.grantedLabel != null) tvGrantedLabel.setText(result.grantedLabel);
+            if (result.toppedLabel != null) tvToppedLabel.setText(result.toppedLabel);
+        }
         if (cardDetails != null) {
             cardDetails.setVisibility(provider.isCostMode() ? View.GONE : View.VISIBLE);
         }
         applyBreakdownVisibility(provider);
         applyCostBlock(provider, result);
-        double[] conv = convertBalance(result);
-        tvCurrency.setText(appendFooter(provider.isCostMode()
+        double[] conv = convertBalance(result);        tvCurrency.setText(appendFooter(provider.isCostMode()
                 ? costWindowLabel(provider) + " · " + currencyLabel(result.currency)
                 : currencyLabel(result.currency), result.footer));
         String symbol = currencyLabel(result.currency).contains("CNY") ? "¥" : "$";

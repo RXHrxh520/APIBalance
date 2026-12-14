@@ -1,7 +1,7 @@
 ---
 layout: default
 title: APIBalance 文档 · 安卓多服务商 AI API 余额查询
-description: APIBalance 使用文档：支持 18 家 AI 服务商的余额、成本与套餐配额查询，密钥本地加密。
+description: APIBalance 使用文档：支持 22 家 AI 服务商的余额、成本与套餐配额查询，密钥本地加密。
 permalink: /
 ---
 
@@ -34,7 +34,7 @@ permalink: /
 
 # APIBalance 文档
 
-**一个安卓 App，查完 18 家 AI 的余额和套餐配额。** 密钥只存在你自己的手机里，查询时只发给对应服务商，不经过作者服务器。
+**一个安卓 App，查完 22 家 AI 的余额和套餐配额。** 密钥只存在你自己的手机里，查询时只发给对应服务商，不经过作者服务器。
 
 <div class="hero-actions">
   <a class="btn" href="https://github.com/RXHrxh520/APIBalance/releases/latest">下载最新版 APK</a>
@@ -58,9 +58,9 @@ permalink: /
 
 ## 它解决什么问题
 
-你在 DeepSeek 充过钱、在 Kimi 充过钱、在 Claude 也充过钱。想看还剩多少，得一个个登录后台翻——18 家就是 18 个后台。
+你在 DeepSeek 充过钱、在 Kimi 充过钱、在 Claude 也充过钱。想看还剩多少，得一个个登录后台翻——22 家就是 18 个后台。
 
-APIBalance 把这 18 家放进一个界面：打开就看完所有余额、赠金、套餐剩余，还能看趋势、设提醒、放桌面小组件。它只读余额，不转发请求、不做代理、不碰对话内容。
+APIBalance 把这 22 家放进一个界面：打开就看完所有余额、赠金、套餐剩余，还能看趋势、设提醒、放桌面小组件。它只读余额，不转发请求、不做代理、不碰对话内容。
 
 ## 支持的服务商
 
@@ -95,7 +95,7 @@ APIBalance 把这 18 家放进一个界面：打开就看完所有余额、赠�
 
 ## 功能亮点
 
-- 18 家一个界面，统一查询与展示
+- 22 家一个界面，统一查询与展示
 - 负余额显示真实欠费值；套餐显示周期剩余；多币种自动识别 CNY / USD
 - 密钥用 Android Keystore + AES/GCM 加密，明文不落盘
 - 余额低于阈值就提醒，可设静音时段
