@@ -712,11 +712,6 @@
     <string name="quip_edit_title">自定义卡片文案</string>
     <string name="quip_edit_hint">留空则恢复内置文案；长按卡片文案即可再次修改。</string>
     <string name="quip_edit_field">卡片文案</string>
-    <string name="icon_default">桌面图标：默认</string>
-    <string name="icon_v1">桌面图标：紫色</string>
-    <string name="icon_v2">桌面图标：深色</string>
-    <string name="icon_v3">桌面图标：绿色</string>
-    <string name="icon_applied">桌面图标已切换，部分启动器需几秒刷新</string>
     <string name="perm_manual_title">需要手动授权</string>
     <string name="perm_manual_hint">本机无法自动跳转授权页：请到「系统设置 → 应用 → APIBalance → 权限」中手动开启「显示在其他应用上层」，然后回到应用重试。</string>
     <string name="mine_title">我的</string>

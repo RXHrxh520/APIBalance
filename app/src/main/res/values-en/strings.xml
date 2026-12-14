@@ -705,11 +705,6 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="quip_edit_title">Custom card text</string>
     <string name="quip_edit_hint">Leave empty to restore the built-in text; long-press the card text to edit again.</string>
     <string name="quip_edit_field">Card text</string>
-    <string name="icon_default">Launcher icon: default</string>
-    <string name="icon_v1">Launcher icon: purple</string>
-    <string name="icon_v2">Launcher icon: dark</string>
-    <string name="icon_v3">Launcher icon: green</string>
-    <string name="icon_applied">Icon switched; some launchers take a few seconds to refresh</string>
     <string name="perm_manual_title">Manual permission needed</string>
     <string name="perm_manual_hint">This device cannot open the permission page automatically. Go to System Settings &gt; Apps &gt; APIBalance &gt; Permissions, enable "Display over other apps", then come back and retry.</string>
     <string name="mine_title">Me</string>

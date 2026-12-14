@@ -123,7 +123,7 @@ public class TrendBarChartView extends View {
                 canvas.drawText(labels.get(i), cx - textPaint.measureText(labels.get(i)) / 2,
                         h - dp(7), textPaint);
             }
-            String val = String.format(java.util.Locale.US, "%.1f", values.get(i));
+            String val = oneDecimal(values.get(i));
             // 标签比一格还宽时直接不画，挤在一起谁都看不清
             if (textPaint.measureText(val) > slot - dp(2)) continue;
             float valY;
@@ -135,6 +135,13 @@ public class TrendBarChartView extends View {
             }
             canvas.drawText(val, cx - textPaint.measureText(val) / 2, valY, textPaint);
         }
+    }
+
+    /** 四舍五入到位后是 0 就按 0 显示：-0.01 直接格式化会得到 "-0.0"，像是算错了。 */
+    private static String oneDecimal(double v) {
+        double r = Math.round(v * 10d) / 10d;
+        if (r == 0d) r = 0d;
+        return String.format(java.util.Locale.US, "%.1f", r);
     }
 
     private float dp(float v) {
