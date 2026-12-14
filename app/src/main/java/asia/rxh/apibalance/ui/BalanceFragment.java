@@ -634,7 +634,10 @@ public class BalanceFragment extends Fragment {
                                 android.net.Uri.parse(config.noticeUrl)));
                     } catch (Throwable diagErr) {
                         Diag.w("BalanceFragment.noticeUrl", diagErr);
-                        toast(getString(R.string.link_open_failed));
+                        if (getActivity() != null) {
+                            android.widget.Toast.makeText(getActivity(), getString(R.string.link_open_failed),
+                                    android.widget.Toast.LENGTH_SHORT).show();
+                        }
                     }
                 }
             });
