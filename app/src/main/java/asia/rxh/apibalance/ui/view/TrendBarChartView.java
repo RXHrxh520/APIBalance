@@ -68,9 +68,16 @@ public class TrendBarChartView extends View {
         if (values == null || values.isEmpty()) return;
         int w = getWidth();
         int h = getHeight();
-        float padB = dp(26), padT = dp(14);
+        float padB = dp(26), padT = dp(10);
         float padL = dp(8), padR = dp(8);
-        float chartH = h - padB - padT;
+        // 柱顶还要写数值，图表区顶部先给文字让出一行高度，
+        // 否则最高那根柱子的数值会被画布边缘裁掉半截。
+        float labelRoom = textPaint.getTextSize() + dp(4);
+        float topLimit = padT + labelRoom;
+        // 最高的那根柱子顶上也压着一行数值，所以柱区还要再让一行，
+        // 让标签落在柱子外面，而不是压在浅色的柱身上看不清。
+        float barTop = topLimit + labelRoom;
+        float chartH = h - padB - barTop;
         float chartW = w - padL - padR;
 
         // 余额可能为负（欠费/超额），柱状图要保留零线，不能把负值画到画布外面。
@@ -99,23 +106,23 @@ public class TrendBarChartView extends View {
             min -= pad;
         }
         double range = max - min;
-        float zeroY = padT + chartH * (float) (max / range);
+        float zeroY = barTop + chartH * (float) (max / range);
         canvas.drawLine(padL, zeroY, padL + chartW, zeroY, zeroPaint);
 
         int n = values.size();
         float slot = chartW / (float) n;
         float barW = Math.min(slot * 0.6f, dp(40));
 
-        float chartBottom = padT + chartH;
+        float chartBottom = barTop + chartH;
         for (int i = 0; i < n; i++) {
             float cx = padL + slot * i + slot / 2f;
-            float y = padT + chartH * (float) ((max - values.get(i)) / range);
-            float top = Math.max(padT, Math.min(y, zeroY));
+            float y = barTop + chartH * (float) ((max - values.get(i)) / range);
+            float top = Math.max(barTop, Math.min(y, zeroY));
             float bottom = Math.min(chartBottom, Math.max(y, zeroY));
             if (bottom - top < dp(2)) {
                 // 0 或极小值也画一条短柱，避免看起来像“缺数据”。
                 float mid = (top + bottom) / 2f;
-                top = Math.max(padT, mid - dp(1));
+                top = Math.max(barTop, mid - dp(1));
                 bottom = Math.min(chartBottom, mid + dp(1));
             }
             canvas.drawRoundRect(cx - barW / 2, top, cx + barW / 2, bottom, dp(4), dp(4), barPaint);
@@ -123,18 +130,27 @@ public class TrendBarChartView extends View {
                 canvas.drawText(labels.get(i), cx - textPaint.measureText(labels.get(i)) / 2,
                         h - dp(7), textPaint);
             }
-            String val = String.format(java.util.Locale.US, "%.1f", values.get(i));
+            String val = oneDecimal(values.get(i));
             // 标签比一格还宽时直接不画，挤在一起谁都看不清
             if (textPaint.measureText(val) > slot - dp(2)) continue;
             float valY;
             if (values.get(i) >= 0) {
-                valY = Math.max(padT + dp(10), top - dp(4));
+                // 正值写在柱顶上方：顶部已预留文字高度，不会出界
+                valY = Math.max(topLimit, top - dp(3));
             } else {
-                // 负值标签要压在日期行之上，否则负号会被日期盖掉，看着像正数
-                valY = Math.min(chartBottom - dp(2), bottom + dp(10));
+                // 负值写在零线上方：柱子向下长，这块空间是空的，
+                // 以前写在柱底会压在日期上，负号直接被日期盖掉。
+                valY = Math.max(topLimit, zeroY - dp(4));
             }
             canvas.drawText(val, cx - textPaint.measureText(val) / 2, valY, textPaint);
         }
+    }
+
+    /** 四舍五入到位后是 0 就按 0 显示：-0.01 直接格式化会得到 "-0.0"，像是算错了。 */
+    private static String oneDecimal(double v) {
+        double r = Math.round(v * 10d) / 10d;
+        if (r == 0d) r = 0d;
+        return String.format(java.util.Locale.US, "%.1f", r);
     }
 
     private float dp(float v) {

@@ -94,74 +94,16 @@
             android:name="asia.rxh.apibalance.ui.MainActivity"
             android:exported="true"
             android:theme="@style/RxHTheme.FollowSystem">
-            <!-- 桌面入口不在这里，改由下面四个别名承载，切换图标就是启用其中一个 -->
+            <!-- 唯一对外导出的组件：桌面启动入口 -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
             <!-- 长按图标「一键查余额」桌面快捷方式 -->
             <meta-data
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
         </activity>
-
-        <!-- ==================================================================
-             桌面图标别名
-             Android 不能在运行时更换桌面图标，只能预先声明多个别名，
-             每个别名带一张图并各自挂 LAUNCHER 入口，运行时只启用其中一个。
-             由 LauncherIconSwitcher 控制，任何时刻必须且只有一个处于启用状态。
-             ================================================================== -->
-        <activity-alias
-            android:name="asia.rxh.apibalance.LauncherDefault"
-            android:enabled="true"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher"
-            android:label="@string/app_name"
-            android:roundIcon="@mipmap/ic_launcher_round"
-            android:targetActivity="asia.rxh.apibalance.ui.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-
-        <activity-alias
-            android:name="asia.rxh.apibalance.LauncherV1"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_v1"
-            android:label="@string/app_name"
-            android:roundIcon="@mipmap/ic_launcher_v1"
-            android:targetActivity="asia.rxh.apibalance.ui.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-
-        <activity-alias
-            android:name="asia.rxh.apibalance.LauncherV2"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_v2"
-            android:label="@string/app_name"
-            android:roundIcon="@mipmap/ic_launcher_v2"
-            android:targetActivity="asia.rxh.apibalance.ui.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-
-        <activity-alias
-            android:name="asia.rxh.apibalance.LauncherV3"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_v3"
-            android:label="@string/app_name"
-            android:roundIcon="@mipmap/ic_launcher_v3"
-            android:targetActivity="asia.rxh.apibalance.ui.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
 
         <!-- ================= 崩溃页 ================= -->
         <activity

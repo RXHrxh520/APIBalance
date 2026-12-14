@@ -41,7 +41,4 @@
     <color name="card_balance_topped">#10B981</color>
     <color name="background">#F6F3FA</color>
     <color name="launcher_icon_background">#FFFFFF</color>
-    <color name="launcher_bg_v1">#6750A4</color>
-    <color name="launcher_bg_v2">#1C1B1F</color>
-    <color name="launcher_bg_v3">#10B981</color>
 </resources>

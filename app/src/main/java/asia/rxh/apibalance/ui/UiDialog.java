@@ -76,16 +76,7 @@ public final class UiDialog {
         // 超过 12 项改成四列网格：24 个整点排 6 行，弹窗不会再变成一列长条。
         final boolean grid = options.length > 12;
         final int gridCols = 4;
-        android.view.ViewParent optionParent = opts.getParent();
-        if (optionParent instanceof android.widget.ScrollView) {
-            android.widget.ScrollView sv = (android.widget.ScrollView) optionParent;
-            android.view.ViewGroup.LayoutParams slp = sv.getLayoutParams();
-            int rows = grid ? (options.length + gridCols - 1) / gridCols : options.length;
-            int rowH = grid ? dp(ctx, 40) : dp(ctx, 48);
-            slp.height = Math.min(dp(ctx, 360),
-                    Math.max(dp(ctx, 52), rows * rowH + dp(ctx, 12)));
-            sv.setLayoutParams(slp);
-        }
+        opts.setVisibility(View.VISIBLE);
 
         View selectedRow = null;
         LinearLayout gridLine = null;
@@ -201,6 +192,7 @@ public final class UiDialog {
             msg.setVisibility(View.VISIBLE);
         }
         LinearLayout opts = d.findViewById(R.id.dialog_options);
+        opts.setVisibility(View.VISIBLE);
         opts.setPadding(0, dp(ctx, 4), 0, dp(ctx, 4));
 
         final int cols = 2;
@@ -347,6 +339,7 @@ public final class UiDialog {
             msg.setVisibility(View.VISIBLE);
         }
         LinearLayout inputArea = d.findViewById(R.id.dialog_input_area);
+        inputArea.setVisibility(View.VISIBLE);
         titleView.setText(title);
 
         final EditText et = new EditText(ctx);
@@ -478,8 +471,19 @@ public final class UiDialog {
         hostPortRow.addView(portCol, portLp);
         area.addView(hostPortRow);
 
-        area.addView(etUser);
-        area.addView(etPass);
+        // 用户名和密码也补上标签，和主机/端口一样有名字，不然两个空框连着排看不出是什么。
+        etUser.setHint("");
+        etPass.setHint("");
+        LinearLayout userCol = new LinearLayout(ctx);
+        userCol.setOrientation(LinearLayout.VERTICAL);
+        userCol.addView(smallLabel(ctx, ctx.getString(R.string.proxy_user)));
+        userCol.addView(etUser);
+        area.addView(userCol);
+        LinearLayout passCol = new LinearLayout(ctx);
+        passCol.setOrientation(LinearLayout.VERTICAL);
+        passCol.addView(smallLabel(ctx, ctx.getString(R.string.proxy_pass)));
+        passCol.addView(etPass);
+        area.addView(passCol);
 
         TextView posBtn = d.findViewById(R.id.dialog_positive);
         TextView negBtn = d.findViewById(R.id.dialog_negative);
@@ -569,28 +573,46 @@ public final class UiDialog {
         if (d == null) return;
         try {
             remember(d);
-            fitLongMessage(d);
             d.show();
             centerWindow(d);
+            capBodyToScreen(d);
         } catch (android.view.WindowManager.BadTokenException ignored) {
         } catch (Exception ignored) {
         }
     }
 
-    /** 长文案（用户协议 / 隐私政策）必须限制正文高度。 */
-    private static void fitLongMessage(Dialog d) {
-        try {
-            TextView msg = d.findViewById(R.id.dialog_message);
-            View scroll = d.findViewById(R.id.dialog_message_scroll);
-            if (msg == null || scroll == null) return;
-            CharSequence cs = msg.getText();
-            if (cs == null || cs.length() <= 500) return;
-            android.util.DisplayMetrics dm = d.getContext().getResources().getDisplayMetrics();
-            ViewGroup.LayoutParams lp = scroll.getLayoutParams();
-            lp.height = (int) (dm.heightPixels * 0.40f);
-            scroll.setLayoutParams(lp);
-        } catch (Throwable ignored) {
-        }
+    /**
+     * 正文高度按屏幕剩余空间夹住：标题、按钮、上下留白算掉，剩下的才是正文能用的高度。
+     * 以前只对超长文案限高，短文案里塞一堆选项照样能顶穿屏幕，底部按钮直接消失。
+     */
+    private static void capBodyToScreen(final Dialog d) {
+        final View body = d.findViewById(R.id.dialog_body_scroll);
+        if (body == null) return;
+        body.post(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    Context ctx = d.getContext();
+                    View title = d.findViewById(R.id.dialog_title);
+                    View buttons = d.findViewById(R.id.dialog_buttons);
+                    int content = body.getHeight();
+                    if (content <= 0) return;
+                    int screen = ctx.getResources().getDisplayMetrics().heightPixels;
+                    int chrome = (title == null ? 0 : title.getHeight())
+                            + (buttons == null ? 0 : buttons.getHeight())
+                            + dp(ctx, 64); // 弹窗上下 padding、标题与正文间距、屏边余量
+                    int max = screen - chrome;
+                    int floor = dp(ctx, 140);
+                    if (max < floor) max = floor;
+                    if (content > max) {
+                        ViewGroup.LayoutParams lp = body.getLayoutParams();
+                        lp.height = max;
+                        body.setLayoutParams(lp);
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+        });
     }
 
     /** 弹窗宽度：手机接近满宽，平板封顶，避免固定 320dp 在大屏上变成一条窄缝。 */
@@ -629,6 +651,8 @@ public final class UiDialog {
             w.setBackgroundDrawable(new GradientDrawable());
             w.setLayout(dialogWidth(ctx), ViewGroup.LayoutParams.WRAP_CONTENT);
             w.setGravity(Gravity.CENTER);
+            // 输入类弹窗弹键盘时整体上移压缩，别让键盘盖住按钮
+            w.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
             try {
                 w.setWindowAnimations(android.R.style.Animation_Dialog);
             } catch (Throwable ignored) {

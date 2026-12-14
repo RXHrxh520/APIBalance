@@ -665,11 +665,6 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="quip_edit_title">Propra kartoteksto</string>
     <string name="quip_edit_hint">Lasu malplena por restarigi la enkonstruitan tekston; longe premu la kartotekston por redakti ĝin denove.</string>
     <string name="quip_edit_field">Kartoteksto</string>
-    <string name="icon_default">Labortabla ikono: defaŭlta</string>
-    <string name="icon_v1">Labortabla ikono: purpura</string>
-    <string name="icon_v2">Labortabla ikono: malhela</string>
-    <string name="icon_v3">Labortabla ikono: verda</string>
-    <string name="icon_applied">Labortabla ikono ŝanĝita; kelkaj lanĉiloj bezonas kelkajn sekundojn por refreŝiĝi</string>
     <string name="perm_manual_title">Manuala permeso bezonata</string>
     <string name="perm_manual_hint">Ĉi tiu aparato ne povas malfermi la permisopaĝon aŭtomate: iru al «Sistemaj agordoj → Aplikaĵoj → APIBalance → Permesoj», mane ŝaltu «Montrigi super aliaj aplikaĵoj», poste revenu al la aplikaĵo kaj reprovu.</string>
     <string name="mine_title">Mia</string>

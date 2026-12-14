@@ -463,20 +463,12 @@ public final class AppPrefs {
 
     // ---- 语言：0=跟随系统 1=中文 2=English ----
     private static final String KEY_LANG = "language";
-    private static final String KEY_LAUNCHER_ICON = "launcher_icon";
     private static final String KEY_LAST_UPDATE_CHECK = "last_update_check";
 
     public static int getLanguage(Context c) {
         return sp(c).getInt(KEY_LANG, 0);
     }
 
-    public static int getLauncherIcon(Context c) {
-        return sp(c).getInt(KEY_LAUNCHER_ICON, 0);
-    }
-
-    public static void setLauncherIcon(Context c, int variant) {
-        sp(c).edit().putInt(KEY_LAUNCHER_ICON, variant).apply();
-    }
 
     public static void setLanguage(Context c, int lang) {
         sp(c).edit().putInt(KEY_LANG, lang).apply();

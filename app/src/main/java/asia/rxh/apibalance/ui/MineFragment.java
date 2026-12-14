@@ -53,6 +53,21 @@ public class MineFragment extends Fragment {
                 if (!hasFocus) commitName();
             });
         }
+        // 点空白处直接收起昵称输入框：输入框自己有焦点时，点旁边不一定会触发失焦，
+        // 键盘就赖在那儿。这里在整页兜一层，按下的位置不在输入框里就等于“确定”。
+        view.setOnTouchListener((v, e) -> {
+            if (editingName && etName != null && e.getAction() == android.view.MotionEvent.ACTION_DOWN) {
+                int[] loc = new int[2];
+                int[] size = new int[]{etName.getWidth(), etName.getHeight()};
+                etName.getLocationOnScreen(loc);
+                float x = e.getRawX();
+                float y = e.getRawY();
+                boolean inside = x >= loc[0] && x <= loc[0] + size[0]
+                        && y >= loc[1] && y <= loc[1] + size[1];
+                if (!inside) commitName();
+            }
+            return false;
+        });
         TextView tvBuildTime = view.findViewById(R.id.tv_build_time);
         TextView tvBuildVersion = view.findViewById(R.id.tv_build_version);
         refreshAccount();

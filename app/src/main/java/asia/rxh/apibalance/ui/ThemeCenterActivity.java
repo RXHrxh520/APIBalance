@@ -39,6 +39,7 @@ import android.widget.TextView;
 public class ThemeCenterActivity extends Activity {
 
     private LinearLayout body;
+    private TextView tvQuipSub;
     private ThemeSpec spec;
     private static int pendingScroll = -1;
 
@@ -108,8 +109,10 @@ public class ThemeCenterActivity extends Activity {
         String q = AppPrefs.getCustomQuip(this);
         String shown = TextUtils.isEmpty(q) ? getString(R.string.tc_copy_quip_desc)
                 : PeakOffpeak.displayQuip(this);
-        body.addView(row(R.drawable.ic_n_palette, getString(R.string.tc_copy_quip),
-                shown, null, v -> editQuip()));
+        View quipRow = row(R.drawable.ic_n_palette, getString(R.string.tc_copy_quip),
+                shown, null, v -> editQuip());
+        tvQuipSub = subtitleOf(quipRow);
+        body.addView(quipRow);
         body.addView(row(R.drawable.ic_format_size, getString(R.string.tc_copy_pick),
                 getString(R.string.tc_copy_pick_desc), null, v -> pickBuiltinQuip()));
 
@@ -481,7 +484,7 @@ public class ThemeCenterActivity extends Activity {
                     AppPrefs.setCustomQuip(this, t == null ? "" : t.trim());
                     android.widget.Toast.makeText(this, getString(R.string.tc_saved),
                             android.widget.Toast.LENGTH_SHORT).show();
-                    restart();
+                    refreshQuipRow();
                 });
     }
 
@@ -492,7 +495,7 @@ public class ThemeCenterActivity extends Activity {
                     AppPrefs.setCustomQuip(this, q[i]);
                     android.widget.Toast.makeText(this, getString(R.string.tc_saved),
                             android.widget.Toast.LENGTH_SHORT).show();
-                    restart();
+                    refreshQuipRow();
                 });
     }
 
@@ -612,6 +615,33 @@ public class ThemeCenterActivity extends Activity {
             android.widget.Toast.makeText(this, getString(R.string.j_097),
                     android.widget.Toast.LENGTH_SHORT).show();
         }
+    }
+
+    /** 行布局是 [图标] + [标题/副标题]，副标题是文字列里的第二个 TextView。 */
+    private TextView subtitleOf(View card) {
+        if (!(card instanceof LinearLayout)) return null;
+        LinearLayout ll = (LinearLayout) card;
+        for (int i = 0; i < ll.getChildCount(); i++) {
+            View child = ll.getChildAt(i);
+            if (!(child instanceof LinearLayout)) continue;
+            LinearLayout col = (LinearLayout) child;
+            if (col.getChildCount() > 1 && col.getChildAt(1) instanceof TextView) {
+                return (TextView) col.getChildAt(1);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 换一句话而已，没必要 recreate 整个页面——那一闪是整页重建造成的。
+     * 这里只改这一行的副标题，并让宿主在返回时刷新一次首页文案。
+     */
+    private void refreshQuipRow() {
+        String q = AppPrefs.getCustomQuip(this);
+        String shown = TextUtils.isEmpty(q) ? getString(R.string.tc_copy_quip_desc)
+                : PeakOffpeak.displayQuip(this);
+        if (tvQuipSub != null) tvQuipSub.setText(shown);
+        setResult(RESULT_OK);
     }
 
     private void restart() {

@@ -185,7 +185,7 @@ app/src/main/java/asia/rxh/apibalance/
 │   ├── ThemeUtils.java               # 语义色刷到视图树
 │   ├── ThemeManager.java             # 主题解析唯一入口
 │   ├── AndroidThemeManager.java      # 四套真实系统色板
-│   ├── AppIconManager.java           # 应用图标/头像/桌面图标
+│   ├── AppIconManager.java           # 应用内图标与头像
 │   ├── ProviderVisuals.java          # 服务商图标与品牌色唯一映射
 │   ├── SettingsMotion.java           # 页面动效开关
 │   └── DevGate.java                  # Dev 模式开关（默认关闭）

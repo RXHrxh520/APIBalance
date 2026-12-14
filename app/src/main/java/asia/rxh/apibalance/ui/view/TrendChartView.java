@@ -80,7 +80,7 @@ public class TrendChartView extends View {
                 float cx = getWidth() / 2f;
                 float cy = getHeight() / 2f;
                 canvas.drawCircle(cx, cy, dp(4), dotPaint);
-                canvas.drawText(String.format(java.util.Locale.US, "%.2f", values.get(0)), cx - dp(20), cy + dp(4), textPaint);
+                canvas.drawText(twoDecimals(values.get(0)), cx - dp(20), cy + dp(4), textPaint);
             }
             return;
         }
@@ -145,10 +145,17 @@ public class TrendChartView extends View {
         }
 
         // 首尾值
-        canvas.drawText(String.format(java.util.Locale.US, "%.2f", values.get(0)), padL, h - dp(6), textPaint);
-        String last = String.format(java.util.Locale.US, "%.2f", values.get(n - 1));
+        canvas.drawText(twoDecimals(values.get(0)), padL, h - dp(6), textPaint);
+        String last = twoDecimals(values.get(n - 1));
         float lw = textPaint.measureText(last);
         canvas.drawText(last, w - padR - lw, h - dp(6), textPaint);
+    }
+
+    /** 负数四舍五入到 0 时不要显示成 "-0.00"。 */
+    private static String twoDecimals(double v) {
+        double r = Math.round(v * 100d) / 100d;
+        if (r == 0d) r = 0d;
+        return String.format(java.util.Locale.US, "%.2f", r);
     }
 
     private float dp(float v) {
