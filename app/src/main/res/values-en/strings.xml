@@ -1462,7 +1462,7 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="custom_save_failed">Could not save, please retry</string>
     <string name="custom_limit_reached">Custom provider limit reached (20)</string>
     <string name="custom_add">Add custom provider</string>
-    <string name="custom_delete_confirm">Deleting also removes this provider's key. Continue?</string>
+    <string name="custom_delete_confirm">Deleting also removes this provider’s key. Continue?</string>
     <string name="custom_deleted">Deleted</string>
     <string name="custom_edit">Edit</string>
     <string name="custom_delete">Delete</string>
@@ -1473,7 +1473,7 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="account_rename">Rename</string>
     <string name="account_deleted">Deleted: </string>
     <string name="account_rename_failed">Rename failed; that name may already be used</string>
-    <string name="account_activate_failed">This account's key cannot be read and is unusable</string>
+    <string name="account_activate_failed">This account’s key cannot be read and is unusable</string>
     <string name="account_add_key">Account key</string>
     <string name="account_add_failed">Could not save; the limit (20) may be reached</string>
 </resources>
