@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.ui;
 
 import asia.rxh.apibalance.R;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.util.ThemeManager;
 import asia.rxh.apibalance.util.ThemeUtils;
@@ -37,7 +38,8 @@ public class UninstallActivity extends Activity {
         }
         try {
             ThemeUtils.apply(findViewById(android.R.id.content));
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("UninstallActivity", diagErr);
         }
         View back = findViewById(R.id.un_back);
         WindowInsetsUtil.applyTopInset(back);
@@ -48,7 +50,8 @@ public class UninstallActivity extends Activity {
         if (backup != null) backup.setOnClickListener(v -> {
             try {
                 startActivity(new Intent(this, BackupActivity.class));
-            } catch (Throwable ignored) {
+            } catch (Throwable diagErr) {
+                Diag.w("UninstallActivity", diagErr);
             }
         });
         View go = findViewById(R.id.un_go);

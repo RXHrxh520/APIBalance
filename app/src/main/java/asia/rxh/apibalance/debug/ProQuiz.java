@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.debug;
 
 import asia.rxh.apibalance.R;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.ui.UiDialog;
 
 /*
@@ -74,7 +75,8 @@ public final class ProQuiz {
         try {
             String lang = java.util.Locale.getDefault().getLanguage();
             if (lang != null && lang.startsWith("en")) return Q_EN;
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("ProQuiz", diagErr);
         }
         return Q_ZH;
     }

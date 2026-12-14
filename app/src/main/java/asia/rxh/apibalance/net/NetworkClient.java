@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.net;
 
 import asia.rxh.apibalance.BuildConfig;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.debug.DebugFixtures;
@@ -264,7 +265,8 @@ public final class NetworkClient {
         if (user == null || user.isEmpty()) return;
         try {
             java.net.Authenticator.setDefault(new SocksAuth(user, AppPrefs.getProxyPass(ctx)));
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("NetworkClient", diagErr);
         }
     }
 
@@ -667,7 +669,8 @@ public final class NetworkClient {
     private static void sleepQuiet(long ms) {
         try {
             Thread.sleep(ms);
-        } catch (InterruptedException ignored) {
+        } catch (InterruptedException diagErr) {
+            Diag.w("NetworkClient", diagErr);
         }
     }
 }

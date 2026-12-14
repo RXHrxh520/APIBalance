@@ -6,6 +6,7 @@ import asia.rxh.apibalance.model.AccountManager;
 import asia.rxh.apibalance.model.ProviderConfig;
 import asia.rxh.apibalance.util.AppExecutors;
 import asia.rxh.apibalance.util.CryptoManager;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.util.EnvChecker;
 import asia.rxh.apibalance.util.ThemeManager;
 import asia.rxh.apibalance.util.ThemeUtils;
@@ -287,9 +288,13 @@ public class BackupActivity extends Activity {
                 byte[] zip = decrypt(raw, pwd);
                 // 先验签再落盘：签名不对或没有签名，直接拒绝，避免恶意备份注入偏好
                 zip = verifyAndStrip(zip, pwd);
-                unpackZip(zip);
+                final int failed = unpackZip(zip);
+                final String doneText = failed > 0
+                        ? getString(R.string.backup_restored) + "\n\n"
+                                + getString(R.string.backup_restored_partial, failed)
+                        : getString(R.string.backup_restored);
                 runOnUiThread(() -> UiDialog.showConfirm(this, getString(R.string.backup_row_title),
-                        getString(R.string.backup_restored), getString(R.string.h_004), null,
+                        doneText, getString(R.string.h_004), null,
                         () -> {
                             Intent it = new Intent(BackupActivity.this, MainActivity.class);
                             it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
@@ -348,45 +353,60 @@ public class BackupActivity extends Activity {
         return b.toByteArray();
     }
 
-    private void unpackZip(byte[] zip) throws Throwable {
-        File dataDir = getFilesDir().getParentFile();
-        String base = dataDir.getCanonicalPath();
+    /**
+     * 解包恢复。返回未能写入的记录条数：恢复是“尽力而为”，但失败条数必须回传给用户，
+     * 不能恢复完一半还提示“已恢复”。
+     */
+    private int unpackZip(byte[] zip) throws Throwable {
+        int failed = 0;
         ZipInputStream zis = new ZipInputStream(new ByteArrayInputStream(zip));
-        ZipEntry e;
-        while ((e = zis.getNextEntry()) != null) {
-            String name = e.getName().replace('\\', '/');
-            // 恢复白名单：只认 keys.txt。shared_prefs / databases 一律不写，否则伪造备份可以塞 lock_enabled、hide_balance 这类行为开关。
-            if ("keys.txt".equals(name)) {
-                readKeysInto(zis);
+        try {
+            ZipEntry e;
+            while ((e = zis.getNextEntry()) != null) {
+                String name = e.getName().replace('\\', '/');
+                // 恢复白名单：只认 keys.txt。shared_prefs / databases 一律不写，否则伪造备份可以塞 lock_enabled、hide_balance 这类行为开关。
+                if ("keys.txt".equals(name)) {
+                    failed += readKeysInto(zis);
+                }
+                // 其余条目直接跳过，不落盘
             }
-            // 其余条目直接跳过，不落盘
+        } finally {
+            zis.close();
         }
-        zis.close();
+        return failed;
     }
 
-    /** keys.txt：P=主 Key，A=多账户；同时兼容旧版“pid\tBase64”格式。 */
-    private void readKeysInto(ZipInputStream zis) throws Throwable {
+    /** keys.txt：P=主 Key，A=多账户；同时兼容旧版“pid\tBase64”格式。返回写失败的条数。 */
+    private int readKeysInto(ZipInputStream zis) throws Throwable {
+        int failed = 0;
         String txt = new String(readEntry(zis, 4 * 1024 * 1024), "UTF-8");
         for (String line : txt.split("\n")) {
             if (line.trim().isEmpty()) continue;
             String[] parts = line.split("\t");
             try {
+                boolean ok;
                 if ("P".equals(parts[0]) && parts.length >= 3) {
                     int pid = Integer.parseInt(parts[1]);
                     if (pid < 0 || pid > ProviderConfig.PROVIDER_MAX) continue;
-                    CryptoManager.save(this, "provider_" + pid + "_api_key", unb64(parts[2]));
+                    ok = CryptoManager.save(this, "provider_" + pid + "_api_key", unb64(parts[2]));
                 } else if ("A".equals(parts[0]) && parts.length >= 4) {
                     int pid = Integer.parseInt(parts[1]);
                     if (pid < 0 || pid > ProviderConfig.PROVIDER_MAX) continue;
-                    AccountManager.saveAccount(this, pid, unb64(parts[2]), unb64(parts[3]));
+                    ok = AccountManager.saveAccount(this, pid, unb64(parts[2]), unb64(parts[3]));
                 } else if (parts.length >= 2) {
                     int pid = Integer.parseInt(parts[0]);
                     if (pid < 0 || pid > ProviderConfig.PROVIDER_MAX) continue;
-                    CryptoManager.save(this, "provider_" + pid + "_api_key", unb64(parts[1]));
+                    ok = CryptoManager.save(this, "provider_" + pid + "_api_key", unb64(parts[1]));
+                } else {
+                    ok = false;
                 }
-            } catch (Throwable ignored) {
+                if (!ok) failed++;
+            } catch (Throwable t) {
+                failed++;
+                Diag.w("BackupActivity.readKeys", t);
             }
         }
+        return failed;
     }
 
     // ---------- 崩溃页紧急导出 ----------

@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.data;
 
 import asia.rxh.apibalance.BuildConfig;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.model.ProviderConfig;
 import asia.rxh.apibalance.net.NetworkDns;
 
@@ -282,7 +283,8 @@ public final class AppPrefs {
         try {
             android.content.pm.ApplicationInfo ai = c.getApplicationInfo();
             label = String.valueOf(ai.loadLabel(c.getPackageManager()));
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("AppPrefs", diagErr);
         }
         return label + "/" + BuildConfig.VERSION_NAME;
     }
@@ -522,7 +524,8 @@ public final class AppPrefs {
                 org.json.JSONObject o = new org.json.JSONObject(json);
                 double rate = o.optDouble("usd_cny", 7.2);
                 if (rate > 0.1 && rate < 100) return rate;
-            } catch (Exception ignored) {
+            } catch (Exception diagErr) {
+                Diag.w("AppPrefs", diagErr);
             }
         }
         return 7.2;

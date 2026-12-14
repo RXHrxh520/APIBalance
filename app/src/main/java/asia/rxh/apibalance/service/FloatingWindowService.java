@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.service;
 
 import asia.rxh.apibalance.R;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.data.BalanceHistoryStore;
 import asia.rxh.apibalance.data.ImageStore;
@@ -251,7 +252,8 @@ public class FloatingWindowService extends Service {
         try {
             ball.setBackground(bg);
             ball.setTextColor(spec.onAccent);
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("FloatingWindowService", diagErr);
         }
     }
 
@@ -318,7 +320,8 @@ public class FloatingWindowService extends Service {
             android.content.Intent i = new android.content.Intent(this, FloatBgPickerActivity.class);
             i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(i);
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("FloatingWindowService", diagErr);
         }
     }
 
@@ -376,7 +379,8 @@ public class FloatingWindowService extends Service {
         try {
             TextView tv = floatPanel.findViewById(id);
             if (tv != null) tv.setTextColor(color);
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("FloatingWindowService", diagErr);
         }
     }
 
@@ -473,14 +477,16 @@ public class FloatingWindowService extends Service {
         });
         try {
             ThemeUtils.apply(floatPanel);
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("FloatingWindowService", diagErr);
         }
         // 用户背景最后应用，避免被 ThemeUtils 的主题色覆盖。
         applyPanelBackground();
 
         try {
             wm.addView(floatPanel, panelParams);
-        } catch (Exception ignored) {
+        } catch (Exception diagErr) {
+            Diag.w("FloatingWindowService", diagErr);
         }
     }
 
@@ -521,7 +527,8 @@ public class FloatingWindowService extends Service {
             } else {
                 tvBalance.setText(PrivacyPrefs.maskBalance(this, getString(R.string.j_139)));
             }
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("FloatingWindowService", diagErr);
         }
     }
 
@@ -552,7 +559,8 @@ public class FloatingWindowService extends Service {
         if (floatPanel != null) {
             try {
                 wm.removeView(floatPanel);
-            } catch (Exception ignored) {
+            } catch (Exception diagErr) {
+                Diag.w("FloatingWindowService", diagErr);
             }
             floatPanel = null;
         }
@@ -564,7 +572,8 @@ public class FloatingWindowService extends Service {
         if (floatBall != null) {
             try {
                 wm.removeView(floatBall);
-            } catch (Exception ignored) {
+            } catch (Exception diagErr) {
+                Diag.w("FloatingWindowService", diagErr);
             }
             floatBall = null;
         }

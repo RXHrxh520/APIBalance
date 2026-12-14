@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.ui;
 
 import asia.rxh.apibalance.R;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.data.PrivacyPrefs;
 import asia.rxh.apibalance.data.ThemePrefs;
@@ -165,7 +166,8 @@ public class SettingsFragment extends Fragment {
                     it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(it);
                     getActivity().finish();
-                } catch (Throwable ignored) {
+                } catch (Throwable diagErr) {
+                    Diag.w("SettingsFragment", diagErr);
                 }
             });
         }
@@ -209,7 +211,8 @@ public class SettingsFragment extends Fragment {
                     }
                 }
             }
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("SettingsFragment", diagErr);
         }
     }
 
@@ -657,7 +660,8 @@ public class SettingsFragment extends Fragment {
             btnBackup.setOnClickListener(v -> {
                 try {
                     startActivity(new Intent(getActivity(), BackupActivity.class));
-                } catch (Throwable ignored) {
+                } catch (Throwable diagErr) {
+                    Diag.w("SettingsFragment", diagErr);
                 }
             });
         }
@@ -717,7 +721,8 @@ public class SettingsFragment extends Fragment {
                                         }
                                         break;
                                 }
-                            } catch (Throwable ignored) {
+                            } catch (Throwable diagErr) {
+                                Diag.w("SettingsFragment", diagErr);
                             }
                         });
             });
@@ -1021,7 +1026,13 @@ public class SettingsFragment extends Fragment {
                                                 android.widget.Toast.LENGTH_SHORT).show();
                                         return;
                                     }
-                                    CryptoManager.save(act, MainActivity.providerKeyName(act.getCurrentProviderId()), key.trim());
+                                    boolean saved = CryptoManager.save(act,
+                                            MainActivity.providerKeyName(act.getCurrentProviderId()), key.trim());
+                                    if (!saved) {
+                                        android.widget.Toast.makeText(act, getString(R.string.key_save_failed),
+                                                android.widget.Toast.LENGTH_LONG).show();
+                                        return;
+                                    }
                                     act.updateCurrentKey(key.trim());
                                     android.widget.Toast.makeText(act, getString(R.string.settings_key_updated),
                                             android.widget.Toast.LENGTH_SHORT).show();
@@ -1146,7 +1157,8 @@ public class SettingsFragment extends Fragment {
             try {
                 target.requestRectangleOnScreen(new android.graphics.Rect(0, 0, target.getWidth(),
                         target.getHeight()), true);
-            } catch (Throwable ignored) {
+            } catch (Throwable diagErr) {
+                Diag.w("SettingsFragment", diagErr);
             }
         });
     }
@@ -1215,12 +1227,14 @@ public class SettingsFragment extends Fragment {
         try {
             act.startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkg));
             return;
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("SettingsFragment", diagErr);
         }
         try {
             act.startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg));
             return;
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("SettingsFragment", diagErr);
         }
         UiDialog.showConfirm(act, getString(R.string.perm_manual_title), getString(R.string.perm_manual_hint),
                 getString(R.string.j_016), null, null, null);

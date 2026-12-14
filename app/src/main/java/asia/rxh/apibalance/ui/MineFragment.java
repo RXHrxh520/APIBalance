@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.ui;
 
 import asia.rxh.apibalance.BuildConfig;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.debug.EggChat;
@@ -121,7 +122,8 @@ public class MineFragment extends Fragment {
         } catch (Throwable t) {
             try {
                 ((android.widget.ImageView) ds).setImageResource(R.drawable.ic_ds_logo);
-            } catch (Throwable ignored) {
+            } catch (Throwable diagErr) {
+                Diag.w("MineFragment", diagErr);
             }
         }
         // 彩蛋挂在那条黑色 DeepSeek 小鱼上（头像那一条），不是整张卡片
@@ -179,7 +181,8 @@ public class MineFragment extends Fragment {
             it.addCategory(android.content.Intent.CATEGORY_OPENABLE);
             it.setType("image/*");
             startActivityForResult(it, REQ_AVATAR);
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("MineFragment", diagErr);
         }
     }
 
@@ -190,7 +193,8 @@ public class MineFragment extends Fragment {
         try {
             getActivity().getContentResolver().takePersistableUriPermission(data.getData(),
                     android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("MineFragment", diagErr);
         }
         AppPrefs.setAvatarUri(getActivity(), data.getData().toString());
         applyAvatar();
@@ -216,7 +220,8 @@ public class MineFragment extends Fragment {
                 ((android.widget.ImageView) v).setImageBitmap(bm);
                 ((android.widget.ImageView) v).setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
             }
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("MineFragment", diagErr);
         }
     }
 
@@ -235,7 +240,8 @@ public class MineFragment extends Fragment {
                             java.util.Locale.getDefault()).format(new java.util.Date(t));
                 }
             }
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("MineFragment", diagErr);
         }
         return BuildConfig.BUILD_TIME;
     }
@@ -284,7 +290,8 @@ public class MineFragment extends Fragment {
             if (imm != null) {
                 imm.showSoftInput(etName, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);
             }
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("MineFragment", diagErr);
         }
     }
 
@@ -297,7 +304,8 @@ public class MineFragment extends Fragment {
                     (android.view.inputmethod.InputMethodManager) getActivity()
                             .getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
             if (imm != null) imm.hideSoftInputFromWindow(etName.getWindowToken(), 0);
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("MineFragment", diagErr);
         }
         etName.setVisibility(View.GONE);
         if (tvName != null) tvName.setVisibility(View.VISIBLE);

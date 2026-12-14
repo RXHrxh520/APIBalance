@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.data;
 
 import asia.rxh.apibalance.model.ProviderConfig;
+import asia.rxh.apibalance.util.Diag;
 
 /*
  * Copyright (c) 2026, 软小寒
@@ -60,7 +61,8 @@ public final class BalanceHistoryStore {
                 arr.remove(0);
             }
             sp.edit().putString(KEY_DATA, arr.toString()).apply();
-        } catch (Exception ignored) {
+        } catch (Exception diagErr) {
+            Diag.w("BalanceHistoryStore", diagErr);
         }
     }
 
@@ -80,7 +82,8 @@ public final class BalanceHistoryStore {
                 it.topped = o.optDouble("topped", 0);
                 list.add(it);
             }
-        } catch (Exception ignored) {
+        } catch (Exception diagErr) {
+            Diag.w("BalanceHistoryStore", diagErr);
         }
         return list;
     }

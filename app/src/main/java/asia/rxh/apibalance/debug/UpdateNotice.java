@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.debug;
 
 import asia.rxh.apibalance.BuildConfig;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.data.GhCache;
 import asia.rxh.apibalance.net.UpdateChecker;
@@ -57,7 +58,8 @@ public final class UpdateNotice {
                 tag = obj.optString("tag_name", "");
                 body = obj.optString("body", "");
                 url = obj.optString("html_url", "");
-            } catch (Throwable ignored) {
+            } catch (Throwable diagErr) {
+                Diag.w("UpdateNotice", diagErr);
             }
             final String noticeBody = body;
             final String noticeTag = tag;

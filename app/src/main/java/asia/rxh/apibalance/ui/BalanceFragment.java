@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.ui;
 
 import asia.rxh.apibalance.R;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.data.BalanceHistoryStore;
 import asia.rxh.apibalance.data.PrivacyPrefs;
@@ -631,7 +632,10 @@ public class BalanceFragment extends Fragment {
                     try {
                         startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
                                 android.net.Uri.parse(config.noticeUrl)));
-                    } catch (Throwable ignored) {
+                    } catch (Throwable diagErr) {
+                        Diag.w("BalanceFragment.noticeUrl", diagErr);
+                        android.widget.Toast.makeText(requireContext(), getString(R.string.link_open_failed),
+                                android.widget.Toast.LENGTH_SHORT).show();
                     }
                 }
             });

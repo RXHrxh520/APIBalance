@@ -1432,4 +1432,14 @@
     <string name="ollama_allowance_fmt">本期額度 %1$s</string>
     <string name="ollama_reset_fmt">%1$s 更新</string>
     <string name="ollama_session_weekly">工作階段/每週剩餘</string>
+    <string name="key_save_failed">密鑰沒能存進本機密鑰庫，重啟後可能需要重新填寫</string>
+    <string name="diag_title">診斷日誌</string>
+    <string name="diag_recent">最近失敗記錄</string>
+    <string name="diag_clear">清空</string>
+    <string name="diag_empty">日誌為空</string>
+    <string name="diag_cleared">已清空</string>
+    <string name="backup_restored_partial">有 %1$d 條密鑰沒能寫入，可能需要在設定裡重新填寫</string>
+    <string name="uninstall_failed">這台裝置沒有可用的應用商店或卸載介面，請到系統設定裡卸載</string>
+    <string name="link_open_failed">沒有能開啟這個連結的應用</string>
+    <string name="key_read_failed">本機密鑰庫讀取失敗，之前儲存的密鑰已無法使用，請重新填寫</string>
 </resources>

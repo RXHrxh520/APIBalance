@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.debug;
 
 import asia.rxh.apibalance.R;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.data.ThemePrefs;
 import asia.rxh.apibalance.util.ThemeUtils;
@@ -101,7 +102,8 @@ public final class EggChat {
         handler.postDelayed(() -> {
             try {
                 dialog.setCanceledOnTouchOutside(true);
-            } catch (Throwable ignored) {
+            } catch (Throwable diagErr) {
+                Diag.w("EggChat", diagErr);
             }
         }, 700L);
         dialog.setOnDismissListener(d -> {
@@ -149,7 +151,8 @@ public final class EggChat {
             // 打开就把重复的记录清掉，别攒成一份像微信聊天记录一样的东西
             AppPrefs.dedupeEggLog(act);
             log = AppPrefs.getEggLog(act);
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("EggChat", diagErr);
         }
         if (log != null && !log.isEmpty()) {
             for (String line : log.split("\u0002")) {
@@ -171,14 +174,16 @@ public final class EggChat {
             if (options != null) options.removeAllViews();
             AppPrefs.clearEggLog(act);
             replay();
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("EggChat", diagErr);
         }
     }
 
     private void replay() {
         try {
             AppPrefs.clearEggLog(act);
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("EggChat", diagErr);
         }
         handler.postDelayed(() -> { if (!alive) return; bot(getString(R.string.egg_1), () ->
                 bot(getString(R.string.egg_2), () ->
@@ -202,7 +207,8 @@ public final class EggChat {
                 deco.setScaleY(0.94f);
                 deco.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(220).start();
             }
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("EggChat", diagErr);
         }
     }
 
@@ -247,7 +253,8 @@ public final class EggChat {
                 ThemePrefs.setStyle(act, ThemePrefs.STYLE_PINK);
                 android.widget.Toast.makeText(act, getString(R.string.egg_theme_added),
                         android.widget.Toast.LENGTH_LONG).show();
-            } catch (Throwable ignored) {
+            } catch (Throwable diagErr) {
+                Diag.w("EggChat", diagErr);
             }
             goOffline();
         }, GAP_MS);
@@ -326,7 +333,8 @@ public final class EggChat {
         scroll.post(() -> scroll.fullScroll(View.FOCUS_DOWN));
         try {
             AppPrefs.appendEggLog(act, mine, text);
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("EggChat", diagErr);
         }
     }
 

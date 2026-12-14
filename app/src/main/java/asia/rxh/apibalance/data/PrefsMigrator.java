@@ -6,6 +6,7 @@ package asia.rxh.apibalance.data;
  */
 
 import android.content.Context;
+import asia.rxh.apibalance.util.Diag;
 import android.content.SharedPreferences;
 
 import java.util.Map;
@@ -53,7 +54,8 @@ public final class PrefsMigrator {
             } else {
                 android.util.Log.w("PrefsMigrator", "存在未完成的迁移，下次启动重试");
             }
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("PrefsMigrator", diagErr);
         }
     }
 

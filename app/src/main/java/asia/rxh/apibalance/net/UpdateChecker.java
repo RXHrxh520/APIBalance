@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.net;
 
 import asia.rxh.apibalance.BuildConfig;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.data.GhCache;
 import asia.rxh.apibalance.service.UpdateFileProvider;
@@ -150,7 +151,8 @@ public final class UpdateChecker {
                         android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                         android.net.Uri.parse("package:" + act.getPackageName()));
                 act.startActivity(i);
-            } catch (Throwable ignored) {
+            } catch (Throwable diagErr) {
+                Diag.w("UpdateChecker", diagErr);
             }
             return;
         }
@@ -217,11 +219,13 @@ public final class UpdateChecker {
                 w.setLayout(UiDialog.dialogWidth(act),
                         android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
             }
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("UpdateChecker", diagErr);
         }
         try {
             dlg.show();
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("UpdateChecker", diagErr);
         }
         // show() 之后部分 ROM 会按 content 重新收紧窗口，这里再锁一次宽度。
         try {
@@ -231,7 +235,8 @@ public final class UpdateChecker {
                 w.setLayout(dialogW, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
             }
             bar.requestLayout();
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("UpdateChecker", diagErr);
         }
 
         AppExecutors.io().execute(() -> {
@@ -415,7 +420,8 @@ public final class UpdateChecker {
     private static void openRepo(android.app.Activity act) {
         try {
             act.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(REPO_URL)));
-        } catch (Exception ignored) {
+        } catch (Exception diagErr) {
+            Diag.w("UpdateChecker", diagErr);
         }
     }
 }

@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.ui;
 
 import asia.rxh.apibalance.R;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.model.AccountManager;
 import asia.rxh.apibalance.model.ProviderConfig;
@@ -369,7 +370,8 @@ public class LoginFragment extends Fragment {
                     getString(R.string.cost_admin_hint),
                     getString(R.string.cost_hint_ok),
                     null, null, null);
-        } catch (Throwable ignored) {
+        } catch (Throwable diagErr) {
+            Diag.w("LoginFragment", diagErr);
         }
     }
 

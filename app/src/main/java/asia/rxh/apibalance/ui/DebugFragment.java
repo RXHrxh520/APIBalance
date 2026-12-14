@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.ui;
 
 import asia.rxh.apibalance.util.SettingsMotion;
+import asia.rxh.apibalance.util.Diag;
 
 import asia.rxh.apibalance.BuildConfig;
 import asia.rxh.apibalance.R;
@@ -68,6 +69,23 @@ public class DebugFragment extends Fragment {
             btnCrashClear.setOnClickListener(v -> {
                 CrashHandler.clearCrash(getActivity());
                 showResult(getString(R.string.h_001));
+            });
+        }
+
+        TextView btnDiagView = view.findViewById(R.id.btn_diag_view);
+        if (btnDiagView != null) {
+            btnDiagView.setOnClickListener(v -> {
+                String log = Diag.tail(6000);
+                showResult(log == null || log.trim().isEmpty()
+                        ? getString(R.string.diag_empty) : log.trim());
+            });
+        }
+
+        TextView btnDiagClear = view.findViewById(R.id.btn_diag_clear);
+        if (btnDiagClear != null) {
+            btnDiagClear.setOnClickListener(v -> {
+                Diag.clear();
+                showResult(getString(R.string.diag_cleared));
             });
         }
 

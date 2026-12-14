@@ -51,6 +51,8 @@ public final class CryptoManager {
                 .putString(providerKey + "_" + KEY_IV, Base64.encodeToString(iv, Base64.NO_WRAP))
                 .commit();
         } catch (Exception e) {
+            // 保存失败必须留痕：调用方会提示用户，日志负责说清是哪一步挂的。
+            Diag.w("CryptoManager.save " + providerKey, e);
             return false;
         }
     }
@@ -70,7 +72,8 @@ public final class CryptoManager {
             cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(GCM_TAG_BITS, iv));
             return new String(cipher.doFinal(enc), StandardCharsets.UTF_8);
         } catch (Exception e) {
-            android.util.Log.w("CryptoManager", "decrypt failed: " + providerKey);
+            // 解密失败不等于“没保存过”：hasStored() 仍为 true，调用方据此提示密钥库失效。
+            Diag.w("CryptoManager.read " + providerKey, e);
             return null;
         }
     }
@@ -100,7 +103,8 @@ public final class CryptoManager {
             if (ks.containsAlias(KEY_ALIAS)) {
                 ks.deleteEntry(KEY_ALIAS);
             }
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            Diag.w("CryptoManager.clearAll", e);
         }
     }
 

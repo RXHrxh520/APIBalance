@@ -6,6 +6,7 @@ import asia.rxh.apibalance.data.BalanceHistoryStore;
 import asia.rxh.apibalance.data.PrivacyPrefs;
 import asia.rxh.apibalance.model.ProviderConfig;
 import asia.rxh.apibalance.ui.MainActivity;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.util.MoneyFmt;
 
 /*
@@ -28,7 +29,12 @@ public class BalanceWidgetProvider extends AppWidgetProvider {
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
         for (int id : appWidgetIds) {
-            updateWidget(context, appWidgetManager, id);
+            try {
+                updateWidget(context, appWidgetManager, id);
+            } catch (Throwable t) {
+                // 单个控件刷新失败不应拖垮整个 Provider，但要让问题可见。
+                Diag.w("BalanceWidgetProvider.onUpdate#" + id, t);
+            }
         }
     }
 
@@ -37,7 +43,11 @@ public class BalanceWidgetProvider extends AppWidgetProvider {
         int[] ids = am.getAppWidgetIds(
                 new android.content.ComponentName(context, BalanceWidgetProvider.class));
         for (int id : ids) {
-            updateWidget(context, am, id);
+            try {
+                updateWidget(context, am, id);
+            } catch (Throwable t) {
+                Diag.w("BalanceWidgetProvider.updateAll#" + id, t);
+            }
         }
     }
 
