@@ -74,7 +74,10 @@ public class TrendBarChartView extends View {
         // 否则最高那根柱子的数值会被画布边缘裁掉半截。
         float labelRoom = textPaint.getTextSize() + dp(4);
         float topLimit = padT + labelRoom;
-        float chartH = h - padB - topLimit;
+        // 最高的那根柱子顶上也压着一行数值，所以柱区还要再让一行，
+        // 让标签落在柱子外面，而不是压在浅色的柱身上看不清。
+        float barTop = topLimit + labelRoom;
+        float chartH = h - padB - barTop;
         float chartW = w - padL - padR;
 
         // 余额可能为负（欠费/超额），柱状图要保留零线，不能把负值画到画布外面。
@@ -103,23 +106,23 @@ public class TrendBarChartView extends View {
             min -= pad;
         }
         double range = max - min;
-        float zeroY = topLimit + chartH * (float) (max / range);
+        float zeroY = barTop + chartH * (float) (max / range);
         canvas.drawLine(padL, zeroY, padL + chartW, zeroY, zeroPaint);
 
         int n = values.size();
         float slot = chartW / (float) n;
         float barW = Math.min(slot * 0.6f, dp(40));
 
-        float chartBottom = topLimit + chartH;
+        float chartBottom = barTop + chartH;
         for (int i = 0; i < n; i++) {
             float cx = padL + slot * i + slot / 2f;
-            float y = padT + chartH * (float) ((max - values.get(i)) / range);
-            float top = Math.max(padT, Math.min(y, zeroY));
+            float y = barTop + chartH * (float) ((max - values.get(i)) / range);
+            float top = Math.max(barTop, Math.min(y, zeroY));
             float bottom = Math.min(chartBottom, Math.max(y, zeroY));
             if (bottom - top < dp(2)) {
                 // 0 或极小值也画一条短柱，避免看起来像“缺数据”。
                 float mid = (top + bottom) / 2f;
-                top = Math.max(padT, mid - dp(1));
+                top = Math.max(barTop, mid - dp(1));
                 bottom = Math.min(chartBottom, mid + dp(1));
             }
             canvas.drawRoundRect(cx - barW / 2, top, cx + barW / 2, bottom, dp(4), dp(4), barPaint);
