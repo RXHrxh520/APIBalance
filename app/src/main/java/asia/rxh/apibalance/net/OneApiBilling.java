@@ -41,9 +41,10 @@ public final class OneApiBilling {
         ProviderConfig.BalanceResult used = NetworkClient.fetchProvider(ctx, usage, apiKey);
 
         double hard = limit.totalBalance;
-        double usedUsd = used.totalBalance / 100.0;
-        // One-API 的 hard_limit_usd / total_usage 固定按美元计，不跟随自定义币种。
-        return ProviderConfig.BalanceResult.balance("USD", hard - usedUsd, hard, usedUsd);
+        // 字段名带 USD，但数值跟着站点「显示类型」走：美元站是刀，人民币站是元，
+        // 按 Token 显示的站点给的是 token 数（这种站解析不出钱，交给用户选币种时自行判断）。
+        // 所以币种必须跟随自定义服务商设置，不能硬写 USD。
+        return fromJson(custom.defaultCurrency, hard, used.totalBalance);
     }
 
     /** 兼容 one-api / new-api / 多数 OpenAI 兼容中转的旧 billing 路径。 */
@@ -64,5 +65,16 @@ public final class OneApiBilling {
         String end = fmt.format(new Date(cal.getTimeInMillis() + 24L * 60 * 60 * 1000));
         String start = "2020-01-01";
         return base + "?start_date=" + start + "&end_date=" + end;
+    }
+
+    /**
+     * 把两段式结果合成余额。usedCents 是 /usage 返回的 total_usage（单位美分），
+     * 币种由站点设置决定：美元站传 USD，人民币站传 CNY。
+     */
+    static ProviderConfig.BalanceResult fromJson(String currency, double hard, double usedCents) {
+        String cur = currency == null || currency.trim().isEmpty()
+                ? "CNY" : currency.trim().toUpperCase(Locale.US);
+        double used = usedCents / 100.0;
+        return ProviderConfig.BalanceResult.balance(cur, hard - used, hard, used);
     }
 }

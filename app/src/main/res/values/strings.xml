@@ -1271,7 +1271,7 @@
     <string name="custom_mode">接口类型</string>
     <string name="custom_mode_single">单接口（GET + 字段路径）</string>
     <string name="custom_mode_oneapi">One-API 两段式（订阅 + 用量）</string>
-    <string name="custom_oneapi_hint">One-API 填订阅地址；用量地址自动换成 /usage，余额 = hard_limit_usd - total_usage/100</string>
+    <string name="custom_oneapi_hint">One-API / New-API 站点填订阅地址；用量地址自动换成 /usage，余额 = hard_limit_usd − total_usage/100。币种照站点实际显示选：站点按美元就选 USD，按人民币就选 CNY；按 Token 显示的站点给的不是钱，别用。</string>
     <string name="custom_remaining">剩余额度</string>
     <string name="custom_total">总额度</string>
     <string name="custom_used">已用</string>

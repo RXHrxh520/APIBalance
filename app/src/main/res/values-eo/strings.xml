@@ -1209,7 +1209,7 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="custom_mode">Interfaca reĝimo</string>
     <string name="custom_mode_single">Unu interfaco (GET + JSON-vojo)</string>
     <string name="custom_mode_oneapi">One-API du paŝoj (abono + uzo)</string>
-    <string name="custom_oneapi_hint">Por One-API entajpu la abonan URL-on; /usage estas derivita kaj saldo = hard_limit_usd - total_usage/100</string>
+    <string name="custom_oneapi_hint">Por One-API / New-API retejoj entajpu la abonan URL-on; la uzada URL estas aŭtomate ŝanĝita al /usage kaj saldo = hard_limit_usd − total_usage/100. Elektu la valutospecion, kiun la retejo vere montras: USD por dolaraj, CNY por huanaj. Retejoj montrantaj ĵetonojn anstataŭ mono ne funkcias ĉi tie.</string>
     <string name="custom_remaining">Restanta</string>
     <string name="custom_total">Suma kvoto</string>
     <string name="custom_used">Uzita</string>

@@ -1251,7 +1251,7 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="custom_mode">API mode</string>
     <string name="custom_mode_single">Single endpoint (GET + JSON path)</string>
     <string name="custom_mode_oneapi">One-API two-step (subscription + usage)</string>
-    <string name="custom_oneapi_hint">For One-API enter the subscription URL; /usage is derived automatically and balance = hard_limit_usd - total_usage/100</string>
+    <string name="custom_oneapi_hint">For One-API / New-API sites, enter the subscription URL; the usage URL is switched to /usage automatically and balance = hard_limit_usd − total_usage/100. Pick the currency the site actually shows: USD for dollar sites, CNY for yuan sites. Sites that display tokens instead of money do not work here.</string>
     <string name="custom_remaining">Remaining</string>
     <string name="custom_total">Total quota</string>
     <string name="custom_used">Used</string>

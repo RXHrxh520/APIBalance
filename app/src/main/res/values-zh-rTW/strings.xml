@@ -1209,7 +1209,7 @@
     <string name="custom_mode">介面類型</string>
     <string name="custom_mode_single">單一介面（GET + 欄位路徑）</string>
     <string name="custom_mode_oneapi">One-API 兩段式（訂閱 + 用量）</string>
-    <string name="custom_oneapi_hint">One-API 填訂閱位址；用量位址自動換成 /usage，餘額 = hard_limit_usd - total_usage/100</string>
+    <string name="custom_oneapi_hint">One-API / New-API 站點填訂閱位址；用量位址自動換成 /usage，餘額 = hard_limit_usd − total_usage/100。幣種照站點實際顯示選：站點按美元就選 USD，按人民幣就選 CNY；按 Token 顯示的站點給的不是錢，別用。</string>
     <string name="custom_remaining">剩餘額度</string>
     <string name="custom_total">總額度</string>
     <string name="custom_used">已用</string>

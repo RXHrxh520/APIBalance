@@ -134,8 +134,9 @@ public class CustomProviderActivity extends Activity {
         if (etPath != null) etPath.setVisibility(pathVisibility);
         if (tvPathLabel != null) tvPathLabel.setVisibility(pathVisibility);
         if (tvOneApiHint != null) tvOneApiHint.setVisibility(oneApi ? View.VISIBLE : View.GONE);
-        if (tvCurrencyLabel != null) tvCurrencyLabel.setVisibility(oneApi ? View.GONE : View.VISIBLE);
-        if (spCurrency != null) spCurrency.setVisibility(oneApi ? View.GONE : View.VISIBLE);
+        // 币种在两种模式下都要能选：同是 One-API 站点，有的按美元算、有的按人民币算。
+        if (tvCurrencyLabel != null) tvCurrencyLabel.setVisibility(View.VISIBLE);
+        if (spCurrency != null) spCurrency.setVisibility(View.VISIBLE);
     }
 
     private void save() {
@@ -146,9 +147,8 @@ public class CustomProviderActivity extends Activity {
                 ? ProviderConfig.AUTH_X_API_KEY : ProviderConfig.AUTH_BEARER;
         int mode = spMode.getSelectedItemPosition() == 1
                 ? AppPrefs.CUSTOM_MODE_ONEAPI : AppPrefs.CUSTOM_MODE_SINGLE;
-        // One-API 的 hard_limit_usd / total_usage 固定美元，避免表单里显示一个无效的 CNY。
-        String currency = mode == AppPrefs.CUSTOM_MODE_ONEAPI
-                ? "USD" : (spCurrency.getSelectedItemPosition() == 1 ? "USD" : "CNY");
+        // One-API 站点的金额币种取决于站点自己的「显示类型」，这里照用户选的原样保存。
+        String currency = spCurrency.getSelectedItemPosition() == 1 ? "USD" : "CNY";
         String error = ProviderConfig.validateCustom(this, name, url, auth, path, currency, mode);
         if (error != null) {
             tvError.setText(error);
