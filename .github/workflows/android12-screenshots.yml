@@ -142,6 +142,18 @@ jobs:
             sleep 2
             adb exec-out screencap -p > balance-yellow.png
             adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen about
+            sleep 2
+            adb exec-out screencap -p > about-md.png
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen about --ei color_index 1
+            sleep 2
+            adb exec-out screencap -p > about-accent.png
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen about --ei theme_id 0 --ei night_mode 2
+            sleep 2
+            adb exec-out screencap -p > about-dark.png
+            adb shell am force-stop asia.rxh.apibalance
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen settings --es dev_key rxh-dev-2026
             sleep 2
             adb exec-out screencap -p > settings-dev.png
@@ -260,5 +272,8 @@ jobs:
             proxy-dialog-pink.png
             share-palette-pink.png
             security-center.png
+            about-md.png
+            about-accent.png
+            about-dark.png
           if-no-files-found: warn
           retention-days: 15

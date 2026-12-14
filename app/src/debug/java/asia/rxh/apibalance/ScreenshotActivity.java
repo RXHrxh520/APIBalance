@@ -6,6 +6,7 @@ import asia.rxh.apibalance.data.ThemePrefs;
 import asia.rxh.apibalance.debug.DebugFixtures;
 import asia.rxh.apibalance.model.ProviderConfig;
 import asia.rxh.apibalance.model.ThemeCatalog;
+import asia.rxh.apibalance.ui.AboutFragment;
 import asia.rxh.apibalance.ui.CostBarsView;
 import asia.rxh.apibalance.ui.CustomProviderActivity;
 import asia.rxh.apibalance.ui.DevPanelActivity;
@@ -69,6 +70,7 @@ public class ScreenshotActivity extends Activity {
     private static final String SCREEN_DEV = "dev";
     private static final String SCREEN_PROVIDER = "provider";
     private static final String SCREEN_CUSTOM = "custom";
+    private static final String SCREEN_ABOUT = "about";
     private static final String EXTRA_THEME_ID = "theme_id";
     private static final String EXTRA_COLOR_INDEX = "color_index";
     private static final String EXTRA_CUSTOM_MODE = "custom_mode";
@@ -168,6 +170,8 @@ public class ScreenshotActivity extends Activity {
             showMine();
         } else if (SCREEN_SETTINGS.equals(screen)) {
             showSettings();
+        } else if (SCREEN_ABOUT.equals(screen)) {
+            showAbout();
         } else if (SCREEN_TIME_DIALOG.equals(screen)) {
             showBalance();
             showTimeDialog();
@@ -195,6 +199,13 @@ public class ScreenshotActivity extends Activity {
                 .replace(R.id.container, new SettingsHomeFragment())
                 .commitNow();
         highlight(2);
+    }
+
+    /** 关于页：核对 GitHub 标志只走官方黑白，不跟着主题强调色变。 */
+    private void showAbout() {
+        getFragmentManager().beginTransaction()
+                .replace(R.id.container, new AboutFragment())
+                .commitNow();
     }
 
     /** 24 小时选择器：选中 20:00，验证四列网格和自动滚动。 */
