@@ -34,7 +34,7 @@ public class OneApiBillingTest {
     @Test
     public void balanceKeepsSiteCurrency() {
         // 站点按人民币显示时，不能把数值标成美元，否则会被再折算一次。
-        ProviderConfig.BalanceResult r = OneApiBilling.fromJson("CNY", 100, 20);
+        ProviderConfig.BalanceResult r = OneApiBilling.fromJson("CNY", 100, 2000);
         assertEquals("CNY", r.currency);
         assertEquals(80, r.totalBalance, 0.001);
     }
