@@ -84,13 +84,13 @@ public final class EnvChecker {
     public static Report check(Context c) {
         Report r = new Report();
         if (c == null) return r;
-        try { checkRoot(r); } catch (Throwable ignored) { }
-        try { checkTee(r); } catch (Throwable ignored) { }
-        try { checkSignature(c, r); } catch (Throwable ignored) { }
-        try { checkFiles(c, r); } catch (Throwable ignored) { }
-        try { checkDebugger(c, r); } catch (Throwable ignored) { }
-        try { checkEmulator(r); } catch (Throwable ignored) { }
-        try { checkHook(r); } catch (Throwable ignored) { }
+        try { checkRoot(r); } catch (Throwable diagErr) { Diag.w("EnvChecker", diagErr); }
+        try { checkTee(r); } catch (Throwable diagErr) { Diag.w("EnvChecker", diagErr); }
+        try { checkSignature(c, r); } catch (Throwable diagErr) { Diag.w("EnvChecker", diagErr); }
+        try { checkFiles(c, r); } catch (Throwable diagErr) { Diag.w("EnvChecker", diagErr); }
+        try { checkDebugger(c, r); } catch (Throwable diagErr) { Diag.w("EnvChecker", diagErr); }
+        try { checkEmulator(r); } catch (Throwable diagErr) { Diag.w("EnvChecker", diagErr); }
+        try { checkHook(r); } catch (Throwable diagErr) { Diag.w("EnvChecker", diagErr); }
         return r;
     }
 
@@ -140,8 +140,7 @@ public final class EnvChecker {
         try {
             c.getSharedPreferences("env", Context.MODE_PRIVATE).edit()
                     .putLong("last_check", System.currentTimeMillis()).apply();
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable diagErr) { Diag.w("EnvChecker", diagErr); }
     }
 
     /**
@@ -293,8 +292,7 @@ public final class EnvChecker {
         boolean ovl = false;
         try {
             ovl = android.provider.Settings.canDrawOverlays(c);
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable diagErr) { Diag.w("EnvChecker", diagErr); }
         add(out, c.getString(R.string.env_sc_overlay), "ok",
                 c.getString(ovl ? R.string.env_sc_overlay_on : R.string.env_sc_overlay_off),
                 c.getString(R.string.env_sc_why_overlay));
@@ -460,8 +458,7 @@ public final class EnvChecker {
                         UiDialog.showConfirm(act, act.getString(R.string.env_title), body,
                                 act.getString(R.string.h_004), null, null, null);
                     }
-                } catch (Throwable ignored) {
-                }
+                } catch (Throwable diagErr) { Diag.w("EnvChecker", diagErr); }
             }
         });
     }
@@ -481,8 +478,7 @@ public final class EnvChecker {
                     add(r, "root");
                     return;
                 }
-            } catch (Throwable ignored) {
-            }
+            } catch (Throwable diagErr) { Diag.w("EnvChecker", diagErr); }
         }
         String tags = Build.TAGS;
         if (tags != null && tags.contains("test-keys")) add(r, "root");
@@ -559,8 +555,7 @@ public final class EnvChecker {
         if ((c.getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) add(r, "debug");
         try {
             if (android.os.Debug.isDebuggerConnected()) add(r, "debug");
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable diagErr) { Diag.w("EnvChecker", diagErr); }
     }
 
     private static void checkEmulator(Report r) {
@@ -585,8 +580,7 @@ public final class EnvChecker {
                 Class.forName(n);
                 add(r, "hook");
                 return;
-            } catch (Throwable ignored) {
-            }
+            } catch (Throwable diagErr) { Diag.w("EnvChecker", diagErr); }
         }
         try {
             throw new Exception("probe");

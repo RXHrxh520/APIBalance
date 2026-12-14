@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.ui;
 
 import asia.rxh.apibalance.R;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.data.GhCache;
 import asia.rxh.apibalance.net.NetworkClient;
@@ -59,8 +60,7 @@ public class DevelopersFragment extends Fragment {
                     iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
                 }
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable diagErr) { Diag.w("DevelopersFragment", diagErr); }
 
         final android.app.Activity act = getActivity();
         AppExecutors.io().execute(() -> {
@@ -95,8 +95,7 @@ public class DevelopersFragment extends Fragment {
                 org.json.JSONObject o = new org.json.JSONObject(body);
                 name = o.optString("name", "");
                 bio = o.optString("bio", "");
-            } catch (Throwable ignored) {
-            }
+            } catch (Throwable diagErr) { Diag.w("DevelopersFragment", diagErr); }
             final String n = name;
             final String b = bio;
             act.runOnUiThread(() -> {
@@ -173,8 +172,7 @@ public class DevelopersFragment extends Fragment {
             try {
                 startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
                         android.net.Uri.parse(url)));
-            } catch (Throwable ignored) {
-            }
+            } catch (Throwable diagErr) { Diag.w("DevelopersFragment", diagErr); }
         });
     }
 

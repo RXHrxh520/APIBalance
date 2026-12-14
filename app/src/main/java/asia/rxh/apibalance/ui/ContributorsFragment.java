@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.ui;
 
 import asia.rxh.apibalance.BuildConfig;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.data.GhCache;
 import asia.rxh.apibalance.data.ThemePrefs;
@@ -74,8 +75,7 @@ public class ContributorsFragment extends Fragment {
                         p.name = u.optString("name", "");
                         p.bio = u.optString("bio", "");
                         if (p.avatar.isEmpty()) p.avatar = u.optString("avatar_url", "");
-                    } catch (Throwable ignored) {
-                    }
+                    } catch (Throwable diagErr) { Diag.w("ContributorsFragment", diagErr); }
                     people.add(p);
                 }
             } catch (Throwable t) {
@@ -198,8 +198,7 @@ public class ContributorsFragment extends Fragment {
                         getActivity().runOnUiThread(() -> iv.setImageBitmap(bm));
                     }
                 }
-            } catch (Throwable ignored) {
-            }
+            } catch (Throwable diagErr) { Diag.w("ContributorsFragment", diagErr); }
         });
     }
 

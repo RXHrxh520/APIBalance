@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.ui;
 
 import asia.rxh.apibalance.R;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.util.ThemeUtils;
 import asia.rxh.apibalance.util.WindowInsetsUtil;
 
@@ -30,8 +31,7 @@ public final class UiDialog {
     private static void dismissActive() {
         try {
             if (activeDialog != null && activeDialog.isShowing()) activeDialog.dismiss();
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable diagErr) { Diag.w("UiDialog", diagErr); }
         activeDialog = null;
     }
 
@@ -577,8 +577,7 @@ public final class UiDialog {
             centerWindow(d);
             capBodyToScreen(d);
         } catch (android.view.WindowManager.BadTokenException ignored) {
-        } catch (Exception ignored) {
-        }
+        } catch (Exception diagErr) { Diag.w("UiDialog", diagErr); }
     }
 
     /**
@@ -609,8 +608,7 @@ public final class UiDialog {
                         lp.height = max;
                         body.setLayoutParams(lp);
                     }
-                } catch (Throwable ignored) {
-                }
+                } catch (Throwable diagErr) { Diag.w("UiDialog", diagErr); }
             }
         });
     }
@@ -637,8 +635,7 @@ public final class UiDialog {
             if (w == null) return;
             w.setGravity(Gravity.CENTER);
             w.setLayout(dialogWidth(d.getContext()), ViewGroup.LayoutParams.WRAP_CONTENT);
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable diagErr) { Diag.w("UiDialog", diagErr); }
     }
 
     private static Dialog baseDialog(Context ctx) {
@@ -655,8 +652,7 @@ public final class UiDialog {
             w.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
             try {
                 w.setWindowAnimations(android.R.style.Animation_Dialog);
-            } catch (Throwable ignored) {
-            }
+            } catch (Throwable diagErr) { Diag.w("UiDialog", diagErr); }
         }
         d.setCanceledOnTouchOutside(true);
         d.setCancelable(true);

@@ -62,7 +62,7 @@ public final class AppIconManager {
         } catch (Exception e) {
             return false;
         } finally {
-            if (fos != null) { try { fos.close(); } catch (Exception ignored) { } }
+            if (fos != null) { try { fos.close(); } catch (Exception diagErr) { Diag.w("AppIconManager", diagErr); } }
         }
     }
 

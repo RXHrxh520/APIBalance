@@ -285,14 +285,14 @@ public final class UpdateChecker {
                 if (!verifySignature(apk, act.getApplicationContext())) {
                     apk.delete();
                     act.runOnUiThread(() -> {
-                        try { dlg.dismiss(); } catch (Throwable ignored) { }
+                        try { dlg.dismiss(); } catch (Throwable diagErr) { Diag.w("UpdateChecker", diagErr); }
                         android.widget.Toast.makeText(act, act.getString(R.string.update_sig_mismatch),
                                 android.widget.Toast.LENGTH_LONG).show();
                     });
                     return;
                 }
                 act.runOnUiThread(() -> {
-                    try { dlg.dismiss(); } catch (Throwable ignored) { }
+                    try { dlg.dismiss(); } catch (Throwable diagErr) { Diag.w("UpdateChecker", diagErr); }
                     try {
                         Intent install = new Intent(Intent.ACTION_VIEW);
                         install.setDataAndType(UpdateFileProvider.uriFor(apk),
@@ -309,7 +309,7 @@ public final class UpdateChecker {
             } catch (Throwable t) {
                 apk.delete();
                 act.runOnUiThread(() -> {
-                    try { dlg.dismiss(); } catch (Throwable ignored) { }
+                    try { dlg.dismiss(); } catch (Throwable diagErr) { Diag.w("UpdateChecker", diagErr); }
                     android.widget.Toast.makeText(act, act.getString(R.string.update_fail),
                             android.widget.Toast.LENGTH_SHORT).show();
                 });

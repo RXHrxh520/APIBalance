@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.ui;
 
 import asia.rxh.apibalance.R;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.data.ImageStore;
 import asia.rxh.apibalance.model.ThemeSpec;
@@ -223,8 +224,7 @@ public class FloatBgPickerActivity extends Activity {
             Intent i = new Intent(this, FloatingWindowService.class);
             i.setAction("float_bg");
             startService(i);
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable diagErr) { Diag.w("FloatBgPickerActivity", diagErr); }
     }
 
     private GradientDrawable round(int color, int radiusDp) {

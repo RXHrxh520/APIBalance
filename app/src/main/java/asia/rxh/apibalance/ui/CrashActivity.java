@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.ui;
 
 import asia.rxh.apibalance.BuildConfig;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.data.EmergencyBackup;
@@ -49,8 +50,7 @@ public class CrashActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         try {
             setTheme(ThemeManager.themeRes(this));
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable diagErr) { Diag.w("CrashActivity", diagErr); }
         super.onCreate(savedInstanceState);
         // 隐藏彩蛋：上次是故意崩的，就给一个不一样的画面
         if (AppPrefs.isBrokenTapped(this)) {
@@ -241,8 +241,7 @@ public class CrashActivity extends Activity {
         // 崩溃页也是应用的一部分：粉色/深色主题下不能突然回到默认紫白。
         try {
             ThemeUtils.apply(scrollView);
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable diagErr) { Diag.w("CrashActivity", diagErr); }
         setContentView(scrollView);
 
         // 入场动画
@@ -334,8 +333,7 @@ public class CrashActivity extends Activity {
             AppPrefs.setBrokenTapped(this, false);
             try {
                 AndroidThemeManager.set(this, AndroidThemeManager.THEME_HORROR);
-            } catch (Throwable ignored) {
-            }
+            } catch (Throwable diagErr) { Diag.w("CrashActivity", diagErr); }
             new android.app.AlertDialog.Builder(this)
                     .setTitle(R.string.horror_congrats)
                     .setMessage(R.string.horror_congrats_desc)
@@ -374,8 +372,7 @@ public class CrashActivity extends Activity {
             try {
                 AppPrefs.setBrokenTapped(this, false);
                 EmergencyBackup.request(this);
-            } catch (Throwable ignored) {
-            }
+            } catch (Throwable diagErr) { Diag.w("CrashActivity", diagErr); }
         });
         android.widget.LinearLayout.LayoutParams lp3 = new android.widget.LinearLayout.LayoutParams(
                 android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,

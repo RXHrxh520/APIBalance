@@ -1,6 +1,7 @@
 package asia.rxh.apibalance.ui;
 
 import asia.rxh.apibalance.R;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.util.ThemeUtils;
 
@@ -81,12 +82,10 @@ public final class AdvancedNetworkPanel {
                 w.setGravity(Gravity.CENTER);
                 w.setLayout(UiDialog.dialogWidth(ctx), ViewGroup.LayoutParams.WRAP_CONTENT);
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable diagErr) { Diag.w("AdvancedNetworkPanel", diagErr); }
         try {
             dialog.show();
-        } catch (Throwable ignored) {
-        }
+        } catch (Throwable diagErr) { Diag.w("AdvancedNetworkPanel", diagErr); }
     }
 
     private static View uaRow(final Context ctx, final Dialog dialog) {
@@ -160,8 +159,7 @@ public final class AdvancedNetworkPanel {
                                             AppPrefs.setAutoRefresh(ctx, true);
                                             if (ma != null) ma.scheduleAutoRefresh(true);
                                             value.setText(intervalLabel(ctx));
-                                        } catch (Exception ignored) {
-                                        }
+                                        } catch (Exception diagErr) { Diag.w("AdvancedNetworkPanel", diagErr); }
                                     });
                             return;
                         } else {
