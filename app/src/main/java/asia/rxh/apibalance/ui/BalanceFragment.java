@@ -325,7 +325,7 @@ public class BalanceFragment extends Fragment {
         lastTopped = conv[2];
 
         tvCurrency.setText(appendFooter(provider.isCostMode()
-                ? getString(R.string.cost_since_month) + " · " + lastCurrency
+                ? costWindowLabel(provider) + " · " + lastCurrency
                 : currencyLabel(result.currency), result.footer));
         String symbol = lastCurrency.contains("CNY") ? "¥" : "$";
         tvCurrencySymbol.setText(symbol);
@@ -352,6 +352,16 @@ public class BalanceFragment extends Fragment {
     }
 
     /** OpenAI / Anthropic 的成本接口没有“赠送/充值”两栏，隐藏两张空卡，避免两个 0.00 占位。 */
+    /**
+     * 成本口径：Anthropic 按自然月统计，OpenAI 是滚动 30 天窗口，
+     * 副标题必须跟着接口的真实区间走，不能一律写“本月至今”。
+     */
+    private String costWindowLabel(ProviderConfig.Provider provider) {
+        return provider != null && provider.id == ProviderConfig.PROVIDER_OPENAI
+                ? getString(R.string.cost_window_30d)
+                : getString(R.string.cost_since_month);
+    }
+
     private void applyBreakdownVisibility(ProviderConfig.Provider provider) {
         // 阶跃星辰的 total_cash_balance / total_voucher_balance 是累计值，不是当前余额；
         // 当前版本没有“累计”卡片位，隐藏两张 0.00 卡，累计值放在 footer。
@@ -409,7 +419,7 @@ public class BalanceFragment extends Fragment {
         applyBreakdownVisibility(provider);
         double[] conv = convertBalance(result);
         tvCurrency.setText(appendFooter(provider.isCostMode()
-                ? getString(R.string.cost_since_month) + " · " + currencyLabel(result.currency)
+                ? costWindowLabel(provider) + " · " + currencyLabel(result.currency)
                 : currencyLabel(result.currency), result.footer));
         String symbol = currencyLabel(result.currency).contains("CNY") ? "¥" : "$";
         tvCurrencySymbol.setText(symbol);

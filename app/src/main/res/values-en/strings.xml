@@ -1437,4 +1437,5 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="mine_avatar_title">Avatar</string>
     <string name="mine_avatar_pick">Choose from gallery</string>
     <string name="mine_avatar_clear">Restore default avatar</string>
+    <string name="cost_window_30d">Last 30 days</string>
 </resources>

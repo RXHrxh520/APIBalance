@@ -51,6 +51,17 @@ jobs:
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen balance
             sleep 3
             adb exec-out screencap -p > balance.png
+
+            # 成本型服务商：假 Key 走本地占位，仅用于验证成本页的渲染规则
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen balance --es balance_variant openai
+            sleep 2
+            adb exec-out screencap -p > balance-openai.png
+
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen balance --es balance_variant anthropic
+            sleep 2
+            adb exec-out screencap -p > balance-anthropic.png
             adb shell am force-stop asia.rxh.apibalance
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen provider
             sleep 3
@@ -173,6 +184,8 @@ jobs:
           name: android12-screenshots
           path: |
             balance.png
+            balance-openai.png
+            balance-anthropic.png
             provider-md.png
             provider-bottom.png
             provider-kimi-intl.png
