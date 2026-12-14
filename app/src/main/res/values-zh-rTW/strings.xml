@@ -1442,4 +1442,24 @@
     <string name="uninstall_failed">這台裝置沒有可用的應用商店或卸載介面，請到系統設定裡卸載</string>
     <string name="link_open_failed">沒有能開啟這個連結的應用</string>
     <string name="key_read_failed">本機密鑰庫讀取失敗，之前儲存的密鑰已無法使用，請重新填寫</string>
+    <string name="custom_edit_title">編輯自訂服務商</string>
+    <string name="custom_name_exists">這個名稱已經有了</string>
+    <string name="custom_save_failed">儲存失敗，請重試</string>
+    <string name="custom_limit_reached">自訂服務商已達上限（20 個）</string>
+    <string name="custom_add">新增自訂服務商</string>
+    <string name="custom_delete_confirm">刪除後這條服務商的密鑰也會清掉，確定刪除？</string>
+    <string name="custom_deleted">已刪除</string>
+    <string name="custom_edit">編輯</string>
+    <string name="custom_delete">刪除</string>
+    <string name="account_in_use">目前</string>
+    <string name="account_unavailable">不可用</string>
+    <string name="account_add_new">新增帳戶</string>
+    <string name="account_use">使用這個</string>
+    <string name="account_rename">重新命名</string>
+    <string name="account_deleted">已刪除：</string>
+    <string name="account_rename_failed">改名失敗，名稱可能已經存在</string>
+    <string name="account_activate_failed">這個帳戶的密鑰讀不出來，不能用</string>
+    <string name="account_add_key">帳戶密鑰</string>
+    <string name="account_add_failed">儲存失敗，可能已達上限（20 個）</string>
+    <string name="github_trademark">GitHub 名稱與標誌是 GitHub, Inc. 的商標，此處僅用於指向本專案儲存庫。</string>
 </resources>

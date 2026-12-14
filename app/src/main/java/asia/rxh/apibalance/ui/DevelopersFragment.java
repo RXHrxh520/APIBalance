@@ -158,6 +158,9 @@ public class DevelopersFragment extends Fragment {
 
     /** v1.5：相关链接区（GitHub 主页 / 仓库 / QQ 群）。 */
     private void bindLinks(View v) {
+        ThemeUtils.applyBrandIcon(
+                (android.widget.ImageView) v.findViewById(R.id.dev_github_icon),
+                R.drawable.ic_github);
         bindUrl(v.findViewById(R.id.row_github), "https://github.com/" + GH_USER);
         bindUrl(v.findViewById(R.id.row_repo), "https://github.com/" + GH_USER + "/APIBalance");
         android.widget.TextView from = v.findViewById(R.id.tv_dev_avatar_from);

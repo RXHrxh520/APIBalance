@@ -1477,4 +1477,24 @@
     <string name="uninstall_failed">这台设备没有可用的应用商店或卸载界面，请到系统设置里卸载</string>
     <string name="link_open_failed">没有能打开这个链接的应用</string>
     <string name="key_read_failed">本机密钥库读取失败，之前保存的密钥已不可用，请重新填写</string>
+    <string name="custom_edit_title">编辑自定义服务商</string>
+    <string name="custom_name_exists">这个名称已经有了</string>
+    <string name="custom_save_failed">保存失败，请重试</string>
+    <string name="custom_limit_reached">自定义服务商已达上限（20 个）</string>
+    <string name="custom_add">新增自定义服务商</string>
+    <string name="custom_delete_confirm">删除后这条服务商的密钥也会清掉，确定删除？</string>
+    <string name="custom_deleted">已删除</string>
+    <string name="custom_edit">编辑</string>
+    <string name="custom_delete">删除</string>
+    <string name="account_in_use">当前</string>
+    <string name="account_unavailable">不可用</string>
+    <string name="account_add_new">新增账户</string>
+    <string name="account_use">使用这个</string>
+    <string name="account_rename">重命名</string>
+    <string name="account_deleted">已删除：</string>
+    <string name="account_rename_failed">改名失败，名称可能已经存在</string>
+    <string name="account_activate_failed">这个账户的密钥读不出来，不能用</string>
+    <string name="account_add_key">账户密钥</string>
+    <string name="account_add_failed">保存失败，可能已达上限（20 个）</string>
+    <string name="github_trademark">GitHub 名称与标志是 GitHub, Inc. 的商标，此处仅用于指向本项目仓库。</string>
 </resources>

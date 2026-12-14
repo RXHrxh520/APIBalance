@@ -53,6 +53,12 @@ public final class ProviderConfig {
     public static final int PROVIDER_AIHUBMIX = 20;
     public static final int PROVIDER_VERCEL = 21;
     public static final int PROVIDER_OLLAMA = 22;
+    /** 自定义服务商 id：5 是历史沿用位，100 起是后加的动态位。 */
+    public static boolean isCustomId(int id) {
+        return id == PROVIDER_CUSTOM
+                || (id >= CustomProviderStore.CUSTOM_ID_MIN && id <= CustomProviderStore.CUSTOM_ID_MAX);
+    }
+
     /** 当前最大的内置服务商 ID，备份/恢复遍历用这个。 */
     public static final int PROVIDER_MAX = PROVIDER_OLLAMA;
 
@@ -171,30 +177,48 @@ public final class ProviderConfig {
                 AUTH_BEARER, "CNY", TYPE_BALANCE, null, "@unknown");
     }
 
+    /** 备份/遍历用：内置服务商 + 已保存的自定义服务商。 */
+    public static java.util.List<Integer> allIds(Context ctx) {
+        java.util.List<Integer> ids = new java.util.ArrayList<>();
+        for (int i = 0; i <= PROVIDER_MAX; i++) ids.add(i);
+        if (ctx != null) {
+            for (CustomProviderStore.Item it : CustomProviderStore.list(ctx)) {
+                if (it.id > PROVIDER_MAX) ids.add(it.id);
+            }
+        }
+        return ids;
+    }
+
     /** 全部真实服务商（不含自定义），按表内顺序；遍历请用这个，不要按下标猜 ID。 */
     public static Provider[] list() {
         return PROVIDERS.clone();
     }
 
     public static Provider get(Context ctx, int providerId) {
-        Provider p = (providerId == PROVIDER_CUSTOM) ? getCustom(ctx) : get(providerId);
-        return p.localized(ctx);
+        if (isCustomId(providerId)) {
+            Provider custom = CustomProviderStore.provider(ctx, providerId);
+            // 配置被删掉时不要拿别家的地址凑数，返回占位让界面显示“未配置”。
+            return (custom == null ? get(providerId) : custom).localized(ctx);
+        }
+        return get(providerId).localized(ctx);
     }
 
+    /** 是否 One-API 两段式；多实例后必须按 id 判断，不能读全局那一份。 */
+    public static boolean isOneApiCustom(Context ctx, int providerId) {
+        return isCustomId(providerId) && CustomProviderStore.isOneApi(ctx, providerId);
+    }
+
+    /** 第一条自定义服务商，供“当前服务商”这类历史入口使用。 */
     public static Provider getCustom(Context ctx) {
-        if (ctx == null || !AppPrefs.hasCustomProvider(ctx)) {
-            return PROVIDERS[PROVIDER_DEEPSEEK];
+        if (ctx == null) return get(PROVIDER_CUSTOM);
+        Provider p = CustomProviderStore.provider(ctx, PROVIDER_CUSTOM);
+        if (p != null) return p;
+        Provider first = null;
+        for (CustomProviderStore.Item it : CustomProviderStore.list(ctx)) {
+            first = CustomProviderStore.provider(ctx, it.id);
+            break;
         }
-        String name = AppPrefs.getCustomProviderName(ctx).trim();
-        String url = AppPrefs.getCustomProviderUrl(ctx).trim();
-        int auth = AppPrefs.getCustomProviderAuth(ctx);
-        String currency = AppPrefs.getCustomProviderCurrency(ctx).trim();
-        if (currency.isEmpty()) currency = "CNY";
-        String path = AppPrefs.getCustomProviderPath(ctx).trim();
-        String mode = AppPrefs.getCustomProviderMode(ctx) == AppPrefs.CUSTOM_MODE_ONEAPI
-                ? "@oneapi" : "@custom";
-        return new Provider(PROVIDER_CUSTOM, name, new String[]{}, url, auth, currency,
-                TYPE_BALANCE, path, mode);
+        return first != null ? first : get(PROVIDER_CUSTOM);
     }
 
     /** 界面上可选的服务商。OpenAI 需要组织 Admin Key，查询的是近 30 天成本而不是余额。 */

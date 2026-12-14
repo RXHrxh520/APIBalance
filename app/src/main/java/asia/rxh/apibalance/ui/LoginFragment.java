@@ -386,7 +386,8 @@ public class LoginFragment extends Fragment {
         super.onActivityResult(requestCode, resultCode, data);
         if (resultCode != android.app.Activity.RESULT_OK || data == null) return;
         if (requestCode == REQ_CUSTOM_PROVIDER) {
-            applyProvider(ProviderConfig.PROVIDER_CUSTOM);
+            int savedId = data.getIntExtra(CustomProviderActivity.EXTRA_SAVED_ID, 0);
+            applyProvider(savedId > 0 ? savedId : ProviderConfig.PROVIDER_CUSTOM);
         } else if (requestCode == REQ_PROVIDER_CENTER) {
             int pid = data.getIntExtra(ProviderCenterActivity.EXTRA_PICK, providerId);
             applyProvider(pid);

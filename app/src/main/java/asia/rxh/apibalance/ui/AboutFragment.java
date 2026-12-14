@@ -42,8 +42,12 @@ public class AboutFragment extends Fragment {
             });
         }
 
+        // GitHub 标志按官方规范只做黑白切换，不跟随主题强调色。
+        ThemeUtils.applyBrandIcon(
+                (android.widget.ImageView) view.findViewById(R.id.about_github_icon),
+                R.drawable.ic_github);
+
         TextView tvRepo = view.findViewById(R.id.tv_repo);
-        tvRepo.setText("GitHub");
         tvRepo.setTextColor(ThemeUtils.accent(getActivity()));
         tvRepo.setClickable(true);
         tvRepo.setFocusable(true);

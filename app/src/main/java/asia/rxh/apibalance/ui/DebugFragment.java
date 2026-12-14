@@ -682,9 +682,13 @@ public class DebugFragment extends Fragment {
             }
             sb.append(getString(R.string.e_035)).append(ProviderConfig.count(c)).append("\n");
             if (AppPrefs.hasCustomProvider(c)) {
-                sb.append(getString(R.string.e_036)).append(AppPrefs.getCustomProviderName(c)).append("\n");
-                sb.append(getString(R.string.e_037)).append(AppPrefs.getCustomProviderUrl(c)).append("\n");
-                sb.append(getString(R.string.e_038)).append(AppPrefs.getCustomProviderPath(c)).append("\n");
+                java.util.List<asia.rxh.apibalance.model.CustomProviderStore.Item> customs =
+                        asia.rxh.apibalance.model.CustomProviderStore.list(c);
+                sb.append(getString(R.string.e_036)).append(customs.size()).append("\n");
+                for (asia.rxh.apibalance.model.CustomProviderStore.Item it : customs) {
+                    sb.append("  #").append(it.id).append(" ").append(it.name)
+                            .append(" -> ").append(it.url).append("\n");
+                }
             }
             showResult(sb.toString());
         } catch (Exception e) {

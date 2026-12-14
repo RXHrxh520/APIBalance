@@ -1444,4 +1444,24 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="uninstall_failed">Neniu butiko aŭ malinstala ekrano disponeblas; malinstalu en sistemaj agordoj</string>
     <string name="link_open_failed">Neniu aplikaĵo povas malfermi ĉi tiun ligilon</string>
     <string name="key_read_failed">La aparata ŝlosilujo ne povis esti legita; la konservita ŝlosilo ne plu uzeblas. Bonvolu reenigi ĝin</string>
+    <string name="custom_edit_title">Redakti propran provizanton</string>
+    <string name="custom_name_exists">Tiu nomo jam uziĝas</string>
+    <string name="custom_save_failed">Konservo malsukcesis, bonvolu reprovi</string>
+    <string name="custom_limit_reached">Limito de propraj provizantoj atingita (20)</string>
+    <string name="custom_add">Aldoni propran provizanton</string>
+    <string name="custom_delete_confirm">Forigo ankaŭ forigos la ŝlosilon de ĉi tiu provizanto. Daŭrigi?</string>
+    <string name="custom_deleted">Forigita</string>
+    <string name="custom_edit">Redakti</string>
+    <string name="custom_delete">Forigi</string>
+    <string name="account_in_use">aktuala</string>
+    <string name="account_unavailable">neuzebla</string>
+    <string name="account_add_new">Aldoni konton</string>
+    <string name="account_use">Uzi ĉi tiun</string>
+    <string name="account_rename">Renomi</string>
+    <string name="account_deleted">Forigita: </string>
+    <string name="account_rename_failed">Renomado malsukcesis; la nomo eble jam uziĝas</string>
+    <string name="account_activate_failed">La ŝlosilo de ĉi tiu konto ne legeblas kaj ne uzeblas</string>
+    <string name="account_add_key">Konta ŝlosilo</string>
+    <string name="account_add_failed">Konservo malsukcesis; la limo (20) eble atingiĝis</string>
+    <string name="github_trademark">GitHub kaj la GitHub-emblemo estas markoj de GitHub, Inc., uzataj ĉi tie nur por ligi al la deponejo de ĉi tiu projekto.</string>
 </resources>

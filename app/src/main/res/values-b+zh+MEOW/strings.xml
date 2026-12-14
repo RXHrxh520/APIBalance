@@ -1436,4 +1436,24 @@
     <string name="uninstall_failed">这台设备没有能卸载的界面喵，去系统设置里卸载喵</string>
     <string name="link_open_failed">没有能打开链接的应用喵</string>
     <string name="key_read_failed">本机钥匙库读不出来了喵，以前存的钥匙用不了了喵，重新填一下喵</string>
+    <string name="custom_edit_title">改自定义服务商喵</string>
+    <string name="custom_name_exists">这个名字有了喵</string>
+    <string name="custom_save_failed">存不进去喵，再试一次喵</string>
+    <string name="custom_limit_reached">自定义服务商满了喵（20 个）</string>
+    <string name="custom_add">加一个自定义服务商喵</string>
+    <string name="custom_delete_confirm">删了以后这条的钥匙也没了喵，真要删吗喵</string>
+    <string name="custom_deleted">删掉了喵</string>
+    <string name="custom_edit">改喵</string>
+    <string name="custom_delete">删喵</string>
+    <string name="account_in_use">正在用</string>
+    <string name="account_unavailable">用不了喵</string>
+    <string name="account_add_new">加账户喵</string>
+    <string name="account_use">用这个喵</string>
+    <string name="account_rename">改名喵</string>
+    <string name="account_deleted">删掉了喵：</string>
+    <string name="account_rename_failed">改不了喵，名字可能有了喵</string>
+    <string name="account_activate_failed">这个账户的钥匙读不出来喵，用不了喵</string>
+    <string name="account_add_key">账户钥匙喵</string>
+    <string name="account_add_failed">存不进去喵，可能满了（20 个）</string>
+    <string name="github_trademark">GitHub 名称搭标志是 GitHub, Inc. 个商标，此地只用来指向本项目仓库。</string>
 </resources>

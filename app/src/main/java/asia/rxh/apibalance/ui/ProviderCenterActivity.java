@@ -4,6 +4,7 @@ import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.data.BalanceHistoryStore;
 import asia.rxh.apibalance.data.PrivacyPrefs;
+import asia.rxh.apibalance.model.CustomProviderStore;
 import asia.rxh.apibalance.model.ProviderConfig;
 import asia.rxh.apibalance.model.ThemeSpec;
 import asia.rxh.apibalance.util.CryptoManager;
@@ -88,8 +89,10 @@ public class ProviderCenterActivity extends Activity {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQ_CUSTOM && resultCode == RESULT_OK) {
-            // 保存完自定义配置后直接带着它回余额页；没有 Key 时原登录页会接住。
-            pick(ProviderConfig.PROVIDER_CUSTOM);
+            // 保存完就把这一条带回余额页；没有 Key 时登录页会接住。
+            int savedId = data == null ? 0
+                    : data.getIntExtra(CustomProviderActivity.EXTRA_SAVED_ID, 0);
+            pick(savedId > 0 ? savedId : ProviderConfig.PROVIDER_CUSTOM);
         }
     }
 
@@ -109,11 +112,14 @@ public class ProviderCenterActivity extends Activity {
         body.addView(typeFilterRow());
         body.addView(providerGrid());
 
-        section(getString(R.string.provider_center_kimi_region));
-        body.addView(kimiRegionCard());
+        // 区域切换只对 Kimi 有意义：以前它固定挂在页面底部，选别家也摆着，像没做完的半成品。
+        if (currentProviderId == ProviderConfig.PROVIDER_KIMI) {
+            section(getString(R.string.provider_center_kimi_region));
+            body.addView(kimiRegionCard());
+        }
 
         section(getString(R.string.custom_title));
-        body.addView(customCard());
+        body.addView(customSection());
     }
 
     private View currentCard() {
@@ -307,18 +313,29 @@ public class ProviderCenterActivity extends Activity {
         return chip;
     }
 
-    private View customCard() {
-        boolean has = AppPrefs.hasCustomProvider(this);
-        boolean current = currentProviderId == ProviderConfig.PROVIDER_CUSTOM && has;
-        String name = has ? AppPrefs.getCustomProviderName(this) : getString(R.string.provider_center_add);
+    /** 自定义服务商区块：可以有多条，各自独立配置、独立 Key。 */
+    private View customSection() {
+        LinearLayout wrap = new LinearLayout(this);
+        wrap.setOrientation(LinearLayout.VERTICAL);
 
+        java.util.List<CustomProviderStore.Item> items = CustomProviderStore.list(this);
+        for (final CustomProviderStore.Item it : items) {
+            wrap.addView(customRow(it));
+        }
+        wrap.addView(addCustomRow());
+        return wrap;
+    }
+
+    private View customRow(final CustomProviderStore.Item it) {
+        boolean current = currentProviderId == it.id;
         LinearLayout card = card(spec.card, current ? spec.accent : spec.outline,
                 current ? 2 : Math.max(1, spec.borderWidthDp), 14);
         card.setPadding(dp(14), dp(12), dp(14), dp(12));
-        card.setOnClickListener(v -> {
-            if (has) pick(ProviderConfig.PROVIDER_CUSTOM);
-            else openCustomEditor();
-        });
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        clp.bottomMargin = dp(8);
+        card.setLayoutParams(clp);
+        card.setOnClickListener(v -> pick(it.id));
 
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -330,28 +347,69 @@ public class ProviderCenterActivity extends Activity {
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         tlp.leftMargin = dp(10);
-        TextView title = label(name, 13, spec.textPrimary, true);
+        TextView title = label(it.name, 13, spec.textPrimary, true);
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
         texts.addView(title);
-        TextView sub = label(has ? getString(R.string.e_032) : getString(R.string.onb_custom_entry),
+        TextView sub = label(it.isOneApi()
+                        ? getString(R.string.mode_oneapi) : it.currency,
                 10, spec.textSecondary, false);
         sub.setPadding(0, dp(3), 0, 0);
         texts.addView(sub);
         row.addView(texts, tlp);
 
-        if (has) {
-            TextView edit = label(getString(R.string.provider_center_edit), 12, spec.accent, true);
-            edit.setPadding(dp(10), dp(6), dp(2), dp(6));
-            edit.setOnClickListener(v -> openCustomEditor());
-            row.addView(edit);
-        }
+        TextView edit = label(getString(R.string.custom_edit), 12, spec.accent, true);
+        edit.setPadding(dp(10), dp(6), dp(4), dp(6));
+        edit.setOnClickListener(v -> openCustomEditor(it.id));
+        row.addView(edit);
+
+        TextView del = label(getString(R.string.custom_delete), 12, spec.textSecondary, false);
+        del.setPadding(dp(6), dp(6), 0, dp(6));
+        del.setOnClickListener(v -> confirmDeleteCustom(it));
+        row.addView(del);
+
         card.addView(row);
         return card;
     }
 
-    private void openCustomEditor() {
-        startActivityForResult(new Intent(this, CustomProviderActivity.class), REQ_CUSTOM);
+    private View addCustomRow() {
+        LinearLayout card = card(spec.surfaceVariant, spec.outline, 1, 14);
+        card.setPadding(dp(14), dp(12), dp(14), dp(12));
+        card.setOnClickListener(v -> openCustomEditor(0));
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        TextView plus = label("+", 18, spec.textSecondary, false);
+        plus.setGravity(Gravity.CENTER);
+        row.addView(plus, new LinearLayout.LayoutParams(dp(32), dp(32)));
+        TextView text = label(getString(R.string.custom_add), 13, spec.textPrimary, false);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        lp.leftMargin = dp(10);
+        row.addView(text, lp);
+        card.addView(row);
+        return card;
+    }
+
+    private void confirmDeleteCustom(final CustomProviderStore.Item it) {
+        UiDialog.showConfirm(this, getString(R.string.custom_delete),
+                getString(R.string.custom_delete_confirm),
+                getString(R.string.custom_delete), getString(R.string.j_016),
+                () -> {
+                    CustomProviderStore.remove(this, it.id);
+                    if (currentProviderId == it.id) {
+                        currentProviderId = ProviderConfig.PROVIDER_DEEPSEEK;
+                    }
+                    build();
+                    android.widget.Toast.makeText(this, getString(R.string.custom_deleted),
+                            android.widget.Toast.LENGTH_SHORT).show();
+                }, null);
+    }
+
+    private void openCustomEditor(int id) {
+        Intent it = new Intent(this, CustomProviderActivity.class);
+        if (id > 0) it.putExtra(CustomProviderActivity.EXTRA_ID, id);
+        startActivityForResult(it, REQ_CUSTOM);
     }
 
     private void pick(int pid) {

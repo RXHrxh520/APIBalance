@@ -583,8 +583,7 @@ public class BalanceFragment extends Fragment {
     }
 
     private boolean isOneApiCustom() {
-        return providerId == ProviderConfig.PROVIDER_CUSTOM
-                && AppPrefs.getCustomProviderMode(getActivity()) == AppPrefs.CUSTOM_MODE_ONEAPI;
+        return ProviderConfig.isOneApiCustom(getActivity(), providerId);
     }
 
     /** 峰谷卡片文案随当前时段刷新，避免跨过 09:00 / 12:00 / 14:00 / 18:00 后仍停在旧状态。 */
