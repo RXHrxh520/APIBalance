@@ -4,11 +4,14 @@ import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.data.BalanceHistoryStore;
 import asia.rxh.apibalance.data.ThemePrefs;
 import asia.rxh.apibalance.debug.DebugFixtures;
+import asia.rxh.apibalance.model.CustomProviderStore;
 import asia.rxh.apibalance.model.ProviderConfig;
 import asia.rxh.apibalance.model.ThemeCatalog;
+import asia.rxh.apibalance.ui.AboutFragment;
 import asia.rxh.apibalance.ui.CostBarsView;
 import asia.rxh.apibalance.ui.CustomProviderActivity;
 import asia.rxh.apibalance.ui.DevPanelActivity;
+import asia.rxh.apibalance.ui.DevelopersFragment;
 import asia.rxh.apibalance.ui.MainActivity;
 import asia.rxh.apibalance.ui.MineFragment;
 import asia.rxh.apibalance.ui.OnboardingActivity;
@@ -69,6 +72,8 @@ public class ScreenshotActivity extends Activity {
     private static final String SCREEN_DEV = "dev";
     private static final String SCREEN_PROVIDER = "provider";
     private static final String SCREEN_CUSTOM = "custom";
+    private static final String SCREEN_ABOUT = "about";
+    private static final String SCREEN_DEVELOPERS = "developers";
     private static final String EXTRA_THEME_ID = "theme_id";
     private static final String EXTRA_COLOR_INDEX = "color_index";
     private static final String EXTRA_CUSTOM_MODE = "custom_mode";
@@ -132,7 +137,10 @@ public class ScreenshotActivity extends Activity {
             }
             if (SCREEN_PROVIDER.equals(screen)) {
                 Intent intent = new Intent(this, ProviderCenterActivity.class);
-                intent.putExtra(ProviderCenterActivity.EXTRA_CURRENT, ProviderConfig.PROVIDER_DEEPSEEK);
+                // 带 kimi_region 时把当前服务商设成 Kimi，否则区域组件按设计不会出现，截不到。
+                int current = getIntent() != null && getIntent().hasExtra("kimi_region")
+                        ? ProviderConfig.PROVIDER_KIMI : ProviderConfig.PROVIDER_DEEPSEEK;
+                intent.putExtra(ProviderCenterActivity.EXTRA_CURRENT, current);
                 startActivity(intent);
             } else {
                 startActivity(new Intent(this, CustomProviderActivity.class));
@@ -168,6 +176,10 @@ public class ScreenshotActivity extends Activity {
             showMine();
         } else if (SCREEN_SETTINGS.equals(screen)) {
             showSettings();
+        } else if (SCREEN_ABOUT.equals(screen)) {
+            showAbout();
+        } else if (SCREEN_DEVELOPERS.equals(screen)) {
+            showDevelopers();
         } else if (SCREEN_TIME_DIALOG.equals(screen)) {
             showBalance();
             showTimeDialog();
@@ -195,6 +207,20 @@ public class ScreenshotActivity extends Activity {
                 .replace(R.id.container, new SettingsHomeFragment())
                 .commitNow();
         highlight(2);
+    }
+
+    /** 关于页：核对 GitHub 标志只走官方黑白，不跟着主题强调色变。 */
+    private void showAbout() {
+        getFragmentManager().beginTransaction()
+                .replace(R.id.container, new AboutFragment())
+                .commitNow();
+    }
+
+    /** 开发者页：同一处 GitHub 标志在联系行里的表现。 */
+    private void showDevelopers() {
+        getFragmentManager().beginTransaction()
+                .replace(R.id.container, new DevelopersFragment())
+                .commitNow();
     }
 
     /** 24 小时选择器：选中 20:00，验证四列网格和自动滚动。 */
@@ -495,14 +521,29 @@ public class ScreenshotActivity extends Activity {
         CryptoManager.save(this, MainActivity.providerKeyName(ProviderConfig.PROVIDER_KIMI), "sk-demo-kimi");
         CryptoManager.save(this, MainActivity.providerKeyName(ProviderConfig.PROVIDER_GLM), "sk-demo-glm");
         CryptoManager.save(this, MainActivity.providerKeyName(ProviderConfig.PROVIDER_MODELSCOPE), "ms-demo-modelscope");
-        AppPrefs.setCustomProviderName(this, "公司中转");
-        AppPrefs.setCustomProviderUrl(this, "https://relay.example.com/v1/dashboard/billing/subscription");
-        AppPrefs.setCustomProviderAuth(this, ProviderConfig.AUTH_BEARER);
-        AppPrefs.setCustomProviderCurrency(this, "CNY");
-        AppPrefs.setCustomProviderPath(this, "data.total_available");
         int customMode = getIntent() != null && getIntent().getIntExtra(EXTRA_CUSTOM_MODE, 0) == 1
                 ? AppPrefs.CUSTOM_MODE_ONEAPI : AppPrefs.CUSTOM_MODE_SINGLE;
-        AppPrefs.setCustomProviderMode(this, customMode);
+        // 每次截图都从空列表开始，避免多次运行把条数一路堆到上限。
+        for (CustomProviderStore.Item old : CustomProviderStore.list(this)) {
+            CustomProviderStore.remove(this, old.id);
+        }
+        // 两条自定义服务商：验证列表能同时存在多条，而不是后一条顶掉前一条。
+        CustomProviderStore.Item relay = new CustomProviderStore.Item();
+        relay.name = "公司中转";
+        relay.url = "https://relay.example.com/v1/dashboard/billing/subscription";
+        relay.auth = ProviderConfig.AUTH_BEARER;
+        relay.currency = "CNY";
+        relay.path = "data.total_available";
+        relay.mode = customMode;
+        CustomProviderStore.add(this, relay);
+        CustomProviderStore.Item team = new CustomProviderStore.Item();
+        team.name = "团队网关";
+        team.url = "https://team.example.com/api/user/self";
+        team.auth = ProviderConfig.AUTH_BEARER;
+        team.currency = "USD";
+        team.path = "";
+        team.mode = AppPrefs.CUSTOM_MODE_ONEAPI;
+        CustomProviderStore.add(this, team);
         CryptoManager.save(this, MainActivity.providerKeyName(ProviderConfig.PROVIDER_CUSTOM), "sk-demo-relay");
         BalanceHistoryStore.add(this, ProviderConfig.PROVIDER_DEEPSEEK,
                 ProviderConfig.BalanceResult.balance("CNY", 128.66, 20.00, 108.66));

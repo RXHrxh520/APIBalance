@@ -94,8 +94,7 @@ jobs:
             adb shell am force-stop asia.rxh.apibalance
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen provider --ei kimi_region 1
             sleep 3
-            adb shell input swipe 540 2050 540 650 300
-            sleep 1
+            # 区域组件只在选中 Kimi 时出现在顶部，所以这张要停在顶部拍
             adb exec-out screencap -p > provider-kimi-intl.png
             adb shell am force-stop asia.rxh.apibalance
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen provider --ei theme_id 4
@@ -141,6 +140,26 @@ jobs:
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen balance --ei color_index 6
             sleep 2
             adb exec-out screencap -p > balance-yellow.png
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen about
+            sleep 2
+            adb exec-out screencap -p > about-md.png
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen about --ei color_index 1
+            sleep 2
+            adb exec-out screencap -p > about-accent.png
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen about --ei theme_id 0 --ei night_mode 2
+            sleep 2
+            adb exec-out screencap -p > about-dark.png
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen about --ei theme_id 0 --ei night_mode 1
+            sleep 2
+            adb exec-out screencap -p > about-light.png
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen developers --ei theme_id 0 --ei night_mode 1
+            sleep 2
+            adb exec-out screencap -p > developers-light.png
             adb shell am force-stop asia.rxh.apibalance
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen settings --es dev_key rxh-dev-2026
             sleep 2
@@ -260,5 +279,10 @@ jobs:
             proxy-dialog-pink.png
             share-palette-pink.png
             security-center.png
+            about-md.png
+            about-accent.png
+            about-dark.png
+            about-light.png
+            developers-light.png
           if-no-files-found: warn
           retention-days: 15
