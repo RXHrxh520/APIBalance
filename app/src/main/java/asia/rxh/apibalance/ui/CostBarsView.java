@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) 2026, 软小寒
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+
 package asia.rxh.apibalance.ui;
 
 import android.content.Context;

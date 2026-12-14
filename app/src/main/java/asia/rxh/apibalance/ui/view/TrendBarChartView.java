@@ -68,7 +68,7 @@ public class TrendBarChartView extends View {
         if (values == null || values.isEmpty()) return;
         int w = getWidth();
         int h = getHeight();
-        float padB = dp(18), padT = dp(14);
+        float padB = dp(26), padT = dp(14);
         float padL = dp(8), padR = dp(8);
         float chartH = h - padB - padT;
         float chartW = w - padL - padR;
@@ -106,25 +106,33 @@ public class TrendBarChartView extends View {
         float slot = chartW / (float) n;
         float barW = Math.min(slot * 0.6f, dp(40));
 
+        float chartBottom = padT + chartH;
         for (int i = 0; i < n; i++) {
             float cx = padL + slot * i + slot / 2f;
             float y = padT + chartH * (float) ((max - values.get(i)) / range);
-            float top = Math.min(y, zeroY);
-            float bottom = Math.max(y, zeroY);
+            float top = Math.max(padT, Math.min(y, zeroY));
+            float bottom = Math.min(chartBottom, Math.max(y, zeroY));
             if (bottom - top < dp(2)) {
                 // 0 或极小值也画一条短柱，避免看起来像“缺数据”。
                 float mid = (top + bottom) / 2f;
-                top = mid - dp(1);
-                bottom = mid + dp(1);
+                top = Math.max(padT, mid - dp(1));
+                bottom = Math.min(chartBottom, mid + dp(1));
             }
             canvas.drawRoundRect(cx - barW / 2, top, cx + barW / 2, bottom, dp(4), dp(4), barPaint);
             if (labels != null && i < labels.size()) {
-                canvas.drawText(labels.get(i), cx - textPaint.measureText(labels.get(i)) / 2, h - dp(4), textPaint);
+                canvas.drawText(labels.get(i), cx - textPaint.measureText(labels.get(i)) / 2,
+                        h - dp(7), textPaint);
             }
             String val = String.format(java.util.Locale.US, "%.1f", values.get(i));
-            float valY = values.get(i) >= 0
-                    ? Math.max(padT + dp(10), top - dp(4))
-                    : Math.min(h - padB - dp(4), bottom + dp(10));
+            // 标签比一格还宽时直接不画，挤在一起谁都看不清
+            if (textPaint.measureText(val) > slot - dp(2)) continue;
+            float valY;
+            if (values.get(i) >= 0) {
+                valY = Math.max(padT + dp(10), top - dp(4));
+            } else {
+                // 负值标签要压在日期行之上，否则负号会被日期盖掉，看着像正数
+                valY = Math.min(chartBottom - dp(2), bottom + dp(10));
+            }
             canvas.drawText(val, cx - textPaint.measureText(val) / 2, valY, textPaint);
         }
     }

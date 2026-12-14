@@ -96,6 +96,18 @@ jobs:
             sleep 2
             adb exec-out screencap -p > trend.png
             adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen trend --es trend_variant mixed
+            sleep 2
+            adb exec-out screencap -p > trend-mixed.png
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen trend --es trend_variant flat
+            sleep 2
+            adb exec-out screencap -p > trend-flat.png
+            adb shell am force-stop asia.rxh.apibalance
+            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen trend --es trend_variant zero
+            sleep 2
+            adb exec-out screencap -p > trend-zero.png
+            adb shell am force-stop asia.rxh.apibalance
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen mine
             sleep 3
             adb exec-out screencap -p > mine.png
@@ -194,6 +206,9 @@ jobs:
             custom-provider.png
             custom-oneapi.png
             trend.png
+            trend-mixed.png
+            trend-flat.png
+            trend-zero.png
             mine.png
             balance-y2k.png
             balance-yellow.png
