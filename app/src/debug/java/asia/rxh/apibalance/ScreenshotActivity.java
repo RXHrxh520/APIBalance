@@ -270,20 +270,50 @@ public class ScreenshotActivity extends Activity {
         TextView peakQuip = content.findViewById(R.id.tv_peak_quip);
         TextView peakBadge = content.findViewById(R.id.tv_peak_badge);
 
-        provider.setText("DeepSeek · " + getString(R.string.mode_balance));
-        total.setText("128.66");
-        symbol.setText("¥");
-        currency.setText("人民币 CNY · 刚刚更新");
-        granted.setText("¥20.00");
-        topped.setText("¥108.66");
-        peakName.setText("低谷时段");
-        peakQuip.setText("22:00–08:00 更划算，长任务可以放到低谷跑。");
-        peakBadge.setText("低谷");
+        // 成本型服务商（OpenAI / Anthropic）只显示累计成本，赠金、充值、峰谷三张卡全部隐藏，
+        // 这里按 BalanceFragment 的真实渲染规则摆位，不额外加工。
+        String variant = getIntent() == null ? null : getIntent().getStringExtra("balance_variant");
+        boolean costMode = "openai".equals(variant) || "anthropic".equals(variant);
+        if ("openai".equals(variant)) {
+            provider.setText("OpenAI · " + getString(R.string.mode_cost_30d));
+            total.setText("42.87");
+            symbol.setText("$");
+            currency.setText(getString(R.string.cost_since_month) + " · USD");
+            hideById(content, R.id.card_details, R.id.card_granted, R.id.card_topped, R.id.card_peak);
+        } else if ("anthropic".equals(variant)) {
+            provider.setText("Anthropic · " + getString(R.string.mode_cost_month));
+            total.setText("18.35");
+            symbol.setText("$");
+            currency.setText(getString(R.string.cost_since_month) + " · USD");
+            hideById(content, R.id.card_details, R.id.card_granted, R.id.card_topped, R.id.card_peak);
+        } else {
+            provider.setText("DeepSeek · " + getString(R.string.mode_balance));
+            total.setText("128.66");
+            symbol.setText("¥");
+            currency.setText("人民币 CNY · 刚刚更新");
+            granted.setText("¥20.00");
+            topped.setText("¥108.66");
+            peakName.setText("低谷时段");
+            peakQuip.setText("22:00–08:00 更划算，长任务可以放到低谷跑。");
+            peakBadge.setText("低谷");
+        }
+        if (costMode) {
+            TextView totalLabel = content.findViewById(R.id.tv_total_label);
+            if (totalLabel != null) totalLabel.setText(getString(R.string.cost_total_label));
+        }
 
         content.findViewById(R.id.layout_loading).setVisibility(View.GONE);
         content.findViewById(R.id.tv_balance_error).setVisibility(View.GONE);
         content.findViewById(R.id.tv_app_notice).setVisibility(View.GONE);
         highlight(0);
+    }
+
+    private static void hideById(View root, int... ids) {
+        if (root == null || ids == null) return;
+        for (int id : ids) {
+            View v = root.findViewById(id);
+            if (v != null) v.setVisibility(View.GONE);
+        }
     }
 
     private void showTrend() {
