@@ -4,6 +4,7 @@ import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.data.BalanceHistoryStore;
 import asia.rxh.apibalance.data.ThemePrefs;
 import asia.rxh.apibalance.debug.DebugFixtures;
+import asia.rxh.apibalance.model.CustomProviderStore;
 import asia.rxh.apibalance.model.ProviderConfig;
 import asia.rxh.apibalance.model.ThemeCatalog;
 import asia.rxh.apibalance.ui.AboutFragment;
@@ -517,14 +518,29 @@ public class ScreenshotActivity extends Activity {
         CryptoManager.save(this, MainActivity.providerKeyName(ProviderConfig.PROVIDER_KIMI), "sk-demo-kimi");
         CryptoManager.save(this, MainActivity.providerKeyName(ProviderConfig.PROVIDER_GLM), "sk-demo-glm");
         CryptoManager.save(this, MainActivity.providerKeyName(ProviderConfig.PROVIDER_MODELSCOPE), "ms-demo-modelscope");
-        AppPrefs.setCustomProviderName(this, "公司中转");
-        AppPrefs.setCustomProviderUrl(this, "https://relay.example.com/v1/dashboard/billing/subscription");
-        AppPrefs.setCustomProviderAuth(this, ProviderConfig.AUTH_BEARER);
-        AppPrefs.setCustomProviderCurrency(this, "CNY");
-        AppPrefs.setCustomProviderPath(this, "data.total_available");
         int customMode = getIntent() != null && getIntent().getIntExtra(EXTRA_CUSTOM_MODE, 0) == 1
                 ? AppPrefs.CUSTOM_MODE_ONEAPI : AppPrefs.CUSTOM_MODE_SINGLE;
-        AppPrefs.setCustomProviderMode(this, customMode);
+        // 每次截图都从空列表开始，避免多次运行把条数一路堆到上限。
+        for (CustomProviderStore.Item old : CustomProviderStore.list(this)) {
+            CustomProviderStore.remove(this, old.id);
+        }
+        // 两条自定义服务商：验证列表能同时存在多条，而不是后一条顶掉前一条。
+        CustomProviderStore.Item relay = new CustomProviderStore.Item();
+        relay.name = "公司中转";
+        relay.url = "https://relay.example.com/v1/dashboard/billing/subscription";
+        relay.auth = ProviderConfig.AUTH_BEARER;
+        relay.currency = "CNY";
+        relay.path = "data.total_available";
+        relay.mode = customMode;
+        CustomProviderStore.add(this, relay);
+        CustomProviderStore.Item team = new CustomProviderStore.Item();
+        team.name = "团队网关";
+        team.url = "https://team.example.com/api/user/self";
+        team.auth = ProviderConfig.AUTH_BEARER;
+        team.currency = "USD";
+        team.path = "";
+        team.mode = AppPrefs.CUSTOM_MODE_ONEAPI;
+        CustomProviderStore.add(this, team);
         CryptoManager.save(this, MainActivity.providerKeyName(ProviderConfig.PROVIDER_CUSTOM), "sk-demo-relay");
         BalanceHistoryStore.add(this, ProviderConfig.PROVIDER_DEEPSEEK,
                 ProviderConfig.BalanceResult.balance("CNY", 128.66, 20.00, 108.66));
