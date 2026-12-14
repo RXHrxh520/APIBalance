@@ -288,25 +288,37 @@ public class ScreenshotActivity extends Activity {
             // 新增余额服务商走真实解析：夹具 JSON → Provider.parse() → 卡片，验证字段与标签，
             // 不是摆一套静态数字。
             ProviderConfig.Provider fp = ProviderConfig.get(this, fixturePid);
-            ProviderConfig.BalanceResult r = fp.parse(this, DebugFixtures.jsonFor(fixturePid));
-            provider.setText(fp.name + " · " + fp.modeLabel);
-            total.setText(MoneyFmt.format(r.totalBalance));
-            symbol.setText(r.currency != null && r.currency.contains("CNY") ? "¥" : "$");
-            granted.setText(MoneyFmt.format(r.grantedBalance));
-            topped.setText(MoneyFmt.format(r.toppedUpBalance));
-            TextView grantedLabel = content.findViewById(R.id.tv_granted_label);
-            TextView toppedLabel = content.findViewById(R.id.tv_topped_label);
-            if (grantedLabel != null) {
-                grantedLabel.setText(r.grantedLabel == null
-                        ? getString(R.string.str_018) : r.grantedLabel);
+            ProviderConfig.BalanceResult r;
+            try {
+                r = fp.parse(this, DebugFixtures.jsonFor(fixturePid));
+            } catch (Exception e) {
+                // 解析失败就把错误原文摆在卡片上，截图里能直接看出来是哪一步没对上。
+                r = null;
+                total.setText(getString(R.string.err_provider_response));
+                provider.setText(fp.name + " · " + String.valueOf(e.getMessage()));
             }
-            if (toppedLabel != null) {
-                toppedLabel.setText(r.toppedLabel == null
-                        ? getString(R.string.str_019) : r.toppedLabel);
+            if (r == null) {
+                hideById(content, R.id.card_peak);
+            } else {
+                provider.setText(fp.name + " · " + fp.modeLabel);
+                total.setText(MoneyFmt.format(r.totalBalance));
+                symbol.setText(r.currency != null && r.currency.contains("CNY") ? "¥" : "$");
+                granted.setText(MoneyFmt.format(r.grantedBalance));
+                topped.setText(MoneyFmt.format(r.toppedUpBalance));
+                TextView grantedLabel = content.findViewById(R.id.tv_granted_label);
+                TextView toppedLabel = content.findViewById(R.id.tv_topped_label);
+                if (grantedLabel != null) {
+                    grantedLabel.setText(r.grantedLabel == null
+                            ? getString(R.string.str_018) : r.grantedLabel);
+                }
+                if (toppedLabel != null) {
+                    toppedLabel.setText(r.toppedLabel == null
+                            ? getString(R.string.str_019) : r.toppedLabel);
+                }
+                currency.setText(r.currency + (r.footer == null || r.footer.isEmpty()
+                        ? "" : " · " + r.footer));
+                hideById(content, R.id.card_peak);
             }
-            currency.setText(r.currency + (r.footer == null || r.footer.isEmpty()
-                    ? "" : " · " + r.footer));
-            hideById(content, R.id.card_peak);
         } else if ("openai".equals(variant)) {
             provider.setText("OpenAI · " + getString(R.string.mode_cost_30d));
             total.setText("42.87");
