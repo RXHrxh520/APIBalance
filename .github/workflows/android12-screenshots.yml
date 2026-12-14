@@ -87,6 +87,10 @@ jobs:
             adb shell input swipe 540 2050 540 650 300
             sleep 1
             adb exec-out screencap -p > provider-bottom.png
+            # 再滑一屏，看清新增的四家服务商图标
+            adb shell input swipe 540 2050 540 650 300
+            sleep 1
+            adb exec-out screencap -p > provider-bottom2.png
             adb shell am force-stop asia.rxh.apibalance
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen provider --ei kimi_region 1
             sleep 3
@@ -227,6 +231,7 @@ jobs:
             balance-ollama.png
             provider-md.png
             provider-bottom.png
+            provider-bottom2.png
             provider-kimi-intl.png
             provider-y2k.png
             provider-dark.png
