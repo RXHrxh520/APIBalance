@@ -220,12 +220,7 @@ public class ScreenshotActivity extends Activity {
         getFragmentManager().beginTransaction()
                 .replace(R.id.container, about)
                 .commitNow();
-        int taps = getIntent() == null ? 0 : getIntent().getIntExtra("taps", 0);
-        if (taps <= 0) return;
-        // 交给 Fragment 自己点，避免跨层 findViewById 的可见性差异。
-        about.simulateVersionTaps(taps);
-        android.util.Log.w("APIBalance", "about taps=" + taps
-                + " devEnabled=" + asia.rxh.apibalance.util.DevGate.isEnabled(this));
+        // taps 参数由关于页自己在视图建好后处理。
     }
 
     /** 开发者页：同一处 GitHub 标志在联系行里的表现。 */

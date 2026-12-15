@@ -104,17 +104,17 @@ public class AboutFragment extends Fragment {
         }
         TextView title = view.findViewById(R.id.about_title);
         if (title != null) title.setTextColor(spec.textPrimary);
-        return view;
-    }
 
-    /** 供截图回归使用：在版本号上模拟点 n 次，走的是同一套监听逻辑。 */
-    public void simulateVersionTaps(int n) {
-        if (n <= 0) return;
-        if (versionView == null) {
-            asia.rxh.apibalance.util.Diag.w("AboutFragment", "版本号视图为空，连点无效");
-            return;
+        // 仅 debug 包：截图回归用它模拟连点，走的是同一个点击监听。
+        if (BuildConfig.DEBUG && getActivity() != null && getActivity().getIntent() != null) {
+            final int taps = getActivity().getIntent().getIntExtra("taps", 0);
+            if (taps > 0) {
+                view.post(() -> {
+                    for (int i = 0; i < taps; i++) tvVersion.callOnClick();
+                });
+            }
         }
-        for (int i = 0; i < n; i++) versionView.callOnClick();
+        return view;
     }
 
     /** 版本号连点：前几次静默，剩三次开始提示，开启后给一次确认。 */
