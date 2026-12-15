@@ -212,6 +212,21 @@ public class SettingsFragment extends Fragment {
     }
 
     /** 按大分类过滤：只显示本分类的行，同时尊重专业模式的开关状态。 */
+    /** 分类详情页标题显示当前分类名，别再一律写“设置”。 */
+    private void applyGroupTitle(View root) {
+        if (root == null || groupFilter == null) return;
+        int rid = 0;
+        for (int i = 0; i < SettingsCatalog.GROUPS.length; i++) {
+            if (SettingsCatalog.GROUPS[i].equals(groupFilter)) {
+                rid = SettingsCatalog.GROUP_TITLES[i];
+                break;
+            }
+        }
+        View title = root.findViewById(R.id.tv_settings_title);
+        if (rid == 0 || !(title instanceof TextView)) return;
+        ((TextView) title).setText(rid);
+    }
+
     void applyGroupFilter(View root) {
         if (root == null) return;
         if (groupFilter == null) return;
@@ -918,6 +933,7 @@ public class SettingsFragment extends Fragment {
         bindStaggerRow(view);
         bindBackGuardRow(view);
         applyGroupFilter(view);
+        applyGroupTitle(view);
         scrollToRequestedRow(view);
         // 老版设置是一整页长列表，找得到才算能用：给个就地筛选的搜索框
         SettingsSearchBar.attach(getActivity(), view, view.findViewById(R.id.settings_body));

@@ -726,14 +726,7 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="cat_notify">Notifications &amp; floating ball</string>
     <string name="cat_advanced">Advanced</string>
     <string name="cat_about">About</string>
-    <string name="cat_general_desc">Language, font, currency, alerts</string>
-    <string name="cat_privacy_desc">Lock, hidden balance, permissions</string>
-    <string name="cat_network_desc">Proxy and network checks</string>
-    <string name="cat_appearance_desc">Theme style, colors, icons</string>
-    <string name="cat_account_desc">Accounts, keys, providers</string>
-    <string name="cat_notify_desc">Refresh, alerts, floating ball</string>
-    <string name="cat_advanced_desc">Pro mode, backup, dependencies</string>
-    <string name="cat_about_desc">Version, updates, open source</string>
+
     <string name="lock_time_title">Lock delay</string>
     <string name="lock_time_hint">Re-verify after (0 = every time)</string>
     <string name="lock_forgot">Forgot password</string>

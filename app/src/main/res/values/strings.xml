@@ -733,14 +733,7 @@
     <string name="cat_notify">通知与悬浮窗</string>
     <string name="cat_advanced">进阶</string>
     <string name="cat_about">关于</string>
-    <string name="cat_general_desc">语言、字体、币种与提醒</string>
-    <string name="cat_privacy_desc">密码锁、隐藏余额与权限</string>
-    <string name="cat_network_desc">代理与网络诊断</string>
-    <string name="cat_appearance_desc">主题风格、配色与图标</string>
-    <string name="cat_account_desc">账户、密钥与服务商</string>
-    <string name="cat_notify_desc">刷新、提醒与悬浮窗</string>
-    <string name="cat_advanced_desc">专业模式、备份与依赖声明</string>
-    <string name="cat_about_desc">版本、更新与开源信息</string>
+
     <string name="lock_time_title">锁定时间</string>
     <string name="lock_time_hint">离开多久后需要重新验证（0 = 每次返回都验证）</string>
     <string name="lock_forgot">忘记密码</string>

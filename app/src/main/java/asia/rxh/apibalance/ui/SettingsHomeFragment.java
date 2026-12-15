@@ -72,30 +72,73 @@ public class SettingsHomeFragment extends Fragment {
     }
 
     private void applyTheme(View view) {
-        // 分类图标固定使用原来的多色，不跟随主题变色；点按只走行背景的 ripple。
-        final int[] palette = {0xFF6750A4, 0xFF0EA5E9, 0xFF10B981, 0xFFF59E0B,
-                0xFFEF4444, 0xFF8B5CF6, 0xFFEC4899, 0xFF14B8A6};
-        int[] rows = {R.id.cat_general, R.id.cat_privacy, R.id.cat_network,
-                R.id.cat_appearance, R.id.cat_account, R.id.cat_notify,
-                R.id.cat_advanced, R.id.cat_about};
-        for (int i = 0; i < rows.length; i++) {
-            View row = view.findViewById(rows[i]);
-            if (!(row instanceof ViewGroup)) continue;
-            ViewGroup group = (ViewGroup) row;
-            for (int k = 0; k < group.getChildCount(); k++) {
-                View child = group.getChildAt(k);
-                if (child instanceof android.widget.ImageView) {
-                    ThemeUtils.tintIconFixed((android.widget.ImageView) child,
-                            palette[i % palette.length]);
-                    break;
-                }
-            }
-        }
         ThemeUtils.apply(view);
         // 返回箭头不属于分类图标，单独用正文色。
         View back = view.findViewById(R.id.settings_home_back);
         if (back instanceof android.widget.ImageView) {
             ((android.widget.ImageView) back).setColorFilter(ThemeUtils.textPrimary(getActivity()));
+        }
+    }
+
+    /** 分类卡片全部按 SettingsCatalog 生成，标题/副标题/图标/顺序只有一处来源。 */
+    private void buildGroups(View view) {
+        LinearLayout box = view.findViewById(R.id.settings_groups);
+        if (box == null || getActivity() == null) return;
+        // 分类图标保持原来的多色，不跟随主题变色；点按只走行背景的 ripple。
+        final int[] palette = {0xFF6750A4, 0xFF0EA5E9, 0xFF10B981, 0xFFF59E0B,
+                0xFFEF4444, 0xFF8B5CF6, 0xFFEC4899, 0xFF14B8A6};
+        box.removeAllViews();
+        for (int i = 0; i < SettingsCatalog.GROUPS.length; i++) {
+            final String group = SettingsCatalog.GROUPS[i];
+
+            LinearLayout card = new LinearLayout(getActivity());
+            card.setOrientation(LinearLayout.HORIZONTAL);
+            card.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            int pad = dp(16);
+            card.setPadding(pad, dp(12), pad, dp(12));
+            card.setBackgroundResource(R.drawable.bg_card_balance);
+            card.setForeground(getResources().getDrawable(R.drawable.bg_ripple_24, null));
+            card.setClickable(true);
+            card.setFocusable(true);
+
+            android.widget.ImageView icon = new android.widget.ImageView(getActivity());
+            icon.setImageResource(SettingsCatalog.GROUP_ICONS[i]);
+            icon.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+            ThemeUtils.tintIconFixed(icon, palette[i % palette.length]);
+            card.addView(icon, new LinearLayout.LayoutParams(dp(24), dp(24)));
+
+            LinearLayout texts = new LinearLayout(getActivity());
+            texts.setOrientation(LinearLayout.VERTICAL);
+            TextView title = new TextView(getActivity());
+            title.setText(SettingsCatalog.GROUP_TITLES[i]);
+            title.setTextSize(16f);
+            title.getPaint().setFakeBoldText(true);
+            title.setTextColor(ThemeUtils.textPrimary(getActivity()));
+            TextView sub = new TextView(getActivity());
+            sub.setText(SettingsCatalog.GROUP_SUBTITLES[i]);
+            sub.setTextSize(12f);
+            sub.setLineSpacing(0f, 1.15f);
+            sub.setTextColor(ThemeUtils.textSecondary(getActivity()));
+            LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            subLp.topMargin = dp(2);
+            texts.addView(title);
+            texts.addView(sub, subLp);
+
+            LinearLayout.LayoutParams textLp = new LinearLayout.LayoutParams(
+                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            textLp.leftMargin = dp(14);
+            card.addView(texts, textLp);
+
+            card.setOnClickListener(v -> {
+                MainActivity act = (MainActivity) getActivity();
+                if (act != null) act.showSettingsGroup(group);
+            });
+
+            LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            cardLp.bottomMargin = dp(10);
+            box.addView(card, cardLp);
         }
     }
 
@@ -112,20 +155,7 @@ public class SettingsHomeFragment extends Fragment {
         }
         bindDevEntry(view);
 
-        int[][] pairs = {
-                {R.id.cat_general, 0}, {R.id.cat_appearance, 1}, {R.id.cat_network, 2},
-                {R.id.cat_account, 3}, {R.id.cat_notify, 4}, {R.id.cat_privacy, 5},
-                {R.id.cat_advanced, 6}, {R.id.cat_about, 7}};
-        for (int[] p : pairs) {
-            final String group = SettingsFragment.GROUPS[p[1]];
-            View row = view.findViewById(p[0]);
-            if (row != null) {
-                row.setOnClickListener(v -> {
-                    MainActivity act = (MainActivity) getActivity();
-                    if (act != null) act.showSettingsGroup(group);
-                });
-            }
-        }
+        buildGroups(view);
         bindSearch(view);
     }
 
@@ -133,9 +163,7 @@ public class SettingsHomeFragment extends Fragment {
         final EditText search = view.findViewById(R.id.et_settings_search);
         final LinearLayout results = view.findViewById(R.id.settings_search_results);
         if (search == null || results == null) return;
-        final int[] cats = {R.id.cat_general, R.id.cat_appearance, R.id.cat_network,
-                R.id.cat_account, R.id.cat_notify, R.id.cat_privacy,
-                R.id.cat_advanced, R.id.cat_about};
+        final LinearLayout groups = view.findViewById(R.id.settings_groups);
         searchItems = buildSearchItems();
         search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) { }
@@ -146,16 +174,10 @@ public class SettingsHomeFragment extends Fragment {
                 if (q.isEmpty()) {
                     results.setVisibility(View.GONE);
                     results.removeAllViews();
-                    for (int id : cats) {
-                        View v = view.findViewById(id);
-                        if (v != null) v.setVisibility(View.VISIBLE);
-                    }
+                    showGroups(groups, View.VISIBLE);
                     return;
                 }
-                for (int id : cats) {
-                    View v = view.findViewById(id);
-                    if (v != null) v.setVisibility(View.GONE);
-                }
+                showGroups(groups, View.GONE);
                 pendingSearch = () -> {
                     if (!isAdded() || getActivity() == null) return;
                     renderSearchResults(results, q);
@@ -257,6 +279,13 @@ public class SettingsHomeFragment extends Fragment {
             this.row = row;
             this.groupTitle = groupTitle;
         }
+    }
+
+    /** 搜索时把分类卡片整体收起，清空后恢复。 */
+    private void showGroups(LinearLayout box, int visibility) {
+        if (box == null) return;
+        for (int i = 0; i < box.getChildCount(); i++) box.getChildAt(i).setVisibility(visibility);
+        box.setVisibility(visibility == View.VISIBLE ? View.VISIBLE : View.GONE);
     }
 
     private int dp(int v) {

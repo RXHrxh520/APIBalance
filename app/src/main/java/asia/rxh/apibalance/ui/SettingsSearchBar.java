@@ -70,13 +70,17 @@ public final class SettingsSearchBar {
         input.setHint(R.string.settings_search_hint);
         input.setTextSize(14);
         input.setSingleLine(true);
-        input.setBackgroundResource(R.drawable.bg_card_balance);
+        // 和设置首页的搜索框同一套长相：描边输入框 + 左侧放大镜，避免同一个功能两种样子。
+        input.setBackgroundResource(R.drawable.bg_input_field);
+        input.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_search, 0, 0, 0);
+        input.setCompoundDrawablePadding(dp(act, 10));
         input.setTextColor(ThemeUtils.textPrimary(act));
-        input.setHintTextColor(ThemeUtils.textDisabled(act));
-        int pad = dp(act, 14);
+        input.setHintTextColor(act.getResources().getColor(R.color.text_hint, act.getTheme()));
+        int pad = dp(act, 16);
         input.setPadding(pad, 0, pad, 0);
         LinearLayout.LayoutParams inputLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(act, 46));
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(act, 48));
+        inputLp.topMargin = dp(act, 12);
         inputLp.bottomMargin = dp(act, 12);
         list.addView(input, 0, inputLp);
 
