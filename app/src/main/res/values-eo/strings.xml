@@ -17,9 +17,6 @@
     <string name="login_footer">Serĉu saldon, koston, pakajn kvotojn, rimedpakaĵojn kaj ĵetonpakaĵojn ĉe 22 provizantoj, filtreble laŭ tipo.\nNur oficialaj API-oj, sen privataj serviloj. Ŝlosiloj restas ĉifritaj sur ĉi tiu aparato.</string>
     <string name="err_empty_key">Bonvolu enigi la API-ŝlosilon</string>
     <string name="err_bad_key">Nevalida ŝlosilformato, bonvolu kontroli kaj reprovi</string>
-    <string name="err_empty_captcha">Bonvolu respondi la homkontrolan demandon</string>
-    <string name="err_bad_captcha">Malĝusta respondo, bonvolu reprovi</string>
-    <string name="err_captcha_num">Bonvolu enigi nombron</string>
     <string name="err_key_invalid">Nevalida API-ŝlosilo, bonvolu kontroli kaj reprovi</string>
     <string name="err_too_frequent">Tro multe da petoj, bonvolu reprovi poste</string>
     <string name="err_timeout">Retkonekta tempolimo, bonvolu kontroli la reton kaj reprovi</string>
@@ -59,7 +56,6 @@
     <string name="str_005">Aŭtomata ensaluto</string>
     <string name="str_006">Uzi ĉi tiun ŝlosilon aŭtomate ĉe la sekva malfermo</string>
     <string name="str_007">Kontroli saldon</string>
-    <string name="str_008">Serĉu saldon, koston, pakajn kvotojn, rimedpakaĵojn kaj ĵetonpakaĵojn ĉe 22 provizantoj, filtreble laŭ tipo.\nNur oficialaj API-oj, sen privataj serviloj. Ŝlosiloj restas ĉifritaj sur ĉi tiu aparato.</string>
     <string name="str_009">Ĉi tiu programo estas publikigita sub la BSD 3-Clause-permesilo · nur por lernado kaj interŝanĝo</string>
     <string name="str_010">Reŝargi</string>
     <string name="str_011">DeepSeek-konta saldo</string>

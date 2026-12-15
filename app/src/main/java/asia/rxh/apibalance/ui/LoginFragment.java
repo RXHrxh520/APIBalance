@@ -21,18 +21,12 @@ import android.view.ViewGroup;
 import android.view.animation.OvershootInterpolator;
 import android.widget.EditText;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
-import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
 
-import java.util.Random;
-
 public class LoginFragment extends Fragment {
 
-    private EditText etApiKey, etCaptcha;
+    private EditText etApiKey;
     private Switch swAutoLogin;
     private TextView tvProvider;
     private TextView tvKimiRegion;
@@ -40,13 +34,9 @@ public class LoginFragment extends Fragment {
     private TextView btnQuery;
     private TextView tvError;
     private ImageView ivLogo;
-    private LinearLayout cardCaptcha;
-    private TextView tvCaptchaQuestion;
     private View cardLogin;
     private boolean isQuerying = false;
-    private int captchaAnswer;
     private int providerId = ProviderConfig.PROVIDER_DEEPSEEK;
-    private Random random = new Random();
     private static final int REQ_CUSTOM_PROVIDER = 3101;
     private static final int REQ_PROVIDER_CENTER = 3102;
 
@@ -55,7 +45,6 @@ public class LoginFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_login, container, false);
 
         etApiKey = view.findViewById(R.id.et_api_key);
-        etCaptcha = view.findViewById(R.id.et_captcha);
         tvProvider = view.findViewById(R.id.row_provider);
         tvKimiRegion = view.findViewById(R.id.row_kimi_region);
         tvSavedAccounts = view.findViewById(R.id.tv_saved_accounts);
@@ -64,16 +53,17 @@ public class LoginFragment extends Fragment {
         tvError = view.findViewById(R.id.tv_error);
         ivLogo = view.findViewById(R.id.iv_logo);
         cardLogin = view.findViewById(R.id.card_login);
-        cardCaptcha = view.findViewById(R.id.card_captcha);
-        tvCaptchaQuestion = view.findViewById(R.id.tv_captcha_question);
-
-        swAutoLogin.setChecked(true);
 
         // 服务商选择：下拉选择器；Kimi 额外显示国内 / 国际区域切换。
         MainActivity activity0 = (MainActivity) getActivity();
         if (activity0 != null) {
             providerId = activity0.getCurrentProviderId();
         }
+
+        // 开关状态必须跟着已存的选择走：写死 true 会把用户上次关掉的选择悄悄改回来，
+        // 再点一次查询就把 Key 又落盘了。没有存过则沿用默认打开。
+        swAutoLogin.setChecked(activity0 == null || activity0.isAutoLoginOn());
+
         setupProviderRow();
         if (tvKimiRegion != null) {
             tvKimiRegion.setOnClickListener(v -> {
@@ -109,67 +99,36 @@ public class LoginFragment extends Fragment {
                 .setInterpolator(new OvershootInterpolator(0.8f))
                 .start();
 
-        btnQuery.setOnClickListener(v -> {
-            if (isQuerying) return;
-            String apiKey = etApiKey.getText().toString().trim();
-            if (apiKey.isEmpty()) {
-                showError(getString(R.string.err_empty_key));
-                return;
+        btnQuery.setOnClickListener(v -> submitQuery());
+
+        // 键盘「完成」= 直接查询：以前只写了 imeOptions，按下去没有任何反应。
+        etApiKey.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+                    || actionId == android.view.inputmethod.EditorInfo.IME_ACTION_GO
+                    || actionId == android.view.inputmethod.EditorInfo.IME_ACTION_UNSPECIFIED) {
+                submitQuery();
+                return true;
             }
-            if (!ProviderConfig.isValidKey(providerId, apiKey)) {
-                showError(getString(R.string.err_bad_key) + " " + keyHint());
-                return;
-            }
-            // If captcha not shown yet → show it first
-            if (cardCaptcha.getVisibility() != View.VISIBLE) {
-                showCaptcha();
-                return;
-            }
-            // Verify captcha
-            String answerStr = etCaptcha.getText().toString().trim();
-            if (answerStr.isEmpty()) {
-                showError(getString(R.string.err_empty_captcha));
-                return;
-            }
-            try {
-                int answer = Integer.parseInt(answerStr);
-                if (answer != captchaAnswer) {
-                    // Wrong answer → new question
-                    showError(getString(R.string.err_bad_captcha));
-                    setRandomCaptcha();
-                    etCaptcha.setText("");
-                    return;
-                }
-            } catch (NumberFormatException e) {
-                showError(getString(R.string.err_captcha_num));
-                return;
-            }
-            doQuery(apiKey);
+            return false;
         });
 
         ThemeUtils.apply(view);
         return view;
     }
 
-    private void showCaptcha() {
-        hideError();
-        setRandomCaptcha();
-        cardCaptcha.setVisibility(View.VISIBLE);
-        cardCaptcha.setAlpha(0f);
-        cardCaptcha.setTranslationY(30f);
-        cardCaptcha.animate()
-                .alpha(1f)
-                .translationY(0f)
-                .setDuration(350)
-                .setInterpolator(new OvershootInterpolator(0.6f))
-                .start();
-    }
-
-    private void setRandomCaptcha() {
-        int a = random.nextInt(10) + 1; // 1-10，避免 0+10 这类带零题
-        int b = random.nextInt(10) + 1; // 1-10
-        captchaAnswer = a + b;
-        tvCaptchaQuestion.setText(a + " + " + b + " = ?");
+    /** 查余额前置校验：空 Key、格式、正在查询三种情况都在这里拦。 */
+    private void submitQuery() {
+        if (isQuerying) return;
+        String apiKey = etApiKey.getText().toString().trim();
+        if (apiKey.isEmpty()) {
+            showError(getString(R.string.err_empty_key));
+            return;
+        }
+        if (!ProviderConfig.isValidKey(providerId, apiKey)) {
+            showError(getString(R.string.err_bad_key) + " " + keyHint());
+            return;
+        }
+        doQuery(apiKey);
     }
 
     private void doQuery(String apiKey) {
@@ -317,6 +276,7 @@ public class LoginFragment extends Fragment {
 
     private void applyProvider(int pid) {
         providerId = pid;
+        hideError();
         ProviderConfig.Provider p = ProviderConfig.get(getActivity(), pid);
         if (tvProvider != null) tvProvider.setText(p.name);
         applyKeyHint();

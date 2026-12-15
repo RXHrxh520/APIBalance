@@ -23,9 +23,6 @@
     <!-- 错误提示 -->
     <string name="err_empty_key">请输入 API 密钥</string>
     <string name="err_bad_key">密钥格式不正确，请检查后重试</string>
-    <string name="err_empty_captcha">请回答人机验证问题</string>
-    <string name="err_bad_captcha">答案错误，请重试</string>
-    <string name="err_captcha_num">请输入数字</string>
     <string name="err_key_invalid">API 密钥无效，请检查后重试</string>
     <string name="err_too_frequent">请求过于频繁，请稍后重试</string>
     <string name="err_timeout">网络连接超时，请检查网络后重试</string>
@@ -75,7 +72,6 @@
     <string name="str_005">自动登录</string>
     <string name="str_006">下次打开直接使用此密钥</string>
     <string name="str_007">查询余额</string>
-    <string name="str_008">支持 22 服务商的余额、成本、套餐配额、资源包与 Token 包查询，可按类型筛选。\n仅调用各家官方 API，无私人服务器；密钥经系统级加密保存在本机。</string>
     <string name="str_009">本程序基于 BSD 3-Clause 许可证发布 · 仅供学习交流</string>
     <string name="str_010">重载</string>
     <string name="str_011">DeepSeek 账户余额</string>

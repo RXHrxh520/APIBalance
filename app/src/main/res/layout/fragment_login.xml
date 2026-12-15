@@ -193,58 +193,13 @@
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
-            <!-- 人机验证 -->
-            <LinearLayout
-                android:id="@+id/card_captcha"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="12dp"
-                android:background="@drawable/bg_surface_rounded"
-                android:visibility="gone">
-                <TextView
-                    android:id="@+id/tv_captcha_question"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="3 + 7 = ?"
-                    android:textColor="@color/text_primary"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-                <EditText
-                    android:id="@+id/et_captcha"
-                    android:layout_width="100dp"
-                    android:layout_height="40dp"
-                    android:layout_marginLeft="12dp"
-                    android:background="@drawable/bg_input_field"
-                    android:gravity="center"
-                    android:hint="?"
-                    android:inputType="number"
-                    android:maxLength="3"
-                    android:maxLines="1"
-                    android:textColor="@color/text_primary"
-                    android:textColorHint="@color/divider"
-                    android:textSize="16sp" />
-            </LinearLayout>
-
         </LinearLayout>
 
-        <!-- 底部说明 -->
+        <!-- 许可说明 -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:gravity="center"
-            android:lineSpacingExtra="4dp"
-            android:text="@string/str_008"
-            android:textColor="@color/text_hint"
-            android:textSize="12sp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
             android:gravity="center"
             android:lineSpacingExtra="3dp"
             android:text="@string/str_009"
