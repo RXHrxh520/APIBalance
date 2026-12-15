@@ -36,7 +36,7 @@
     <LinearLayout android:id="@+id/sc_chart" android:layout_width="match_parent"
         android:layout_height="8dp" android:layout_marginLeft="18dp" android:layout_marginRight="18dp"
         android:layout_marginTop="6dp" android:orientation="horizontal"
-        android:background="@drawable/bg_sec_chart" android:clipToOutline="true"
+        android:background="@drawable/bg_sec_chart"
         android:visibility="gone" />
 
     <TextView android:id="@+id/sc_legend" android:layout_width="match_parent"

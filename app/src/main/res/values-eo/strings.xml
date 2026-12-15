@@ -902,7 +902,7 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="sec_warn">Neregula</string>
     <string name="sec_info">Avizo</string>
     <string name="sec_sum">%1$d normalaj · %2$d avizoj · %3$d neregulaj · %4$d nekonataj</string>
-    <string name="sec_chart_legend">%1$d normalaj · %2$d avizoj · %3$d neregulaj · %4$d nekonataj</string>
+    <string name="sec_chart_legend">Normalaj %1$d · avizoj %2$d · neregulaj %3$d · nekonataj %4$d</string>
     <string name="mine_avatar_hint">Tuŝu la foton por ŝanĝi ĝin, tuŝu la nomon por ŝanĝi la kromnomon</string>
     <string name="onb_ui_title">Interfaca versio</string>
     <string name="onb_ui_desc">Ĉu uzi la novan aŭ la malnovan agordan interfacon; vi povas ŝanĝi ĝin ĉi tie iam ajn</string>

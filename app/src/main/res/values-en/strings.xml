@@ -935,7 +935,7 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="sec_warn">Risk</string>
     <string name="sec_info">Notice</string>
     <string name="sec_sum">%1$d OK · %2$d notice · %3$d risk · %4$d unknown</string>
-    <string name="sec_chart_legend">%1$d OK · %2$d notice · %3$d risk · %4$d unknown</string>
+    <string name="sec_chart_legend">OK %1$d · notice %2$d · risk %3$d · unknown %4$d</string>
     <string name="mine_avatar_hint">Tap photo to change, name to rename</string>
     <string name="onb_ui_title">Interface</string>
     <string name="onb_ui_desc">Choose new or classic UI</string>
