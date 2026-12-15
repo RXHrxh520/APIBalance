@@ -160,10 +160,13 @@ jobs:
             adb shell am force-stop asia.rxh.apibalance
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen about
             sleep 3
-            for i in 1 2 3 4 5 6 7; do
-              adb shell input tap 540 557
-              sleep 0.3
-            done
+            adb shell input tap 540 557
+            adb shell input tap 540 557
+            adb shell input tap 540 557
+            adb shell input tap 540 557
+            adb shell input tap 540 557
+            adb shell input tap 540 557
+            adb shell input tap 540 557
             sleep 1
             adb shell am force-stop asia.rxh.apibalance
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen settings
