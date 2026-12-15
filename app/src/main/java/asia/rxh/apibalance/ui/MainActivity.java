@@ -18,7 +18,6 @@ import asia.rxh.apibalance.model.ThemeSpec;
 import asia.rxh.apibalance.net.NetworkClient;
 import asia.rxh.apibalance.net.NetworkDns;
 import asia.rxh.apibalance.net.UpdateChecker;
-import asia.rxh.apibalance.service.AutoRefreshReceiver;
 import asia.rxh.apibalance.service.FloatingWindowService;
 import asia.rxh.apibalance.util.AppExecutors;
 import asia.rxh.apibalance.util.CryptoManager;
@@ -28,6 +27,7 @@ import asia.rxh.apibalance.util.ErrorText;
 import asia.rxh.apibalance.util.MoneyFmt;
 import asia.rxh.apibalance.util.NavAnim;
 import asia.rxh.apibalance.util.Notifier;
+import asia.rxh.apibalance.util.Shortcuts;
 import asia.rxh.apibalance.util.ThemeManager;
 import asia.rxh.apibalance.util.ThemeUtils;
 import asia.rxh.apibalance.util.WindowInsetsUtil;
@@ -51,16 +51,14 @@ import android.os.Looper;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
-import android.view.animation.DecelerateInterpolator;
-import android.view.animation.OvershootInterpolator;
 import android.widget.TextView;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.net.URL;
 
 public class MainActivity extends Activity {
+    /** 动态快捷方式的动作：长按图标点「卸载」/「快速查询」时由 onNewIntent 接住。 */
+    public static final String ACTION_UNINSTALL = "asia.rxh.apibalance.UNINSTALL";
+    public static final String ACTION_QUICK_QUERY = "QUICK_QUERY";
+
 
     private static final String PREFS_NAME = "balance_prefs";
     private static final String KEY_API_KEY = "api_key";
@@ -351,7 +349,7 @@ public class MainActivity extends Activity {
     /** 长按桌面图标「卸载」进入的引导页，处理完必须清掉 action。 */
     private void handleUninstallAction() {
         String startAction = getIntent() != null ? getIntent().getAction() : null;
-        if ("asia.rxh.apibalance.UNINSTALL".equals(startAction)) {
+        if (ACTION_UNINSTALL.equals(startAction)) {
             // 处理完必须清掉，否则 recreate()/重启后会再跳一次卸载页
             getIntent().setAction(null);
             startActivity(new android.content.Intent(this, UninstallActivity.class));
@@ -360,7 +358,7 @@ public class MainActivity extends Activity {
 
     /** 快捷方式「余额查询」直达。@return true 表示已处理并已跳转 */
     private boolean handleQuickQuery() {
-        if (!"QUICK_QUERY".equals(getIntent() != null ? getIntent().getAction() : null)) return false;
+        if (!ACTION_QUICK_QUERY.equals(getIntent() != null ? getIntent().getAction() : null)) return false;
         int quickPid = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
                 .getInt(KEY_PROVIDER, ProviderConfig.PROVIDER_DEEPSEEK);
         String qk = CryptoManager.read(this, getProviderKeyName(quickPid));
@@ -586,39 +584,14 @@ public class MainActivity extends Activity {
      * 只靠清单里的静态项会导致「卸载软件」看不到；同 ID 动态项会覆盖静态项，不会重复。
      */
     private void registerQuickShortcut() {
-        try {
-            if (android.os.Build.VERSION.SDK_INT < 25) return;
-            android.content.pm.ShortcutManager sm = getSystemService(android.content.pm.ShortcutManager.class);
-            if (sm == null) return;
-            int max = sm.getMaxShortcutCountPerActivity();
-            if (max <= 0) return;
-            java.util.ArrayList<android.content.pm.ShortcutInfo> list = new java.util.ArrayList<>();
-            list.add(new android.content.pm.ShortcutInfo.Builder(this, "uninstall_app")
-                    .setShortLabel(getString(R.string.uninstall_title))
-                    .setLongLabel(getString(R.string.uninstall_title))
-                    .setIcon(android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_warn))
-                    .setIntent(new Intent(this, MainActivity.class)
-                            .setAction("asia.rxh.apibalance.UNINSTALL"))
-                    .build());
-            if (max > 1) {
-                list.add(new android.content.pm.ShortcutInfo.Builder(this, "quick_query")
-                        .setShortLabel(getString(R.string.h_051))
-                        .setLongLabel(getString(R.string.h_052))
-                        .setIcon(android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_wallet))
-                        .setIntent(new Intent(this, MainActivity.class).setAction("QUICK_QUERY"))
-                        .build());
-            }
-            sm.setDynamicShortcuts(list);
-        } catch (Exception diagErr) {
-            Diag.w("MainActivity", diagErr);
-        }
+        Shortcuts.register(this);
     }
 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        if (intent != null && "QUICK_QUERY".equals(intent.getAction())) {
+        if (intent != null && ACTION_QUICK_QUERY.equals(intent.getAction())) {
             int quickPid = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
                     .getInt(KEY_PROVIDER, ProviderConfig.PROVIDER_DEEPSEEK);
             String qk = CryptoManager.read(this, getProviderKeyName(quickPid));
@@ -819,9 +792,8 @@ public class MainActivity extends Activity {
     private int currentTab = 0;
     private static final String STATE_SETTINGS_ROUTE = "settings_route";
     /** 已解码的自定义背景：只在路径变化或首次进入时解码一次，避免每次 onResume 都在主线程重解码。 */
-    private String bgPathCache;
-    private android.graphics.drawable.Drawable bgDrawableCache;
-    private boolean bgDecoding;
+    /** 背景图解码与缓存，见 {@link BgSurface}。 */
+    private BgSurface bgSurface;
     /** 密码锁是否已通过；未通过时任何跳转都必须先回锁屏。 */
     private static boolean sessionUnlocked = false;
     private boolean unlocked = true;
@@ -1027,23 +999,7 @@ public class MainActivity extends Activity {
     }
 
     public void showStickyNotify() {
-        java.util.List<BalanceHistoryStore.HistoryItem> items =
-                BalanceHistoryStore.getAll(this);
-        BalanceHistoryStore.HistoryItem last = null;
-        for (int i = items.size() - 1; i >= 0; i--) {
-            if (items.get(i).providerId == currentProviderId) {
-                last = items.get(i);
-                break;
-            }
-        }
-        if (last == null && !items.isEmpty()) last = items.get(items.size() - 1);
-        if (last != null) {
-            String symbol = "CNY".equals(last.currency) ? "¥" : "$";
-            Notifier.showSticky(this, ProviderConfig.get(this, last.providerId).name,
-                    MoneyFmt.withSymbol(symbol, last.total));
-        } else {
-            Notifier.showSticky(this, "APIBalance", getString(R.string.j_139));
-        }
+        Notifier.showStickyFor(this, currentProviderId);
     }
 
     /** 状态栏/导航栏跟着当前主题走。 */
@@ -1073,200 +1029,24 @@ public class MainActivity extends Activity {
 
     /** 应用自定义背景图（无则恢复主题背景）。供选图后即时刷新、onResume 复刷调用。 */
     public void applyCustomBg() {
-        View root = findViewById(R.id.container);
-        if (root == null) return;
-        String bgPath = AppPrefs.getBgPath(this);
-        // 背景换了，ThemeUtils 缓存的原背景也要失效，否则下一轮刷色会把旧图/旧色放回来。
-        root.setTag(R.id.tag_theme_orig_bg, null);
-        if (bgPath == null) {
-            bgPathCache = null;
-            bgDrawableCache = null;
-            root.setBackgroundColor(ThemeManager.spec(this).bg);
-            return;
-        }
-        // 同一张图已经解过：直接挂回去。1.5.7 每次 onResume 都重新解码，大图会明显卡顿甚至 ANR。
-        if (bgPath.equals(bgPathCache) && bgDrawableCache != null) {
-            root.setBackground(bgDrawableCache);
-            return;
-        }
-        // 首帧还没有缓存时同步解一次，保证开屏就有背景图（与升级前的观感一致）。
-        if (bgPathCache == null) {
-            android.graphics.drawable.Drawable first = decodeBg(bgPath);
-            if (first != null) {
-                bgPathCache = bgPath;
-                bgDrawableCache = first;
-                root.setBackground(first);
-                return;
-            }
-        }
-        // 换图/首次解码失败：先给主题底色，真正的解码放 IO 线程，回来再换。
-        root.setBackgroundColor(ThemeManager.spec(this).bg);
-        if (bgDecoding) return;
-        bgDecoding = true;
-        final String target = bgPath;
-        AppExecutors.io().execute(() -> {
-            final android.graphics.drawable.Drawable decoded = decodeBg(target);
-            runOnUiThread(() -> {
-                bgDecoding = false;
-                if (!target.equals(AppPrefs.getBgPath(MainActivity.this))) return;
-                bgPathCache = target;
-                bgDrawableCache = decoded;
-                View container = findViewById(R.id.container);
-                if (container != null && decoded != null) container.setBackground(decoded);
-            });
-        });
-    }
-
-    /** 解码背景图；只在 IO 线程调用，失败返回 null。 */
-    private android.graphics.drawable.Drawable decodeBg(String stored) {
-        try {
-            android.net.Uri bgUri = android.net.Uri.parse(stored);
-            java.io.InputStream is;
-            if ("file".equals(bgUri.getScheme())) {
-                is = new java.io.FileInputStream(bgUri.getPath());
-            } else {
-                is = getContentResolver().openInputStream(bgUri);
-            }
-            if (is == null) return null;
-            try {
-                return android.graphics.drawable.Drawable.createFromStream(is, null);
-            } finally {
-                is.close();
-            }
-        } catch (Exception ignored) {
-            return null;
-        }
+        if (bgSurface == null) bgSurface = new BgSurface(this);
+        bgSurface.apply();
     }
 
     /** 长按桌面图标「卸载软件」：萌一点，但绝不阻止用户卸载。 */
     public void showUninstallPrompt() {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 1; i <= 5; i++) {
-            int rid = getResources().getIdentifier("uninstall_" + i, "string", getPackageName());
-            if (rid != 0) {
-                if (sb.length() > 0) sb.append("\n");
-                sb.append(getString(rid));
-            }
-        }
-        UiDialog.showConfirm(this, getString(R.string.uninstall_title), sb.toString(),
-                getString(R.string.uninstall_go), getString(R.string.uninstall_keep),
-                this::doUninstall, null);
-    }
-
-    private void doUninstall() {
-        try {
-            startActivity(new Intent(Intent.ACTION_DELETE,
-                    android.net.Uri.parse("package:" + getPackageName())));
-        } catch (Throwable t) {
-            Diag.w("MainActivity.doUninstall", t);
-            try {
-                startActivity(new Intent(Intent.ACTION_VIEW,
-                        android.net.Uri.parse("package:" + getPackageName())));
-            } catch (Throwable diagErr) {
-                // 两条路都走不通时不能再无声：用户点“卸载”后什么都没发生是最糟的体验。
-                Diag.w("MainActivity.doUninstall.view", diagErr);
-                android.widget.Toast.makeText(this, getString(R.string.uninstall_failed),
-                        android.widget.Toast.LENGTH_LONG).show();
-            }
-        }
+        AppResetter.showUninstallPrompt(this);
     }
 
     private void maybeNightGreeting() {
-        try {
-            int hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
-            if (hour >= 5 && hour < 23) return;
-            String today = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US)
-                    .format(new java.util.Date());
-            SharedPreferences p = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-            if (today.equals(p.getString("night_greet_day", ""))) return;
-            p.edit().putString("night_greet_day", today).apply();
-            int idx = (int) (System.currentTimeMillis() % 15) + 1;
-            int rid = getResources().getIdentifier("night_" + idx, "string", getPackageName());
-            String text = rid == 0 ? getString(R.string.night_title) : getString(rid);
-            UiDialog.showConfirm(this, getString(R.string.night_title), text,
-                    getString(R.string.h_004), null, null, null);
-        } catch (Throwable diagErr) {
-            Diag.w("MainActivity", diagErr);
-        }
+        NightGreeting.showIfDue(this);
     }
 
     /** 恢复初始状态：清空本应用的全部数据后重启到首屏。 */
     public void wipeAndRestart() {
-        try {
-            // 1) 私有目录整包
-            java.io.File dataDir = getFilesDir().getParentFile();
-            String[] subs = {"shared_prefs", "databases", "files", "cache", "no_backup", "app_webview", "code_cache"};
-            for (String name : subs) {
-                deleteRecursive(new java.io.File(dataDir, name));
-            }
-            // 2) 数据库文件本身（有的还挂在 -journal/-wal 上）
-            try {
-                String[] dbs = databaseList();
-                if (dbs != null) {
-                    for (String db : dbs) deleteDatabase(db);
-                }
-            } catch (Throwable diagErr) {
-                Diag.w("MainActivity", diagErr);
-            }
-            // 3) 外部私有目录
-            try {
-                deleteRecursive(getExternalFilesDir(null));
-                deleteRecursive(getExternalCacheDir());
-            } catch (Throwable diagErr) {
-                Diag.w("MainActivity", diagErr);
-            }
-            // 4) 其它可能落盘的位置
-            for (String name : new String[]{"onboarding_tmp", "secure_prefs", "privacy", "app_prefs",
-                    "theme", "settings", "accounts", "balance_prefs", "env",
-                    "debug_prefs", "android_theme", "balance_history", "crash_prefs",
-                    "ds_onb_tmp", "ds_secure_prefs", "ds_privacy", "ds_app_prefs",
-                    "ds_theme", "rxh_env_baseline", "balance_history", "ds_history"}) {
-                try {
-                    getSharedPreferences(name, MODE_PRIVATE).edit().clear().commit();
-                } catch (Throwable diagErr) {
-                    Diag.w("MainActivity", diagErr);
-                }
-                try {
-                    deleteDatabase(name + ".db");
-                } catch (Throwable diagErr) {
-                    Diag.w("MainActivity", diagErr);
-                }
-            }
-            // 5) 快捷方式
-            try {
-                android.content.pm.ShortcutManager sm = getSystemService(android.content.pm.ShortcutManager.class);
-                if (sm != null) sm.removeAllDynamicShortcuts();
-            } catch (Throwable diagErr) {
-                Diag.w("MainActivity", diagErr);
-            }
-        } catch (Throwable diagErr) {
-            Diag.w("MainActivity", diagErr);
-        }
-        try {
-            Intent it = new Intent(this, MainActivity.class);
-            it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(it);
-            finish();
-            android.os.Process.killProcess(android.os.Process.myPid());
-        } catch (Throwable diagErr) {
-            Diag.w("MainActivity", diagErr);
-        }
+        AppResetter.wipe(this);
     }
 
-    private void deleteRecursive(java.io.File f) {
-        try {
-            if (f == null || !f.exists()) return;
-            if (f.isDirectory()) {
-                java.io.File[] kids = f.listFiles();
-                if (kids != null) {
-                    for (java.io.File k : kids) deleteRecursive(k);
-                }
-            }
-            f.delete();
-        } catch (Throwable diagErr) {
-            Diag.w("MainActivity", diagErr);
-        }
-    }
 
     public boolean isDebugEnabled() {
         return getSharedPreferences(PREFS_DEBUG, MODE_PRIVATE).getBoolean(KEY_DEBUG, false);

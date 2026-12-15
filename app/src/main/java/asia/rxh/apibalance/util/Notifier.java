@@ -91,6 +91,30 @@ public final class Notifier {
         notifyBalance(c, "APIBalance", provider + c.getString(R.string.j_133) + PrivacyPrefs.maskBalance(c, balanceText), 1002);
     }
 
+    /**
+     * 常驻通知：优先取当前服务商的最近一条历史，没有就退回全局最新一条。
+     * 这段挑数据、配币种符号的活儿原来在 MainActivity 里，跟界面没关系，搬过来。
+     */
+    public static void showStickyFor(Context c, int providerId) {
+        java.util.List<asia.rxh.apibalance.data.BalanceHistoryStore.HistoryItem> items =
+                asia.rxh.apibalance.data.BalanceHistoryStore.getAll(c);
+        asia.rxh.apibalance.data.BalanceHistoryStore.HistoryItem last = null;
+        for (int i = items.size() - 1; i >= 0; i--) {
+            if (items.get(i).providerId == providerId) {
+                last = items.get(i);
+                break;
+            }
+        }
+        if (last == null && !items.isEmpty()) last = items.get(items.size() - 1);
+        if (last == null) {
+            showSticky(c, "APIBalance", c.getString(R.string.j_139));
+            return;
+        }
+        String symbol = "CNY".equals(last.currency) ? "\u00a5" : "$";
+        showSticky(c, asia.rxh.apibalance.model.ProviderConfig.get(c, last.providerId).name,
+                asia.rxh.apibalance.util.MoneyFmt.withSymbol(symbol, last.total));
+    }
+
     public static void cancelSticky(Context c) {
         c.getSystemService(NotificationManager.class).cancel(1002);
     }
