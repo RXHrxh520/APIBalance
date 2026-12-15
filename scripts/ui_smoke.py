@@ -379,6 +379,12 @@ def step_float_style():
     time.sleep(1)
     shell("am start -W -n %s/.ui.MainActivity --es open_group notify" % PKG, timeout=60)
     time.sleep(3)
+    # 冷启动可能先弹更新公告，点掉再找控件
+    if "What's new" in visible_texts(30):
+        for lbl in (("Got it",), ("Cancel",), ("知道了",), ("取消",)):
+            if tap(text=lbl, timeout=1.5):
+                time.sleep(1.5)
+                break
     # 打开悬浮窗开关
     sw = find(rid="sw_float", timeout=5)
     if sw is None:
