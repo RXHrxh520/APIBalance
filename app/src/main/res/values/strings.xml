@@ -1010,14 +1010,14 @@
     <string name="backup_starting">正在准备导出…</string>
     <string name="backup_pwd_short">备份密码至少 4 位</string>
 
-    <string name="cat_general_sub">语言、字体、货币与超时</string>
-    <string name="cat_appearance_sub">主题、背景、图标与配色</string>
-    <string name="cat_network_sub">代理与高级网络选项</string>
+    <string name="cat_general_sub">语言、字体、货币与返回确认</string>
+    <string name="cat_appearance_sub">主题、界面切换与自动深色</string>
+    <string name="cat_network_sub">代理、高级网络与超时重试</string>
     <string name="cat_account_sub">多账号、密钥与服务商</string>
     <string name="cat_notify_sub">自动刷新、提醒与悬浮球</string>
-    <string name="cat_privacy_sub">锁屏、截屏与安全体检</string>
-    <string name="cat_advanced_sub">实验性功能、调试与备份</string>
-    <string name="cat_about_sub">关于、更新与历史记录</string>
+    <string name="cat_privacy_sub">锁屏、隐藏余额与权限</string>
+    <string name="cat_advanced_sub">专业模式、备份与数据清理</string>
+    <string name="cat_about_sub">关于、更新与依赖声明</string>
 
     <string name="contrib_skeleton_hint">贡献者名单正在整理中，下面先占个位，数据接入后会直接显示在这里。</string>
 
