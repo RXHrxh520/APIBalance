@@ -1,0 +1,69 @@
+name: QA · 模拟器全量走查
+
+# 手动触发：在 GitHub 托管机上开真实模拟器，按 scripts/ui_smoke.py 走一遍全部主流程，
+# 扫 logcat 的崩溃/ANR，产出 smoke/report.md 与过程截图。
+on:
+  workflow_dispatch:
+    inputs:
+      api_level:
+        description: 'Android API 级别'
+        required: false
+        default: '35'
+        type: choice
+        options: ['31', '34', '35']
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '27'
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        with:
+          packages: 'platforms;android-37.0 platforms;android-37.1 build-tools;37.0.0 platform-tools emulator'
+          log-accepted-android-sdk-licenses: true
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
+
+      - name: 构建 debug APK
+        env:
+          RXH_MAVEN_OFFICIAL_FIRST: '1'
+        run: ./gradlew assembleDebug -Pandroid.aapt2FromMavenOverride="$ANDROID_HOME/build-tools/37.0.0/aapt2" --stacktrace
+
+      - name: 开启 KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: 模拟器全量走查
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: ${{ inputs.api_level }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: >-
+            -no-window -gpu swiftshader_indirect -no-snapshot
+            -noaudio -no-boot-anim -camera-back none
+          script: |
+            set -o pipefail
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            python3 scripts/ui_smoke.py || echo "SMOKE_EXIT=$?" >> "$GITHUB_ENV"
+
+      - name: 上传走查报告
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: emulator-smoke-api${{ inputs.api_level }}
+          path: smoke/
+          if-no-files-found: warn
+          retention-days: 15
