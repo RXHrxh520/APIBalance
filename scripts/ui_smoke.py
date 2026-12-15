@@ -207,17 +207,18 @@ def visible_texts(limit=12):
 
 
 def step_agreement():
-    # 正文很长时按钮在折叠区外，先按文字找，找不到再按 id 找，再不行往上滑一次
-    for attempt in range(3):
-        if tap(text=AGREE, timeout=3):
+    # 协议正文很长（用户协议 + 隐私政策），按钮在滚动区下方：
+    # 先按文字/id 找，找不到就往上滑一屏再看，最多 18 次。
+    for attempt in range(18):
+        if tap(text=AGREE, timeout=1.2):
             time.sleep(2.5)
-            return True, "已同意协议（文字命中）", shot("03-agreement")
-        if tap(rid="dialog_positive", timeout=2):
+            return True, "已同意协议（文字命中，滑动 %d 次）" % attempt, shot("03-agreement")
+        if tap(rid="dialog_positive", timeout=1.0):
             time.sleep(2.5)
-            return True, "已同意协议（按钮 id 命中）", shot("03-agreement")
-        shell("input swipe 540 1800 540 700 250")
-        time.sleep(1.2)
-    return True, "无协议弹窗；可见：%s" % visible_texts(), shot("03-agreement-none")
+            return True, "已同意协议（按钮 id 命中，滑动 %d 次）" % attempt, shot("03-agreement")
+        shell("input swipe 540 1800 540 700 220")
+        time.sleep(0.9)
+    return True, "未找到协议按钮；可见：%s" % visible_texts(), shot("03-agreement-none")
 
 
 def step_tabs():

@@ -589,15 +589,23 @@ public final class UiDialog {
     private static void capBodyToScreen(final Dialog d) {
         final View body = d.findViewById(R.id.dialog_body_scroll);
         if (body == null) return;
+        // show() 之后第一次布局是异步的：直接 body.post 常常在测量之前就跑了，
+        // getHeight() 还是 0 于是直接 return，正文一长就把底部按钮顶出屏幕。
+        // 这里改成布局没完成就延迟重试，最多 30 次（约 1 秒）。
         body.post(new Runnable() {
+            private int tries;
+
             @Override
             public void run() {
+                int content = body.getHeight();
+                if (content <= 0) {
+                    if (d.isShowing() && tries++ < 30) body.postDelayed(this, 32);
+                    return;
+                }
                 try {
                     Context ctx = d.getContext();
                     View title = d.findViewById(R.id.dialog_title);
                     View buttons = d.findViewById(R.id.dialog_buttons);
-                    int content = body.getHeight();
-                    if (content <= 0) return;
                     int screen = ctx.getResources().getDisplayMetrics().heightPixels;
                     int chrome = (title == null ? 0 : title.getHeight())
                             + (buttons == null ? 0 : buttons.getHeight())
