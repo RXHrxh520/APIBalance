@@ -412,7 +412,8 @@ public final class NetworkClient {
                 rb.header("Cookie", cookieHeader(apiKey));
                 rb.header("User-Agent", BROWSER_UA);
                 rb.header("Accept-Language", COOKIE_LANG);
-                rb.header("Referer", refererOf(provider.url));
+                String ref = refererOf(provider.balanceUrl);
+                if (ref != null) rb.header("Referer", ref);
                 break;
             default:
                 rb.header("Authorization", "Bearer " + clean);
@@ -492,6 +493,7 @@ public final class NetworkClient {
 
     /** 网页接口普遍校验 Referer 是否同站，拿请求地址的 scheme://host 兜底。 */
     private static String refererOf(String url) {
+        if (url == null || url.trim().isEmpty()) return null;
         try {
             java.net.URI u = java.net.URI.create(url);
             String scheme = u.getScheme() == null ? "https" : u.getScheme();
@@ -620,7 +622,8 @@ public final class NetworkClient {
                 conn.setRequestProperty("Cookie", cookieHeader(key));
                 conn.setRequestProperty("User-Agent", BROWSER_UA);
                 conn.setRequestProperty("Accept-Language", COOKIE_LANG);
-                conn.setRequestProperty("Referer", refererOf(provider.url));
+                String ref = refererOf(provider.balanceUrl);
+                if (ref != null) conn.setRequestProperty("Referer", ref);
                 break;
             default:
                 conn.setRequestProperty("Authorization", "Bearer " + key);
