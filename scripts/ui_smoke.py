@@ -14,6 +14,7 @@ import time
 import xml.etree.ElementTree as ET
 
 PKG = os.environ.get("APIBALANCE_PKG", "asia.rxh.apibalance")
+AGREE = ("同意并继续", "Agree and continue")
 OUT = os.environ.get("SMOKE_OUT", "smoke")
 SHOTS = os.path.join(OUT, "shots")
 DUMP_REMOTE = "/sdcard/apibalance_window.xml"
@@ -188,11 +189,12 @@ def step_cold_start():
 
 
 def step_onboarding():
-    """首次启动进引导页：能“下一步”就点，按钮被禁用（比如没填 Key）就点“跳过”。"""
+    """首次启动进引导页：能“下一步”就点；点不动（如 Key 为空校验不过）或按钮禁用就点“跳过”。"""
     nxt = find(rid="btn_onboard_next", timeout=4)
     if nxt is None:
         return True, "未出现引导页（非首次启动）", shot("02-onboarding-skip")
     pages = 0
+    prev_sig = None
     while pages < 12:
         pages += 1
         shot("02-onboarding-%02d" % pages)
@@ -200,11 +202,13 @@ def step_onboarding():
         if n is None:
             break
         label = n["text"].strip()
-        if not n.get("enabled", True):
-            # 当前页要求先填东西（如 API Key），走“跳过”
-            if tap(rid="btn_onboard_skip", timeout=4):
+        sig = visible_texts(6)
+        if not n.get("enabled", True) or sig == prev_sig:
+            # 按不动或按钮禁用：走“跳过”结束引导
+            if tap(rid="btn_onboard_skip", timeout=4) or tap(text=("跳过", "Skip"), timeout=3):
                 time.sleep(2.0)
                 break
+        prev_sig = sig
         tap_node(n)
         time.sleep(1.5)
         if label in ("完成", "Done", "开始", "Start"):
@@ -423,7 +427,8 @@ def step_fixtures():
         time.sleep(2.0)
         img = shot(name)
         front = current_package()
-        if "ScreenshotActivity" not in front and "MainActivity" not in front:
+        # 夹具可能再跳一层（theme → ThemeCenterActivity、onboarding → OnboardingActivity），只看是不是本包
+        if PKG not in front:
             failed.append(name + "（前台：%s）" % (front[:60] or "无"))
     shell("am force-stop " + PKG)
     return not failed, "5 个夹具；异常：%s" % ("、".join(failed) if failed else "无"), ""
