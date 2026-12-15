@@ -226,9 +226,9 @@ public class ScreenshotActivity extends Activity {
             asia.rxh.apibalance.util.Diag.w("ScreenshotActivity", "找不到版本号视图，连点跳过");
             return;
         }
-        // 等这一帧真正附着后再点，否则点击会落在还没挂上窗口的视图上。
+        // 等这一帧真正附着后再点；callOnClick 直接走监听器，不依赖 clickable 状态。
         version.post(() -> {
-            for (int i = 0; i < taps; i++) version.performClick();
+            for (int i = 0; i < taps; i++) version.callOnClick();
         });
     }
 

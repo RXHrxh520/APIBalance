@@ -243,6 +243,7 @@ jobs:
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen about --ei taps 7
             sleep 1
             adb exec-out screencap -p > about-after-taps.png
+            adb logcat -d -s APIBalance:W | tail -30
             sleep 2
             adb shell am force-stop asia.rxh.apibalance
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen settings
