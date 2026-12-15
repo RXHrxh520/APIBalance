@@ -189,6 +189,19 @@ def step(name, fn):
 
 # ---------------------------------------------------------------- 各步骤
 
+def dismiss_update_notice():
+    """冷启动可能弹更新公告，检测到就点掉，避免挡后面所有控件。"""
+    if find(text=("What's new", "更新公告"), timeout=1.8) is None:
+        return False
+    for lbl in (("Got it",), ("Cancel",), ("知道了",), ("取消",)):
+        if tap(text=lbl, timeout=2.0):
+            time.sleep(1.5)
+            return True
+    shell("input keyevent 4")
+    time.sleep(1.0)
+    return True
+
+
 def step_cold_start():
     adb("logcat", "-c")
     shell("am force-stop " + PKG)
@@ -289,11 +302,7 @@ def step_open_settings():
     time.sleep(1)
     shell("am start -W -n %s/.ui.MainActivity --es open_group home" % PKG, timeout=60)
     time.sleep(3)
-    if "What's new" in visible_texts(30):
-        for lbl in (("Got it",), ("Cancel",), ("知道了",), ("取消",)):
-            if tap(text=lbl, timeout=1.5):
-                time.sleep(1.5)
-                break
+    dismiss_update_notice()
     img = shot("05-settings-home")
     ok = find(rid="et_settings_search", timeout=8) is not None
     return ok, "设置首页" if ok else "没看到搜索框", img
@@ -385,11 +394,7 @@ def step_float_style():
     shell("am start -W -n %s/.ui.MainActivity --es open_group notify" % PKG, timeout=60)
     time.sleep(3)
     # 冷启动可能先弹更新公告，点掉再找控件
-    if "What's new" in visible_texts(30):
-        for lbl in (("Got it",), ("Cancel",), ("知道了",), ("取消",)):
-            if tap(text=lbl, timeout=1.5):
-                time.sleep(1.5)
-                break
+    dismiss_update_notice()
     # 打开悬浮窗开关
     sw = find(rid="sw_float", timeout=5)
     if sw is None:
