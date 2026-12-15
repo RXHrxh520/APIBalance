@@ -6,7 +6,6 @@ import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.BuildConfig;
 import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.model.ThemeSpec;
-import asia.rxh.apibalance.util.DevGate;
 import asia.rxh.apibalance.util.ThemeUtils;
 import asia.rxh.apibalance.util.WindowInsetsUtil;
 
@@ -27,8 +26,11 @@ import android.widget.Toast;
 
 public class AboutFragment extends Fragment {
 
-    /** 版本号那一行：截图回归需要在它上面模拟连点。 */
-    private TextView versionView;
+    /** 版本号连点次数要求：太少会误触，太多点不动。 */
+    private static final int TAPS_TO_DEBUG = 7;
+
+    /** 版本号连点计数：只在当前页面有效，退出重来。 */
+    private int tapCount;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -37,7 +39,6 @@ public class AboutFragment extends Fragment {
         TextView tvVersion = view.findViewById(R.id.tv_version);
         tvVersion.setText(getString(R.string.version_with_name, BuildConfig.VERSION_NAME));
         // 版本号连点 7 次打开隐藏的调试入口：以前这条路是死的，调试面板只能靠带参数启动。
-        versionView = tvVersion;
         tvVersion.setClickable(true);
         tvVersion.setOnClickListener(v -> onVersionTapped());
 
@@ -104,25 +105,21 @@ public class AboutFragment extends Fragment {
         }
         TextView title = view.findViewById(R.id.about_title);
         if (title != null) title.setTextColor(spec.textPrimary);
-
-        // 仅 debug 包：截图回归用它模拟连点，走的是同一个点击监听。
-        if (BuildConfig.DEBUG && getActivity() != null && getActivity().getIntent() != null) {
-            final int taps = getActivity().getIntent().getIntExtra("taps", 0);
-            if (taps > 0) {
-                view.post(() -> {
-                    for (int i = 0; i < taps; i++) tvVersion.callOnClick();
-                });
-            }
-        }
         return view;
     }
 
-    /** 版本号连点：前几次静默，剩三次开始提示，开启后给一次确认。 */
+    /**
+     * 版本号连点：这是给用户的调试信息入口，和开发调试面板不是一回事。
+     * 开发调试只认启动参数或 dev.txt，连点只打开用户侧的调试信息页。
+     */
     private void onVersionTapped() {
-        if (getActivity() == null) return;
-        int left = DevGate.onClickVersion(getActivity());
-        if (left == 0) {
+        if (!(getActivity() instanceof MainActivity)) return;
+        tapCount++;
+        int left = TAPS_TO_DEBUG - tapCount;
+        if (left <= 0) {
+            tapCount = 0;
             Toast.makeText(getActivity(), R.string.dev_enabled, Toast.LENGTH_SHORT).show();
+            ((MainActivity) getActivity()).showDebugFragment();
         } else if (left <= 3) {
             Toast.makeText(getActivity(), getString(R.string.dev_taps_left, left),
                     Toast.LENGTH_SHORT).show();
