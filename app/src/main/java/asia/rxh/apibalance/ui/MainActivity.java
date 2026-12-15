@@ -4,7 +4,6 @@ import asia.rxh.apibalance.BuildConfig;
 import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.data.AppPrefs;
-import asia.rxh.apibalance.data.BalanceHistoryStore;
 import asia.rxh.apibalance.data.PrivacyPrefs;
 import asia.rxh.apibalance.data.ThemePrefs;
 import asia.rxh.apibalance.debug.CrashHandler;
@@ -14,7 +13,6 @@ import asia.rxh.apibalance.debug.ProQuiz;
 import asia.rxh.apibalance.debug.UpdateNotice;
 import asia.rxh.apibalance.model.ProviderConfig;
 import asia.rxh.apibalance.model.RemoteConfig;
-import asia.rxh.apibalance.model.ThemeSpec;
 import asia.rxh.apibalance.net.NetworkClient;
 import asia.rxh.apibalance.net.NetworkDns;
 import asia.rxh.apibalance.net.UpdateChecker;
@@ -24,13 +22,11 @@ import asia.rxh.apibalance.util.CryptoManager;
 import asia.rxh.apibalance.util.DevGate;
 import asia.rxh.apibalance.util.EnvChecker;
 import asia.rxh.apibalance.util.ErrorText;
-import asia.rxh.apibalance.util.MoneyFmt;
 import asia.rxh.apibalance.util.NavAnim;
 import asia.rxh.apibalance.util.Notifier;
 import asia.rxh.apibalance.util.Shortcuts;
 import asia.rxh.apibalance.util.ThemeManager;
 import asia.rxh.apibalance.util.ThemeUtils;
-import asia.rxh.apibalance.util.WindowInsetsUtil;
 
 /*
  * Copyright (c) 2026, 软小寒
@@ -145,42 +141,16 @@ public class MainActivity extends Activity {
     /** values-night 跟随系统 uiMode，这里按用户设置覆盖一次。 */
     private void applyNightMode() {
         int themeMode = getSharedPreferences(PREFS_NAME, MODE_PRIVATE).getInt(KEY_THEME, 0);
-        int nightFlag;
-        if (themeMode == 2) {
-            nightFlag = Configuration.UI_MODE_NIGHT_YES;
-        } else if (themeMode == 1) {
-            nightFlag = Configuration.UI_MODE_NIGHT_NO;
-        } else if (AppPrefs.inAutoDarkHours(this)) {
-            nightFlag = Configuration.UI_MODE_NIGHT_YES;
-        } else {
-            nightFlag = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
-        }
-        Configuration cfg = new Configuration(getResources().getConfiguration());
-        cfg.uiMode = (cfg.uiMode & ~Configuration.UI_MODE_NIGHT_MASK) | nightFlag;
-        getResources().updateConfiguration(cfg, getResources().getDisplayMetrics());
+        surfaces().nightMode(themeMode);
     }
 
     private void applyFontScale() {
-        float scale = AppPrefs.getFontScale(this);
-        if (scale != 1.0f) {
-            Configuration cfg = new Configuration(getResources().getConfiguration());
-            cfg.fontScale = scale;
-            getResources().updateConfiguration(cfg, getResources().getDisplayMetrics());
-        }
+        surfaces().fontScale();
     }
 
     /** 页面底色、状态栏内边距、自定义背景与底栏刷色。 */
     private void applyRootSurface() {
-        // 页面底色统一由当前 ThemeSpec 给，自定义背景图会盖在上面
-        View rootView = findViewById(R.id.container);
-        if (rootView != null) rootView.setBackgroundColor(ThemeManager.spec(this).bg);
-        // edge-to-edge 下给内容区补状态栏高度：所有 Fragment 的返回栏不再压到状态栏里
-        WindowInsetsUtil.applyTopPadding(rootView);
-        applyCustomBg();
-        // 底栏对比度由 highlightTab 按前景/分节色单独算，不让通用刷色器再覆盖。
-        View bottomNav = findViewById(R.id.bottom_nav);
-        if (bottomNav != null) bottomNav.setTag(R.id.tag_theme_skip, Boolean.TRUE);
-        applyBottomNavTheme();
+        surfaces().rootSurface();
     }
 
     private void bindBottomNav() {
@@ -783,10 +753,7 @@ public class MainActivity extends Activity {
     }
 
     private void applyBottomNavTheme() {
-        View nav = findViewById(R.id.bottom_nav);
-        if (nav != null) {
-            nav.setBackgroundColor(ThemeUtils.sectionBg(this));
-        }
+        surfaces().bottomNav();
     }
 
     private int currentTab = 0;
@@ -794,6 +761,8 @@ public class MainActivity extends Activity {
     /** 已解码的自定义背景：只在路径变化或首次进入时解码一次，避免每次 onResume 都在主线程重解码。 */
     /** 背景图解码与缓存，见 {@link BgSurface}。 */
     private BgSurface bgSurface;
+    /** 主题、夜间模式、字号与可见界面刷色，见 {@link SurfaceStyler}。 */
+    private SurfaceStyler surfaceStyler;
     /** 密码锁是否已通过；未通过时任何跳转都必须先回锁屏。 */
     private static boolean sessionUnlocked = false;
     private boolean unlocked = true;
@@ -1004,33 +973,27 @@ public class MainActivity extends Activity {
 
     /** 状态栏/导航栏跟着当前主题走。 */
     public void applyThemeBars() {
-        ThemeUtils.applySystemBars(this);
+        surfaces().themeBars();
     }
 
     /** 主题变化但没有重建 Activity 时，就地刷新可见界面。 */
     private void applyThemeToVisibleUi() {
-        View container = findViewById(R.id.container);
-        if (container == null) return;
-        ThemeUtils.apply(container);
-        // 背景图最后应用，并清掉 ThemeUtils 缓存的旧背景。
-        applyCustomBg();
-        applyBottomNavTheme();
-        applyThemeBars();
-        // 悬浮球是常驻服务，切主题时也要跟着换色，不能等下次重启。
-        if (AppPrefs.isFloatWin(this)) {
-            try {
-                startService(new android.content.Intent(this, FloatingWindowService.class)
-                        .setAction("theme"));
-            } catch (Throwable diagErr) {
-                Diag.w("MainActivity", diagErr);
-            }
-        }
+        surfaces().refreshVisible();
     }
 
     /** 应用自定义背景图（无则恢复主题背景）。供选图后即时刷新、onResume 复刷调用。 */
     public void applyCustomBg() {
+        bg().apply();
+    }
+
+    private BgSurface bg() {
         if (bgSurface == null) bgSurface = new BgSurface(this);
-        bgSurface.apply();
+        return bgSurface;
+    }
+
+    private SurfaceStyler surfaces() {
+        if (surfaceStyler == null) surfaceStyler = new SurfaceStyler(this, bg());
+        return surfaceStyler;
     }
 
     /** 长按桌面图标「卸载软件」：萌一点，但绝不阻止用户卸载。 */
