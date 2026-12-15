@@ -28,6 +28,7 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.AccelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
 import android.view.animation.OvershootInterpolator;
 import android.widget.AdapterView;
@@ -40,6 +41,8 @@ import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
+
+import android.graphics.drawable.GradientDrawable;
 
 
 /** 首次打开引导：合并「登录」与「初始化设置」，6 步快速走完（约半分钟）。 */
@@ -56,6 +59,8 @@ public class OnboardingActivity extends Activity {
     private TextView tvStep;
     private LinearLayout stepBar;
     private LinearLayout railSteps;
+    /** 内容舞台：让旧页与新页可以同时存在，做交叉过渡而不是硬切。 */
+    private FrameLayout stage;
 
     private int step = 0;
     private int providerId = ProviderConfig.PROVIDER_DEEPSEEK;
@@ -115,6 +120,12 @@ public class OnboardingActivity extends Activity {
         ThemeUtils.applySystemBars(this);
         showAgreementOnce();
         content = findViewById(R.id.onboarding_content);
+        if (content != null) {
+            stage = new FrameLayout(this);
+            content.addView(stage, new ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+        styleHero();
         btnSkip = findViewById(R.id.btn_onboard_skip);
         btnNext = findViewById(R.id.btn_onboard_next);
         tvStep = findViewById(R.id.tv_onboard_step);
@@ -225,15 +236,14 @@ public class OnboardingActivity extends Activity {
     }
 
     private void showStep(int s) {
+        final int previous = step;
         step = s;
-        content.removeAllViews();
         tvTestStatus = null;
         progTest = null;
         View v = buildStep(s);
-        if (v != null) content.addView(v);
         // 动态页里的卡片/文字是代码拼的，不会自动享受根布局那一次刷色。
         if (v != null) ThemeUtils.apply(v);
-        animateIn(v);
+        transitionPage(v, s >= previous);
         if (tvStep != null) tvStep.setText(getString(R.string.onb_step_fmt, s + 1, 7));
         syncStepBar(s);
         if (content instanceof ScrollView) ((ScrollView) content).scrollTo(0, 0);
@@ -250,16 +260,81 @@ public class OnboardingActivity extends Activity {
         }
     }
 
-    private void animateIn(View v) {
-        if (v == null) return;
-        v.setAlpha(0f);
-        v.setTranslationY(28f);
-        v.setScaleX(0.98f);
-        v.setScaleY(0.98f);
-        v.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
-                .setDuration(300)
-                .setInterpolator(new DecelerateInterpolator())
+    /**
+     * 换页动画：Material 的共享 X 轴 + 内容错峰。
+     * 整页沿横向进出表达「前后关系」，页内标题、说明、控件再依次入场，读起来是一段连续的推进，
+     * 而不是把一屏整块滑走。时长压在 400ms 内，来回点也不拖。
+     */
+    private void transitionPage(final View incoming, boolean forward) {
+        if (stage == null) {
+            if (incoming != null && content != null) content.addView(incoming);
+            return;
+        }
+        // 上一段动画没走完就又被点了一次：只保留最后一页，避免叠出三层。
+        while (stage.getChildCount() > 1) stage.removeViewAt(0);
+        final View outgoing = stage.getChildCount() > 0 ? stage.getChildAt(0) : null;
+        final int shift = dp(28);
+        if (outgoing != null) {
+            outgoing.animate().cancel();
+            outgoing.animate()
+                    .alpha(0f)
+                    .translationX(forward ? -shift : shift)
+                    .setDuration(150)
+                    .setInterpolator(new AccelerateInterpolator())
+                    .start();
+        }
+        if (incoming == null) {
+            if (outgoing != null) stage.removeView(outgoing);
+            return;
+        }
+        incoming.setAlpha(0f);
+        incoming.setTranslationX(forward ? shift : -shift);
+        stage.addView(incoming, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
+
+        final long base = outgoing == null ? 0 : 110;
+        incoming.animate()
+                .alpha(1f).translationX(0f)
+                .setStartDelay(base)
+                .setDuration(280)
+                .setInterpolator(new DecelerateInterpolator(1.6f))
                 .start();
+        staggerIn(incoming, base + 30);
+
+        if (outgoing != null) {
+            stage.postDelayed(() -> {
+                if (outgoing.getParent() == stage && stage.getChildCount() > 1) {
+                    stage.removeView(outgoing);
+                }
+            }, 170);
+        }
+    }
+
+    /** 页内元素依次入场：标题先到，正文与按钮跟上，间隔 26ms 就够看出层次。 */
+    private void staggerIn(View page, long startDelay) {
+        if (!(page instanceof ViewGroup)) return;
+        ViewGroup group = (ViewGroup) page;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            child.setAlpha(0f);
+            child.setTranslationY(dp(10));
+            child.animate()
+                    .alpha(1f).translationY(0f)
+                    .setStartDelay(startDelay + i * 26L)
+                    .setDuration(240)
+                    .setInterpolator(new DecelerateInterpolator())
+                    .start();
+        }
+    }
+
+    /** 宽屏左栏的品牌区：跟着主题换色，浅色下一层淡淡的强调色渐变。 */
+    private void styleHero() {
+        View hero = findViewById(R.id.onboarding_hero);
+        if (hero == null) return;
+        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{ThemeUtils.accentContainer(this), ThemeUtils.cardBg(this)});
+        bg.setCornerRadius(dp(26));
+        hero.setBackground(bg);
     }
 
     private void animatePop(View v, long delay) {
