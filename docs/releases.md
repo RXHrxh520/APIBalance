@@ -36,14 +36,23 @@
 - **CHANGELOG 断档**：只写了 1.0.0 与 1.5.7，1.2～1.5.6 没有条目。
 - **tag 形态曾有三种**：带注释标签、轻量标签、以及 GitHub 默认邮箱签名混着用。已于 2026-12-15 统一为带注释标签、签名一律 `软小寒 <406992556@qq.com>`，原标签日期与说明保留。
 
+标签被强制覆盖后，本地旧标签不会自己更新，看到的还是旧的签名和旧的类型。清掉重新拉：
+
+```bash
+git tag -l | xargs git tag -d
+git fetch --tags --force
+```
+
+本地还留着 `1.4`、`DeepseekBalance` 这类早期手打的多余标签，指向的就是 `v1.4` 那个提交，一并删掉：`git tag -d 1.4 DeepseekBalance`。
+
 ## 历史归档核对（2026-12-15）
 
 本地归档 `历史版本归档.tar.zst`（33 MB，解压 35 MB）内含 14 个版本目录，逐个读完的结果：
 
 | 版本 | 源码包 | 源码读出的版本 | `versionCode` |
 | --- | --- | --- | --- |
-| v1.0 | `DS_Balance_Query.zip` | `1.0 (BETA)` | 1 |
-| v1.2 | `APIBalance_repo_source1.2.zip` | `1.2` | 3 |
+| v1.0 | `APIBalance_v1.0_source.zip` | `1.0 (BETA)` | 1 |
+| v1.2 | `APIBalance_v1.2_source.zip` | `1.2` | 3 |
 | v1.2.1 | 无 | — | — |
 | v1.3 | 无 | — | — |
 | v1.3.1 | `APIBalance_v1.3.1_source.zip` | `1.3.1` | 5 |
@@ -54,7 +63,7 @@
 | v1.5.3 | `APIBalance_v1.5.3_source.zip` | `1.5.3` | 10 |
 | v1.5.4 | `APIBalance_v1.5.4_source.zip` | `1.5.4` | 11 |
 | v1.5.5 | `APIBalance_v1.5.5_source.zip` | `1.5.5` | 12 |
-| v1.5.6 | `APIBalance-v1.5.6.zip` | `1.5.6` | 13 |
+| v1.5.6 | 无（归档里有包，发布页没挂） | `1.5.6` | 13 |
 | v1.5.7 | `APIBalance_v1.5.7_source.zip` | `1.5.7` | 14 |
 
 归档里还预留了 `v1.5.8`、`v1.5.9`、`v1.6` 三个空目录，没有内容。
@@ -65,6 +74,20 @@
 
 - 14 个 APK 与发布页上挂的附件逐个比了 SHA256，**全部一致**。说明发布页挂的就是当年归档的这批包，中途没有被重打或替换过。
 - 归档里各版本的顶层目录不统一，有的多套一层 `APIBalance/`，有的直接是 `app/`。这是早期打包随手压的后果，解压脚本要兼容两种层级。
+
+## 发布页源码包已统一重建（2026-12-15）
+
+原来挂出去的源码包，形态一共三种：外套一层 `APIBalance/`、外套一层 `APIBalance-main/`（从 zip 站点下载后原样转手）、以及根本不套目录直接把 `app/` 铺在根上。不套目录的那几个，用 `*/app/build.gradle` 去找版本会直接扑空，看着像「包里有两套源码」，其实是根目录那个空的 `build.gradle` 抢在前面被读到。
+
+处理办法是全部按标签重出，不再沿用当年手压的文件：
+
+- 用 `git archive --prefix=APIBalance-<版本>/` 从对应 tag 直接导出，内容与标签树逐文件一致
+- 顺手剔掉 `local.properties`（里面写着本机 SDK 路径和 keystore 位置，不该外发）
+- 11 个版本全部改成同一形态：唯一顶层目录 `APIBalance-<版本>/`，`app/build.gradle` 里只有一处 `versionCode` / `versionName`
+- 命名统一成 `APIBalance_v<版本>_source.zip`，v1.0 原来的 `DS_Balance_Query.zip`、v1.2 原来的 `APIBalance_repo_source.zip` 一并改名
+- 各版本 `SHA256SUMS.txt` 重算，只覆盖真正挂出去的附件，不再把 GitHub 自动生成的 `APIBalance-x.y.zip` / `.tar.gz` 算进来（那两个每次重新生成都会变，写进清单只会一直对不上）
+
+APK 一个没动，所以此前「14 个 APK 与归档逐个一致」的结论仍然成立；变的是源码包，对外哈希已随之更新。重建后逐个验过：11 个包装出来的 `versionName` / `versionCode` 与标签、与 APK 内部完全一致。
 
 ## 以后再发版
 
