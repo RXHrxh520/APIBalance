@@ -10,6 +10,7 @@ import android.graphics.Color;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.Gravity;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
@@ -67,32 +68,10 @@ public final class SettingsSearchBar {
         }
 
         // 和设置首页的搜索框同一套长相：描边容器 + 左侧放大镜 + 无底色的输入区。
-        // 直接把描边画在 EditText 上时，系统会拿主题的 editTextBackground 再叠一层深色描边，
-        // 所以这里把描边放在外层容器上，EditText 只保留纯文字。
-        LinearLayout searchBox = new LinearLayout(act);
-        searchBox.setOrientation(LinearLayout.HORIZONTAL);
-        searchBox.setGravity(Gravity.CENTER_VERTICAL);
-        searchBox.setBackgroundResource(R.drawable.bg_input_field);
-        int pad = dp(act, 16);
-        searchBox.setPadding(pad, 0, pad, 0);
-
-        android.widget.ImageView mag = new android.widget.ImageView(act);
-        mag.setImageResource(R.drawable.ic_search);
-        mag.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
-        searchBox.addView(mag, new LinearLayout.LayoutParams(dp(act, 20), dp(act, 20)));
-
-        final EditText input = new EditText(act);
-        input.setHint(R.string.settings_search_hint);
-        input.setTextSize(14);
-        input.setSingleLine(true);
-        input.setBackground(null);
-        input.setTextColor(ThemeUtils.textPrimary(act));
-        input.setHintTextColor(act.getResources().getColor(R.color.text_hint, act.getTheme()));
-        input.setPadding(dp(act, 10), 0, 0, 0);
-        LinearLayout.LayoutParams inputLp = new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
-        searchBox.addView(input, inputLp);
-
+        // 从 XML 充气而不是代码 new：描边色要按当前主题的限定符解析，代码里取到的可能是深色值。
+        View searchBox = LayoutInflater.from(root.getContext())
+                .inflate(R.layout.view_settings_search, list, false);
+        final EditText input = searchBox.findViewById(R.id.et_settings_search_inline);
         LinearLayout.LayoutParams boxLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(act, 48));
         boxLp.topMargin = dp(act, 12);
