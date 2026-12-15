@@ -11,6 +11,7 @@ import asia.rxh.apibalance.util.WindowInsetsUtil;
  */
 
 import android.app.Dialog;
+import android.os.Build;
 import android.content.Context;
 import android.graphics.drawable.GradientDrawable;
 import android.text.method.PasswordTransformationMethod;
@@ -608,11 +609,35 @@ public final class UiDialog {
                     Context ctx = d.getContext();
                     View title = d.findViewById(R.id.dialog_title);
                     View buttons = d.findViewById(R.id.dialog_buttons);
+                    // 正文把空间占满时，按钮行拿到的是 AT_MOST(0)，getHeight() 会是 0；
+                    // 直接拿它当固定开销会把上限算大，所以 0 时先按内容量一次自然高度。
+                    int buttonsH = buttons == null ? 0 : buttons.getHeight();
+                    if (buttons != null && buttonsH <= 0) {
+                        int wSpec = View.MeasureSpec.makeMeasureSpec(
+                                Math.max(1, root.getWidth()), View.MeasureSpec.AT_MOST);
+                        int hSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+                        buttons.measure(wSpec, hSpec);
+                        buttonsH = buttons.getMeasuredHeight();
+                    }
                     int fixed = root.getPaddingTop() + root.getPaddingBottom()
                             + (title == null ? 0 : title.getHeight())
-                            + (buttons == null ? 0 : buttons.getHeight())
+                            + buttonsH
                             + dp(ctx, 16); // 按钮行与正文的间距
-                    int max = root.getHeight() - fixed;
+                    // 窗口高度是 WRAP_CONTENT 时，根布局被量出来的高度可能比屏幕还高（底部溢出被裁掉），
+                    // 所以要再跟屏幕可用高度（扣掉状态栏/导航栏/刘海）取较小值。
+                    int screen = ctx.getResources().getDisplayMetrics().heightPixels;
+                    int usable = screen;
+                    try {
+                        android.view.WindowInsets wi = root.getRootWindowInsets();
+                        if (wi != null && Build.VERSION.SDK_INT >= 30) {
+                            android.graphics.Insets bars = wi.getInsets(
+                                    android.view.WindowInsets.Type.systemBars()
+                                            | android.view.WindowInsets.Type.displayCutout());
+                            usable = screen - bars.top - bars.bottom;
+                        }
+                    } catch (Throwable diagErr) { Diag.w("UiDialog", diagErr); }
+                    int limit = Math.min(root.getHeight(), usable);
+                    int max = limit - fixed;
                     int floor = dp(ctx, 140);
                     if (max < floor) max = floor;
                     if (body.getHeight() > max) {
