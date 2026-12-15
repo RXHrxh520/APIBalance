@@ -216,12 +216,15 @@ public class ScreenshotActivity extends Activity {
      * 不依赖屏幕坐标，模拟器上更稳。
      */
     private void showAbout() {
+        AboutFragment about = new AboutFragment();
         getFragmentManager().beginTransaction()
-                .replace(R.id.container, new AboutFragment())
+                .replace(R.id.container, about)
                 .commitNow();
         int taps = getIntent() == null ? 0 : getIntent().getIntExtra("taps", 0);
         if (taps <= 0) return;
-        View version = findViewById(R.id.tv_version);
+        // Fragment 内部的控件要从它自己的根视图找，Activity 那层不保证能命中。
+        View root = about.getView();
+        View version = root == null ? null : root.findViewById(R.id.tv_version);
         if (version == null) {
             asia.rxh.apibalance.util.Diag.w("ScreenshotActivity", "找不到版本号视图，连点跳过");
             return;
