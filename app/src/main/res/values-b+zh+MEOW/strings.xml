@@ -1462,4 +1462,6 @@
     <string name="dev_enabled">调试信息开啦</string>
     <string name="dev_taps_left">再点 %1$d 次就开调试信息</string>
     <string name="version_with_name">v%1$s</string>
+    <string name="onb_rail_sub">开始设置喵</string>
+    <string name="onb_tv_hint">遥控器喵：方向键移动喵，OK 确认喵</string>
 </resources>

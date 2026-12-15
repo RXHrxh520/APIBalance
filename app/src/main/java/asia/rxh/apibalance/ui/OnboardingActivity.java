@@ -27,6 +27,7 @@ import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
 import android.view.animation.OvershootInterpolator;
 import android.widget.AdapterView;
@@ -35,6 +36,7 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -49,10 +51,11 @@ public class OnboardingActivity extends Activity {
     private static final String KEY_API_KEY = "api_key";
     private static final int REQ_PROVIDER_CENTER = 3103;
 
-    private FrameLayout content;
+    private ViewGroup content;
     private TextView btnSkip, btnNext;
     private TextView tvStep;
     private LinearLayout stepBar;
+    private LinearLayout railSteps;
 
     private int step = 0;
     private int providerId = ProviderConfig.PROVIDER_DEEPSEEK;
@@ -73,6 +76,10 @@ public class OnboardingActivity extends Activity {
     private Switch swPro;
     private Switch swLegacy;
     private boolean legacyUi = true;
+
+    // 屏幕形态：平板走左轨双栏，电视只做焦点与可点面积的实验性适配。
+    private boolean wideLayout;
+    private boolean tvLayout;
 
     @Override
     protected void attachBaseContext(android.content.Context base) {
@@ -112,6 +119,20 @@ public class OnboardingActivity extends Activity {
         btnNext = findViewById(R.id.btn_onboard_next);
         tvStep = findViewById(R.id.tv_onboard_step);
         stepBar = findViewById(R.id.onboarding_steps);
+        railSteps = findViewById(R.id.onboarding_rail_steps);
+
+        wideLayout = getResources().getConfiguration().smallestScreenWidthDp >= 600;
+        tvLayout = isTelevision();
+        if (railSteps != null) {
+            // 平板：左侧步骤轨取代顶部圆点，两处同时显示会重复。
+            buildRail();
+            if (stepBar != null) stepBar.setVisibility(View.GONE);
+        }
+        if (tvLayout) {
+            View hint = findViewById(R.id.tv_onboard_tv_hint);
+            if (hint != null) hint.setVisibility(View.VISIBLE);
+            prepareTvFocus();
+        }
 
         btnSkip.setOnClickListener(v -> skip());
         btnNext.setOnClickListener(v -> next());
@@ -215,6 +236,8 @@ public class OnboardingActivity extends Activity {
         animateIn(v);
         if (tvStep != null) tvStep.setText(getString(R.string.onb_step_fmt, s + 1, 7));
         syncStepBar(s);
+        if (content instanceof ScrollView) ((ScrollView) content).scrollTo(0, 0);
+        if (tvLayout) requestTvFocus();
 
         // 引导全程允许跳过：设置密钥不是使用 App 的前置条件，用户可以先看看再回来填。
         boolean canSkip = s < 6;
@@ -253,9 +276,27 @@ public class OnboardingActivity extends Activity {
     private LinearLayout page(String title, String subtitle) {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setGravity(Gravity.CENTER_HORIZONTAL);
         int pad = dp(8);
-        root.setPadding(pad, dp(12), pad, pad);
+        if (wideLayout) {
+            // 宽屏：正文左对齐并限宽。有左轨时算上轨道与分隔占位，避免 640dp 撑出容器。
+            root.setGravity(Gravity.START);
+            root.setPadding(pad, dp(4), pad, pad);
+            int width;
+            if (railSteps != null) {
+                int avail = getResources().getConfiguration().screenWidthDp - 300 - 64 - 29 - 16;
+                width = Math.max(320, Math.min(avail, 640));
+            } else {
+                width = 560;
+            }
+            root.setLayoutParams(new FrameLayout.LayoutParams(dp(width),
+                    ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL));
+        } else {
+            root.setGravity(Gravity.CENTER_HORIZONTAL);
+            root.setPadding(pad, dp(12), pad, pad);
+        }
+        final int titleSize = tvLayout ? 30 : wideLayout ? 24 : 26;
+        final int subSize = tvLayout ? 16 : 14;
+        final int gravity = wideLayout ? Gravity.START : Gravity.CENTER;
 
         if (step > 0) {
             root.addView(iconTile(stepIcon(step)), new LinearLayout.LayoutParams(dp(54), dp(54)));
@@ -265,18 +306,18 @@ public class OnboardingActivity extends Activity {
 
         TextView tvTitle = new TextView(this);
         tvTitle.setText(title);
-        tvTitle.setTextSize(26);
         tvTitle.setTextColor(ThemeUtils.textPrimary(this));
-        tvTitle.setGravity(Gravity.CENTER);
         tvTitle.setTypeface(null, android.graphics.Typeface.BOLD);
+        tvTitle.setTextSize(titleSize);
+        tvTitle.setGravity(gravity);
         root.addView(tvTitle);
 
         if (subtitle != null && !subtitle.isEmpty()) {
             TextView tvSub = new TextView(this);
             tvSub.setText(subtitle);
-            tvSub.setTextSize(14);
+            tvSub.setTextSize(subSize);
             tvSub.setTextColor(ThemeUtils.textSecondary(this));
-            tvSub.setGravity(Gravity.CENTER);
+            tvSub.setGravity(gravity);
             tvSub.setPadding(0, dp(10), 0, dp(18));
             root.addView(tvSub);
         }
@@ -299,6 +340,11 @@ public class OnboardingActivity extends Activity {
     // ---- 6 个步骤 ----
 
     private void syncStepBar(int current) {
+        if (railSteps != null) {
+            // 平板只有左轨，顶部圆点不画。
+            syncRail(current);
+            return;
+        }
         if (stepBar == null) return;
         stepBar.removeAllViews();
         for (int i = 0; i < 7; i++) {
@@ -323,6 +369,103 @@ public class OnboardingActivity extends Activity {
                     : done ? ThemeUtils.spec(this).onAccentContainer : ThemeUtils.textDisabled(this));
             stepBar.addView(dot);
         }
+    }
+
+    /** 电视 / 投影：系统 uiMode 与 Leanback 特性两者认一个即可。 */
+    private boolean isTelevision() {
+        int uiMode = getResources().getConfiguration().uiMode & Configuration.UI_MODE_TYPE_MASK;
+        if (uiMode == Configuration.UI_MODE_TYPE_TELEVISION) return true;
+        return getPackageManager().hasSystemFeature("android.software.leanback");
+    }
+
+    /** 平板左轨：七个步骤竖排，当前步高亮，已走过的打勾。 */
+    private void buildRail() {
+        if (railSteps == null) return;
+        railSteps.removeAllViews();
+        int[] titles = {R.string.onb_welcome_title, R.string.onb_provider_title, R.string.onb_key_title,
+                R.string.onb_test_title, R.string.onb_perm_title, R.string.onb_pers_title,
+                R.string.onb_done_title};
+        for (int i = 0; i < titles.length; i++) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(10), dp(9), dp(10), dp(9));
+
+            TextView badge = new TextView(this);
+            badge.setTextSize(11);
+            badge.setTypeface(null, android.graphics.Typeface.BOLD);
+            badge.setGravity(Gravity.CENTER);
+            row.addView(badge, new LinearLayout.LayoutParams(dp(24), dp(24)));
+
+            TextView label = new TextView(this);
+            label.setText(titles[i]);
+            label.setTextSize(14);
+            label.setMaxLines(1);
+            label.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            label.setPadding(dp(12), 0, 0, 0);
+            row.addView(label, new LinearLayout.LayoutParams(0,
+                    ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rlp.bottomMargin = dp(2);
+            railSteps.addView(row, rlp);
+        }
+        syncRail(step);
+    }
+
+    private void syncRail(int current) {
+        if (railSteps == null) return;
+        for (int i = 0; i < railSteps.getChildCount(); i++) {
+            View child = railSteps.getChildAt(i);
+            if (!(child instanceof LinearLayout)) continue;
+            LinearLayout row = (LinearLayout) child;
+            TextView badge = (TextView) row.getChildAt(0);
+            TextView label = (TextView) row.getChildAt(1);
+            boolean active = i == current;
+            boolean done = i < current;
+
+            badge.setText(done ? "✓" : String.valueOf(i + 1));
+            badge.setTextColor(active || done
+                    ? ThemeUtils.spec(this).onAccent : ThemeUtils.textDisabled(this));
+            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+            bg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            bg.setColor(active ? ThemeUtils.accent(this)
+                    : done ? ThemeUtils.accentContainer(this) : ThemeUtils.inputBg(this));
+            badge.setBackground(bg);
+
+            label.setTextColor(active ? ThemeUtils.accent(this)
+                    : done ? ThemeUtils.textPrimary(this) : ThemeUtils.textDisabled(this));
+            label.setTypeface(null, active ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+
+            if (active) {
+                android.graphics.drawable.GradientDrawable rowBg = new android.graphics.drawable.GradientDrawable();
+                rowBg.setColor(ThemeUtils.accentContainer(this));
+                rowBg.setCornerRadius(dp(14));
+                row.setBackground(rowBg);
+            } else {
+                row.setBackground(null);
+            }
+        }
+    }
+
+    /** 电视上没法点按，焦点就是唯一的“手指”：放大当前焦点，别让人看不出选到了哪。 */
+    private void prepareTvFocus() {
+        View[] targets = {btnSkip, btnNext};
+        for (View v : targets) {
+            if (v == null) continue;
+            v.setFocusable(true);
+            v.setFocusableInTouchMode(false);
+            v.setOnFocusChangeListener((view, hasFocus) -> view.animate()
+                    .scaleX(hasFocus ? 1.05f : 1f)
+                    .scaleY(hasFocus ? 1.05f : 1f)
+                    .setDuration(120)
+                    .start());
+        }
+    }
+
+    private void requestTvFocus() {
+        if (btnNext != null) btnNext.requestFocus();
     }
 
     private View iconTile(int res) {

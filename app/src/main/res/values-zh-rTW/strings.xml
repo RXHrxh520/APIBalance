@@ -1468,4 +1468,6 @@
     <string name="dev_enabled">已開啟偵錯資訊</string>
     <string name="dev_taps_left">再點 %1$d 次開啟偵錯資訊</string>
     <string name="version_with_name">v%1$s</string>
+    <string name="onb_rail_sub">初始設定</string>
+    <string name="onb_tv_hint">遙控器：方向鍵移動焦點，OK 鍵確認</string>
 </resources>

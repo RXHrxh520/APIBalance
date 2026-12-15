@@ -1470,4 +1470,6 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="dev_enabled">Senerigaj informoj malfermitaj</string>
     <string name="dev_taps_left">Ankoraŭ %1$d frapoj por malfermi senerigajn informojn</string>
     <string name="version_with_name">v%1$s</string>
+    <string name="onb_rail_sub">Agordo</string>
+    <string name="onb_tv_hint">Teleregilo: direktoj movas fokuson, OK konfirmas</string>
 </resources>
