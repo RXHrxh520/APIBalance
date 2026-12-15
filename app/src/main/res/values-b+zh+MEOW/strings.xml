@@ -17,9 +17,6 @@
     <string name="login_footer">支持 22 服务商的余额、成本、套餐配额、资源包和 Token 包查询喵，可按类型筛选喵。\n只调用各家官方 API 喵，没有私人服务器喵；密钥用系统级加密存在本机喵。</string>
     <string name="err_empty_key">钥匙还没填哦～</string>
     <string name="err_bad_key">钥匙写得不对，再瞅一眼～</string>
-    <string name="err_empty_captcha">先证明你不是小人机～</string>
-    <string name="err_bad_captcha">错啦！再来…</string>
-    <string name="err_captcha_num">要填数字哦</string>
     <string name="err_key_invalid">这把钥匙不管用，重新填一次吧</string>
     <string name="err_too_frequent">查得太勤啦，缓一缓～</string>
     <string name="err_timeout">等太久啦，网好像在打盹…</string>
@@ -59,7 +56,6 @@
     <string name="str_005">自个儿进</string>
     <string name="str_006">下次打开直接用这钥匙～</string>
     <string name="str_007">翻翻小金库</string>
-    <string name="str_008">支持 22 服务商的余额、成本、套餐配额、资源包和 Token 包查询喵，可按类型筛选喵。\n只调用各家官方 API 喵，没有私人服务器喵；密钥用系统级加密存在本机喵。</string>
     <string name="str_009">本程序基于 BSD 3-Clause 许可证发布 · 仅供学习交流</string>
     <string name="str_010">再翻一次</string>
     <string name="str_011">DeepSeek 账上钱钱</string>

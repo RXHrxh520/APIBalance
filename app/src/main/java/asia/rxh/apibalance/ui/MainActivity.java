@@ -1076,6 +1076,12 @@ public class MainActivity extends Activity {
         return currentProviderId;
     }
 
+    /** 登录页「自动登录」开关的当前状态：没存过时按默认打开。 */
+    public boolean isAutoLoginOn() {
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        return !prefs.contains(KEY_AUTO_LOGIN) || prefs.getBoolean(KEY_AUTO_LOGIN, true);
+    }
+
     /** SharedPreferences 里按服务商区分 Key 的存储名。 */
     public static String providerKeyName(int providerId) {
         return "provider_" + providerId + "_" + KEY_API_KEY;
