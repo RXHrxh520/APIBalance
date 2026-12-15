@@ -6,6 +6,7 @@ import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.BuildConfig;
 import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.model.ThemeSpec;
+import asia.rxh.apibalance.util.DevGate;
 import asia.rxh.apibalance.util.ThemeUtils;
 import asia.rxh.apibalance.util.WindowInsetsUtil;
 
@@ -22,6 +23,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 public class AboutFragment extends Fragment {
 
@@ -31,7 +33,9 @@ public class AboutFragment extends Fragment {
 
         TextView tvVersion = view.findViewById(R.id.tv_version);
         tvVersion.setText("v" + BuildConfig.VERSION_NAME);
-        tvVersion.setClickable(false);
+        // 版本号连点 7 次打开隐藏的调试入口：以前这条路是死的，调试面板只能靠带参数启动。
+        tvVersion.setClickable(true);
+        tvVersion.setOnClickListener(v -> onVersionTapped());
 
         View top = view.findViewById(R.id.about_top);
         if (top != null) WindowInsetsUtil.applyTopInset(top);
@@ -97,6 +101,18 @@ public class AboutFragment extends Fragment {
         TextView title = view.findViewById(R.id.about_title);
         if (title != null) title.setTextColor(spec.textPrimary);
         return view;
+    }
+
+    /** 版本号连点：前几次静默，剩三次开始提示，开启后给一次确认。 */
+    private void onVersionTapped() {
+        if (getActivity() == null) return;
+        int left = DevGate.onClickVersion(getActivity());
+        if (left == 0) {
+            Toast.makeText(getActivity(), R.string.dev_enabled, Toast.LENGTH_SHORT).show();
+        } else if (left <= 3) {
+            Toast.makeText(getActivity(), getString(R.string.dev_taps_left, left),
+                    Toast.LENGTH_SHORT).show();
+        }
     }
 
     private String readAsset(String name) {

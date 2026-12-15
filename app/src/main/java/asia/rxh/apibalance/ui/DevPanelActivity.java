@@ -58,7 +58,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** 隐藏的 Dev 工具面板：只有启动时带 dev_key 才可见。 */
+/** 隐藏的 Dev 工具面板：Dev 模式开启时才可见（版本号连点 / dev_key / dev.txt 都可开启）。 */
 @SuppressLint("SetTextI18n")
 public class DevPanelActivity extends Activity {
 
