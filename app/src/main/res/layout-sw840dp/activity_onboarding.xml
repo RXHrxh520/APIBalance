@@ -93,7 +93,7 @@
 
             <ScrollView
                 android:id="@+id/onboarding_content"
-                android:layout_width="640dp"
+                android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:layout_gravity="center_horizontal"
                 android:clipToPadding="false"

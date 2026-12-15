@@ -669,15 +669,12 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="mine_account_null">NULL</string>
     <string name="mine_account_hint">Frapu por agordi kromnomon</string>
     <string name="mine_account_none">Ankoraŭ neniu konto agordita</string>
-    <string name="mine_donate">Donaco</string>
     <string name="mine_settings">Agordoj</string>
     <string name="mine_contributors">Kontribuantoj</string>
     <string name="mine_developers">Evoluiganto</string>
     <string name="mine_check_update">Kontroli ĝisdatigojn</string>
     <string name="mine_build_time">Konstrua tempo</string>
     <string name="mine_build_version">Konstrua versio</string>
-    <string name="donate_title">Donaca subteno</string>
-    <string name="donate_soon">Donaca kanalo prepariĝas; dankon pro via bonkoreco 🌸</string>
     <string name="contrib_null">Ankoraŭ neniu registro</string>
     <string name="dev_qq">QQ: 406992556</string>
     <string name="settings_home_title">Agordoj</string>
@@ -974,10 +971,6 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="cat_advanced_sub">Eksperimentaj funkcioj, debugado kaj savkopio</string>
     <string name="cat_about_sub">Pri, ĝisdatigoj kaj historio</string>
     <string name="contrib_skeleton_hint">La listo de kontribuantoj estas kompilata; ĉi tiu spaco estas provizora kaj montros la datumojn tuj post ilia konekto.</string>
-    <string name="donate_page_title">Donaca subteno</string>
-    <string name="donate_page_desc">Se ĉi tiu ilo ŝparis al vi iom da tempo, vi povas regali la aŭtoron per taso da lakteo.</string>
-    <string name="donate_qr_placeholder">QR-koda loko</string>
-    <string name="donate_placeholder_note">La pagkodo ankoraŭ ne estas konektita; ĉi tiu spaco estas nur aranĝa loko kaj neniam montras realajn kontajn informojn.</string>
     <string name="exp_title">Eksperimentaj funkcioj</string>
     <string name="exp_desc">Ĉi tiuj funkcioj ankoraŭ estas eksperimentaj kaj povas ŝanĝiĝi aŭ esti forigitaj. Antaŭ ŝalto la riskoj estas klarigitaj; se la interfaco misfunkcias, reiru al ĉi tiu paĝo kaj malŝaltu la ŝaltilon por restarigi.</string>
     <string name="exp_md3_title">Ŝalti Material 3-komponentojn</string>

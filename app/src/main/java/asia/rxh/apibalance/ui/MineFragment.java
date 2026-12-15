@@ -80,13 +80,6 @@ public class MineFragment extends Fragment {
             tvBuildVersion.setText("v" + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")");
         }
 
-        View rowDonate = view.findViewById(R.id.row_donate);
-        if (rowDonate != null) {
-            rowDonate.setOnClickListener(v -> {
-                MainActivity act = (MainActivity) getActivity();
-                if (act != null) act.showDonateFragment();
-            });
-        }
         View rowSettings = view.findViewById(R.id.row_settings);
         if (rowSettings != null) {
             rowSettings.setOnClickListener(v -> {
@@ -156,7 +149,7 @@ public class MineFragment extends Fragment {
         if (view == null || getActivity() == null) return;
         final int[] PALETTE = {0xFF6750A4, 0xFF0EA5E9, 0xFF10B981, 0xFFF59E0B,
                 0xFFEF4444, 0xFF8B5CF6, 0xFFEC4899};
-        final int[] ROWS = {R.id.row_donate, R.id.row_settings, R.id.row_contributors,
+        final int[] ROWS = {R.id.row_settings, R.id.row_contributors,
                 R.id.row_developers, R.id.row_update, R.id.row_build_time, R.id.row_build_version};
         for (int i = 0; i < ROWS.length; i++) {
             View r = view.findViewById(ROWS[i]);

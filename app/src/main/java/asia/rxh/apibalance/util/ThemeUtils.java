@@ -13,6 +13,7 @@ import asia.rxh.apibalance.model.ThemeSpec;
 import android.app.Activity;
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
@@ -25,6 +26,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.view.Window;
+import android.view.WindowInsets;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.Switch;
@@ -234,8 +236,20 @@ public final class ThemeUtils {
         try {
             Window w = activity.getWindow();
             if (w == null) return;
-            w.setStatusBarColor(s.section);
-            w.setNavigationBarColor(s.bg);
+            // Android 15 起，只要 targetSdk ≥ 35，系统就强制边到边：状态栏变透明、
+            // setStatusBarColor 直接失效，内容会画到状态栏和导航栏底下。
+            // 不自己消费 insets 的话，顶部标题会被时间挡住、底部按钮压在手势条上。
+            if (Build.VERSION.SDK_INT >= 35) {
+                w.setStatusBarColor(Color.TRANSPARENT);
+                w.setNavigationBarColor(Color.TRANSPARENT);
+                w.setStatusBarContrastEnforced(false);
+                w.setNavigationBarContrastEnforced(false);
+                w.setDecorFitsSystemWindows(false);
+                applyBarInsets(activity);
+            } else {
+                w.setStatusBarColor(s.section);
+                w.setNavigationBarColor(s.bg);
+            }
             int flags = w.getDecorView().getSystemUiVisibility();
             flags &= ~(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
                     | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
@@ -245,6 +259,20 @@ public final class ThemeUtils {
         } catch (Throwable diagErr) {
             Diag.w("ThemeUtils", diagErr);
         }
+    }
+
+    /** 把状态栏/导航栏/刘海的高度补到内容区，避免边到边之后被遮挡。 */
+    private static void applyBarInsets(final Activity activity) {
+        if (Build.VERSION.SDK_INT < 30) return;
+        final View content = activity.findViewById(android.R.id.content);
+        if (content == null) return;
+        content.setOnApplyWindowInsetsListener((v, insets) -> {
+            android.graphics.Insets bars = insets.getInsets(
+                    WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return WindowInsets.CONSUMED;
+        });
+        content.requestApplyInsets();
     }
 
     private static void paint(View v, ThemeSpec s) {

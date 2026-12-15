@@ -114,6 +114,8 @@ public class MainActivity extends Activity {
 
         applyFontScale();
         setContentView(R.layout.activity_main);
+        // 平板/折叠屏上不要一行字横跨 1200dp：内容限宽居中，底部导航照旧满宽
+        Adaptive.applyContentWidth(this, findViewById(R.id.container), 840);
         applyNavBarPosition();
         applyThemeBars();
         applyRootSurface();
@@ -858,21 +860,6 @@ public class MainActivity extends Activity {
                 .commitAllowingStateLoss();
     }
 
-    /** 捐赠页面（v1.5：二维码占位，不接真实数据）。 */
-    public void showDonateFragment() {
-
-        if (!unlocked) {
-            showLockFragment();
-            return;
-        }
-        DonateFragment frag = new DonateFragment();
-        NavAnim.enter(getFragmentManager()
-                .beginTransaction()
-                .replace(R.id.container, frag)
-                .addToBackStack(null))
-                .commitAllowingStateLoss();
-    }
-
     /** 实验性功能页面（v1.5：MD3 开关，开启前有风险协议）。 */
     public void showExperimentalFragment() {
 
@@ -1191,7 +1178,6 @@ public class MainActivity extends Activity {
             if (g != null && !g.isEmpty()) {
                 getIntent().removeExtra("open_group");
                 if ("home".equals(g)) showSettingsHome();
-                else if ("donate".equals(g)) showDonateFragment();
                 else showSettingsGroup(g);
             }
         } catch (Throwable diagErr) {

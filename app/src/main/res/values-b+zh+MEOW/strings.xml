@@ -652,15 +652,12 @@
     <string name="mine_account_null">NULL</string>
     <string name="mine_account_hint">点一下设昵称</string>
     <string name="mine_account_none">还没设账户</string>
-    <string name="mine_donate">打赏</string>
     <string name="mine_settings">设置</string>
     <string name="mine_contributors">出过力的人</string>
     <string name="mine_developers">写码人</string>
     <string name="mine_check_update">查查有没有新版</string>
     <string name="mine_build_time">构建时间</string>
     <string name="mine_build_version">构建版本号</string>
-    <string name="donate_title">打赏支持</string>
-    <string name="donate_soon">打赏通道准备中，谢谢你的心意 🌸</string>
     <string name="contrib_null">暫時沒有記錄</string>
     <string name="dev_qq">QQ：406992556</string>
     <string name="settings_home_title">设置</string>
@@ -974,10 +971,6 @@
     <string name="cat_advanced_sub">试验功能、调试和备份～</string>
     <string name="cat_about_sub">关于、更新和往事～</string>
     <string name="contrib_skeleton_hint">贡献名单还在整理中，先占个位，接上数据就直接显示在这儿啦～</string>
-    <string name="donate_page_title">投喂一下～</string>
-    <string name="donate_page_desc">要是这工具帮你省了点时间，可以考虑请作者喝杯奶茶呀～</string>
-    <string name="donate_qr_placeholder">二维码先占个位</string>
-    <string name="donate_placeholder_note">收款码还没接上，这儿只留版面，不会显示任何真实账户哦</string>
     <string name="exp_title">试验功能</string>
     <string name="exp_desc">这些开关还在试验阶段呀，版本一变可能就改掉或者拿掉。开之前会先讲风险；界面不对劲就回本页关掉，马上恢复～</string>
     <string name="exp_md3_title">开开 MD3 组件</string>

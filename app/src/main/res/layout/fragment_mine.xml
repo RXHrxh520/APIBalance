@@ -53,20 +53,7 @@
                     android:textColor="@color/text_secondary" android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
-        <LinearLayout android:id="@+id/row_donate"
-            android:layout_width="match_parent" android:layout_height="56dp"
-            android:layout_marginTop="8dp" android:background="@drawable/bg_card_balance"
-            android:foreground="@drawable/bg_ripple_24"
-            android:gravity="center_vertical" android:orientation="horizontal"
-            android:paddingLeft="16dp" android:paddingRight="16dp"
-            android:clickable="true" android:focusable="false">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp"
-                android:src="@drawable/ic_gift" android:contentDescription="@string/mine_donate" />
-            <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:layout_marginLeft="16dp"
-                android:text="@string/mine_donate" android:textColor="@color/text_primary"
-                android:textSize="15sp" />
-</LinearLayout>
+        
 
         <LinearLayout android:id="@+id/row_settings"
             android:layout_width="match_parent" android:layout_height="56dp"
