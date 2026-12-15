@@ -6,9 +6,9 @@
     android:layout_height="match_parent"
     android:background="@color/background"
     android:orientation="vertical"
-    android:paddingLeft="32dp"
+    android:paddingStart="32dp"
     android:paddingTop="24dp"
-    android:paddingRight="32dp"
+    android:paddingEnd="32dp"
     android:paddingBottom="16dp">
 
     <LinearLayout
@@ -76,8 +76,8 @@
                 android:focusable="true"
                 android:gravity="center"
                 android:minWidth="80dp"
-                android:paddingLeft="14dp"
-                android:paddingRight="14dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
                 android:text="@string/onb_skip"
                 android:textColor="@color/text_secondary"
                 android:textSize="15sp" />

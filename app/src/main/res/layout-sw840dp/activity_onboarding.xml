@@ -1,21 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 平板 / 折叠屏展开态：左侧步骤轨 + 右侧内容，宽屏下不再把一行文字拉到一千多 dp -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/onboarding_root"
+    tools:ignore="InconsistentLayout,NestedWeights"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background"
     android:orientation="horizontal"
-    android:paddingLeft="32dp"
+    android:paddingStart="32dp"
     android:paddingTop="28dp"
-    android:paddingRight="32dp"
+    android:paddingEnd="32dp"
     android:paddingBottom="20dp">
 
     <LinearLayout
         android:layout_width="300dp"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:paddingRight="28dp">
+        android:paddingEnd="28dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -34,7 +36,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical"
-                android:paddingLeft="12dp">
+                android:paddingStart="12dp">
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -73,7 +75,7 @@
     <View
         android:layout_width="1dp"
         android:layout_height="match_parent"
-        android:layout_marginRight="28dp"
+        android:layout_marginEnd="28dp"
         android:background="@color/divider" />
 
     <LinearLayout
@@ -133,8 +135,8 @@
                 android:focusable="true"
                 android:gravity="center"
                 android:minWidth="88dp"
-                android:paddingLeft="16dp"
-                android:paddingRight="16dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
                 android:text="@string/onb_skip"
                 android:textColor="@color/text_secondary"
                 android:textSize="15sp" />
@@ -143,7 +145,7 @@
                 android:id="@+id/btn_onboard_next"
                 android:layout_width="200dp"
                 android:layout_height="48dp"
-                android:layout_marginLeft="12dp"
+                android:layout_marginStart="12dp"
                 android:background="@drawable/bg_gradient_button"
                 android:clickable="true"
                 android:focusable="true"

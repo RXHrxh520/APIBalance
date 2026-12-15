@@ -5,9 +5,9 @@
     android:layout_height="match_parent"
     android:background="@color/background"
     android:orientation="vertical"
-    android:paddingLeft="20dp"
+    android:paddingStart="20dp"
     android:paddingTop="16dp"
-    android:paddingRight="20dp"
+    android:paddingEnd="20dp"
     android:paddingBottom="12dp">
 
     <!-- 顶部只留进度圆点，具体第几步写在底部，一行里不挤三份进度 -->
@@ -69,8 +69,8 @@
                 android:focusable="true"
                 android:gravity="center"
                 android:minWidth="72dp"
-                android:paddingLeft="12dp"
-                android:paddingRight="12dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
                 android:text="@string/onb_skip"
                 android:textColor="@color/text_secondary"
                 android:textSize="15sp" />
