@@ -84,8 +84,11 @@ def nodes():
 
 
 def _match(n, text=None, rid=None, desc=None):
-    if text is not None and text not in n["text"]:
-        return False
+    # text 可以是单个字符串，也可以是多语言候选元组：任意一个命中即可
+    if text is not None:
+        cands = text if isinstance(text, (tuple, list)) else (text,)
+        if not any(c and c in n["text"] for c in cands):
+            return False
     if rid is not None and not n["rid"].endswith(":id/" + rid):
         return False
     if desc is not None and desc not in n["desc"]:
@@ -128,8 +131,12 @@ def wait_gone(text=None, rid=None, desc=None, timeout=10.0):
 
 
 def current_package():
-    txt = shell("dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity'")
-    return PKG if PKG in txt else txt.strip()
+    """返回前台 Activity 的原始行（含包名/类名），找不到时返回空串。"""
+    for key in ("mResumedActivity", "topResumedActivity", "ResumedActivity"):
+        txt = shell("dumpsys activity activities | grep -m 1 '%s'" % key)
+        if PKG in txt:
+            return txt.strip()
+    return ""
 
 
 def record(name, ok, note="", image=None):
@@ -161,7 +168,7 @@ def step_cold_start():
 
 def step_onboarding():
     """首次启动会进引导页；逐页点“下一步”，最后点“完成”或“跳过”。"""
-    if find(text="下一步", rid="btn_onboard_next", timeout=4) is None:
+    if find(rid="btn_onboard_next", timeout=4) is None:
         return True, "未出现引导页（非首次启动）", shot("02-onboarding-skip")
     pages = 0
     while pages < 12:
@@ -170,25 +177,28 @@ def step_onboarding():
         if find(rid="btn_onboard_next", timeout=2) is None:
             break
         n = find(rid="btn_onboard_next", timeout=2)
-        if n is not None and n["text"] and ("完成" in n["text"] or "开始" in n["text"]):
+        if n is not None and n["text"] and any(k in n["text"] for k in ("完成", "开始", "Done", "Start")):
             tap_node(n)
             break
         if not tap(rid="btn_onboard_next", timeout=2):
             break
         time.sleep(1.2)
     # 引导中途可能弹协议；同意并继续
-    if find(text="同意并继续", timeout=4) is not None:
-        tap(text="同意并继续", timeout=4)
+    if find(text=AGREE, timeout=4) is not None:
+        tap(text=AGREE, timeout=4)
         time.sleep(1.5)
     img = shot("02-onboarding-end")
     ok = find(text="余额", timeout=8) is not None or "MainActivity" in current_package()
     return ok, "走过 %d 页" % pages, img
 
 
+AGREE = ("同意并继续", "Agree and continue")
+
+
 def step_agreement():
-    if find(text="同意并继续", timeout=3) is not None:
-        tap(text="同意并继续", timeout=3)
-        time.sleep(2)
+    if find(text=AGREE, timeout=4) is not None:
+        tap(text=AGREE, timeout=4)
+        time.sleep(2.5)
         return True, "已同意协议", shot("03-agreement")
     return True, "无协议弹窗", shot("03-agreement-none")
 
@@ -214,7 +224,7 @@ def step_tabs():
 
 def step_open_settings():
     # 我的页 → 设置
-    if tap(text="设置", timeout=6) or tap(rid="row_settings", timeout=4) or tap(text="新版设置", timeout=4):
+    if tap(rid="row_settings", timeout=4) or tap(text=SETTINGS_TITLE, timeout=4) or tap(text=("新版设置", "New settings"), timeout=4):
         time.sleep(2)
         img = shot("05-settings-home")
         ok = find(rid="et_settings_search", timeout=6) is not None
@@ -238,48 +248,55 @@ def step_search():
         shell("input keyevent 67")
     time.sleep(1.2)
     # 清空后分类卡片应恢复
-    restored = find(text="通用", timeout=5) is not None
+    restored = find(text=GROUPS[0], timeout=5) is not None
     shot("06-search-cleared")
     return restored, "输入 Key 后节点数 %d，清空后分类恢复=%s" % (hit, restored), img
 
 
-GROUPS = ["通用", "外观", "网络", "账户与服务商", "通知与悬浮窗", "隐私与安全", "进阶", "关于"]
+GROUPS = [
+    ("通用", "General"), ("外观", "Appearance"), ("网络", "Network"),
+    ("账户与服务商", "Account & providers"), ("通知与悬浮窗", "Notifications & floating ball"),
+    ("隐私与安全", "Privacy & security"), ("进阶", "Advanced"), ("关于", "About"),
+]
+SETTINGS_TITLE = ("设置", "Settings")
+THEME_CENTER = ("主题中心", "Theme Center")
+AUTO_DARK = ("定时自动深色", "Scheduled Dark Mode")
 
 
 def step_groups():
     failed = []
     for g in GROUPS:
-        if find(text="设置", timeout=4) is None and find(rid="et_settings_search", timeout=2) is None:
+        if find(rid="et_settings_search", timeout=2) is None:
             shell("input keyevent 4")
             time.sleep(1.0)
         if not tap(text=g, timeout=6):
-            failed.append(g + "：点不到")
+            failed.append(g[0] + "：点不到")
             continue
         time.sleep(1.6)
-        shot("07-group-%s" % g)
+        shot("07-group-%s" % g[0])
         # 详情页应有返回箭头，且能返回到设置首页
         if find(rid="et_settings_search_inline", timeout=4) is None:
             # 详情页搜索框在布局里的 id 不保证保留，退而求其次看标题
             pass
         shell("input keyevent 4")
         time.sleep(1.4)
-        if find(text="设置", timeout=3) is None and find(rid="et_settings_search", timeout=3) is None:
-            failed.append(g + "：返回失败")
+        if find(text=SETTINGS_TITLE, timeout=3) is None and find(rid="et_settings_search", timeout=3) is None:
+            failed.append(g[0] + "：返回失败")
             shell("input keyevent 4")
             time.sleep(1.0)
-    return not failed, "8 个分类；失败：%s" % ("、".join(failed) if failed else "无"), os.path.join(SHOTS, "07-group-通用.png")
+    return not failed, "8 个分类；失败：%s" % ("、".join(failed) if failed else "无"), os.path.join(SHOTS, "07-group-通用.png") if os.path.exists(os.path.join(SHOTS, "07-group-通用.png")) else ""
 
 
 def step_theme_center():
-    if not tap(text="外观", timeout=6):
+    if not tap(text=GROUPS[1], timeout=6):
         return False, "外观点不到", ""
     time.sleep(1.3)
-    if not tap(text="主题中心", timeout=5):
+    if not tap(text=THEME_CENTER, timeout=5):
         shell("input keyevent 4")
         return False, "主题中心点不到", shot("08-theme-missing")
     time.sleep(2.2)
     img = shot("08-theme-center")
-    ok = find(text="主题", timeout=4) is not None
+    ok = find(text=("主题中心", "Theme Center", "主题"), timeout=4) is not None
     shell("input keyevent 4")
     time.sleep(1.2)
     shell("input keyevent 4")
@@ -289,11 +306,11 @@ def step_theme_center():
 
 def step_night_mode():
     """外观页里的「定时自动深色」切一下，再切回来，确认不崩。"""
-    if not tap(text="外观", timeout=6):
+    if not tap(text=GROUPS[1], timeout=6):
         return False, "外观点不到", ""
     time.sleep(1.3)
     img = shot("09-night-before")
-    n = find(text="定时自动深色", timeout=4)
+    n = find(text=AUTO_DARK, timeout=4)
     if n is None:
         shell("input keyevent 4")
         return False, "找不到定时自动深色", img
@@ -363,16 +380,17 @@ def step_fixtures():
         shell("am start -W -n %s/.ScreenshotActivity %s" % (PKG, " ".join(extra)), timeout=60)
         time.sleep(2.0)
         img = shot(name)
-        if "MainActivity" not in current_package() and "ScreenshotActivity" not in current_package():
-            failed.append(name)
+        front = current_package()
+        if "ScreenshotActivity" not in front and "MainActivity" not in front:
+            failed.append(name + "（前台：%s）" % (front[:60] or "无"))
     shell("am force-stop " + PKG)
     return not failed, "5 个夹具；异常：%s" % ("、".join(failed) if failed else "无"), ""
 
 
 def main():
     step("冷启动", step_cold_start)
-    step("引导页走完", step_onboarding)
     step("协议弹窗", step_agreement)
+    step("引导页走完", step_onboarding)
     step("三个页签", step_tabs)
     step("进入新版设置", step_open_settings)
     step("设置搜索", step_search)
