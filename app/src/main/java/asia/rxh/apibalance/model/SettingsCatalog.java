@@ -54,30 +54,32 @@ public final class SettingsCatalog {
     private static final Set<String> PRO_IDS = new HashSet<String>();
 
     static {
-        // 通用：语言、字体、货币、超时、自动深色、返回确认
+        // 通用：语言、字体、货币、返回确认、重新引导
         GROUP_MAP.put("general", new String[]{"btn_lang", "btn_font_size", "btn_currency",
-                "btn_timeout", "btn_retry", "row_auto_dark", "row_back_guard"});
-        // 外观：主题中心集中管理主题、背景与图标，避免设置页出现重复入口
-        GROUP_MAP.put("appearance", new String[]{"btn_theme",
-                "btn_legacy_toggle", "row_cat_animation"});
-        // 网络：代理、DNS/IP 协议与高级网络
-        GROUP_MAP.put("network", new String[]{"btn_proxy", "btn_network", "btn_advanced_net"});
-        // 账号：多账号、切换密钥、服务商、Token 估算
+                "row_back_guard", "btn_onboarding"});
+        // 外观：主题中心、新旧界面切换、自动深色、列表动画
+        GROUP_MAP.put("appearance", new String[]{"btn_theme", "btn_legacy_toggle",
+                "row_auto_dark", "row_cat_animation"});
+        // 网络：代理、DNS、高级网络、超时与重试（超时重试原本错放在通用里）
+        GROUP_MAP.put("network", new String[]{"btn_proxy", "btn_network", "btn_advanced_net",
+                "btn_timeout", "btn_retry"});
+        // 账户：多账号、换密钥、切服务商、Token 估算
         GROUP_MAP.put("account", new String[]{"btn_accounts", "btn_change_key",
                 "btn_switch_provider", "btn_token_est"});
         // 通知：自动刷新、余额提醒、静音时段、常驻通知、悬浮球
         GROUP_MAP.put("notify", new String[]{"row_auto_refresh", "row_alert", "row_sticky",
                 "row_quiet", "row_float"});
-        // 隐私与安全：锁、截屏、通知隐藏、权限中心、安全中心、数据清理
-        GROUP_MAP.put("privacy", new String[]{"row_lock", "row_lock_limit", "row_auto_lock", "btn_lock_delay",
-                "btn_lock_method", "btn_f2a", "row_no_screenshot", "row_no_notify",
-                "btn_permission_center", "btn_security_center", "btn_clear_data"});
-        // 进阶：Pro、调试、依赖声明、实验性功能、数据备份
-        GROUP_MAP.put("advanced", new String[]{"row_pro_mode", "btn_experimental", "btn_deps",
-                "btn_debug", "btn_backup"});
-        // 关于：关于本应用、检查更新、引导页
+        // 隐私与安全：锁、隐藏余额、截屏与通知隐藏、权限与安全体检
+        GROUP_MAP.put("privacy", new String[]{"row_lock", "row_lock_limit", "row_auto_lock",
+                "row_hide_balance", "row_no_screenshot", "row_no_notify",
+                "btn_lock_delay", "btn_lock_method", "btn_f2a",
+                "btn_permission_center", "btn_security_center"});
+        // 进阶：专业模式、实验性功能、备份、清除数据、调试
+        GROUP_MAP.put("advanced", new String[]{"row_pro_mode", "btn_experimental",
+                "btn_backup", "btn_clear_data", "btn_debug"});
+        // 关于：版本、更新、静音项、依赖声明
         GROUP_MAP.put("about", new String[]{"btn_about", "btn_update", "btn_mute_update",
-                "btn_mute_notice", "btn_onboarding"});
+                "btn_mute_notice", "btn_deps"});
 
         PRO_IDS.add("btn_advanced_net");
         PRO_IDS.add("btn_proxy");
