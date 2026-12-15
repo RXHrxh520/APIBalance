@@ -109,7 +109,11 @@ public class AboutFragment extends Fragment {
 
     /** 供截图回归使用：在版本号上模拟点 n 次，走的是同一套监听逻辑。 */
     public void simulateVersionTaps(int n) {
-        if (versionView == null || n <= 0) return;
+        if (n <= 0) return;
+        if (versionView == null) {
+            asia.rxh.apibalance.util.Diag.w("AboutFragment", "版本号视图为空，连点无效");
+            return;
+        }
         for (int i = 0; i < n; i++) versionView.callOnClick();
     }
 
