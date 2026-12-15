@@ -84,6 +84,8 @@ public class OnboardingActivity extends Activity {
 
     // 屏幕形态：平板走左轨双栏，电视只做焦点与可点面积的实验性适配。
     private boolean wideLayout;
+    /** 手表：不建模块，只用更紧的留白与更小字号，保证 192dp 圆屏上不被裁。 */
+    private boolean watchLayout;
     private boolean tvLayout;
 
     @Override
@@ -134,6 +136,7 @@ public class OnboardingActivity extends Activity {
 
         wideLayout = getResources().getConfiguration().smallestScreenWidthDp >= 600;
         tvLayout = isTelevision();
+        watchLayout = Adaptive.isWatch(this);
         if (railSteps != null) {
             // 平板：左侧步骤轨取代顶部圆点，两处同时显示会重复。
             buildRail();
@@ -358,8 +361,10 @@ public class OnboardingActivity extends Activity {
             root.setPadding(pad, dp(4), pad, pad);
             int width;
             if (railSteps != null) {
-                int avail = getResources().getConfiguration().screenWidthDp - 300 - 64 - 29 - 16;
-                width = Math.max(320, Math.min(avail, 640));
+                // 左轨 320 + 页面左右内边距 64 + 轨道右内边距 28 + 分隔线 1 + 分隔线右外边距 28
+                int avail = getResources().getConfiguration().screenWidthDp - 441;
+                // 窄一点的 expanded（840dp）上可用只有 400dp 左右，正文必须跟着收，不能写死 640
+                width = Math.max(280, Math.min(avail, 640));
             } else {
                 width = 560;
             }
@@ -369,11 +374,11 @@ public class OnboardingActivity extends Activity {
             root.setGravity(Gravity.CENTER_HORIZONTAL);
             root.setPadding(pad, dp(12), pad, pad);
         }
-        final int titleSize = tvLayout ? 30 : wideLayout ? 24 : 26;
-        final int subSize = tvLayout ? 16 : 14;
+        final int titleSize = tvLayout ? 30 : watchLayout ? 20 : wideLayout ? 24 : 26;
+        final int subSize = tvLayout ? 16 : watchLayout ? 12 : 14;
         final int gravity = wideLayout ? Gravity.START : Gravity.CENTER;
 
-        if (step > 0) {
+        if (step > 0 && !watchLayout) {
             root.addView(iconTile(stepIcon(step)), new LinearLayout.LayoutParams(dp(54), dp(54)));
             View spacer = new View(this);
             root.addView(spacer, new LinearLayout.LayoutParams(1, dp(12)));

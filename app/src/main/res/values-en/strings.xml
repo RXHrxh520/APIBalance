@@ -709,15 +709,12 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="mine_account_null">NULL</string>
     <string name="mine_account_hint">Tap to set a nickname</string>
     <string name="mine_account_none">No account yet</string>
-    <string name="mine_donate">Donate</string>
     <string name="mine_settings">Settings</string>
     <string name="mine_contributors">Contributors</string>
     <string name="mine_developers">Developers</string>
     <string name="mine_check_update">Check for updates</string>
     <string name="mine_build_time">Build time</string>
     <string name="mine_build_version">Build version</string>
-    <string name="donate_title">Support via donation</string>
-    <string name="donate_soon">The donation channel is being prepared, thank you 🌸</string>
     <string name="contrib_null">No records yet</string>
     <string name="dev_qq">QQ: 406992556</string>
     <string name="settings_home_title">Settings</string>
@@ -1093,10 +1090,6 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="cat_advanced_sub">Experimental features, debugging and backup</string>
     <string name="cat_about_sub">About, updates and history</string>
     <string name="contrib_skeleton_hint">The contributor list is being compiled. This area is a placeholder and will be filled once the data is connected.</string>
-    <string name="donate_page_title">Support the project</string>
-    <string name="donate_page_desc">If this tool saved you some time, you are welcome to buy the author a cup of milk tea.</string>
-    <string name="donate_qr_placeholder">QR code placeholder</string>
-    <string name="donate_placeholder_note">No payment code is connected yet. This space is reserved for layout only and never shows a real account.</string>
     <string name="exp_title">Experimental features</string>
     <string name="exp_desc">These features are experimental and may change or be removed. A risk notice appears before enabling; if the UI misbehaves, turn the switch off on this page.</string>
     <string name="exp_md3_title">Enable Material Design 3 components</string>

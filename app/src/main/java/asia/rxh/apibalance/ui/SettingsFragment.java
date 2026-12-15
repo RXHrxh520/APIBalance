@@ -42,7 +42,6 @@ public class SettingsFragment extends Fragment {
 
     private String groupFilter;
     private String scrollRow;
-    private boolean proEnabled;
     private static final int REQ_PICK_PROVIDER = 3201;
     private static final int REQ_THEME = 3202;
 
@@ -213,7 +212,7 @@ public class SettingsFragment extends Fragment {
     }
 
     /** 按大分类过滤：只显示本分类的行，同时尊重专业模式的开关状态。 */
-    private void applyGroupFilter(View root) {
+    void applyGroupFilter(View root) {
         if (root == null) return;
         if (groupFilter == null) return;
         String[] keep = SettingsCatalog.rowsOf(groupFilter);
@@ -335,7 +334,6 @@ public class SettingsFragment extends Fragment {
         View rowProMode = view.findViewById(R.id.row_pro_mode);
         Switch swProMode = view.findViewById(R.id.sw_pro_mode);
         View btnProHelp = view.findViewById(R.id.btn_pro_help);
-        View btnPermissionCenter = view.findViewById(R.id.btn_permission_center);
         View rowAutoDark = view.findViewById(R.id.row_auto_dark);
         Switch swAutoDark = view.findViewById(R.id.sw_auto_dark);
         TextView tvAutoDarkDesc = view.findViewById(R.id.tv_auto_dark_desc);
@@ -596,134 +594,10 @@ public class SettingsFragment extends Fragment {
             });
         }
 
-        // 专业模式：关闭后只保留账户与基础个性化，隐藏高级项
-        if (rowProMode != null && swProMode != null) {
-            final View[] proViews = { btnAdvancedNet, btnProxy, btnNetwork, btnDebug, btnDeps,
-                    btnTokenEst, rowNoScreenshot, rowNoNotify, rowAutoDark, rowAutoLock };
-            final View rootView = view;
-            final java.util.function.Consumer<Boolean> applyPro = on -> {
-                proEnabled = on;
-                for (View pv : proViews) {
-                    if (pv == null) continue;
-                    if (on) {
-                        pv.setVisibility(View.VISIBLE);
-                        pv.setAlpha(0f);
-                        pv.animate().alpha(1f).setStartDelay(40L * java.util.Arrays.asList(proViews).indexOf(pv))
-                                .setDuration(240).start();
-                    } else {
-                        pv.animate().alpha(0f).setDuration(150)
-                                .withEndAction(() -> pv.setVisibility(View.GONE)).start();
-                    }
-                }
-                if (groupFilter != null) applyGroupFilter(rootView);
-            };
-            boolean proOn = AppPrefs.isProMode(getActivity());
-            swProMode.setChecked(proOn);
-            applyPro.accept(proOn);
-            rowProMode.setOnClickListener(v -> swProMode.setChecked(!swProMode.isChecked()));
-            swProMode.setOnCheckedChangeListener((b, isChecked) -> {
-                if (isChecked && !AppPrefs.isProMode(getActivity())) {
-                    // 开启专业模式前先答 5 道 API 安全小测验
-                    swProMode.setChecked(false);
-                    ProQuiz.start(getActivity(), () -> {
-                        AppPrefs.setProMode(getActivity(), true);
-                        swProMode.setChecked(true);
-                        applyPro.accept(true);
-                    });
-                    return;
-                }
-                AppPrefs.setProMode(getActivity(), isChecked);
-                applyPro.accept(isChecked);
-            });
-            if (btnProHelp != null) {
-                btnProHelp.setOnClickListener(v -> UiDialog.showConfirm(getActivity(),
-                        getString(R.string.pro_mode_title), getString(R.string.pro_mode_help),
-                        getString(R.string.j_016), null, null, null));
-            }
-        }
-
-        if (btnPermissionCenter != null) {
-        View btnSecurity = view.findViewById(R.id.btn_security_center);
-        if (btnSecurity != null) {
-            btnSecurity.setOnClickListener(v -> {
-                if (getActivity() == null) return;
-                startActivity(new android.content.Intent(getActivity(), SecurityCenterActivity.class));
-            });
-        }
-
-        View btnBackup = view.findViewById(R.id.btn_backup);
-        if (btnBackup != null) {
-            btnBackup.setOnClickListener(v -> {
-                try {
-                    startActivity(new Intent(getActivity(), BackupActivity.class));
-                } catch (Throwable diagErr) {
-                    Diag.w("SettingsFragment", diagErr);
-                }
-            });
-        }
-
-        btnPermissionCenter.setOnClickListener(v -> {
-                final android.content.Context ctx = getActivity();
-                if (ctx == null) return;
-                boolean notifOk = true;
-                if (android.os.Build.VERSION.SDK_INT >= 33) {
-                    notifOk = ctx.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
-                            == android.content.pm.PackageManager.PERMISSION_GRANTED;
-                }
-                boolean overlayOk = android.provider.Settings.canDrawOverlays(ctx);
-                boolean installOk = true;
-                if (android.os.Build.VERSION.SDK_INT >= 26) {
-                    installOk = ctx.getPackageManager().canRequestPackageInstalls();
-                }
-                StringBuilder sb = new StringBuilder();
-                sb.append(getString(R.string.h_065)).append(' ')
-                        .append(notifOk ? getString(R.string.h_031) : getString(R.string.h_063)).append("\n");
-                sb.append(getString(R.string.h_066)).append(' ')
-                        .append(overlayOk ? getString(R.string.h_031) : getString(R.string.h_063)).append("\n\n");
-                sb.append(getString(R.string.h_067));
-
-                final java.util.List<String> labels = new java.util.ArrayList<String>();
-                final java.util.List<Integer> kinds = new java.util.ArrayList<Integer>();
-                if (!notifOk) { labels.add(getString(R.string.perm_notif)); kinds.add(0); }
-                if (!overlayOk) { labels.add(getString(R.string.perm_overlay)); kinds.add(1); }
-                if (!installOk) { labels.add(getString(R.string.perm_install)); kinds.add(3); }
-                if (labels.isEmpty()) {
-                    UiDialog.showInfo(ctx, getString(R.string.perm_center_title), sb.toString());
-                    return;
-                }
-                // 权限状态用正文排版；未授予项列为操作，不预选。
-                UiDialog.showPickerWithDesc(ctx, getString(R.string.perm_center_title),
-                        sb.toString(), labels.toArray(new String[0]), -1, pos -> {
-                            if (pos < 0 || pos >= kinds.size()) return;
-                            try {
-                                switch (kinds.get(pos)) {
-                                    case 0:
-                                        requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 6100);
-                                        break;
-                                    case 1:
-                                        startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                                android.net.Uri.parse("package:" + ctx.getPackageName())));
-                                        break;
-                                    case 2:
-                                        if (android.os.Build.VERSION.SDK_INT >= 31) {
-                                            startActivity(new android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                                                    android.net.Uri.parse("package:" + ctx.getPackageName())));
-                                        }
-                                        break;
-                                    case 3:
-                                        if (android.os.Build.VERSION.SDK_INT >= 26) {
-                                            startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                                                    android.net.Uri.parse("package:" + ctx.getPackageName())));
-                                        }
-                                        break;
-                                }
-                            } catch (Throwable diagErr) {
-                                Diag.w("SettingsFragment", diagErr);
-                            }
-                        });
-            });
-        }
-
+        // 专业模式：开关逻辑与高级项显隐都在 SettingsProMode 里，这里只负责挂上
+        SettingsProMode.bind(this, view);
+        // 权限中心、安全中心、备份：三块顺手一起挪进 PermissionCenter
+        PermissionCenter.bind(getActivity(), view);
         if (rowAutoDark != null && swAutoDark != null) {
             swAutoDark.setChecked(AppPrefs.isAutoDark(getActivity()));
             if (tvAutoDarkDesc != null) {
@@ -781,25 +655,6 @@ public class SettingsFragment extends Fragment {
                         + " · " + colorLabel
                         + " · " + (tm0 == 2 ? getString(R.string.j_021) : tm0 == 1 ? getString(R.string.j_022) : getString(R.string.str_026)));
             }
-            if (false) btnTheme.setOnClickListener(v -> {
-                MainActivity act = (MainActivity) getActivity();
-                if (act == null) return;
-                String[] modes = {getString(R.string.j_018), getString(R.string.j_022), getString(R.string.j_021)};
-                UiDialog.showPickerWithDesc(act, getString(R.string.j_023),
-                        getString(R.string.j_024), modes, act.getThemeMode(), w1 -> {
-                    UiDialog.showPickerWithDesc(act, getString(R.string.j_025),
-                            getString(R.string.j_026),
-                            ThemePrefs.styleNames(act), ThemePrefs.getStyle(act), w2 -> {
-                        UiDialog.showPickerWithDesc(act, getString(R.string.j_027),
-                                getString(R.string.j_028),
-                                ThemePrefs.colorNames(act), ThemePrefs.getColorIndex(act), w3 -> {
-                            ThemePrefs.setStyle(act, w2);
-                            ThemePrefs.setColorIndex(act, w3);
-                            act.setThemeMode(w1); // 最后统一应用并重建界面
-                        });
-                    });
-                });
-            });
         }
 
         if (btnTimeout != null) {
@@ -1064,6 +919,9 @@ public class SettingsFragment extends Fragment {
         bindBackGuardRow(view);
         applyGroupFilter(view);
         scrollToRequestedRow(view);
+        // 老版设置是一整页长列表，找得到才算能用：给个就地筛选的搜索框
+        SettingsSearchBar.attach(getActivity(), view, view.findViewById(R.id.settings_body));
+
         SettingsMotion.enter(view, groupFilter);
         ThemeUtils.apply(view);
         // 分类图标已经按分类做了深浅阶梯，不能再被“所有 ImageView 统一刷成强调色”覆盖。

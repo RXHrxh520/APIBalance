@@ -52,6 +52,11 @@
         android:name="android.hardware.touchscreen"
         android:required="false" />
 
+    <!-- 手表：不单独建 Wear 模块，同一套界面按小圆屏收内容，因此声明为非必需 -->
+    <uses-feature
+        android:name="android.hardware.type.watch"
+        android:required="false" />
+
     <!-- ======================================================================
          二、包可见性声明（Android 11+ 必须显式声明才能查询）
          ====================================================================== -->

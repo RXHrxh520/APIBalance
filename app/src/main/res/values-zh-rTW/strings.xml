@@ -652,15 +652,12 @@
     <string name="mine_account_null">NULL</string>
     <string name="mine_account_hint">點擊設定暱稱</string>
     <string name="mine_account_none">還沒有設定賬戶</string>
-    <string name="mine_donate">捐贈</string>
     <string name="mine_settings">設定</string>
     <string name="mine_contributors">貢獻者</string>
     <string name="mine_developers">開發人員</string>
     <string name="mine_check_update">檢查更新</string>
     <string name="mine_build_time">構建時間</string>
     <string name="mine_build_version">構建版本號</string>
-    <string name="donate_title">捐贈支持</string>
-    <string name="donate_soon">捐贈通道準備中，感謝你的心意 🌸</string>
     <string name="contrib_null">暫時沒有紀錄</string>
     <string name="dev_qq">QQ：406992556</string>
     <string name="settings_home_title">設定</string>
@@ -974,10 +971,6 @@
     <string name="cat_advanced_sub">實驗性功能、調試與備份</string>
     <string name="cat_about_sub">關於、更新與歷史記錄</string>
     <string name="contrib_skeleton_hint">貢獻者名單正在整理中，下面先佔個位，數據接入後會直接顯示在這裏。</string>
-    <string name="donate_page_title">捐贈支持</string>
-    <string name="donate_page_desc">如果這個工具幫你省下了一些時間，可以考慮請作者喝杯奶茶。</string>
-    <string name="donate_qr_placeholder">二維碼佔位</string>
-    <string name="donate_placeholder_note">收款碼尚未接入，此處僅保留版面位置，不會展示任何真實賬戶資訊。</string>
     <string name="exp_title">實驗性功能</string>
     <string name="exp_desc">這些功能仍在實驗階段，可能隨版本調整或移除。開啟前會先說明風險；界面異常時回到本頁關掉開關即可恢復。</string>
     <string name="exp_md3_title">啓用 MD3 組件</string>

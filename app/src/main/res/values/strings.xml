@@ -716,15 +716,12 @@
     <string name="mine_account_null">NULL</string>
     <string name="mine_account_hint">点击设置昵称</string>
     <string name="mine_account_none">还没有设置账户</string>
-    <string name="mine_donate">捐赠</string>
     <string name="mine_settings">设置</string>
     <string name="mine_contributors">贡献者</string>
     <string name="mine_developers">开发人员</string>
     <string name="mine_check_update">检查更新</string>
     <string name="mine_build_time">构建时间</string>
     <string name="mine_build_version">构建版本号</string>
-    <string name="donate_title">捐赠支持</string>
-    <string name="donate_soon">捐赠通道准备中，感谢你的心意 🌸</string>
     <string name="contrib_null">暂时没有记录</string>
     <string name="dev_qq">QQ：406992556</string>
     <string name="settings_home_title">设置</string>
@@ -1023,10 +1020,6 @@
     <string name="cat_about_sub">关于、更新与历史记录</string>
 
     <string name="contrib_skeleton_hint">贡献者名单正在整理中，下面先占个位，数据接入后会直接显示在这里。</string>
-    <string name="donate_page_title">捐赠支持</string>
-    <string name="donate_page_desc">如果这个工具帮你省下了一些时间，可以考虑请作者喝杯奶茶。</string>
-    <string name="donate_qr_placeholder">二维码占位</string>
-    <string name="donate_placeholder_note">收款码尚未接入，此处仅保留版面位置，不会展示任何真实账户信息。</string>
 
     <string name="exp_title">实验性功能</string>
     <string name="exp_desc">这些功能仍在试验阶段，可能随版本调整或移除。开启前会先说明风险；遇到界面异常，回到本页关掉开关即可恢复。</string>
