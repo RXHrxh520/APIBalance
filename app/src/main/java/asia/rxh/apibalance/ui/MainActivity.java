@@ -1017,19 +1017,12 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** 开启/关闭定时刷新（每小时后台查询余额）。 */
+    /** 开启/关闭定时刷新。真正的排期交给 {@link asia.rxh.apibalance.service.RefreshScheduler}。 */
     public void scheduleAutoRefresh(boolean enable) {
-        android.app.AlarmManager am = (android.app.AlarmManager) getSystemService(ALARM_SERVICE);
-        Intent i = new Intent(this, AutoRefreshReceiver.class);
-        android.app.PendingIntent pi = android.app.PendingIntent.getBroadcast(this, 0, i,
-                android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
         if (enable) {
-            int sec = AppPrefs.getEffectiveRefreshIntervalSec(this);
-            long interval = sec * 1000L;
-            long first = System.currentTimeMillis() + 60 * 1000L; // 1 分钟后首次
-            am.setInexactRepeating(android.app.AlarmManager.RTC_WAKEUP, first, interval, pi);
+            asia.rxh.apibalance.service.RefreshScheduler.scheduleFirst(this);
         } else {
-            am.cancel(pi);
+            asia.rxh.apibalance.service.RefreshScheduler.cancel(this);
         }
     }
 

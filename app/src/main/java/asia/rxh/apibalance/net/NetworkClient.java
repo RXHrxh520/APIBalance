@@ -408,6 +408,13 @@ public final class NetworkClient {
                 }
                 break;
             }
+            case ProviderConfig.AUTH_COOKIE:
+                rb.header("Cookie", cookieHeader(apiKey));
+                rb.header("User-Agent", BROWSER_UA);
+                rb.header("Accept-Language", COOKIE_LANG);
+                String ref = refererOf(provider.balanceUrl);
+                if (ref != null) rb.header("Referer", ref);
+                break;
             default:
                 rb.header("Authorization", "Bearer " + clean);
                 break;
@@ -457,6 +464,44 @@ public final class NetworkClient {
         SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US);
         f.setTimeZone(TimeZone.getTimeZone("UTC"));
         return f.format(date);
+    }
+
+    /** 网页登录态的固定 UA：服务端会按 UA 判定是不是浏览器会话，用 App 的 UA 会被直接踢回登录页。 */
+    private static final String BROWSER_UA =
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+                    + "Chrome/131.0.0.0 Safari/537.36";
+    private static final String COOKIE_LANG = "zh-CN,zh;q=0.9,en;q=0.8";
+
+    /**
+     * Cookie 允许从浏览器开发者工具整段粘贴：可能是 "a=1; b=2"，也可能一行一个。
+     * 这里统一拆开再拼成合法的一条，顺便去掉误带的 "Cookie:" 前缀。
+     */
+    private static String cookieHeader(String raw) {
+        if (raw == null) return "";
+        String s = raw.replace("\r", "\n").trim();
+        if (s.regionMatches(true, 0, "Cookie:", 0, 7)) s = s.substring(7);
+        StringBuilder sb = new StringBuilder();
+        for (String line : s.split("\n")) {
+            String part = line.trim();
+            if (part.regionMatches(true, 0, "Cookie:", 0, 7)) part = part.substring(7).trim();
+            if (part.isEmpty()) continue;
+            if (sb.length() > 0) sb.append("; ");
+            sb.append(part);
+        }
+        return sb.toString();
+    }
+
+    /** 网页接口普遍校验 Referer 是否同站，拿请求地址的 scheme://host 兜底。 */
+    private static String refererOf(String url) {
+        if (url == null || url.trim().isEmpty()) return null;
+        try {
+            java.net.URI u = java.net.URI.create(url);
+            String scheme = u.getScheme() == null ? "https" : u.getScheme();
+            String host = u.getHost();
+            return host == null ? url : scheme + "://" + host + "/";
+        } catch (Exception e) {
+            return url;
+        }
     }
 
     private static String cleanKey(String key) {
@@ -573,6 +618,13 @@ public final class NetworkClient {
                 }
                 break;
             }
+            case ProviderConfig.AUTH_COOKIE:
+                conn.setRequestProperty("Cookie", cookieHeader(key));
+                conn.setRequestProperty("User-Agent", BROWSER_UA);
+                conn.setRequestProperty("Accept-Language", COOKIE_LANG);
+                String ref = refererOf(provider.balanceUrl);
+                if (ref != null) conn.setRequestProperty("Referer", ref);
+                break;
             default:
                 conn.setRequestProperty("Authorization", "Bearer " + key);
                 break;

@@ -72,6 +72,12 @@ public final class ProviderConfig {
     public static final int AUTH_VOLC = 4;
     /** 智谱：新密钥整串直传，旧「id.secret」密钥现场签 JWT。 */
     public static final int AUTH_GLM = 5;
+    /**
+     * 网页登录态：密钥位填 Cookie（支持从浏览器整段粘贴，多行会被拼成一条），
+     * 请求按浏览器的样子带 Cookie / Referer / Accept-Language。
+     * 只对提供网页用量接口的站点有意义，ApiKey 类站点用它会 401。
+     */
+    public static final int AUTH_COOKIE = 6;
 
     public static final int TYPE_BALANCE = 0;
     public static final int TYPE_COST = 1;
@@ -266,7 +272,9 @@ public final class ProviderConfig {
         if (url == null || url.trim().isEmpty()) return ctx.getString(R.string.g_005);
         String u = url.trim();
         if (!u.startsWith("https://")) return ctx.getString(R.string.g_006);
-        if (auth != AUTH_BEARER && auth != AUTH_X_API_KEY) return ctx.getString(R.string.g_007);
+        if (auth != AUTH_BEARER && auth != AUTH_X_API_KEY && auth != AUTH_COOKIE) {
+            return ctx.getString(R.string.g_007);
+        }
         if (mode != AppPrefs.CUSTOM_MODE_ONEAPI) {
             if (path == null || path.trim().isEmpty()) return ctx.getString(R.string.g_008);
             String p = path.trim();
@@ -852,8 +860,8 @@ public final class ProviderConfig {
             String main = quotaText(five, true);
             String sub = quotaText(weekly, true);
             int mainPct = quotaPercent(five, true);
-            String reset = resetText(five != null ? rawText(five, "resetTime") : "");
-            String weeklyReset = resetText(weekly != null ? rawText(weekly, "resetTime") : "");
+            String reset = resetCountdown(ctx, five != null ? rawText(five, "resetTime") : "");
+            String weeklyReset = resetCountdown(ctx, weekly != null ? rawText(weekly, "resetTime") : "");
             String membership = "";
             JsonObject user = object(root, "user");
             JsonObject membershipObj = user == null ? null : object(user, "membership");
@@ -1176,6 +1184,46 @@ public final class ProviderConfig {
         long hours = secs / 3600;
         if (hours >= 24) return ctx.getString(R.string.quota_days_left_fmt, (int) (hours / 24));
         return ctx.getString(R.string.quota_hours_left_fmt, (int) Math.max(1, hours));
+    }
+
+    /**
+     * 窗口重置用倒计时而不是绝对时间：用户关心的是「还能用多久」，不是某个日期。
+     * 解析不出来就退回原样，绝不给错误的剩余时长。
+     */
+    private static String resetCountdown(Context ctx, String raw) {
+        long at = parseMillis(raw);
+        if (at <= 0) return resetText(raw);
+        long diff = at - System.currentTimeMillis();
+        if (diff <= 0) return ctx.getString(R.string.dur_min, 0);
+        long min = diff / 60000L;
+        if (min < 60) return ctx.getString(R.string.dur_min, Math.max(min, 1L));
+        long hours = min / 60L;
+        long restMin = min % 60L;
+        if (hours < 24) {
+            return restMin == 0 ? ctx.getString(R.string.dur_hour, hours)
+                    : ctx.getString(R.string.dur_hour_min, hours, restMin);
+        }
+        long days = hours / 24L;
+        long restHour = hours % 24L;
+        return restHour == 0 ? ctx.getString(R.string.dur_day, days)
+                : ctx.getString(R.string.dur_day_hour, days, restHour);
+    }
+
+    /** 把接口给的重置时间解析成毫秒：支持秒级/毫秒级时间戳与 ISO 时间。解析失败返回 -1。 */
+    private static long parseMillis(String raw) {
+        if (raw == null || raw.trim().isEmpty()) return -1;
+        String s = raw.trim();
+        try {
+            if (s.matches("\\d+")) {
+                long ms = Long.parseLong(s);
+                if (ms < 100000000000L) ms *= 1000L;
+                return ms;
+            }
+            return java.time.OffsetDateTime.parse(s.replace("Z", "+00:00"))
+                    .toInstant().toEpochMilli();
+        } catch (Throwable ignored) {
+            return -1;
+        }
     }
 
     private static String resetText(String raw) {

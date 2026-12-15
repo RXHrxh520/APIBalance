@@ -8,8 +8,6 @@ import asia.rxh.apibalance.util.Diag;
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
-import android.app.AlarmManager;
-import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -27,18 +25,8 @@ public class BootReceiver extends BroadcastReceiver {
         }
         if (!AppPrefs.isAutoRefresh(context)) return;
         try {
-            AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
-            if (am == null) {
-                Diag.w("BootReceiver", "AlarmManager 不可用，开机后无法恢复定时刷新");
-                return;
-            }
-            Intent i = new Intent(context, AutoRefreshReceiver.class);
-            PendingIntent pi = PendingIntent.getBroadcast(context, 0, i,
-                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            // 与主界面共用同一套间隔规则，否则重启后会把「手动/历史残留值」当成 60 秒。
-            long interval = AppPrefs.getEffectiveRefreshIntervalSec(context) * 1000L;
-            long first = System.currentTimeMillis() + 60 * 1000L;
-            am.setInexactRepeating(AlarmManager.RTC_WAKEUP, first, interval, pi);
+            // 开机只负责把「第一枪」安上，之后每次刷新结束自己排下一次（可按失败退避）。
+            RefreshScheduler.scheduleFirst(context);
         } catch (Throwable t) {
             // 闹钟注册失败不能让开机广播崩掉，但必须留下记录。
             Diag.w("BootReceiver", t);

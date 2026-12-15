@@ -33,6 +33,18 @@
         android:paddingRight="18dp" android:paddingTop="10dp" android:paddingBottom="4dp"
         android:textColor="@color/text_hint" android:textSize="13sp" />
 
+    <LinearLayout android:id="@+id/sc_chart" android:layout_width="match_parent"
+        android:layout_height="8dp" android:layout_marginLeft="18dp" android:layout_marginRight="18dp"
+        android:layout_marginTop="6dp" android:orientation="horizontal"
+        android:background="@drawable/bg_sec_chart"
+        android:visibility="gone" />
+
+    <TextView android:id="@+id/sc_legend" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:paddingLeft="18dp" android:paddingRight="18dp"
+        android:paddingTop="6dp" android:paddingBottom="2dp"
+        android:textColor="@color/text_hint" android:textSize="12sp"
+        android:visibility="gone" />
+
     <ScrollView android:layout_width="match_parent" android:layout_height="0dp"
         android:layout_weight="1" android:fillViewport="true">
         <LinearLayout android:id="@+id/sc_list" android:layout_width="match_parent"

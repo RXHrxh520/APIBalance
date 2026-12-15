@@ -432,6 +432,12 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="custom_auth">Aŭtentiga metodo</string>
     <string name="custom_auth_bearer">Bearer (kapo Authorization)</string>
     <string name="custom_auth_xkey">x-api-key (kun anthropic-version)</string>
+    <string name="custom_auth_cookie">Kuketo (reta sesio)</string>
+    <string name="custom_cookie_hint">Kuketo uzas la retan uzokvanton: algluu la tutan kuketon el la retumila iloj, pluraj linioj bonas. Ne uzu por API-ŝlosilaj retejoj.</string>
+    <string name="quota_alert_low_title">Kvoto malalta</string>
+    <string name="quota_alert_low">%1$s restas nur %2$d%% da kvoto</string>
+    <string name="quota_alert_reset_title">Kvoto restarigita</string>
+    <string name="quota_alert_reset">Nova kvota fenestro por %1$s komenciĝis</string>
     <string name="custom_currency">Valuto</string>
     <string name="custom_path_hint">Vojo al la salda kampo, ekz. balance_infos[0].total_balance</string>
     <string name="custom_saved">Propra provizanto konservita:</string>
@@ -896,6 +902,7 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="sec_warn">Neregula</string>
     <string name="sec_info">Avizo</string>
     <string name="sec_sum">%1$d normalaj · %2$d avizoj · %3$d neregulaj · %4$d nekonataj</string>
+    <string name="sec_chart_legend">Normalaj %1$d · avizoj %2$d · neregulaj %3$d · nekonataj %4$d</string>
     <string name="mine_avatar_hint">Tuŝu la foton por ŝanĝi ĝin, tuŝu la nomon por ŝanĝi la kromnomon</string>
     <string name="onb_ui_title">Interfaca versio</string>
     <string name="onb_ui_desc">Ĉu uzi la novan aŭ la malnovan agordan interfacon; vi povas ŝanĝi ĝin ĉi tie iam ajn</string>
@@ -1118,6 +1125,11 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="quota_5h_left">Restas 5 h</string>
     <string name="quota_weekly_left">Semajna resto</string>
     <string name="quota_5h_reset">Rekomenco post 5 h</string>
+    <string name="dur_min">%1$d min</string>
+    <string name="dur_hour">%1$d h</string>
+    <string name="dur_hour_min">%1$d h %2$d min</string>
+    <string name="dur_day">%1$d t</string>
+    <string name="dur_day_hour">%1$d t %2$d h</string>
     <string name="quota_weekly_reset">Semajna rekomenco</string>
     <string name="quota_window_left">Resto de la fenestro</string>
     <string name="quota_7d_left">Restas 7 tagoj</string>

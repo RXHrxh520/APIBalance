@@ -415,6 +415,12 @@
     <string name="custom_auth">认证方式</string>
     <string name="custom_auth_bearer">Bearer（Authorization 头）</string>
     <string name="custom_auth_xkey">x-api-key（含 anthropic-version）</string>
+    <string name="custom_auth_cookie">Cookie（网页喵登录态）</string>
+    <string name="custom_cookie_hint">Cookie 走网页版用量接口喵：从浏览器开发者工具整段复制 Cookie 粘进来，多行也认喵。API Key 类站点不要选这个喵。</string>
+    <string name="quota_alert_low_title">配额不足喵</string>
+    <string name="quota_alert_low">%1$s 配额仅剩 %2$d%% 喵</string>
+    <string name="quota_alert_reset_title">配额已重置喵</string>
+    <string name="quota_alert_reset">%1$s 的新一轮配额已经开始喵</string>
     <string name="custom_currency">币种</string>
     <string name="custom_path_hint">钱钱字段路径，如 balance_infos[0].total_balance</string>
     <string name="custom_saved">自定义服务商存好啦：</string>
@@ -874,6 +880,7 @@
     <string name="sec_warn">出岔子</string>
     <string name="sec_info">提个醒</string>
     <string name="sec_sum">%1$d 正常 · %2$d 提个醒 · %3$d 出岔子 · %4$d 不知道</string>
+    <string name="sec_chart_legend">正常 %1$d · 喵一下 %2$d · 出岔子 %3$d · 不知道 %4$d</string>
     <string name="mine_avatar_hint">点头像换图，点名字改名</string>
     <string name="onb_ui_title">界面版本</string>
     <string name="onb_ui_desc">想用新版还是旧版设置，随时能在这定</string>
@@ -1112,6 +1119,11 @@
     <string name="quota_5h_left">5小时窗还剩</string>
     <string name="quota_weekly_left">本周份还剩</string>
     <string name="quota_5h_reset">5小时后回满</string>
+    <string name="dur_min">%1$d 分钟喵</string>
+    <string name="dur_hour">%1$d 小时喵</string>
+    <string name="dur_hour_min">%1$d 小时 %2$d 分喵</string>
+    <string name="dur_day">%1$d 天喵</string>
+    <string name="dur_day_hour">%1$d 天 %2$d 小时喵</string>
     <string name="quota_weekly_reset">下周回满</string>
     <string name="quota_window_left">这一档还剩</string>
     <string name="quota_7d_left">7天还剩</string>

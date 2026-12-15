@@ -29,6 +29,8 @@ import java.util.List;
 public class SecurityCenterActivity extends Activity {
 
     private LinearLayout list;
+    private LinearLayout chart;
+    private TextView legend;
     private ProgressBar bar;
     private TextView status;
     /** 每次扫描的代号：重复点刷新时，旧扫描的延迟任务必须失效，否则会往新列表里继续追加。 */
@@ -53,6 +55,8 @@ public class SecurityCenterActivity extends Activity {
         if (rescan != null) rescan.setOnClickListener(v -> scan());
 
         list = findViewById(R.id.sc_list);
+        chart = findViewById(R.id.sc_chart);
+        legend = findViewById(R.id.sc_legend);
         bar = findViewById(R.id.sc_bar);
         status = findViewById(R.id.sc_status);
         scan();
@@ -96,6 +100,7 @@ public class SecurityCenterActivity extends Activity {
                         status.setText(getString(R.string.sec_done) + "  "
                                 + getString(R.string.sec_sum, ok, info, warn, unk));
                     }
+                    renderChart(ok, info, warn, unk);
                 }
             }, 60L * i);
         }
@@ -164,5 +169,32 @@ public class SecurityCenterActivity extends Activity {
     private int dp(int v) {
         return (int) (v * getResources().getDisplayMetrics().density + 0.5f);
     }
-}
 
+    /**
+     * 分布条：一眼看出「几项没问题、几项要处理」。
+     * 用四段等高的色块按数量分比重，图例给数字；全 0 时整条隐藏，不画空条。
+     */
+    private void renderChart(int ok, int info, int warn, int unk) {
+        if (chart == null || legend == null) return;
+        int total = ok + info + warn + unk;
+        chart.removeAllViews();
+        if (total <= 0) {
+            chart.setVisibility(View.GONE);
+            legend.setVisibility(View.GONE);
+            return;
+        }
+        int[] colors = {0xFF2E7D32, 0xFF1976D2, 0xFFE9A227, 0xFF8A8A8A};
+        int[] counts = {ok, info, warn, unk};
+        for (int i = 0; i < counts.length; i++) {
+            if (counts[i] <= 0) continue;
+            View seg = new View(this);
+            seg.setBackgroundColor(colors[i]);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
+                    ViewGroup.LayoutParams.MATCH_PARENT, counts[i]);
+            chart.addView(seg, lp);
+        }
+        chart.setVisibility(View.VISIBLE);
+        legend.setText(getString(R.string.sec_chart_legend, ok, info, warn, unk));
+        legend.setVisibility(View.VISIBLE);
+    }
+}

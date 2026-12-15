@@ -472,6 +472,12 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="custom_auth">Auth method</string>
     <string name="custom_auth_bearer">Bearer (Authorization header)</string>
     <string name="custom_auth_xkey">x-api-key (+ anthropic-version)</string>
+    <string name="custom_auth_cookie">Cookie (web session)</string>
+    <string name="custom_cookie_hint">Cookie uses the web usage endpoint: paste the whole Cookie string from your browser devtools, multi-line is fine. Do not pick this for API-key sites.</string>
+    <string name="quota_alert_low_title">Quota low</string>
+    <string name="quota_alert_low">%1$s has only %2$d%% quota left</string>
+    <string name="quota_alert_reset_title">Quota reset</string>
+    <string name="quota_alert_reset">A new quota window for %1$s has started</string>
     <string name="custom_currency">Currency</string>
     <string name="custom_path_hint">Balance JSON path, e.g. balance_infos[0].total_balance</string>
     <string name="custom_saved">Saved custom provider: </string>
@@ -929,6 +935,7 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="sec_warn">Risk</string>
     <string name="sec_info">Notice</string>
     <string name="sec_sum">%1$d OK · %2$d notice · %3$d risk · %4$d unknown</string>
+    <string name="sec_chart_legend">OK %1$d · notice %2$d · risk %3$d · unknown %4$d</string>
     <string name="mine_avatar_hint">Tap photo to change, name to rename</string>
     <string name="onb_ui_title">Interface</string>
     <string name="onb_ui_desc">Choose new or classic UI</string>
@@ -1160,6 +1167,11 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="quota_5h_left">5h left</string>
     <string name="quota_weekly_left">Weekly left</string>
     <string name="quota_5h_reset">5h resets</string>
+    <string name="dur_min">%1$d min</string>
+    <string name="dur_hour">%1$d h</string>
+    <string name="dur_hour_min">%1$d h %2$d min</string>
+    <string name="dur_day">%1$d d</string>
+    <string name="dur_day_hour">%1$d d %2$d h</string>
     <string name="quota_weekly_reset">Weekly resets</string>
     <string name="quota_window_left">Window left</string>
     <string name="quota_7d_left">7d left</string>

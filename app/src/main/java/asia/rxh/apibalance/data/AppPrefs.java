@@ -217,6 +217,46 @@ public final class AppPrefs {
         sp(c).edit().putFloat(KEY_ALERT_THRESHOLD, (float) v).apply();
     }
 
+    /**
+     * 配额类服务商（Codex / Kimi Code / GLM Coding 这类按窗口给额度的）没有金额余额，
+     * 用百分比判断「快用完」，阈值固定 20%：再高会天天响，再低就来不及切换。
+     */
+    public static final int QUOTA_ALERT_PERCENT = 20;
+
+    /** 上次见到的配额百分比，用来判断窗口有没有重置过。 */
+    public static int getQuotaLastPercent(Context c, int providerId) {
+        return sp(c).getInt("quota_last_pct_" + providerId, -1);
+    }
+
+    public static void setQuotaLastPercent(Context c, int providerId, int pct) {
+        sp(c).edit().putInt("quota_last_pct_" + providerId, pct).apply();
+    }
+
+    /** 这一轮低配额提醒是否已经发过，避免每 15 分钟重复响。 */
+    public static boolean isQuotaLowSent(Context c, int providerId) {
+        return sp(c).getBoolean("quota_low_sent_" + providerId, false);
+    }
+
+    public static void setQuotaLowSent(Context c, int providerId, boolean sent) {
+        sp(c).edit().putBoolean("quota_low_sent_" + providerId, sent).apply();
+    }
+
+    // ---- 后台刷新退避 ----
+    /** 连续失败次数：成功清零，失败累加，调度按 2 的幂延后。 */
+    public static int getRefreshFails(Context c) {
+        return sp(c).getInt("refresh_fails", 0);
+    }
+
+    public static void setRefreshFails(Context c, int n) {
+        sp(c).edit().putInt("refresh_fails", Math.max(n, 0)).apply();
+    }
+
+    public static int bumpRefreshFails(Context c) {
+        int n = getRefreshFails(c) + 1;
+        setRefreshFails(c, n);
+        return n;
+    }
+
     // ---- 定时刷新 ----
     public static boolean isAutoRefresh(Context c) {
         return sp(c).getBoolean(KEY_AUTO_REFRESH, false);
