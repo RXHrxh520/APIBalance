@@ -222,17 +222,8 @@ public class ScreenshotActivity extends Activity {
                 .commitNow();
         int taps = getIntent() == null ? 0 : getIntent().getIntExtra("taps", 0);
         if (taps <= 0) return;
-        // Fragment 内部的控件要从它自己的根视图找，Activity 那层不保证能命中。
-        View root = about.getView();
-        View version = root == null ? null : root.findViewById(R.id.tv_version);
-        if (version == null) {
-            asia.rxh.apibalance.util.Diag.w("ScreenshotActivity", "找不到版本号视图，连点跳过");
-            return;
-        }
-        // 等这一帧真正附着后再点；callOnClick 直接走监听器，不依赖 clickable 状态。
-        version.post(() -> {
-            for (int i = 0; i < taps; i++) version.callOnClick();
-        });
+        // 交给 Fragment 自己点，避免跨层 findViewById 的可见性差异。
+        about.simulateVersionTaps(taps);
     }
 
     /** 开发者页：同一处 GitHub 标志在联系行里的表现。 */

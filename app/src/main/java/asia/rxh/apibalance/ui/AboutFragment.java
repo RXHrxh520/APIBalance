@@ -27,6 +27,9 @@ import android.widget.Toast;
 
 public class AboutFragment extends Fragment {
 
+    /** 版本号那一行：截图回归需要在它上面模拟连点。 */
+    private TextView versionView;
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_about, container, false);
@@ -34,6 +37,7 @@ public class AboutFragment extends Fragment {
         TextView tvVersion = view.findViewById(R.id.tv_version);
         tvVersion.setText(getString(R.string.version_with_name, BuildConfig.VERSION_NAME));
         // 版本号连点 7 次打开隐藏的调试入口：以前这条路是死的，调试面板只能靠带参数启动。
+        versionView = tvVersion;
         tvVersion.setClickable(true);
         tvVersion.setOnClickListener(v -> onVersionTapped());
 
@@ -101,6 +105,12 @@ public class AboutFragment extends Fragment {
         TextView title = view.findViewById(R.id.about_title);
         if (title != null) title.setTextColor(spec.textPrimary);
         return view;
+    }
+
+    /** 供截图回归使用：在版本号上模拟点 n 次，走的是同一套监听逻辑。 */
+    public void simulateVersionTaps(int n) {
+        if (versionView == null || n <= 0) return;
+        for (int i = 0; i < n; i++) versionView.callOnClick();
     }
 
     /** 版本号连点：前几次静默，剩三次开始提示，开启后给一次确认。 */
