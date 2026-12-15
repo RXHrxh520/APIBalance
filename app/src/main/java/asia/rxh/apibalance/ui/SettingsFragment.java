@@ -325,6 +325,13 @@ public class SettingsFragment extends Fragment {
         Switch swNoNotify = view.findViewById(R.id.sw_no_notify);
         Switch swFloat = view.findViewById(R.id.sw_float);
         View rowFloat = view.findViewById(R.id.row_float);
+        View btnFloatStyle = view.findViewById(R.id.btn_float_style);
+        if (btnFloatStyle != null) {
+            btnFloatStyle.setOnClickListener(v -> {
+                MainActivity a = (MainActivity) getActivity();
+                if (a != null) FloatStyleDialog.show(a);
+            });
+        }
         Switch swAlert = view.findViewById(R.id.sw_alert);
         Switch swAutoRefresh = view.findViewById(R.id.sw_auto_refresh);
         Switch swQuiet = view.findViewById(R.id.sw_quiet);

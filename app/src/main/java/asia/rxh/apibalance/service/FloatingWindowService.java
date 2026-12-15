@@ -103,7 +103,7 @@ public class FloatingWindowService extends Service {
             }
             return START_STICKY;
         }
-        if (intent != null && "float_bg".equals(intent.getAction())) {
+        if (intent != null && ("float_bg".equals(intent.getAction()) || "float_style".equals(intent.getAction()))) {
             if (floatBall == null) createFloatBall();
             applyBallTheme();
             applyPanelBackground();
@@ -239,22 +239,74 @@ public class FloatingWindowService extends Service {
         });
     }
 
-    /** 悬浮球跟随主题色；服务常驻时切主题也要能刷新，不能只在创建时取一次静态 drawable。 */
+    /** 可选悬浮球配色（顺序与设置页色板一致）。 */
+    private static final int[] FLOAT_PALETTE = {
+            0xFF6750A4, 0xFF0EA5E9, 0xFF10B981, 0xFFF59E0B,
+            0xFFEF4444, 0xFFEC4899, 0xFF14B8A6, 0xFF475569};
+
+    /** 悬浮球按用户自定义样式渲染：形状 / 大小 / 配色 / 透明度，切主题或改设置后都会刷新。 */
     private void applyBallTheme() {
         if (!(floatBall instanceof TextView)) return;
         TextView ball = (TextView) floatBall;
         ThemeSpec spec = ThemeUtils.spec(this);
-        android.graphics.drawable.GradientDrawable bg =
-                new android.graphics.drawable.GradientDrawable(
-                        android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                        new int[]{spec.accent, ThemeSpec.darker(spec.accent)});
-        bg.setCornerRadius(dp(28));
+        int style = AppPrefs.getFloatStyle(this);
+        int sizeIdx = AppPrefs.getFloatSizeIdx(this);
+        int base = sizeIdx <= 0 ? 44 : (sizeIdx >= 2 ? 66 : 54);
+        int h, w;
+        if (style == 1) {            // 圆形
+            w = base;
+            h = base;
+        } else if (style == 2) {     // 圆角方
+            w = base;
+            h = base;
+        } else if (style == 3) {     // 极简玻璃
+            w = base + 24;
+            h = Math.max(34, base - 14);
+        } else {                     // 胶囊
+            w = base + 30;
+            h = Math.max(36, base - 8);
+        }
         try {
+            if (floatParamsUpdatable(w, h)) {
+                ballParams.width = dp(w);
+                ballParams.height = dp(h);
+                wm.updateViewLayout(floatBall, ballParams);
+            }
+        } catch (Throwable ignored) {
+        }
+        int colorPref = AppPrefs.getFloatColor(this);
+        int accent = colorPref <= 0
+                ? spec.accent
+                : FLOAT_PALETTE[Math.min(FLOAT_PALETTE.length - 1, colorPref - 1)];
+        try {
+            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+            int textColor;
+            if (style == 3) {
+                boolean night = (getResources().getConfiguration().uiMode
+                        & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                        == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+                bg.setColor(night ? 0xCC111827 : 0xCCFFFFFF);
+                bg.setCornerRadius(dp(h / 2));
+                bg.setStroke(dp(1), accent);
+                textColor = colorPref <= 0 ? spec.accent : accent;
+            } else {
+                bg.setOrientation(android.graphics.drawable.GradientDrawable.Orientation.TL_BR);
+                bg.setColors(new int[]{accent, ThemeSpec.darker(accent)});
+                bg.setCornerRadius(style == 2 ? dp(base / 4) : dp(h / 2));
+                textColor = 0xFFFFFFFF;
+            }
             ball.setBackground(bg);
-            ball.setTextColor(spec.onAccent);
+            ball.setTextColor(textColor);
+            ball.setTextSize(sizeIdx <= 0 ? 12 : (sizeIdx >= 2 ? 16 : 14));
+            ball.setAlpha(AppPrefs.getFloatOpacity(this) / 100f);
         } catch (Throwable diagErr) {
             Diag.w("FloatingWindowService", diagErr);
         }
+    }
+
+    private boolean floatParamsUpdatable(int wDp, int hDp) {
+        return wm != null && ballParams != null && floatBall != null
+                && (ballParams.width != dp(wDp) || ballParams.height != dp(hDp));
     }
 
     /** 从最近历史取余额，紧凑显示（如 ¥12.34）。 */
@@ -398,9 +450,18 @@ public class FloatingWindowService extends Service {
 
     /** 默认面板底色也走主题 token，不直接用静态 bg_dialog（否则换主题仍是紫色）。 */
     private android.graphics.drawable.Drawable defaultPanelBackground() {
+        int style = AppPrefs.getFloatPanelStyle(this);
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
         bg.setColor(ThemeUtils.cardBg(this));
-        bg.setCornerRadius(dp(24));
+        if (style == 1) {          // 极简描边
+            bg.setCornerRadius(dp(16));
+            bg.setStroke(dp(1), ThemeUtils.accent(this));
+        } else if (style == 2) {   // 票据直角
+            bg.setCornerRadius(dp(8));
+            bg.setStroke(dp(1), ThemeUtils.divider(this));
+        } else {                   // 圆角卡片
+            bg.setCornerRadius(dp(24));
+        }
         return bg;
     }
 

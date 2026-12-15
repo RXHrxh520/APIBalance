@@ -1496,4 +1496,26 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
         <item>Flustre: %1$s saldo estas %2$s</item>
         <item>%1$s saldo %2$s, unuteke per APIBalance</item>
     </string-array>
+
+    <!-- 悬浮球样式自定义 -->
+    <string name="float_style_title">Flosanta globa stilo</string>
+    <string name="float_style_desc">Formo, grando, koloro kaj travidebleco</string>
+    <string name="float_style_quick">Agordu la flosantan globon</string>
+    <string name="float_shape">Formo</string>
+    <string name="float_shape_pill">Kapsulo</string>
+    <string name="float_shape_circle">Rondo</string>
+    <string name="float_shape_squircle">Rondangulo</string>
+    <string name="float_shape_glass">Vitro</string>
+    <string name="float_size">Grando</string>
+    <string name="float_size_s">Malgranda</string>
+    <string name="float_size_m">Meza</string>
+    <string name="float_size_l">Granda</string>
+    <string name="float_color">Koloro</string>
+    <string name="float_color_theme">Sekvi temon</string>
+    <string name="float_opacity">Travidebleco</string>
+    <string name="float_panel_style">Panela stilo</string>
+    <string name="float_panel_card">Ronda karto</string>
+    <string name="float_panel_outline">Konturo</string>
+    <string name="float_panel_ticket">Bileto</string>
+    <string name="float_style_done">Finite</string>
 </resources>

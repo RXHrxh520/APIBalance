@@ -1509,4 +1509,26 @@ For learning only. Author is not liable for API misuse.</string>
         <item>Psst — %1$s balance is %2$s</item>
         <item>%1$s balance %2$s — one tap with APIBalance</item>
     </string-array>
+
+    <!-- 悬浮球样式自定义 -->
+    <string name="float_style_title">Floating ball style</string>
+    <string name="float_style_desc">Shape, size, color and opacity</string>
+    <string name="float_style_quick">Customize the floating ball</string>
+    <string name="float_shape">Shape</string>
+    <string name="float_shape_pill">Pill</string>
+    <string name="float_shape_circle">Circle</string>
+    <string name="float_shape_squircle">Squircle</string>
+    <string name="float_shape_glass">Glass</string>
+    <string name="float_size">Size</string>
+    <string name="float_size_s">Small</string>
+    <string name="float_size_m">Medium</string>
+    <string name="float_size_l">Large</string>
+    <string name="float_color">Color</string>
+    <string name="float_color_theme">Follow theme</string>
+    <string name="float_opacity">Opacity</string>
+    <string name="float_panel_style">Panel style</string>
+    <string name="float_panel_card">Rounded card</string>
+    <string name="float_panel_outline">Outline</string>
+    <string name="float_panel_ticket">Ticket</string>
+    <string name="float_style_done">Done</string>
 </resources>

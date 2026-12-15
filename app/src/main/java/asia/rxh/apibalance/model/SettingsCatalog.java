@@ -41,7 +41,7 @@ public final class SettingsCatalog {
             "btn_permission_center", "btn_theme", "btn_lang", "btn_onboarding",
             "btn_font_size", "row_auto_dark",
             "btn_currency", "btn_accounts", "btn_change_key", "btn_switch_provider", "btn_token_est",
-            "row_alert", "row_auto_refresh", "row_quiet", "row_sticky", "row_float",
+            "row_alert", "row_auto_refresh", "row_quiet", "row_sticky", "row_float", "btn_float_style",
             "row_lock", "row_lock_limit", "row_auto_lock", "row_hide_balance", "row_no_screenshot", "row_no_notify",
             "btn_timeout", "btn_retry", "btn_proxy", "btn_network", "btn_advanced_net", "btn_update", "btn_deps",
             "btn_about", "btn_clear_data", "btn_debug", "row_pro_mode",
@@ -68,7 +68,7 @@ public final class SettingsCatalog {
                 "btn_switch_provider", "btn_token_est"});
         // 通知：自动刷新、余额提醒、静音时段、常驻通知、悬浮球
         GROUP_MAP.put("notify", new String[]{"row_auto_refresh", "row_alert", "row_sticky",
-                "row_quiet", "row_float"});
+                "row_quiet", "row_float", "btn_float_style"});
         // 隐私与安全：锁、隐藏余额、截屏与通知隐藏、权限与安全体检
         GROUP_MAP.put("privacy", new String[]{"row_lock", "row_lock_limit", "row_auto_lock",
                 "row_hide_balance", "row_no_screenshot", "row_no_notify",

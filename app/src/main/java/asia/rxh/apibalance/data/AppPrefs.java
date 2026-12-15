@@ -907,6 +907,18 @@ public final class AppPrefs {
     public static void setFloatBgUri(Context c, String uri) {
         sp(c).edit().putString("float_bg_uri", uri == null ? "" : uri).apply();
     }
+
+    // ---- 悬浮窗自定义样式：形状 / 大小 / 配色 / 透明度 / 面板风格 ----
+    public static int getFloatStyle(Context c) { return sp(c).getInt("float_style", 0); }
+    public static void setFloatStyle(Context c, int v) { sp(c).edit().putInt("float_style", v).apply(); }
+    public static int getFloatSizeIdx(Context c) { return sp(c).getInt("float_size", 1); }
+    public static void setFloatSizeIdx(Context c, int v) { sp(c).edit().putInt("float_size", v).apply(); }
+    public static int getFloatOpacity(Context c) { return sp(c).getInt("float_opacity", 88); }
+    public static void setFloatOpacity(Context c, int v) { sp(c).edit().putInt("float_opacity", Math.max(30, Math.min(100, v))).apply(); }
+    public static int getFloatColor(Context c) { return sp(c).getInt("float_color", 0); }
+    public static void setFloatColor(Context c, int v) { sp(c).edit().putInt("float_color", v).apply(); }
+    public static int getFloatPanelStyle(Context c) { return sp(c).getInt("float_panel_style", 0); }
+    public static void setFloatPanelStyle(Context c, int v) { sp(c).edit().putInt("float_panel_style", v).apply(); }
 }
 
 

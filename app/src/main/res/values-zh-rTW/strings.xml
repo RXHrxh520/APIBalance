@@ -1494,4 +1494,26 @@
         <item>悄悄告訴你，%1$s 餘額是 %2$s</item>
         <item>%1$s 餘額 %2$s，APIBalance 一鍵查詢</item>
     </string-array>
+
+    <!-- 悬浮球样式自定义 -->
+    <string name="float_style_title">懸浮球樣式</string>
+    <string name="float_style_desc">形狀、大小、配色和透明度都能自己挑</string>
+    <string name="float_style_quick">自訂懸浮球樣式</string>
+    <string name="float_shape">形狀</string>
+    <string name="float_shape_pill">膠囊</string>
+    <string name="float_shape_circle">圓形</string>
+    <string name="float_shape_squircle">圓角方</string>
+    <string name="float_shape_glass">極簡玻璃</string>
+    <string name="float_size">大小</string>
+    <string name="float_size_s">小</string>
+    <string name="float_size_m">中</string>
+    <string name="float_size_l">大</string>
+    <string name="float_color">配色</string>
+    <string name="float_color_theme">跟隨主題</string>
+    <string name="float_opacity">透明度</string>
+    <string name="float_panel_style">面板樣式</string>
+    <string name="float_panel_card">圓角卡片</string>
+    <string name="float_panel_outline">極簡描邊</string>
+    <string name="float_panel_ticket">票據直角</string>
+    <string name="float_style_done">完成</string>
 </resources>
