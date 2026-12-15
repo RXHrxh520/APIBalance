@@ -1,7 +1,6 @@
 package asia.rxh.apibalance.model;
 
 import asia.rxh.apibalance.R;
-import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.ui.BalanceFragment;
 import asia.rxh.apibalance.util.MoneyFmt;
@@ -18,14 +17,9 @@ import com.google.gson.JsonParser;
 
 import android.content.Context;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /** 服务商查询定义。 */
 public final class ProviderConfig {
@@ -91,73 +85,7 @@ public final class ProviderConfig {
     public static final String VOLC_BILLING_URL =
             "https://billing.volcengineapi.com/?Action=QueryBalanceAcct&Version=2022-01-01";
 
-    private static final Provider[] PROVIDERS = {
-        new Provider(PROVIDER_DEEPSEEK, "DeepSeek", new String[]{"sk-"},
-                "https://api.deepseek.com/user/balance", AUTH_BEARER, "CNY", TYPE_BALANCE,
-                null, "@balance"),
-        new Provider(PROVIDER_KIMI, "Kimi", new String[]{"sk-"},
-                "https://api.moonshot.cn/v1/users/me/balance", AUTH_BEARER, "CNY", TYPE_BALANCE,
-                null, "@balance"),
-        new Provider(PROVIDER_GLM, "智谱GLM", new String[]{},
-                "https://open.bigmodel.cn/api/biz/account/query-customer-account-report",
-                AUTH_GLM, "CNY", TYPE_BALANCE, null, "@balance"),
-        new Provider(PROVIDER_OPENAI, "OpenAI", new String[]{"sk-"},
-                "https://api.openai.com/v1/organization/costs", AUTH_BEARER, "USD", TYPE_COST,
-                null, "@cost30"),
-        new Provider(PROVIDER_ANTHROPIC, "Anthropic", new String[]{"sk-ant-"},
-                "https://api.anthropic.com/v1/organizations/cost_report", AUTH_X_API_KEY, "USD",
-                TYPE_COST, null, "@costmonth"),
-        new Provider(PROVIDER_VOLCENGINE, "火山方舟", new String[]{},
-                VOLC_BILLING_URL, AUTH_VOLC, "CNY", TYPE_BALANCE, null, "@balance"),
-        new Provider(PROVIDER_KIMI_CODE, "Kimi Code", new String[]{},
-                "https://api.kimi.com/coding/v1/usages", AUTH_BEARER, "QUOTA", TYPE_QUOTA,
-                null, "@quota"),
-        new Provider(PROVIDER_GLM_CODE, "GLM Coding", new String[]{},
-                "https://open.bigmodel.cn/api/monitor/usage/quota/limit", AUTH_GLM, "QUOTA",
-                TYPE_QUOTA, null, "@quota"),
-        new Provider(PROVIDER_CODEX, "Codex", new String[]{},
-                "https://chatgpt.com/backend-api/wham/usage", AUTH_CODEX, "QUOTA", TYPE_QUOTA,
-                null, "@quota"),
-        new Provider(PROVIDER_MODELSCOPE, "魔搭 ModelScope", new String[]{"ms-"},
-                "https://modelscope.cn/openapi/v1/magicubes/balance", AUTH_BEARER, "魔粒",
-                TYPE_CREDIT, null, "@credit"),
-        new Provider(PROVIDER_SILICONFLOW, "硅基流动", new String[]{"sk-"},
-                "https://api.siliconflow.cn/v1/user/info", AUTH_BEARER, "CNY",
-                TYPE_BALANCE, null, "@balance"),
-        new Provider(PROVIDER_OPENROUTER, "OpenRouter", new String[]{"sk-or-"},
-                "https://openrouter.ai/api/v1/credits", AUTH_BEARER, "USD",
-                TYPE_BALANCE, null, "@credits"),
-        new Provider(PROVIDER_STEPFUN, "阶跃星辰", new String[]{"sk-"},
-                "https://api.stepfun.com/v1/accounts", AUTH_BEARER, "CNY",
-                TYPE_BALANCE, null, "@balance"),
-        new Provider(PROVIDER_PPIO, "PPIO 派欧云", new String[]{},
-                "https://api.ppio.com/openapi/v1/billing/balance/detail", AUTH_BEARER, "CNY",
-                TYPE_BALANCE, null, "@balance"),
-        new Provider(PROVIDER_NOVITA, "Novita AI", new String[]{},
-                "https://api.novita.ai/openapi/v1/billing/balance/detail", AUTH_BEARER, "USD",
-                TYPE_BALANCE, null, "@balance"),
-        new Provider(PROVIDER_MIMO, "小米 MiMo", new String[]{"sk-"},
-                "https://api.xiaomimimo.com/v1/platform/balance", AUTH_BEARER, "CNY",
-                TYPE_BALANCE, null, "@balance"),
-        new Provider(PROVIDER_ZHIYUN, "智云河南", new String[]{"sk-"},
-                "https://ai.ha.189.cn/api/v1/account/balance", AUTH_BEARER, "CNY",
-                TYPE_BALANCE, null, "@balance"),
-        new Provider(PROVIDER_WULIANG, "无量AI", new String[]{},
-                "https://open.dieyuyun.com/v1/balance", AUTH_BEARER, "CNY",
-                TYPE_BALANCE, null, "@balance"),
-        new Provider(PROVIDER_ZAI, "Z.ai", new String[]{},
-                "https://api.z.ai/api/biz/account/query-customer-account-report",
-                AUTH_GLM, "USD", TYPE_BALANCE, null, "@balance"),
-        new Provider(PROVIDER_AIHUBMIX, "AiHubMix", new String[]{"sk-"},
-                "https://aihubmix.com/dashboard/billing/remain", AUTH_BEARER, "USD",
-                TYPE_BALANCE, null, "@balance"),
-        new Provider(PROVIDER_VERCEL, "Vercel AI Gateway", new String[]{},
-                "https://ai-gateway.vercel.sh/v1/credits", AUTH_BEARER, "USD",
-                TYPE_BALANCE, null, "@balance"),
-        new Provider(PROVIDER_OLLAMA, "Ollama Cloud", new String[]{},
-                "https://ollama.com/api/balance", AUTH_BEARER, "USD",
-                TYPE_BALANCE, null, "@balance"),
-    };
+    private static final Provider[] PROVIDERS = ProviderCatalog.builtin();
 
     private ProviderConfig() {
     }
@@ -359,7 +287,7 @@ public final class ProviderConfig {
         public BalanceResult parse(Context ctx, String json) throws Exception {
             JsonObject root = JsonParser.parseString(json).getAsJsonObject();
             if (balancePath != null && !balancePath.isEmpty()) {
-                double total = valueAtPath(root, balancePath);
+                double total = JsonRead.valueAtPath(root, balancePath);
                 return BalanceResult.balance(defaultCurrency, total, 0, 0);
             }
             switch (id) {
@@ -393,30 +321,30 @@ public final class ProviderConfig {
         private BalanceResult parseModelScope(Context ctx, JsonObject root) throws Exception {
             if (root.has("success") && root.get("success").isJsonPrimitive()
                     && !root.get("success").getAsBoolean()) {
-                throw new IllegalStateException(str(root, "message", ctx.getString(R.string.err_provider_response)));
+                throw new IllegalStateException(JsonRead.str(root, "message", ctx.getString(R.string.err_provider_response)));
             }
             JsonObject data = root.has("data") && root.get("data").isJsonObject()
                     ? root.getAsJsonObject("data") : root;
             if (!data.has("available_balance") && !data.has("total_balance")) {
                 throw new IllegalStateException(ctx.getString(R.string.err_provider_response));
             }
-            double available = num(data, "available_balance");
-            double total = num(data, "total_balance");
-            double frozen = num(data, "frozen_amount");
+            double available = JsonRead.num(data, "available_balance");
+            double total = JsonRead.num(data, "total_balance");
+            double frozen = JsonRead.num(data, "frozen_amount");
             return BalanceResult.credit(ctx.getString(R.string.credit_available),
                     available, total, frozen);
         }
 
         private BalanceResult parseSiliconFlow(Context ctx, JsonObject root) throws Exception {
-            int code = (int) num(root, "code");
+            int code = (int) JsonRead.num(root, "code");
             if (code != 0 && code != 20000) {
-                throw new IllegalStateException(str(root, "message", ctx.getString(R.string.err_provider_response)));
+                throw new IllegalStateException(JsonRead.str(root, "message", ctx.getString(R.string.err_provider_response)));
             }
-            JsonObject data = object(root, "data");
+            JsonObject data = JsonRead.object(root, "data");
             if (data == null) throw new IllegalStateException(ctx.getString(R.string.err_provider_response));
-            double total = num(data, "totalBalance");
-            double gift = num(data, "balance");
-            double cash = num(data, "chargeBalance");
+            double total = JsonRead.num(data, "totalBalance");
+            double gift = JsonRead.num(data, "balance");
+            double cash = JsonRead.num(data, "chargeBalance");
             if (total == 0 && gift == 0 && cash == 0 && !data.has("totalBalance")) {
                 throw new IllegalStateException(ctx.getString(R.string.err_provider_response));
             }
@@ -426,30 +354,30 @@ public final class ProviderConfig {
 
         /** OpenRouter credits：total_credits - total_usage；管理 Key 才能读账户总额。 */
         private BalanceResult parseOpenRouter(Context ctx, JsonObject root) throws Exception {
-            JsonObject data = object(root, "data");
+            JsonObject data = JsonRead.object(root, "data");
             if (data == null) throw new IllegalStateException(ctx.getString(R.string.err_provider_response));
             if (data.has("total_credits")) {
-                double total = num(data, "total_credits");
-                double used = num(data, "total_usage");
+                double total = JsonRead.num(data, "total_credits");
+                double used = JsonRead.num(data, "total_usage");
                 // total_credits 是历史购买/充值总额，total_usage 是已用；没有赠金字段。
                 return BalanceResult.balance("USD", total - used, 0, total);
             }
             // 普通 Key 的 /api/v1/key：limit / limit_remaining / usage；limit 可能为 null（无上限）
-            double used = num(data, "usage");
-            double remaining = num(data, "limit_remaining");
+            double used = JsonRead.num(data, "usage");
+            double remaining = JsonRead.num(data, "limit_remaining");
             double limit = data.has("limit") && !data.get("limit").isJsonNull()
-                    ? num(data, "limit") : remaining + used;
+                    ? JsonRead.num(data, "limit") : remaining + used;
             // limit 是 Key 的额度上限，不是赠金；放到“充值/额度”栏，避免标签错位。
             return BalanceResult.balance("USD", remaining, 0, limit);
         }
 
         private BalanceResult parseStepFun(Context ctx, JsonObject root) throws Exception {
             if (!root.has("balance") && !root.has("total_cash_balance")) {
-                throw new IllegalStateException(str(root, "message", ctx.getString(R.string.err_provider_response)));
+                throw new IllegalStateException(JsonRead.str(root, "message", ctx.getString(R.string.err_provider_response)));
             }
-            double total = num(root, "balance");
-            double cashTotal = num(root, "total_cash_balance");
-            double voucherTotal = num(root, "total_voucher_balance");
+            double total = JsonRead.num(root, "balance");
+            double cashTotal = JsonRead.num(root, "total_cash_balance");
+            double voucherTotal = JsonRead.num(root, "total_voucher_balance");
             // total_cash_balance / total_voucher_balance 是累计充值/累计赠送，不是当前余额，不能当赠金/充值卡片。
             BalanceResult r = BalanceResult.balance("CNY", total, 0, 0);
             return r.withFooter(ctx.getString(R.string.stepfun_history_fmt,
@@ -473,14 +401,14 @@ public final class ProviderConfig {
                 throw new IllegalStateException(ctx.getString(R.string.err_provider_response));
             }
             JsonObject info = infosEl.getAsJsonArray().get(0).getAsJsonObject();
-            String currency = normalizeCurrency(str(info, "currency", "CNY"));
+            String currency = JsonRead.normalizeCurrency(JsonRead.str(info, "currency", "CNY"));
             if (currency.isEmpty()) currency = "CNY";
-            double cash = num(info, "cash_balance");
-            double gift = num(info, "gift_balance");
-            double credit = num(info, "credit_available");
-            double frozen = num(info, "frozen_balance");
+            double cash = JsonRead.num(info, "cash_balance");
+            double gift = JsonRead.num(info, "gift_balance");
+            double credit = JsonRead.num(info, "credit_available");
+            double frozen = JsonRead.num(info, "frozen_balance");
             double total = info.has("total_available")
-                    ? num(info, "total_available") : cash + gift + credit;
+                    ? JsonRead.num(info, "total_available") : cash + gift + credit;
             // 官方口径：total_available 已加回冻结部分，真实可用要减掉冻结金额。
             if (frozen > 0) total = total - frozen;
             BalanceResult result = BalanceResult.balance(currency, total, gift, cash);
@@ -503,18 +431,18 @@ public final class ProviderConfig {
             if (root.has("code") && root.get("code").isJsonPrimitive()) {
                 String code = root.get("code").getAsString().trim();
                 if (!code.isEmpty() && !"0".equals(code) && !"200".equals(code)) {
-                    throw new IllegalStateException(str(root, "message",
+                    throw new IllegalStateException(JsonRead.str(root, "message",
                             ctx.getString(R.string.err_provider_response)));
                 }
             }
-            JsonObject data = object(root, "data");
+            JsonObject data = JsonRead.object(root, "data");
             if (data == null || !data.has("balance")) {
                 throw new IllegalStateException(ctx.getString(R.string.err_provider_response));
             }
-            String currency = normalizeCurrency(str(data, "currency", "CNY"));
+            String currency = JsonRead.normalizeCurrency(JsonRead.str(data, "currency", "CNY"));
             if (currency.isEmpty()) currency = "CNY";
-            double balance = num(data, "balance");
-            double frozen = num(data, "frozenBalance");
+            double balance = JsonRead.num(data, "balance");
+            double frozen = JsonRead.num(data, "frozenBalance");
             BalanceResult result = BalanceResult.balance(currency, balance, 0, balance);
             if (frozen > 0) {
                 return result.withFooter(ctx.getString(R.string.zhiyun_frozen_fmt,
@@ -528,9 +456,9 @@ public final class ProviderConfig {
             if (!root.has("balance") || root.get("balance").isJsonNull()) {
                 throw new IllegalStateException(ctx.getString(R.string.err_provider_response));
             }
-            String currency = normalizeCurrency(str(root, "currency", "CNY"));
+            String currency = JsonRead.normalizeCurrency(JsonRead.str(root, "currency", "CNY"));
             if (currency.isEmpty()) currency = "CNY";
-            double balance = num(root, "balance");
+            double balance = JsonRead.num(root, "balance");
             return BalanceResult.balance(currency, balance, 0, balance);
         }
 
@@ -539,13 +467,13 @@ public final class ProviderConfig {
          * 该 Key 没有单独额度时接口回 -1，此时它只报 Key 的剩余，不报账户余额。
          */
         private BalanceResult parseAiHubMix(Context ctx, JsonObject root) throws Exception {
-            JsonObject data = object(root, "data");
+            JsonObject data = JsonRead.object(root, "data");
             JsonObject scope = data != null && data.has("total_usage") ? data : root;
             if (!scope.has("total_usage")) {
-                throw new IllegalStateException(str(root, "message",
+                throw new IllegalStateException(JsonRead.str(root, "message",
                         ctx.getString(R.string.err_provider_response)));
             }
-            double remain = num(scope, "total_usage");
+            double remain = JsonRead.num(scope, "total_usage");
             if (remain < 0) throw new IllegalStateException(ctx.getString(R.string.aihubmix_no_key_limit));
             return BalanceResult.balance(defaultCurrency, remain, 0, 0);
         }
@@ -553,11 +481,11 @@ public final class ProviderConfig {
         /** Vercel AI Gateway：balance 是团队剩余美元，total_used 是累计消耗，两个都是十进制字符串。 */
         private BalanceResult parseVercel(Context ctx, JsonObject root) throws Exception {
             if (!root.has("balance") || root.get("balance").isJsonNull()) {
-                throw new IllegalStateException(str(root, "error",
+                throw new IllegalStateException(JsonRead.str(root, "error",
                         ctx.getString(R.string.err_provider_response)));
             }
-            double balance = num(root, "balance");
-            double used = num(root, "total_used");
+            double balance = JsonRead.num(root, "balance");
+            double used = JsonRead.num(root, "total_used");
             return BalanceResult.balance(defaultCurrency, balance, 0, 0)
                     .withFooter(ctx.getString(R.string.vercel_used_fmt, MoneyFmt.format(used)));
         }
@@ -567,16 +495,16 @@ public final class ProviderConfig {
          * 套餐额度与充值不是同一笔钱，所以总额相加、两块分开列，标签也跟着换，不套「赠金/充值」。
          */
         private BalanceResult parseOllama(Context ctx, JsonObject root) throws Exception {
-            JsonObject included = object(root, "included");
-            JsonObject purchased = object(root, "purchased");
+            JsonObject included = JsonRead.object(root, "included");
+            JsonObject purchased = JsonRead.object(root, "purchased");
             if (included == null && purchased == null) {
                 throw new IllegalStateException(ctx.getString(R.string.err_provider_response));
             }
             boolean hasPlan = included != null
                     && (included.has("balance_usd") || included.has("allowance_usd"));
-            double planLeft = hasPlan ? dbl(included, "balance_usd", 0) : 0;
-            double allowance = hasPlan ? dbl(included, "allowance_usd", 0) : 0;
-            double credits = purchased == null ? 0 : dbl(purchased, "balance_usd", 0);
+            double planLeft = hasPlan ? JsonRead.dbl(included, "balance_usd", 0) : 0;
+            double allowance = hasPlan ? JsonRead.dbl(included, "allowance_usd", 0) : 0;
+            double credits = purchased == null ? 0 : JsonRead.dbl(purchased, "balance_usd", 0);
             if (!hasPlan && credits <= 0) {
                 // 早期套餐只上报会话/每周的剩余百分比，没有美元余额可算。
                 throw new IllegalStateException(ctx.getString(R.string.ollama_window_only));
@@ -590,8 +518,8 @@ public final class ProviderConfig {
             if (hasPlan && allowance > 0) {
                 footer.append(ctx.getString(R.string.ollama_allowance_fmt,
                         MoneyFmt.format(allowance)));
-                JsonObject period = object(included, "period");
-                String until = period == null ? "" : resetText(rawText(period, "until"));
+                JsonObject period = JsonRead.object(included, "period");
+                String until = period == null ? "" : QuotaFormat.resetText(JsonRead.rawText(period, "until"));
                 if (!until.isEmpty()) {
                     footer.append(" · ").append(ctx.getString(R.string.ollama_reset_fmt, until));
                 }
@@ -607,16 +535,16 @@ public final class ProviderConfig {
         /** 早期套餐的会话/每周剩余百分比，只作为附加说明，不画进度条。 */
         private String ollamaLegacyText(Context ctx, JsonObject included) {
             if (included == null) return "";
-            JsonObject session = object(included, "session");
-            JsonObject weekly = object(included, "weekly");
+            JsonObject session = JsonRead.object(included, "session");
+            JsonObject weekly = JsonRead.object(included, "weekly");
             StringBuilder sb = new StringBuilder();
             if (session != null && session.has("remaining_percent")) {
-                sb.append(Math.round(Math.max(0, Math.min(100, num(session, "remaining_percent")))))
+                sb.append(Math.round(Math.max(0, Math.min(100, JsonRead.num(session, "remaining_percent")))))
                         .append("%");
             }
             if (weekly != null && weekly.has("remaining_percent")) {
                 if (sb.length() > 0) sb.append(" / ");
-                sb.append(Math.round(Math.max(0, Math.min(100, num(weekly, "remaining_percent")))))
+                sb.append(Math.round(Math.max(0, Math.min(100, JsonRead.num(weekly, "remaining_percent")))))
                         .append("%");
             }
             return sb.length() == 0 ? ""
@@ -625,13 +553,13 @@ public final class ProviderConfig {
 
         private BalanceResult parseTenThousand(JsonObject root, String currency, Context ctx) throws Exception {
             if (!root.has("availableBalance") && !root.has("cashBalance")) {
-                throw new IllegalStateException(str(root, "message", ctx.getString(R.string.err_provider_response)));
+                throw new IllegalStateException(JsonRead.str(root, "message", ctx.getString(R.string.err_provider_response)));
             }
-            double available = num(root, "availableBalance") / 10000.0;
-            double cash = num(root, "cashBalance") / 10000.0;
-            double credit = num(root, "creditLimit") / 10000.0;
-            double pending = num(root, "pendingCharges") / 10000.0;
-            double outstanding = num(root, "outstandingInvoices") / 10000.0;
+            double available = JsonRead.num(root, "availableBalance") / 10000.0;
+            double cash = JsonRead.num(root, "cashBalance") / 10000.0;
+            double credit = JsonRead.num(root, "creditLimit") / 10000.0;
+            double pending = JsonRead.num(root, "pendingCharges") / 10000.0;
+            double outstanding = JsonRead.num(root, "outstandingInvoices") / 10000.0;
             // cashBalance 是现金/充值余额，creditLimit 是信用额度；不能把信用额度当成“充值”。
             BalanceResult r = BalanceResult.balance(currency, available, 0, cash);
             StringBuilder footer = new StringBuilder();
@@ -660,17 +588,17 @@ public final class ProviderConfig {
             for (JsonElement el : infosEl.getAsJsonArray()) {
                 if (el == null || !el.isJsonObject()) continue;
                 JsonObject candidate = el.getAsJsonObject();
-                double abs = Math.abs(num(candidate, "total_balance"));
+                double abs = Math.abs(JsonRead.num(candidate, "total_balance"));
                 if (abs > bestAbs) {
                     bestAbs = abs;
                     best = candidate;
                 }
             }
             if (best == null) best = infosEl.getAsJsonArray().get(0).getAsJsonObject();
-            String currency = normalizeCurrency(str(best, "currency", defaultCurrency));
-            double total = num(best, "total_balance");
-            double granted = num(best, "granted_balance");
-            double topped = num(best, "topped_up_balance");
+            String currency = JsonRead.normalizeCurrency(JsonRead.str(best, "currency", defaultCurrency));
+            double total = JsonRead.num(best, "total_balance");
+            double granted = JsonRead.num(best, "granted_balance");
+            double topped = JsonRead.num(best, "topped_up_balance");
             // 欠费时接口有时把 total 抹成 0，真实差额留在 topped / granted 上
             if (total == 0.0 && !MoneyFmt.isNegativeZero(total)) {
                 double alt = granted + topped;
@@ -685,9 +613,9 @@ public final class ProviderConfig {
                 throw new IllegalStateException(ctx.getString(R.string.g_014));
             }
             JsonObject data = dataEl.getAsJsonObject();
-            double available = dbl(data, "available_balance", 0);
-            double voucher = dbl(data, "voucher_balance", 0);
-            double cash = dbl(data, "cash_balance", 0);
+            double available = JsonRead.dbl(data, "available_balance", 0);
+            double voucher = JsonRead.dbl(data, "voucher_balance", 0);
+            double cash = JsonRead.dbl(data, "cash_balance", 0);
             // 国际站（api.moonshot.ai）按美元计价，币种跟着区域开关走。
             String currency = id == PROVIDER_KIMI && AppPrefs.getKimiRegion(ctx) == 1
                     ? "USD" : defaultCurrency;
@@ -699,7 +627,7 @@ public final class ProviderConfig {
             if (root.has("success") && root.get("success").isJsonPrimitive()
                     && root.get("success").getAsJsonPrimitive().isBoolean()
                     && !root.get("success").getAsBoolean()) {
-                throw new IllegalStateException(str(root, "msg",
+                throw new IllegalStateException(JsonRead.str(root, "msg",
                         ctx.getString(R.string.err_provider_response)));
             }
             JsonElement dataEl = root.get("data");
@@ -707,9 +635,9 @@ public final class ProviderConfig {
                 throw new IllegalStateException(ctx.getString(R.string.g_014));
             }
             JsonObject data = dataEl.getAsJsonObject();
-            double available = dbl(data, "availableBalance", dbl(data, "balance", 0));
-            double grant = dbl(data, "giveAmount", 0);
-            double recharge = dbl(data, "rechargeAmount", 0);
+            double available = JsonRead.dbl(data, "availableBalance", JsonRead.dbl(data, "balance", 0));
+            double grant = JsonRead.dbl(data, "giveAmount", 0);
+            double recharge = JsonRead.dbl(data, "rechargeAmount", 0);
             // 直接用 available - grant 推导充值额；rechargeAmount 字段在赠金混算时会把赠金算进充值，只有接口没给 available 时才退回使用它。
             double topped = available > 0 ? Math.max(0, available - grant) : Math.max(0, recharge);
             return BalanceResult.balance(defaultCurrency, available, grant, topped);
@@ -729,13 +657,13 @@ public final class ProviderConfig {
                     for (JsonElement row : results.getAsJsonArray()) {
                         if (!row.isJsonObject()) continue;
                         JsonElement amount = row.getAsJsonObject().get("amount");
-                        bucketCents += primitiveNumber(amount, 0);
+                        bucketCents += JsonRead.primitiveNumber(amount, 0);
                     }
                     daily.add(bucketCents / 100.0);
                     cents += bucketCents;
                 }
             } else {
-                cents = sumAmounts(root);
+                cents = JsonRead.sumAmounts(root);
             }
             BalanceResult result = BalanceResult.balance("USD", cents / 100.0, 0, 0);
             result.dailyCosts = toArray(daily);
@@ -757,7 +685,7 @@ public final class ProviderConfig {
                         if (!row.isJsonObject()) continue;
                         JsonElement amount = row.getAsJsonObject().get("amount");
                         if (amount != null && amount.isJsonObject()) {
-                            bucketUsd += primitiveNumber(amount.getAsJsonObject().get("value"), 0);
+                            bucketUsd += JsonRead.primitiveNumber(amount.getAsJsonObject().get("value"), 0);
                         }
                     }
                     daily.add(bucketUsd);
@@ -782,7 +710,7 @@ public final class ProviderConfig {
             if (meta != null && meta.has("Error")) {
                 JsonElement err = meta.get("Error");
                 if (err != null && err.isJsonObject()) {
-                    throw new IllegalStateException(str(err.getAsJsonObject(), "Message",
+                    throw new IllegalStateException(JsonRead.str(err.getAsJsonObject(), "Message",
                             ctx.getString(R.string.err_provider_response)));
                 }
             }
@@ -790,12 +718,12 @@ public final class ProviderConfig {
             if (result == null) {
                 throw new IllegalStateException(ctx.getString(R.string.err_provider_response));
             }
-            double available = num(result, "AvailableBalance");
-            double cash = num(result, "CashBalance");
-            double credit = num(result, "CreditLimit");
-            double arrears = num(result, "ArrearsBalance");
-            double freeze = num(result, "FreezeAmount");
-            String currency = normalizeCurrency(str(result, "Currency", "CNY"));
+            double available = JsonRead.num(result, "AvailableBalance");
+            double cash = JsonRead.num(result, "CashBalance");
+            double credit = JsonRead.num(result, "CreditLimit");
+            double arrears = JsonRead.num(result, "ArrearsBalance");
+            double freeze = JsonRead.num(result, "FreezeAmount");
+            String currency = JsonRead.normalizeCurrency(JsonRead.str(result, "Currency", "CNY"));
             if (currency.isEmpty()) currency = "CNY";
             // CashBalance 才是现金/充值余额；CreditLimit 是信控额度，不能塞进“赠金”或“充值”。
             BalanceResult r = BalanceResult.balance(currency, available, 0, cash);
@@ -820,7 +748,7 @@ public final class ProviderConfig {
             if (root.has("error")) {
                 JsonElement error = root.get("error");
                 String msg = error != null && error.isJsonObject()
-                        ? str(error.getAsJsonObject(), "message", ctx.getString(R.string.err_provider_response))
+                        ? JsonRead.str(error.getAsJsonObject(), "message", ctx.getString(R.string.err_provider_response))
                         : ctx.getString(R.string.err_provider_response);
                 throw new IllegalStateException(msg);
             }
@@ -831,11 +759,11 @@ public final class ProviderConfig {
                 for (JsonElement el : limits.getAsJsonArray()) {
                     if (el == null || !el.isJsonObject()) continue;
                     JsonObject item = el.getAsJsonObject();
-                    JsonObject detail = object(item, "detail");
+                    JsonObject detail = JsonRead.object(item, "detail");
                     if (detail == null) continue;
-                    JsonObject window = object(item, "window");
-                    long duration = (long) num(window, "duration");
-                    String unit = str(window, "timeUnit", "").toUpperCase(Locale.US);
+                    JsonObject window = JsonRead.object(item, "window");
+                    long duration = (long) JsonRead.num(window, "duration");
+                    String unit = JsonRead.str(window, "timeUnit", "").toUpperCase(Locale.US);
                     if (unit.contains("MINUTE")) duration *= 60L;
                     else if (unit.contains("HOUR")) duration *= 3600L;
                     else if (unit.contains("DAY")) duration *= 86400L;
@@ -849,24 +777,24 @@ public final class ProviderConfig {
                     JsonElement first = limits.getAsJsonArray().size() > 0
                             ? limits.getAsJsonArray().get(0) : null;
                     if (first != null && first.isJsonObject()) {
-                        five = object(first.getAsJsonObject(), "detail");
+                        five = JsonRead.object(first.getAsJsonObject(), "detail");
                     }
                 }
             }
-            JsonObject weekly = object(root, "usage");
+            JsonObject weekly = JsonRead.object(root, "usage");
             if (five == null && weekly == null) {
                 throw new IllegalStateException(ctx.getString(R.string.err_provider_response));
             }
-            String main = quotaText(five, true);
-            String sub = quotaText(weekly, true);
-            int mainPct = quotaPercent(five, true);
-            String reset = resetCountdown(ctx, five != null ? rawText(five, "resetTime") : "");
-            String weeklyReset = resetCountdown(ctx, weekly != null ? rawText(weekly, "resetTime") : "");
+            String main = QuotaFormat.quotaText(five, true);
+            String sub = QuotaFormat.quotaText(weekly, true);
+            int mainPct = QuotaFormat.quotaPercent(five, true);
+            String reset = QuotaFormat.resetCountdown(ctx, five != null ? JsonRead.rawText(five, "resetTime") : "");
+            String weeklyReset = QuotaFormat.resetCountdown(ctx, weekly != null ? JsonRead.rawText(weekly, "resetTime") : "");
             String membership = "";
-            JsonObject user = object(root, "user");
-            JsonObject membershipObj = user == null ? null : object(user, "membership");
-            if (membershipObj != null) membership = str(membershipObj, "level", "");
-            String footer = joinFooter(ctx, reset, weeklyReset, membership);
+            JsonObject user = JsonRead.object(root, "user");
+            JsonObject membershipObj = user == null ? null : JsonRead.object(user, "membership");
+            if (membershipObj != null) membership = JsonRead.str(membershipObj, "level", "");
+            String footer = QuotaFormat.joinFooter(ctx, reset, weeklyReset, membership);
             String monthly = monthlyQuotaText(ctx, root);
             if (!monthly.isEmpty()) {
                 footer = footer.isEmpty() ? monthly : footer + " · " + monthly;
@@ -880,13 +808,13 @@ public final class ProviderConfig {
          * 老计划没有这个字段，读不到就当没有，不影响 5 小时和周两条。
          */
         private String monthlyQuotaText(Context ctx, JsonObject root) {
-            JsonObject usages = object(root, "usages");
+            JsonObject usages = JsonRead.object(root, "usages");
             JsonObject window = null;
             for (JsonObject src : new JsonObject[]{usages, root}) {
                 if (src == null) continue;
                 for (String key : new String[]{"limit_month_total", "monthTotal",
                         "limit_month_code", "monthCode"}) {
-                    JsonObject w = object(src, key);
+                    JsonObject w = JsonRead.object(src, key);
                     if (w != null) {
                         window = w;
                         break;
@@ -895,7 +823,7 @@ public final class ProviderConfig {
                 if (window != null) break;
             }
             if (window == null) return "";
-            double ratio = dbl(window, "used_ratio", dbl(window, "usedRatio", -1));
+            double ratio = JsonRead.dbl(window, "used_ratio", JsonRead.dbl(window, "usedRatio", -1));
             if (ratio < 0 || ratio > 1) return "";
             int left = (int) Math.round((1 - ratio) * 100);
             return ctx.getString(R.string.quota_30d_left) + " " + left + "%";
@@ -905,9 +833,9 @@ public final class ProviderConfig {
         private BalanceResult parseGlmCode(Context ctx, JsonObject root) throws Exception {
             if (root.has("success") && root.get("success").isJsonPrimitive()
                     && !root.get("success").getAsBoolean()) {
-                throw new IllegalStateException(str(root, "msg", ctx.getString(R.string.err_provider_response)));
+                throw new IllegalStateException(JsonRead.str(root, "msg", ctx.getString(R.string.err_provider_response)));
             }
-            JsonObject data = object(root, "data");
+            JsonObject data = JsonRead.object(root, "data");
             if (data == null) throw new IllegalStateException(ctx.getString(R.string.err_provider_response));
             JsonArray limits = data.has("limits") && data.get("limits").isJsonArray()
                     ? data.getAsJsonArray("limits") : new JsonArray();
@@ -916,9 +844,9 @@ public final class ProviderConfig {
             for (JsonElement el : limits) {
                 if (el == null || !el.isJsonObject()) continue;
                 JsonObject item = el.getAsJsonObject();
-                String type = str(item, "type", "").toLowerCase(Locale.US);
+                String type = JsonRead.str(item, "type", "").toLowerCase(Locale.US);
                 if (!type.equals("tokens_limit") && !type.equals("credit_limit")) continue;
-                int unit = (int) num(item, "unit");
+                int unit = (int) JsonRead.num(item, "unit");
                 if (unit == 3 && five == null) five = item;
                 else if (unit == 6 && weekly == null) weekly = item;
             }
@@ -926,7 +854,7 @@ public final class ProviderConfig {
                 for (JsonElement el : limits) {
                     if (el == null || !el.isJsonObject()) continue;
                     JsonObject item = el.getAsJsonObject();
-                    String type = str(item, "type", "").toLowerCase(Locale.US);
+                    String type = JsonRead.str(item, "type", "").toLowerCase(Locale.US);
                     if (!type.contains("limit")) continue;
                     if (five == null) five = item;
                     else if (weekly == null) weekly = item;
@@ -935,34 +863,34 @@ public final class ProviderConfig {
             if (five == null && weekly == null) {
                 throw new IllegalStateException(ctx.getString(R.string.err_provider_response));
             }
-            String main = quotaTextGlm(five);
-            String sub = quotaTextGlm(weekly);
-            int mainPct = quotaPercentGlm(five);
-            String reset = resetText(five != null ? rawText(five, "nextResetTime") : "");
-            String weeklyReset = resetText(weekly != null ? rawText(weekly, "nextResetTime") : "");
+            String main = QuotaFormat.quotaTextGlm(five);
+            String sub = QuotaFormat.quotaTextGlm(weekly);
+            int mainPct = QuotaFormat.quotaPercentGlm(five);
+            String reset = QuotaFormat.resetText(five != null ? JsonRead.rawText(five, "nextResetTime") : "");
+            String weeklyReset = QuotaFormat.resetText(weekly != null ? JsonRead.rawText(weekly, "nextResetTime") : "");
             return BalanceResult.quota(ctx.getString(R.string.quota_5h_left), main, mainPct,
                     ctx.getString(R.string.quota_weekly_left), sub,
-                    joinFooter(ctx, reset, weeklyReset, ""));
+                    QuotaFormat.joinFooter(ctx, reset, weeklyReset, ""));
         }
 
         /** Codex：rate_limit.primary_window / secondary_window。 */
         private BalanceResult parseCodex(Context ctx, JsonObject root) throws Exception {
-            JsonObject rate = object(root, "rate_limit");
+            JsonObject rate = JsonRead.object(root, "rate_limit");
             if (rate == null) throw new IllegalStateException(ctx.getString(R.string.err_provider_response));
-            JsonObject primary = object(rate, "primary_window");
-            JsonObject secondary = object(rate, "secondary_window");
+            JsonObject primary = JsonRead.object(rate, "primary_window");
+            JsonObject secondary = JsonRead.object(rate, "secondary_window");
             if (primary == null && secondary == null) {
                 throw new IllegalStateException(ctx.getString(R.string.err_provider_response));
             }
-            String mainLabel = codexWindowLabel(ctx, primary);
-            String subLabel = codexWindowLabel(ctx, secondary);
-            String main = quotaTextCodex(primary);
-            String sub = quotaTextCodex(secondary);
-            int mainPct = quotaPercentCodex(primary);
-            String reset = resetText(primary != null ? rawText(primary, "reset_at") : "");
-            String weeklyReset = resetText(secondary != null ? rawText(secondary, "reset_at") : "");
+            String mainLabel = QuotaFormat.codexWindowLabel(ctx, primary);
+            String subLabel = QuotaFormat.codexWindowLabel(ctx, secondary);
+            String main = QuotaFormat.quotaTextCodex(primary);
+            String sub = QuotaFormat.quotaTextCodex(secondary);
+            int mainPct = QuotaFormat.quotaPercentCodex(primary);
+            String reset = QuotaFormat.resetText(primary != null ? JsonRead.rawText(primary, "reset_at") : "");
+            String weeklyReset = QuotaFormat.resetText(secondary != null ? JsonRead.rawText(secondary, "reset_at") : "");
             return BalanceResult.quota(mainLabel, main, mainPct, subLabel, sub,
-                    joinFooter(ctx, reset, weeklyReset, ""));
+                    QuotaFormat.joinFooter(ctx, reset, weeklyReset, ""));
         }
     }
 
@@ -1059,242 +987,30 @@ public final class ProviderConfig {
         }
     }
 
-    private static JsonObject object(JsonObject parent, String key) {
-        if (parent == null) return null;
-        JsonElement el = parent.get(key);
-        return el != null && el.isJsonObject() ? el.getAsJsonObject() : null;
-    }
 
-    private static double num(JsonObject o, String key) {
-        return primitiveNumber(o == null ? null : o.get(key), 0);
-    }
 
-    private static double dbl(JsonObject o, String key, double def) {
-        JsonElement v = o == null ? null : o.get(key);
-        if (v == null || v.isJsonNull() || !v.isJsonPrimitive()) return def;
-        if (v.getAsJsonPrimitive().isNumber()) return v.getAsDouble();
-        if (v.getAsJsonPrimitive().isString()) {
-            try { return Double.parseDouble(v.getAsString().trim()); } catch (Exception diagErr) { Diag.w("ProviderConfig", diagErr); }
-        }
-        return def;
-    }
 
-    private static double primitiveNumber(JsonElement v, double def) {
-        if (v == null || v.isJsonNull() || !v.isJsonPrimitive()) return def;
-        if (v.getAsJsonPrimitive().isNumber()) return v.getAsDouble();
-        if (v.getAsJsonPrimitive().isString()) {
-            try { return Double.parseDouble(v.getAsString().trim()); } catch (Exception diagErr) { Diag.w("ProviderConfig", diagErr); }
-        }
-        return def;
-    }
 
-    private static String str(JsonObject o, String key, String def) {
-        JsonElement v = o == null ? null : o.get(key);
-        if (v == null || v.isJsonNull() || !v.isJsonPrimitive()) return def;
-        return v.getAsJsonPrimitive().isString() ? v.getAsString() : def;
-    }
 
     /** 重置时间既可能是字符串，也可能是数字时间戳；两者都按原文交给 resetText。 */
-    private static String rawText(JsonObject o, String key) {
-        JsonElement v = o == null ? null : o.get(key);
-        if (v == null || v.isJsonNull() || !v.isJsonPrimitive()) return "";
-        return v.getAsJsonPrimitive().getAsString();
-    }
 
     /** 兼容旧响应：递归汇总 amount 字段。 */
-    private static double sumAmounts(JsonElement node) {
-        double sum = 0;
-        if (node == null || node.isJsonNull()) return sum;
-        if (node.isJsonObject()) {
-            JsonObject o = node.getAsJsonObject();
-            JsonElement amt = o.get("amount");
-            if (amt != null && amt.isJsonPrimitive()) {
-                if (amt.getAsJsonPrimitive().isNumber()) sum += amt.getAsDouble();
-                else if (amt.getAsJsonPrimitive().isString()) {
-                    try { sum += Double.parseDouble(amt.getAsString().trim()); } catch (Exception diagErr) { Diag.w("ProviderConfig", diagErr); }
-                }
-            }
-            for (Map.Entry<String, JsonElement> e : o.entrySet()) {
-                if (!"amount".equals(e.getKey())) sum += sumAmounts(e.getValue());
-            }
-        } else if (node.isJsonArray()) {
-            for (JsonElement e : node.getAsJsonArray()) sum += sumAmounts(e);
-        }
-        return sum;
-    }
 
-    private static int quotaPercent(JsonObject o, boolean usedPercent) {
-        if (o == null) return -1;
-        double limit = num(o, "limit");
-        double remaining = num(o, "remaining");
-        if (limit > 0) return (int) Math.round(Math.max(0, Math.min(100, (remaining / limit) * 100)));
-        if (o.has("percentage")) {
-            double pct = num(o, "percentage");
-            return (int) Math.round(Math.max(0, Math.min(100, usedPercent ? 100 - pct : pct)));
-        }
-        return -1;
-    }
 
-    private static int quotaPercentGlm(JsonObject o) {
-        if (o == null || !o.has("percentage")) return -1;
-        double used = num(o, "percentage");
-        return (int) Math.round(Math.max(0, Math.min(100, 100 - used)));
-    }
 
-    private static int quotaPercentCodex(JsonObject o) {
-        if (o == null || !o.has("used_percent")) return -1;
-        double used = num(o, "used_percent");
-        return (int) Math.round(Math.max(0, Math.min(100, 100 - used)));
-    }
 
-    private static String quotaText(JsonObject o, boolean usedPercent) {
-        if (o == null) return "—";
-        double limit = num(o, "limit");
-        double remaining = num(o, "remaining");
-        if (limit > 0) {
-            double pct = Math.max(0, Math.min(100, (remaining / limit) * 100));
-            return Math.round(pct) + "%";
-        }
-        double pct = num(o, "percentage");
-        if (pct > 0 || o.has("percentage")) {
-            return Math.round(Math.max(0, Math.min(100, usedPercent ? 100 - pct : pct))) + "%";
-        }
-        return "—";
-    }
 
-    private static String quotaTextGlm(JsonObject o) {
-        if (o == null || !o.has("percentage")) return "—";
-        double used = num(o, "percentage");
-        double remaining = Math.max(0, Math.min(100, 100 - used));
-        return Math.round(remaining) + "%";
-    }
 
-    private static String quotaTextCodex(JsonObject o) {
-        if (o == null || !o.has("used_percent")) return "—";
-        double used = num(o, "used_percent");
-        return Math.round(Math.max(0, Math.min(100, 100 - used))) + "%";
-    }
 
-    private static String codexWindowLabel(Context ctx, JsonObject o) {
-        if (o == null) return ctx.getString(R.string.quota_window_left);
-        long secs = (long) num(o, "limit_window_seconds");
-        if (secs == 18000) return ctx.getString(R.string.quota_5h_left);
-        if (secs == 604800) return ctx.getString(R.string.quota_7d_left);
-        if (secs == 2592000) return ctx.getString(R.string.quota_30d_left);
-        long hours = secs / 3600;
-        if (hours >= 24) return ctx.getString(R.string.quota_days_left_fmt, (int) (hours / 24));
-        return ctx.getString(R.string.quota_hours_left_fmt, (int) Math.max(1, hours));
-    }
 
     /**
      * 窗口重置用倒计时而不是绝对时间：用户关心的是「还能用多久」，不是某个日期。
      * 解析不出来就退回原样，绝不给错误的剩余时长。
      */
-    private static String resetCountdown(Context ctx, String raw) {
-        long at = parseMillis(raw);
-        if (at <= 0) return resetText(raw);
-        long diff = at - System.currentTimeMillis();
-        if (diff <= 0) return ctx.getString(R.string.dur_min, 0);
-        long min = diff / 60000L;
-        if (min < 60) return ctx.getString(R.string.dur_min, Math.max(min, 1L));
-        long hours = min / 60L;
-        long restMin = min % 60L;
-        if (hours < 24) {
-            return restMin == 0 ? ctx.getString(R.string.dur_hour, hours)
-                    : ctx.getString(R.string.dur_hour_min, hours, restMin);
-        }
-        long days = hours / 24L;
-        long restHour = hours % 24L;
-        return restHour == 0 ? ctx.getString(R.string.dur_day, days)
-                : ctx.getString(R.string.dur_day_hour, days, restHour);
-    }
 
     /** 把接口给的重置时间解析成毫秒：支持秒级/毫秒级时间戳与 ISO 时间。解析失败返回 -1。 */
-    private static long parseMillis(String raw) {
-        if (raw == null || raw.trim().isEmpty()) return -1;
-        String s = raw.trim();
-        try {
-            if (s.matches("\\d+")) {
-                long ms = Long.parseLong(s);
-                if (ms < 100000000000L) ms *= 1000L;
-                return ms;
-            }
-            return java.time.OffsetDateTime.parse(s.replace("Z", "+00:00"))
-                    .toInstant().toEpochMilli();
-        } catch (Throwable ignored) {
-            return -1;
-        }
-    }
 
-    private static String resetText(String raw) {
-        if (raw == null || raw.trim().isEmpty()) return "";
-        String s = raw.trim();
-        try {
-            long ms;
-            if (s.matches("\\d+")) {
-                ms = Long.parseLong(s);
-                if (ms < 100000000000L) ms *= 1000;
-            } else {
-                String normalized = s.replace("Z", "+00:00");
-                ms = java.time.OffsetDateTime.parse(normalized).toInstant().toEpochMilli();
-            }
-            SimpleDateFormat f = new SimpleDateFormat("MM-dd HH:mm", Locale.getDefault());
-            return f.format(new Date(ms));
-        } catch (Throwable ignored) {
-            return s;
-        }
-    }
 
-    private static String joinFooter(Context ctx, String a, String b, String membership) {
-        StringBuilder sb = new StringBuilder();
-        if (a != null && !a.isEmpty()) {
-            sb.append(ctx.getString(R.string.quota_5h_reset)).append(" ").append(a);
-        }
-        if (b != null && !b.isEmpty()) {
-            if (sb.length() > 0) sb.append(" · ");
-            sb.append(ctx.getString(R.string.quota_weekly_reset)).append(" ").append(b);
-        }
-        if (membership != null && !membership.isEmpty()) {
-            if (sb.length() > 0) sb.append(" · ");
-            sb.append(membership);
-        }
-        return sb.toString();
-    }
 
-    private static String normalizeCurrency(String c) {
-        if (c == null) return "CNY";
-        String u = c.trim().toUpperCase(Locale.US);
-        return u.contains("USD") ? "USD" : "CNY";
-    }
 
-    private static double valueAtPath(JsonObject root, String path) throws Exception {
-        JsonElement cur = root;
-        Matcher m = Pattern.compile("([^.\\[\\]]+)|\\[(\\d+)\\]").matcher(path);
-        while (m.find()) {
-            if (cur == null || cur.isJsonNull()) {
-                throw new IllegalStateException("余额字段路径不存在：" + path);
-            }
-            if (m.group(1) != null) {
-                String key = m.group(1);
-                if (!cur.isJsonObject() || !cur.getAsJsonObject().has(key)) {
-                    throw new IllegalStateException("余额字段路径不存在：" + path);
-                }
-                cur = cur.getAsJsonObject().get(key);
-            } else {
-                int idx = Integer.parseInt(m.group(2));
-                if (!cur.isJsonArray()) {
-                    throw new IllegalStateException("余额字段路径不是数组：" + path);
-                }
-                JsonArray arr = cur.getAsJsonArray();
-                if (idx < 0 || idx >= arr.size()) {
-                    throw new IllegalStateException("余额字段路径下标越界：" + path);
-                }
-                cur = arr.get(idx);
-            }
-        }
-        if (cur == null || !cur.isJsonPrimitive() || !cur.getAsJsonPrimitive().isNumber()) {
-            throw new IllegalStateException("余额字段不是数字：" + path);
-        }
-        return cur.getAsDouble();
-    }
 }
