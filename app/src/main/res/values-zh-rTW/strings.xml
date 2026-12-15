@@ -415,6 +415,12 @@
     <string name="custom_auth">認證方式</string>
     <string name="custom_auth_bearer">Bearer（Authorization 頭）</string>
     <string name="custom_auth_xkey">x-api-key（含 anthropic-version）</string>
+    <string name="custom_auth_cookie">Cookie（網頁登入態）</string>
+    <string name="custom_cookie_hint">Cookie 走網頁版用量介面：從瀏覽器開發者工具整段複製 Cookie 貼上即可，多行也認。API Key 類站點不要選這個。</string>
+    <string name="quota_alert_low_title">配額不足</string>
+    <string name="quota_alert_low">%1$s 配額僅剩 %2$d%%</string>
+    <string name="quota_alert_reset_title">配額已重置</string>
+    <string name="quota_alert_reset">%1$s 的新一輪配額已經開始</string>
     <string name="custom_currency">幣種</string>
     <string name="custom_path_hint">餘額欄位路徑，如 balance_infos[0].total_balance</string>
     <string name="custom_saved">已儲存自訂服務商：</string>
@@ -874,6 +880,7 @@
     <string name="sec_warn">異常</string>
     <string name="sec_info">提示</string>
     <string name="sec_sum">正常 %1$d · 提示 %2$d · 異常 %3$d · 未知 %4$d</string>
+    <string name="sec_chart_legend">正常 %1$d · 提示 %2$d · 異常 %3$d · 未知 %4$d</string>
     <string name="mine_avatar_hint">點頭像換照片，點名字改暱稱</string>
     <string name="onb_ui_title">界麵版本</string>
     <string name="onb_ui_desc">想用新版還是舊版設定，隨時可在這裡定</string>
@@ -1118,6 +1125,11 @@
     <string name="quota_5h_left">5小時剩餘</string>
     <string name="quota_weekly_left">每週剩餘</string>
     <string name="quota_5h_reset">5小時重置</string>
+    <string name="dur_min">%1$d 分鐘</string>
+    <string name="dur_hour">%1$d 小時</string>
+    <string name="dur_hour_min">%1$d 小時 %2$d 分</string>
+    <string name="dur_day">%1$d 天</string>
+    <string name="dur_day_hour">%1$d 天 %2$d 小時</string>
     <string name="quota_weekly_reset">每週重置</string>
     <string name="quota_window_left">視窗剩餘</string>
     <string name="quota_7d_left">7天剩餘</string>

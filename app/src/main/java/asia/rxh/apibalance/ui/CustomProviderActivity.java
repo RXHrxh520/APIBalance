@@ -99,10 +99,22 @@ public class CustomProviderActivity extends Activity {
         String currency = editing == null ? "CNY" : editing.currency;
         String[] auths = new String[]{
                 getString(R.string.custom_auth_bearer),
-                getString(R.string.custom_auth_xkey)
+                getString(R.string.custom_auth_xkey),
+                getString(R.string.custom_auth_cookie)
         };
         spAuth.setAdapter(tintedAdapter(auths));
-        spAuth.setSelection(auth == ProviderConfig.AUTH_X_API_KEY ? 1 : 0);
+        spAuth.setSelection(auth == ProviderConfig.AUTH_X_API_KEY ? 1
+                : auth == ProviderConfig.AUTH_COOKIE ? 2 : 0);
+        spAuth.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                updateHint();
+            }
+
+            @Override
+            public void onNothingSelected(android.widget.AdapterView<?> parent) {
+            }
+        });
 
         spMode.setAdapter(tintedAdapter(new String[]{
                 getString(R.string.custom_mode_single), getString(R.string.custom_mode_oneapi)}));
@@ -149,18 +161,37 @@ public class CustomProviderActivity extends Activity {
         int pathVisibility = oneApi ? View.GONE : View.VISIBLE;
         if (etPath != null) etPath.setVisibility(pathVisibility);
         if (tvPathLabel != null) tvPathLabel.setVisibility(pathVisibility);
-        if (tvOneApiHint != null) tvOneApiHint.setVisibility(oneApi ? View.VISIBLE : View.GONE);
         // 币种在两种模式下都要能选：同是 One-API 站点，有的按美元算、有的按人民币算。
         if (tvCurrencyLabel != null) tvCurrencyLabel.setVisibility(View.VISIBLE);
         if (spCurrency != null) spCurrency.setVisibility(View.VISIBLE);
+        updateHint();
+    }
+
+    /**
+     * 同一个提示位按当前选择换内容：选 One-API 讲站点规则，选 Cookie 讲怎么粘。
+     * 两段文案都在 strings 里，不在这里拼。
+     */
+    private void updateHint() {
+        if (tvOneApiHint == null) return;
+        boolean cookie = spAuth.getSelectedItemPosition() == 2;
+        boolean oneApi = spMode.getSelectedItemPosition() == 1;
+        if (tvOneApiHint.getTag() == null) tvOneApiHint.setTag(tvOneApiHint.getText().toString());
+        if (cookie) {
+            tvOneApiHint.setText(R.string.custom_cookie_hint);
+            tvOneApiHint.setVisibility(View.VISIBLE);
+        } else {
+            tvOneApiHint.setText(String.valueOf(tvOneApiHint.getTag()));
+            tvOneApiHint.setVisibility(oneApi ? View.VISIBLE : View.GONE);
+        }
     }
 
     private void save() {
         String name = etName.getText().toString().trim();
         String url = etUrl.getText().toString().trim();
         String path = etPath.getText().toString().trim();
-        int auth = spAuth.getSelectedItemPosition() == 1
-                ? ProviderConfig.AUTH_X_API_KEY : ProviderConfig.AUTH_BEARER;
+        int authPos = spAuth.getSelectedItemPosition();
+        int auth = authPos == 1 ? ProviderConfig.AUTH_X_API_KEY
+                : authPos == 2 ? ProviderConfig.AUTH_COOKIE : ProviderConfig.AUTH_BEARER;
         int mode = spMode.getSelectedItemPosition() == 1
                 ? AppPrefs.CUSTOM_MODE_ONEAPI : AppPrefs.CUSTOM_MODE_SINGLE;
         // One-API 站点的金额币种取决于站点自己的「显示类型」，这里照用户选的原样保存。

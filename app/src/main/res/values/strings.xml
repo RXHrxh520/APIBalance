@@ -479,6 +479,12 @@
     <string name="custom_auth">认证方式</string>
     <string name="custom_auth_bearer">Bearer（Authorization 头）</string>
     <string name="custom_auth_xkey">x-api-key（含 anthropic-version）</string>
+    <string name="custom_auth_cookie">Cookie（网页登录态）</string>
+    <string name="custom_cookie_hint">Cookie 走网页版用量接口：从浏览器开发者工具里整段复制 Cookie 粘进来即可，多行也认。API Key 类站点不要选这个。</string>
+    <string name="quota_alert_low_title">配额不足</string>
+    <string name="quota_alert_low">%1$s 配额仅剩 %2$d%%</string>
+    <string name="quota_alert_reset_title">配额已重置</string>
+    <string name="quota_alert_reset">%1$s 的新一轮配额已经开始</string>
     <string name="custom_currency">币种</string>
     <string name="custom_path_hint">余额字段路径，如 balance_infos[0].total_balance</string>
     <string name="custom_saved">已保存自定义服务商：</string>
@@ -943,6 +949,7 @@
     <string name="sec_warn">异常</string>
     <string name="sec_info">提示</string>
     <string name="sec_sum">正常 %1$d · 提示 %2$d · 异常 %3$d · 未知 %4$d</string>
+    <string name="sec_chart_legend">正常 %1$d · 提示 %2$d · 异常 %3$d · 未知 %4$d</string>
     <string name="mine_avatar_hint">点头像换照片，点名字改昵称</string>
     <string name="onb_ui_title">界面版本</string>
     <string name="onb_ui_desc">想用新版还是旧版设置，随时可在这里定</string>
@@ -1180,6 +1187,11 @@
     <string name="quota_5h_left">5小时剩余</string>
     <string name="quota_weekly_left">每周剩余</string>
     <string name="quota_5h_reset">5小时重置</string>
+    <string name="dur_min">%1$d 分钟</string>
+    <string name="dur_hour">%1$d 小时</string>
+    <string name="dur_hour_min">%1$d 小时 %2$d 分</string>
+    <string name="dur_day">%1$d 天</string>
+    <string name="dur_day_hour">%1$d 天 %2$d 小时</string>
     <string name="quota_weekly_reset">每周重置</string>
     <string name="quota_window_left">窗口剩余</string>
     <string name="quota_7d_left">7天剩余</string>

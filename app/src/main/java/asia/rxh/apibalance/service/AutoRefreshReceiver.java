@@ -37,9 +37,11 @@ public class AutoRefreshReceiver extends BroadcastReceiver {
         // goAsync() 让 onReceive 返回后线程仍可存活，避免后台刷新被中途终止（B7）
         final PendingResult pendingResult = goAsync();
         AppExecutors.io().execute(() -> {
+            boolean ok = false;
             try {
                 ProviderConfig.Provider p = ProviderConfig.get(ctx, providerId);
                 ProviderConfig.BalanceResult result = NetworkClient.fetch(ctx, providerId, key);
+                ok = true;
                 if (manual) {
                     // 手动刷新只更新界面，不发通知，避免每次点一下都响一声
                     BalanceWidgetProvider.updateAll(ctx);
@@ -55,11 +57,12 @@ public class AutoRefreshReceiver extends BroadcastReceiver {
                 String shown = noMoney && result.mainValue != null && !result.mainValue.isEmpty()
                         ? result.mainValue
                         : MoneyFmt.format(result.totalBalance) + " " + result.currency;
+                boolean quotaNotified = notifyQuota(ctx, providerId, p.name, result);
                 if (!noMoney && AppPrefs.isAlertEnabled(ctx) && result.totalBalance < threshold) {
                     Notifier.notifyBalance(ctx, ctx.getString(R.string.j_116),
                             p.name + ctx.getString(R.string.j_117) + PrivacyPrefs.maskBalance(ctx, shown)
                                     + ctx.getString(R.string.j_118) + PrivacyPrefs.maskBalance(ctx, MoneyFmt.format(threshold) + " " + result.currency));
-                } else {
+                } else if (!quotaNotified) {
                     Notifier.notifyBalance(ctx, ctx.getString(R.string.j_134),
                             p.name + ctx.getString(R.string.j_135) + PrivacyPrefs.maskBalance(ctx, shown));
                 }
@@ -67,8 +70,44 @@ public class AutoRefreshReceiver extends BroadcastReceiver {
                 // 以前这里完全静默：用户开着自动刷新却从不更新，日志里也找不到任何线索
                 android.util.Log.w("AutoRefresh", "后台刷新失败 provider=" + providerId, e);
             } finally {
+                // 手动刷新不改排期，否则点一下小组件就把整条节奏打乱
+                if (!manual) RefreshScheduler.scheduleAfterRun(ctx, ok);
                 if (pendingResult != null) pendingResult.finish();
             }
         });
+    }
+
+    /**
+     * 配额类服务商的提醒：百分比低于阈值提醒一次，窗口重置后清标记并提醒一次。
+     * 只有接口真的给了百分比才判断，没给就什么都不发，避免凭空报「配额不足」。
+     */
+    private static boolean notifyQuota(Context ctx, int providerId, String name,
+                                       ProviderConfig.BalanceResult result) {
+        if (!result.isQuota() || result.mainPercent < 0) return false;
+        int pct = result.mainPercent;
+        int last = AppPrefs.getQuotaLastPercent(ctx, providerId);
+        boolean sent = AppPrefs.isQuotaLowSent(ctx, providerId);
+
+        if (!AppPrefs.isAlertEnabled(ctx)) {
+            AppPrefs.setQuotaLastPercent(ctx, providerId, pct);
+            return false;
+        }
+        boolean alerted = false;
+        // 回升一大截说明进了新窗口：清了标记再提醒一次重置，之后低配额可以再报一遍
+        if (last >= 0 && pct - last >= 25) {
+            AppPrefs.setQuotaLowSent(ctx, providerId, false);
+            sent = false;
+            Notifier.notifyBalance(ctx, ctx.getString(R.string.quota_alert_reset_title),
+                    ctx.getString(R.string.quota_alert_reset, name), 3000 + providerId);
+            alerted = true;
+        }
+        if (!sent && pct <= AppPrefs.QUOTA_ALERT_PERCENT) {
+            Notifier.notifyBalance(ctx, ctx.getString(R.string.quota_alert_low_title),
+                    ctx.getString(R.string.quota_alert_low, name, pct), 4000 + providerId);
+            AppPrefs.setQuotaLowSent(ctx, providerId, true);
+            alerted = true;
+        }
+        AppPrefs.setQuotaLastPercent(ctx, providerId, pct);
+        return alerted;
     }
 }
