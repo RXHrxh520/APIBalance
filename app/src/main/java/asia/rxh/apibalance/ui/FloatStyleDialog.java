@@ -104,7 +104,7 @@ public final class FloatStyleDialog {
         body.setPadding(0, dp(4), 0, dp(4));
         scroll.addView(body);
         card.addView(scroll, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(300)));
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(340)));
 
         // 形状
         addSection(body, R.string.float_shape);
@@ -128,8 +128,11 @@ public final class FloatStyleDialog {
         LinearLayout swatches = new LinearLayout(act);
         swatches.setOrientation(LinearLayout.HORIZONTAL);
         swatches.setPadding(0, dp(2), 0, dp(4));
+        swatches.setGravity(Gravity.CENTER_VERTICAL);
         // 跟随主题
         TextView themeChip = makeChip(act.getString(R.string.float_color_theme));
+        themeChip.setTextSize(11.5f);
+        themeChip.setPadding(dp(9), dp(6), dp(9), dp(6));
         themeChip.setOnClickListener(v -> { AppPrefs.setFloatColor(act, 0); apply(); });
         swatches.addView(themeChip);
         for (int i = 0; i < PALETTE.length; i++) {
@@ -139,10 +142,10 @@ public final class FloatStyleDialog {
             d.setShape(GradientDrawable.OVAL);
             d.setColor(PALETTE[i]);
             dot.setBackground(d);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(26), dp(26));
-            lp.leftMargin = dp(8);
-            lp.topMargin = dp(6);
-            lp.bottomMargin = dp(6);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(21), dp(21));
+            lp.leftMargin = dp(5);
+            lp.topMargin = dp(5);
+            lp.bottomMargin = dp(5);
             dot.setLayoutParams(lp);
             dot.setClickable(true);
             dot.setOnClickListener(v -> { AppPrefs.setFloatColor(act, idx); apply(); });
@@ -314,8 +317,11 @@ public final class FloatStyleDialog {
         }
         preview.setBackground(bg);
         preview.setTextColor(textColor);
-        preview.setTextSize(sizeIdx <= 0 ? 11 : (sizeIdx >= 2 ? 15 : 13));
-        preview.setText("¥ 18.66");
+        boolean narrow = style == 1 || style == 2;
+        preview.setTextSize(narrow ? (sizeIdx <= 0 ? 8.5f : 10f)
+                : (sizeIdx <= 0 ? 11 : (sizeIdx >= 2 ? 15 : 13)));
+        preview.setPadding(narrow ? dp(2) : dp(10), 0, narrow ? dp(2) : dp(10), 0);
+        preview.setText("¥18.66");
         preview.setAlpha(AppPrefs.getFloatOpacity(act) / 100f);
         preview.requestLayout();
     }

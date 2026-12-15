@@ -297,7 +297,11 @@ public class FloatingWindowService extends Service {
             }
             ball.setBackground(bg);
             ball.setTextColor(textColor);
-            ball.setTextSize(sizeIdx <= 0 ? 12 : (sizeIdx >= 2 ? 16 : 14));
+            boolean narrow = style == 1 || style == 2;
+            ball.setTextSize(narrow ? (sizeIdx <= 0 ? 9.5f : (sizeIdx >= 2 ? 12.5f : 11f))
+                    : (sizeIdx <= 0 ? 12 : (sizeIdx >= 2 ? 16 : 14)));
+            int pxPad = narrow ? dp(2) : dp(6);
+            ball.setPadding(pxPad, 0, pxPad, 0);
             ball.setAlpha(AppPrefs.getFloatOpacity(this) / 100f);
         } catch (Throwable diagErr) {
             Diag.w("FloatingWindowService", diagErr);
