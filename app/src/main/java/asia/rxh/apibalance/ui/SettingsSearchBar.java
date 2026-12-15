@@ -71,6 +71,7 @@ public final class SettingsSearchBar {
         // 这里只接管它的输入，不再自己 new 一个。
         final EditText input = root.findViewById(R.id.et_settings_search_inline);
         if (input == null) return;
+        ThemeUtils.searchField(input);
         final TextView empty = new TextView(act);
         empty.setText(R.string.settings_search_empty);
         empty.setTextSize(13);

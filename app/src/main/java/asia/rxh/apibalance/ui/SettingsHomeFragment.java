@@ -163,6 +163,7 @@ public class SettingsHomeFragment extends Fragment {
         final EditText search = view.findViewById(R.id.et_settings_search);
         final LinearLayout results = view.findViewById(R.id.settings_search_results);
         if (search == null || results == null) return;
+        ThemeUtils.searchField(search);
         final LinearLayout groups = view.findViewById(R.id.settings_groups);
         searchItems = buildSearchItems();
         search.addTextChangedListener(new TextWatcher() {
