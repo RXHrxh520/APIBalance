@@ -38,6 +38,25 @@ public final class ThemeUtils {
     private ThemeUtils() {
     }
 
+    /**
+     * 搜索框的描边底：颜色从主题 token 现取，不用 drawable 里写死的资源色。
+     * 运行中切主题时，后创建的视图会按切换前的资源限定符解析颜色，
+     * 出现浅色页面套一圈深色描边，这里统一按当前主题重画。
+     */
+    public static void searchField(android.widget.EditText et) {
+        if (et == null) return;
+        ThemeSpec s = spec(et.getContext());
+        float density = et.getResources().getDisplayMetrics().density;
+        android.graphics.drawable.GradientDrawable gd =
+                new android.graphics.drawable.GradientDrawable();
+        gd.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
+        gd.setColor(s.input);
+        gd.setCornerRadius(18f * density);
+        gd.setStroke(Math.max(1, (int) (1.5f * density)), s.divider);
+        et.setBackground(gd);
+        et.setTextColor(textPrimary(et.getContext()));
+    }
+
     public static ThemeSpec spec(Context c) {
         return ThemeManager.spec(c);
     }

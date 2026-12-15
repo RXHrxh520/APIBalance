@@ -669,14 +669,7 @@
     <string name="cat_notify">通知與懸浮窗</string>
     <string name="cat_advanced">進階</string>
     <string name="cat_about">關於</string>
-    <string name="cat_general_desc">語言、主題與提醒</string>
-    <string name="cat_privacy_desc">密碼鎖、隱藏餘額與權限</string>
-    <string name="cat_network_desc">代理與網路診斷</string>
-    <string name="cat_appearance_desc">主題風格、配色與圖標</string>
-    <string name="cat_account_desc">賬戶、金鑰與服務商</string>
-    <string name="cat_notify_desc">重新整理、提醒與懸浮窗</string>
-    <string name="cat_advanced_desc">專業模式、備份與依賴聲明</string>
-    <string name="cat_about_desc">版本、更新與開源資訊</string>
+
     <string name="lock_time_title">鎖定時間</string>
     <string name="lock_time_hint">離開多久後需要重新驗證（0 = 每次返回都驗證）</string>
     <string name="lock_forgot">忘記密碼</string>

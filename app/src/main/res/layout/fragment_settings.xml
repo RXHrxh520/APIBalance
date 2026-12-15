@@ -24,6 +24,7 @@
             android:contentDescription="返回"
             android:background="?android:attr/selectableItemBackgroundBorderless" />
         <TextView
+            android:id="@+id/tv_settings_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -44,6 +45,15 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:padding="16dp">
+        <EditText android:id="@+id/et_settings_search_inline"
+            android:layout_width="match_parent" android:layout_height="48dp"
+            android:layout_marginBottom="12dp" android:background="@drawable/bg_input_field"
+            android:hint="@string/settings_search_hint" android:inputType="text"
+            android:maxLines="1" android:paddingLeft="16dp" android:paddingRight="16dp"
+            android:textColor="@color/text_primary" android:textColorHint="@color/text_hint"
+            android:textSize="14sp" android:defaultFocusHighlightEnabled="false"
+            android:drawableLeft="@drawable/ic_search"
+            android:drawablePadding="10dp" />
     <LinearLayout android:id="@+id/row_pro_mode" android:layout_width="match_parent" android:layout_height="64dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="12dp" android:background="@drawable/bg_card_balance">
         <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_marginRight="16dp" android:src="@drawable/ic_pro_mode" android:contentDescription="专业模式" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
@@ -101,7 +111,7 @@
         <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_person" android:contentDescription="@string/language_desc" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/lock_method_title" android:textColor="@color/text_primary" android:textSize="15sp" />
-            <TextView android:id="@+id/tv_lock_method_desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/cat_privacy_desc" android:textColor="@color/text_hint" android:textSize="12sp" />
+            <TextView android:id="@+id/tv_lock_method_desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/cat_privacy_sub" android:textColor="@color/text_hint" android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
     <LinearLayout android:id="@+id/btn_f2a" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">

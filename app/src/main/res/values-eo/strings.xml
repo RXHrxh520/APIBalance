@@ -686,14 +686,7 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="cat_notify">Sciigoj kaj flosanta fenestro</string>
     <string name="cat_advanced">Altnivela</string>
     <string name="cat_about">Pri</string>
-    <string name="cat_general_desc">Lingvo, temo kaj memorigiloj</string>
-    <string name="cat_privacy_desc">Pasvorta ŝlosilo, kaŝita saldo kaj permesoj</string>
-    <string name="cat_network_desc">Prokseo kaj reta diagnozo</string>
-    <string name="cat_appearance_desc">Tema stilo, koloroj kaj ikonaĵoj</string>
-    <string name="cat_account_desc">Kontoj, ŝlosiloj kaj provizantoj</string>
-    <string name="cat_notify_desc">Refreŝigo, atentigoj kaj flosanta globo</string>
-    <string name="cat_advanced_desc">Profesia reĝimo, sekurkopio kaj dependecoj</string>
-    <string name="cat_about_desc">Versio, ĝisdatigoj kaj malfermitkodaj informoj</string>
+
     <string name="lock_time_title">Ŝlosa tempo</string>
     <string name="lock_time_hint">Post kiom da tempo foriro necesas denova validigo (0 = validigi ĉe ĉiu reveno)</string>
     <string name="lock_forgot">Pasvorto forgesita</string>

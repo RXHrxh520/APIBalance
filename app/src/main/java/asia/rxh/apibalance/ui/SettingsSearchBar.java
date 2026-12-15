@@ -10,6 +10,7 @@ import android.graphics.Color;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.Gravity;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
@@ -66,20 +67,11 @@ public final class SettingsSearchBar {
             }
         }
 
-        final EditText input = new EditText(act);
-        input.setHint(R.string.settings_search_hint);
-        input.setTextSize(14);
-        input.setSingleLine(true);
-        input.setBackgroundResource(R.drawable.bg_card_balance);
-        input.setTextColor(ThemeUtils.textPrimary(act));
-        input.setHintTextColor(ThemeUtils.textDisabled(act));
-        int pad = dp(act, 14);
-        input.setPadding(pad, 0, pad, 0);
-        LinearLayout.LayoutParams inputLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(act, 46));
-        inputLp.bottomMargin = dp(act, 12);
-        list.addView(input, 0, inputLp);
-
+        // 搜索框本身写在 fragment_settings.xml 里，和设置首页同一个控件长相；
+        // 这里只接管它的输入，不再自己 new 一个。
+        final EditText input = root.findViewById(R.id.et_settings_search_inline);
+        if (input == null) return;
+        ThemeUtils.searchField(input);
         final TextView empty = new TextView(act);
         empty.setText(R.string.settings_search_empty);
         empty.setTextSize(13);
