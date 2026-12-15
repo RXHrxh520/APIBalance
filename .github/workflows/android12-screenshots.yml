@@ -234,8 +234,8 @@ jobs:
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen share_palette --ei theme_id 6
             sleep 2
             adb exec-out screencap -p > share-palette-pink.png
-            # 调试入口回归：先确认默认没有入口，再在关于页连点版本号 7 次，回到设置页应出现
-            adb shell am force-stop asia.rxh.apibalance
+            # 调试入口回归：先清掉应用数据，确认默认没有入口，再连点版本号 7 次，回到设置页应出现
+            adb shell pm clear asia.rxh.apibalance
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen settings
             sleep 3
             adb exec-out screencap -p > settings-deventry-before.png
