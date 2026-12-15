@@ -372,6 +372,56 @@ def step_auto_dark_dialog():
     return ok, "弹窗开关后无崩溃" if ok else "退出应用", img
 
 
+def step_float_style():
+    """悬浮球样式弹窗 + 真实悬浮球：授权悬浮窗→打开开关→回桌面看小球→改形状看效果。"""
+    shell("appops set %s SYSTEM_ALERT_WINDOW allow" % PKG)
+    shell("am force-stop " + PKG)
+    time.sleep(1)
+    shell("am start -W -n %s/.ui.MainActivity --es open_group notify" % PKG, timeout=60)
+    time.sleep(3)
+    # 打开悬浮窗开关
+    sw = find(rid="sw_float", timeout=5)
+    if sw is None:
+        tap(text=GROUPS[4], timeout=6)
+        time.sleep(1.5)
+        sw = find(rid="sw_float", timeout=5)
+    if sw is None:
+        return False, "找不到悬浮窗开关", shot("11-float-missing")
+    if not sw.get("enabled", True) or sw["text"].strip() in ("OFF", "关"):
+        tap_node(sw)
+    else:
+        tap_node(sw)
+    time.sleep(2.5)
+    # 样式入口可能需要滚动
+    row = find(text=("悬浮球样式", "Floating ball style"), timeout=4)
+    if row is None:
+        shell("input swipe 540 1700 540 700 260")
+        time.sleep(1.0)
+        row = find(text=("悬浮球样式", "Floating ball style"), timeout=4)
+    if row is None:
+        return False, "找不到悬浮球样式入口", shot("11-float-row-missing")
+    tap_node(row)
+    time.sleep(1.8)
+    img = shot("11-float-style-dialog")
+    # 切形状：圆形 → 极简玻璃
+    for label, name in [(("圆形", "Circle"), "11-float-preview-circle"),
+                        (("极简玻璃", "Glass"), "11-float-preview-glass")]:
+        if tap(text=label, timeout=4):
+            time.sleep(1.0)
+            shot(name)
+    done = find(text=("完成", "Done"), timeout=3)
+    if done is not None:
+        tap_node(done)
+    time.sleep(1.0)
+    # 回桌面看真实小球
+    shell("input keyevent 3")
+    time.sleep(2.0)
+    shot("11-float-ball-home")
+    shell("am start -W -n %s/.ui.MainActivity --es open_group notify" % PKG, timeout=60)
+    time.sleep(2)
+    return True, "悬浮球样式弹窗与桌面小球已截图", img
+
+
 def step_monkey():
     out = shell("monkey -p %s --throttle 120 --ignore-crashes --ignore-timeouts "
                 "--ignore-security-exceptions --pct-syskeys 0 %d" % (PKG, MONKEY_EVENTS), timeout=240)
@@ -450,6 +500,7 @@ def main():
     step("八个分类详情", step_groups)
     step("主题中心", step_theme_center)
     step("定时自动深色弹窗", step_auto_dark_dialog)
+    step("悬浮球样式", step_float_style)
     step("monkey %d 次" % MONKEY_EVENTS, step_monkey)
     step("截图夹具", step_fixtures)
     hits = scan_logs()
