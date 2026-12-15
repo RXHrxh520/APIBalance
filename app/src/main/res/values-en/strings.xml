@@ -15,7 +15,6 @@
     <string name="auto_login_desc">Use this key from now on</string>
     <string name="query_balance">Check balance</string>
     <string name="querying">Checking…</string>
-    <string name="captcha_question">3 + 7 = ?</string>
     <string name="login_footer">Query balance, cost, plan quota, resource packs and token packs across 22 providers, with type filters.\nOfficial APIs only, no private servers. Keys stay encrypted on this device.</string>
 
     <string name="err_empty_key">Enter an API key first</string>
@@ -444,7 +443,6 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="onb_provider_sub">You can change it later in Settings → Switch provider</string>
     <string name="onb_key_title">Enter your API key</string>
     <string name="onb_key_sub">Stored on this device, encrypted with the system Keystore (AES/GCM)</string>
-    <string name="onb_captcha_label">Human check (no-zero arithmetic)</string>
     <string name="onb_test_title">Test the connection</string>
     <string name="onb_test_sub">Checks the key and the balance endpoint — you can skip this</string>
     <string name="onb_pers_title">Make it yours</string>
@@ -546,10 +544,7 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="h_050">Custom provider</string>
     <string name="h_051">Quick balance check</string>
     <string name="h_052">Open and check balance</string>
-    <string name="h_053">Answer</string>
     <string name="h_054">Enter API Key</string>
-    <string name="h_055">Wrong answer, try again</string>
-    <string name="h_056">Please fill in the answer</string>
     <string name="h_057">Language</string>
     <string name="h_058">Follow system</string>
     <string name="h_059">Simplified Chinese</string>
