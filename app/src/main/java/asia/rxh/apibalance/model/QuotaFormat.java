@@ -1,19 +1,16 @@
 package asia.rxh.apibalance.model;
 
-import android.content.Context;
-
-import com.google.gson.JsonObject;
-
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
-
-import asia.rxh.apibalance.R;
-
 /*
  * Copyright (c) 2026, 软小寒
  * SPDX-License-Identifier: BSD-3-Clause
  */
+
+import android.content.Context;
+import asia.rxh.apibalance.R;
+import com.google.gson.JsonObject;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 /**
  * 配额类服务商的窗口文案：剩余百分比、重置倒计时、会员等级尾巴。

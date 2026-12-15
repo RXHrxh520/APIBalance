@@ -1,16 +1,18 @@
 package asia.rxh.apibalance.model;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-
-import java.util.Map;
-
-import asia.rxh.apibalance.util.Diag;
-
 /*
  * Copyright (c) 2026, 软小寒
  * SPDX-License-Identifier: BSD-3-Clause
  */
+
+import asia.rxh.apibalance.util.Diag;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import java.util.Locale;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * 读接口返回的 JSON 时反复要用的取值动作：空值兜底、数字/字符串互转、按路径取值。
