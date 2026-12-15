@@ -44,6 +44,14 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
+    <!-- 实验性电视适配：允许安装到 Android TV，并让它出现在电视桌面 -->
+    <uses-feature
+        android:name="android.software.leanback"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.touchscreen"
+        android:required="false" />
+
     <!-- ======================================================================
          二、包可见性声明（Android 11+ 必须显式声明才能查询）
          ====================================================================== -->
@@ -93,11 +101,14 @@
         <activity
             android:name="asia.rxh.apibalance.ui.MainActivity"
             android:exported="true"
+            android:banner="@drawable/tv_banner"
             android:theme="@style/RxHTheme.FollowSystem">
             <!-- 唯一对外导出的组件：桌面启动入口 -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+                <!-- 电视桌面入口（实验性）：手机上没有影响，Android TV 上会多一个磁贴 -->
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
             <!-- 长按图标「一键查余额」桌面快捷方式 -->
             <meta-data

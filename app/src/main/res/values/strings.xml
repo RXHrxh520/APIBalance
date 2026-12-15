@@ -1503,4 +1503,6 @@
     <string name="dev_enabled">已打开调试信息</string>
     <string name="dev_taps_left">再点 %1$d 次打开调试信息</string>
     <string name="version_with_name">v%1$s</string>
+    <string name="onb_rail_sub">初始设置</string>
+    <string name="onb_tv_hint">遥控器：方向键移动焦点，OK 键确认</string>
 </resources>

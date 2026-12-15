@@ -1483,4 +1483,6 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="dev_enabled">Debug info opened</string>
     <string name="dev_taps_left">%1$d more taps to open debug info</string>
     <string name="version_with_name">v%1$s</string>
+    <string name="onb_rail_sub">Setup</string>
+    <string name="onb_tv_hint">Remote: D-pad moves focus, OK confirms</string>
 </resources>
