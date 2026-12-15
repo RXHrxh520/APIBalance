@@ -241,7 +241,9 @@ jobs:
             adb exec-out screencap -p > settings-deventry-before.png
             adb shell am force-stop asia.rxh.apibalance
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen about --ei taps 7
-            sleep 3
+            sleep 1
+            adb exec-out screencap -p > about-after-taps.png
+            sleep 2
             adb shell am force-stop asia.rxh.apibalance
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen settings
             sleep 3
@@ -298,6 +300,7 @@ jobs:
             about-light.png
             settings-deventry-before.png
             settings-deventry-after.png
+            about-after-taps.png
             developers-light.png
           if-no-files-found: warn
           retention-days: 15

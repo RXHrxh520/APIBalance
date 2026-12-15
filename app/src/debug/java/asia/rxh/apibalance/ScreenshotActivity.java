@@ -222,8 +222,14 @@ public class ScreenshotActivity extends Activity {
         int taps = getIntent() == null ? 0 : getIntent().getIntExtra("taps", 0);
         if (taps <= 0) return;
         View version = findViewById(R.id.tv_version);
-        if (version == null) return;
-        for (int i = 0; i < taps; i++) version.performClick();
+        if (version == null) {
+            asia.rxh.apibalance.util.Diag.w("ScreenshotActivity", "找不到版本号视图，连点跳过");
+            return;
+        }
+        // 等这一帧真正附着后再点，否则点击会落在还没挂上窗口的视图上。
+        version.post(() -> {
+            for (int i = 0; i < taps; i++) version.performClick();
+        });
     }
 
     /** 开发者页：同一处 GitHub 标志在联系行里的表现。 */
