@@ -66,23 +66,38 @@ public final class SettingsSearchBar {
             }
         }
 
+        // 和设置首页的搜索框同一套长相：描边容器 + 左侧放大镜 + 无底色的输入区。
+        // 直接把描边画在 EditText 上时，系统会拿主题的 editTextBackground 再叠一层深色描边，
+        // 所以这里把描边放在外层容器上，EditText 只保留纯文字。
+        LinearLayout searchBox = new LinearLayout(act);
+        searchBox.setOrientation(LinearLayout.HORIZONTAL);
+        searchBox.setGravity(Gravity.CENTER_VERTICAL);
+        searchBox.setBackgroundResource(R.drawable.bg_input_field);
+        int pad = dp(act, 16);
+        searchBox.setPadding(pad, 0, pad, 0);
+
+        android.widget.ImageView mag = new android.widget.ImageView(act);
+        mag.setImageResource(R.drawable.ic_search);
+        mag.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        searchBox.addView(mag, new LinearLayout.LayoutParams(dp(act, 20), dp(act, 20)));
+
         final EditText input = new EditText(act);
         input.setHint(R.string.settings_search_hint);
         input.setTextSize(14);
         input.setSingleLine(true);
-        // 和设置首页的搜索框同一套长相：描边输入框 + 左侧放大镜，避免同一个功能两种样子。
-        input.setBackgroundResource(R.drawable.bg_input_field);
-        input.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_search, 0, 0, 0);
-        input.setCompoundDrawablePadding(dp(act, 10));
+        input.setBackground(null);
         input.setTextColor(ThemeUtils.textPrimary(act));
         input.setHintTextColor(act.getResources().getColor(R.color.text_hint, act.getTheme()));
-        int pad = dp(act, 16);
-        input.setPadding(pad, 0, pad, 0);
+        input.setPadding(dp(act, 10), 0, 0, 0);
         LinearLayout.LayoutParams inputLp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+        searchBox.addView(input, inputLp);
+
+        LinearLayout.LayoutParams boxLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(act, 48));
-        inputLp.topMargin = dp(act, 12);
-        inputLp.bottomMargin = dp(act, 12);
-        list.addView(input, 0, inputLp);
+        boxLp.topMargin = dp(act, 12);
+        boxLp.bottomMargin = dp(act, 12);
+        list.addView(searchBox, 0, boxLp);
 
         final TextView empty = new TextView(act);
         empty.setText(R.string.settings_search_empty);
