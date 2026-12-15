@@ -224,6 +224,8 @@ public class ScreenshotActivity extends Activity {
         if (taps <= 0) return;
         // 交给 Fragment 自己点，避免跨层 findViewById 的可见性差异。
         about.simulateVersionTaps(taps);
+        android.util.Log.w("APIBalance", "about taps=" + taps
+                + " devEnabled=" + asia.rxh.apibalance.util.DevGate.isEnabled(this));
     }
 
     /** 开发者页：同一处 GitHub 标志在联系行里的表现。 */
