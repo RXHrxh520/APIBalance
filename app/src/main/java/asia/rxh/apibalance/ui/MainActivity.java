@@ -69,6 +69,11 @@ public class MainActivity extends Activity {
     private Handler mainHandler;
     private long pausedAt = 0;
     private long lastBackAt = 0;
+    /** 底部导航页签的返回历史：切到别的页签时记下来源，返回先回上一个页签。 */
+    private final java.util.ArrayDeque<Integer> tabBackStack = new java.util.ArrayDeque<Integer>();
+    private boolean navigatingBack = false;
+    /** Android 13+ 预测式返回回调；低版本走 onBackPressed。 */
+    private android.window.OnBackInvokedCallback backCallback;
 
     /** 记录当前已生效的语言，用于检测设置变化后自动重建。 */
     private int appliedLang = -1;
@@ -114,6 +119,7 @@ public class MainActivity extends Activity {
 
         applyFontScale();
         setContentView(R.layout.activity_main);
+        installPredictiveBack();
         // 平板/折叠屏上不要一行字横跨 1200dp：内容限宽居中，底部导航照旧满宽
         Adaptive.applyContentWidth(this, findViewById(R.id.container), 840);
         applyNavBarPosition();
@@ -678,6 +684,10 @@ public class MainActivity extends Activity {
             tab = 0;
         }
         updateBottomNavVisibility();
+        if (!navigatingBack && tab != currentTab) {
+            tabBackStack.push(currentTab);
+            while (tabBackStack.size() > 8) tabBackStack.removeLast();
+        }
         currentTab = tab;
         lastBackAt = 0; // 换页后重新计算“连按两次”，避免上一页的计时误退出
         highlightTab(nav, tab);
@@ -1204,33 +1214,67 @@ public class MainActivity extends Activity {
         return f.exists() ? f.length() + "-" + f.lastModified() : "0";
     }
 
+    /** Android 13+ 预测式返回（侧滑/手势/按键都走这里）。 */
+    private void installPredictiveBack() {
+        if (android.os.Build.VERSION.SDK_INT < 33) return;
+        try {
+            backCallback = () -> {
+                if (!handleBack()) finishAfterTransition();
+            };
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, backCallback);
+        } catch (Throwable diagErr) {
+            Diag.w("MainActivity", diagErr);
+        }
+    }
+
     @Override
-    public void onBackPressed() {
+    protected void onDestroy() {
+        if (android.os.Build.VERSION.SDK_INT >= 33 && backCallback != null) {
+            try {
+                getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backCallback);
+            } catch (Throwable ignored) {
+            }
+            backCallback = null;
+        }
+        super.onDestroy();
+    }
+
+    /** 统一返回：锁屏拦截 → 回上一级页面 → 回上一个页签 → 首页连按两次退出。返回 true 表示已消费。 */
+    private boolean handleBack() {
         android.app.FragmentManager fm = getFragmentManager();
         // 锁屏页绝不响应返回退出，否则未解锁也能把 App 关掉/重开绕过锁屏。
         android.app.Fragment current = fm.findFragmentById(R.id.container);
-        if (current instanceof LockFragment) return;
+        if (current instanceof LockFragment) return true;
         if (fm.getBackStackEntryCount() > 0) {
             fm.popBackStack();
-            return;
+            return true;
         }
         if (currentTab != 0) {
-            switchTab(0);
-            return;
+            int prev = tabBackStack.isEmpty() ? 0 : tabBackStack.pop();
+            navigatingBack = true;
+            try {
+                switchTab(prev);
+            } finally {
+                navigatingBack = false;
+            }
+            return true;
         }
         // 首页再滑一次才退出，避免侧滑手势误触直接回到桌面。
-        if (!AppPrefs.isBackGuard(this)) {
-            super.onBackPressed();
-            return;
-        }
+        if (!AppPrefs.isBackGuard(this)) return false;
         long now = System.currentTimeMillis();
         if (now - lastBackAt < 2000L) {
             lastBackAt = 0;
-            super.onBackPressed();
-            return;
+            return false;
         }
         lastBackAt = now;
         android.widget.Toast.makeText(this, getString(R.string.back_guard_hint),
                 android.widget.Toast.LENGTH_SHORT).show();
+        return true;
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (!handleBack()) super.onBackPressed();
     }
 }

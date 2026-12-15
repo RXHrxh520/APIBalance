@@ -242,10 +242,7 @@ public class SettingsFragment extends Fragment {
             View v = root.findViewById(rid);
             if (v == null) continue;
             boolean visible = keepSet.contains(name) || always.contains(name);
-            if ("btn_debug".equals(name)) {
-                android.app.Activity a = getActivity();
-                visible = visible && a instanceof MainActivity && ((MainActivity) a).isDebugEnabled();
-            }
+            // 调试/崩溃工具入口恢复常驻：不再依赖永不开启的 debug 开关
             v.setVisibility(visible ? View.VISIBLE : View.GONE);
         }
         for (int i = 1; i <= 7; i++) {
@@ -363,7 +360,7 @@ public class SettingsFragment extends Fragment {
         MainActivity activity = (MainActivity) getActivity();
         if (activity != null) {
             if (btnDebug != null) {
-                btnDebug.setVisibility(activity.isDebugEnabled() ? View.VISIBLE : View.GONE);
+                btnDebug.setVisibility(View.VISIBLE);
             }
             if (tvCurrentProvider != null) {
                 tvCurrentProvider.setText(getString(R.string.current_provider, ProviderConfig.get(activity.getCurrentProviderId()).name));

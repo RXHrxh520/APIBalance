@@ -115,6 +115,7 @@ public class OnboardingActivity extends Activity {
         }
 
         setContentView(R.layout.activity_onboarding);
+        installPredictiveBack();
         View onboardingRoot = findViewById(R.id.onboarding_root);
         // 引导页有一半控件是 XML 静态颜色，只改背景/按钮会留下紫色按钮、默认灰输入框。
         // 这里整页刷一次，动态创建出来的步骤再用 showStep() 单独刷。
@@ -187,6 +188,19 @@ public class OnboardingActivity extends Activity {
     public void onBackPressed() {
         // v1.5：从设置里重新运行引导时，按返回或侧滑不应回到设置页（那样等于白引导一次），统一回主界面并清掉旧任务栈。
         gotoMain();
+    }
+
+    /** Android 13+ 预测式返回：手势、侧滑、三键返回统一走 gotoMain。 */
+    private void installPredictiveBack() {
+        if (android.os.Build.VERSION.SDK_INT < 33) {
+            return;
+        }
+        try {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::gotoMain);
+        } catch (Throwable diagErr) {
+            Diag.w("OnboardingActivity", diagErr);
+        }
     }
 
     private void skip() {
