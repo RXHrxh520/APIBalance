@@ -209,11 +209,21 @@ public class ScreenshotActivity extends Activity {
         highlight(2);
     }
 
-    /** 关于页：核对 GitHub 标志只走官方黑白，不跟着主题强调色变。 */
+    /**
+     * 关于页：核对 GitHub 标志只走官方黑白，不跟着主题强调色变。
+     *
+     * 带 taps 参数时顺手在版本号上点若干次，用来验证"连点开启调试入口"这条链路，
+     * 不依赖屏幕坐标，模拟器上更稳。
+     */
     private void showAbout() {
         getFragmentManager().beginTransaction()
                 .replace(R.id.container, new AboutFragment())
                 .commitNow();
+        int taps = getIntent() == null ? 0 : getIntent().getIntExtra("taps", 0);
+        if (taps <= 0) return;
+        View version = findViewById(R.id.tv_version);
+        if (version == null) return;
+        for (int i = 0; i < taps; i++) version.performClick();
     }
 
     /** 开发者页：同一处 GitHub 标志在联系行里的表现。 */
