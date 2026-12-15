@@ -214,17 +214,17 @@ def step_cold_start():
 
 
 def step_agreement():
-    # 首次装的协议弹窗：按钮在长正文下方（已修限高）。先按文字/id 找，找不到再上滑。
-    for attempt in range(6):
-        if tap(text=AGREE, timeout=1.5):
-            time.sleep(2.5)
-            return True, "已同意协议（文字命中，滑动 %d 次）" % attempt, shot("03-agreement")
-        if tap(rid="dialog_positive", timeout=1.0):
-            time.sleep(2.5)
-            return True, "已同意协议（按钮 id 命中，滑动 %d 次）" % attempt, shot("03-agreement")
+    # 首次装的协议弹窗：按钮在长正文下方（已修限高）。点完要确认弹窗真的消失，没消失就重试。
+    for attempt in range(8):
+        if find(text=("Terms of Service", "用户协议", "服務協議", "隐私政策"), timeout=0.8) is None:
+            return True, "协议弹窗已关闭", shot("03-agreement")
+        if tap(text=AGREE, timeout=1.2) or tap(rid="dialog_positive", timeout=1.2):
+            time.sleep(1.8)
+            continue
         shell("input swipe 540 1800 540 700 220")
         time.sleep(0.9)
-    return True, "无协议弹窗；可见：%s" % visible_texts(), shot("03-agreement-none")
+    gone = find(text=("Terms of Service", "用户协议", "服務協議"), timeout=1.0) is None
+    return gone, "已同意协议" if gone else "协议弹窗仍在", shot("03-agreement")
 
 
 def step_onboarding():
