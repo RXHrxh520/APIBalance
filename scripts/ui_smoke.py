@@ -289,6 +289,11 @@ def step_open_settings():
     time.sleep(1)
     shell("am start -W -n %s/.ui.MainActivity --es open_group home" % PKG, timeout=60)
     time.sleep(3)
+    if "What's new" in visible_texts(30):
+        for lbl in (("Got it",), ("Cancel",), ("知道了",), ("取消",)):
+            if tap(text=lbl, timeout=1.5):
+                time.sleep(1.5)
+                break
     img = shot("05-settings-home")
     ok = find(rid="et_settings_search", timeout=8) is not None
     return ok, "设置首页" if ok else "没看到搜索框", img
