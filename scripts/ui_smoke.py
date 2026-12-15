@@ -438,6 +438,65 @@ def step_float_style():
     return True, "悬浮球样式弹窗与桌面小球已截图", img
 
 
+def step_debug_result():
+    """调试页：关于→连点版本号 7 次进入调试页→滚到底点「供应商配置」→结果卡片要出现在最底部并自动滚进视野。"""
+    shell("am force-stop " + PKG)
+    time.sleep(1)
+    shell("am start -W -n %s/.ui.MainActivity --es open_group about" % PKG, timeout=60)
+    time.sleep(2.5)
+    dismiss_update_notice()
+    row = find(text=("Version & contact", "版本信息与联系方式", "版本資訊與聯絡方式"), timeout=5)
+    if row is None:
+        for _ in range(4):
+            shell("input swipe 540 1700 540 700 240")
+            time.sleep(0.8)
+            row = find(text=("Version & contact", "版本信息与联系方式", "版本資訊與聯絡方式"), timeout=2)
+            if row is not None:
+                break
+    if row is None:
+        return False, "找不到关于入口", shot("12-debug-no-about")
+    tap_node(row)
+    time.sleep(1.6)
+    ver = find(rid="tv_version", timeout=4)
+    if ver is None:
+        return False, "关于页没有版本号", shot("12-debug-no-version")
+    for _ in range(7):
+        x1, y1, x2, y2 = ver["box"]
+        shell("input tap %d %d" % ((x1 + x2) // 2, (y1 + y2) // 2))
+        time.sleep(0.25)
+    time.sleep(1.5)
+    if find(rid="btn_debug_close", timeout=4) is None:
+        return False, "连点版本号没进调试页", shot("12-debug-not-open")
+    # 滚到最底找供应商配置按钮
+    target = None
+    for _ in range(10):
+        target = find(rid="btn_provider_info", timeout=1.5)
+        if target is not None:
+            break
+        shell("input swipe 540 1800 540 600 220")
+        time.sleep(0.7)
+    if target is None:
+        return False, "找不到供应商配置按钮", shot("12-debug-no-btn")
+    tap_node(target)
+    time.sleep(1.5)
+    shot("12-debug-result-dialog")
+    okbtn = find(text=("好", "OK", "知道了"), timeout=3)
+    if okbtn is not None:
+        tap_node(okbtn)
+    time.sleep(1.2)
+    img = shot("12-debug-result")
+    tv = find(rid="tv_test_result", timeout=4)
+    exp = find(rid="btn_export_diag", timeout=2)
+    if tv is None:
+        return False, "结果卡片没有出现在可见区域", img
+    has_text = ("Provider configuration" in tv["text"] or "供应商配置" in tv["text"]
+                or "Agordo" in tv["text"])
+    on_screen = tv["box"][3] <= 2400 and tv["box"][1] >= 0
+    below = exp is None or tv["box"][1] >= exp["box"][3] - 8
+    ok = has_text and on_screen and below
+    return ok, "结果可见=%s 在最后一个按钮下方=%s 自动滚到底=%s" % (has_text, below, on_screen), img
+
+
 def step_monkey():
     out = shell("monkey -p %s --throttle 120 --ignore-crashes --ignore-timeouts "
                 "--ignore-security-exceptions --pct-syskeys 0 %d" % (PKG, MONKEY_EVENTS), timeout=240)
@@ -517,6 +576,7 @@ def main():
     step("主题中心", step_theme_center)
     step("定时自动深色弹窗", step_auto_dark_dialog)
     step("悬浮球样式", step_float_style)
+    step("调试页结果卡片", step_debug_result)
     step("monkey %d 次" % MONKEY_EVENTS, step_monkey)
     step("截图夹具", step_fixtures)
     hits = scan_logs()

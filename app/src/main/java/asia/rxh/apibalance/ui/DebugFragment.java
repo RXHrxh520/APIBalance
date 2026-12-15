@@ -33,6 +33,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.io.BufferedReader;
@@ -45,9 +46,30 @@ import java.util.List;
 @SuppressLint("SetTextI18n")
 public class DebugFragment extends Fragment {
 
+    /** 调试结果改放到内容最底部后，用滚动容器把它滚进视野。 */
+    private ScrollView scrollView;
+    private View resultCard;
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_debug, container, false);
+        scrollView = view.findViewById(R.id.sv_debug);
+        resultCard = view.findViewById(R.id.debug_result_card);
+        final View content = view.findViewById(R.id.debug_content);
+        if (content != null) {
+            // 平板/横屏不再把 52dp 的按钮拉成 1900px 的大长条：内容限宽居中，手机保持原样。
+            view.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                int w = r - l;
+                if (w <= 0) return;
+                float d = getResources().getDisplayMetrics().density;
+                int base = Math.round(16 * d);
+                int target = Math.round(760 * d);
+                int pad = w > target ? Math.max(base, (w - target) / 2) : base;
+                if (content.getPaddingLeft() != pad || content.getPaddingRight() != pad) {
+                    content.setPadding(pad, content.getPaddingTop(), pad, content.getPaddingBottom());
+                }
+            });
+        }
 
         TextView btnCrashTest = view.findViewById(R.id.btn_crash_test);
         btnCrashTest.setOnClickListener(v -> chooseCrashType());
@@ -229,13 +251,28 @@ public class DebugFragment extends Fragment {
         });
     }
 
+    /** 显示底部结果卡片并平滑滚到底，保证点完按钮立刻能看到输出。 */
+    private void revealResult() {
+        if (resultCard != null) {
+            resultCard.setVisibility(View.VISIBLE);
+            resultCard.announceForAccessibility(getString(R.string.h_003));
+        }
+        if (scrollView == null) return;
+        scrollView.post(() -> {
+            View child = scrollView.getChildAt(0);
+            if (child != null) {
+                scrollView.smoothScrollTo(0, Math.max(0, child.getHeight() - scrollView.getHeight()));
+            }
+        });
+    }
+
     private void showProgress(String text) {
         View v = getView();
         if (v == null) return;
         TextView tv = (TextView) v.findViewById(R.id.tv_test_result);
         if (tv != null) {
             tv.setText(text);
-            tv.setVisibility(View.VISIBLE);
+            revealResult();
         }
     }
 
@@ -245,7 +282,7 @@ public class DebugFragment extends Fragment {
             TextView tv = (TextView) v.findViewById(R.id.tv_test_result);
             if (tv != null) {
                 tv.setText(text);
-                tv.setVisibility(View.VISIBLE);
+                revealResult();
             }
         }
         // 结果同时用弹窗展示，避免内容堆在页面底部被忽略
