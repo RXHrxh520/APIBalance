@@ -263,6 +263,7 @@ public final class ThemeUtils {
 
     /** 把状态栏/导航栏/刘海的高度补到内容区，避免边到边之后被遮挡。 */
     private static void applyBarInsets(final Activity activity) {
+        if (Build.VERSION.SDK_INT < 30) return;
         final View content = activity.findViewById(android.R.id.content);
         if (content == null) return;
         content.setOnApplyWindowInsetsListener((v, insets) -> {
