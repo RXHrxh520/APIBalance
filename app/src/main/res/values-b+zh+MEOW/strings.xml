@@ -1456,4 +1456,7 @@
     <string name="account_add_key">账户钥匙喵</string>
     <string name="account_add_failed">存不进去喵，可能满了（20 个）</string>
     <string name="github_trademark">GitHub 名称搭标志是 GitHub, Inc. 个商标，此地只用来指向本项目仓库。</string>
+    <string name="dev_enabled">调试入口开啦</string>
+    <string name="dev_taps_left">再点 %1$d 次就开调试入口</string>
+    <string name="version_with_name">v%1$s</string>
 </resources>

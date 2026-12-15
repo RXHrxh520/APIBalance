@@ -54,6 +54,21 @@ public class SettingsHomeFragment extends Fragment {
         super.onResume();
         // 主题中心返回后 Fragment 不一定重建；分类页会重刷，首页也必须一起刷。
         if (content != null) applyTheme(content);
+        // 在关于页连点版本号开启调试后，回到这里要立刻出现入口，不能等重建。
+        if (content != null) bindDevEntry(content);
+    }
+
+    /** 隐藏的调试入口：只有 Dev 模式开启时才存在，平时是一个 GONE 的占位。 */
+    private void bindDevEntry(View view) {
+        View dev = view.findViewById(R.id.dev_entry);
+        if (dev == null) return;
+        if (DevGate.isEnabled(getActivity())) {
+            dev.setVisibility(View.VISIBLE);
+            dev.setOnClickListener(v -> startActivity(
+                    new android.content.Intent(getActivity(), DevPanelActivity.class)));
+        } else {
+            dev.setVisibility(View.GONE);
+        }
     }
 
     private void applyTheme(View view) {
@@ -95,16 +110,7 @@ public class SettingsHomeFragment extends Fragment {
                 back.setOnClickListener(x -> getFragmentManager().popBackStack());
             }
         }
-        View dev = view.findViewById(R.id.dev_entry);
-        if (dev != null) {
-            if (DevGate.isEnabled(getActivity())) {
-                dev.setVisibility(View.VISIBLE);
-                dev.setOnClickListener(v -> startActivity(
-                        new android.content.Intent(getActivity(), DevPanelActivity.class)));
-            } else {
-                dev.setVisibility(View.GONE);
-            }
-        }
+        bindDevEntry(view);
 
         int[][] pairs = {
                 {R.id.cat_general, 0}, {R.id.cat_appearance, 1}, {R.id.cat_network, 2},
