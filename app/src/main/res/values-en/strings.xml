@@ -1479,4 +1479,5 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="github_trademark">GitHub and the GitHub logo are trademarks of GitHub, Inc., used here only to link to this project repository.</string>
     <string name="dev_enabled">Debug entry unlocked</string>
     <string name="dev_taps_left">%1$d more taps to unlock the debug entry</string>
+    <string name="version_with_name">v%1$s</string>
 </resources>

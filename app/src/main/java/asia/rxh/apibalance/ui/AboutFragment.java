@@ -32,7 +32,7 @@ public class AboutFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_about, container, false);
 
         TextView tvVersion = view.findViewById(R.id.tv_version);
-        tvVersion.setText("v" + BuildConfig.VERSION_NAME);
+        tvVersion.setText(getString(R.string.version_with_name, BuildConfig.VERSION_NAME));
         // 版本号连点 7 次打开隐藏的调试入口：以前这条路是死的，调试面板只能靠带参数启动。
         tvVersion.setClickable(true);
         tvVersion.setOnClickListener(v -> onVersionTapped());

@@ -1464,4 +1464,5 @@
     <string name="github_trademark">GitHub 名稱與標誌是 GitHub, Inc. 的商標，此處僅用於指向本專案儲存庫。</string>
     <string name="dev_enabled">偵錯入口已開啟</string>
     <string name="dev_taps_left">再點 %1$d 次開啟偵錯入口</string>
+    <string name="version_with_name">v%1$s</string>
 </resources>

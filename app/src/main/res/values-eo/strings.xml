@@ -1466,4 +1466,5 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="github_trademark">GitHub kaj la GitHub-emblemo estas markoj de GitHub, Inc., uzataj ĉi tie nur por ligi al la deponejo de ĉi tiu projekto.</string>
     <string name="dev_enabled">Senerigilo malfermita</string>
     <string name="dev_taps_left">Ankoraŭ %1$d frapoj por malfermi la senerigilon</string>
+    <string name="version_with_name">v%1$s</string>
 </resources>
