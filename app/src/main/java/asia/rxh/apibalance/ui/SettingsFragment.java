@@ -7,11 +7,9 @@ import asia.rxh.apibalance.data.PrivacyPrefs;
 import asia.rxh.apibalance.data.ThemePrefs;
 import asia.rxh.apibalance.data.TokenUsageStore;
 import asia.rxh.apibalance.debug.ProQuiz;
-import asia.rxh.apibalance.model.AccountManager;
 import asia.rxh.apibalance.model.ProviderConfig;
 import asia.rxh.apibalance.model.SettingsCatalog;
 import asia.rxh.apibalance.net.FxRateFetcher;
-import asia.rxh.apibalance.net.NetworkDns;
 import asia.rxh.apibalance.net.UpdateChecker;
 import asia.rxh.apibalance.service.FloatingWindowService;
 import asia.rxh.apibalance.util.AppExecutors;
@@ -33,9 +31,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.OvershootInterpolator;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
 
@@ -360,7 +356,7 @@ public class SettingsFragment extends Fragment {
                 tvCurrentProvider.setText(getString(R.string.current_provider, ProviderConfig.get(activity.getCurrentProviderId()).name));
             }
             if (tvTimeoutDesc != null) {
-                tvTimeoutDesc.setText(timeoutSummary());
+                tvTimeoutDesc.setText(SettingsSummaries.timeout(requireCtx()));
             }
             if (tvCurrencyDesc != null) {
                 int cm = AppPrefs.getDisplayCurrency(getActivity());
@@ -421,7 +417,7 @@ public class SettingsFragment extends Fragment {
         if (swQuiet != null) {
             swQuiet.setChecked(AppPrefs.isQuietEnabled(getActivity()));
             if (tvQuietDesc != null) {
-                tvQuietDesc.setText(quietSummary(getActivity()));
+                tvQuietDesc.setText(SettingsSummaries.quiet(requireCtx()));
             }
             swQuiet.setOnCheckedChangeListener((b, isChecked) -> AppPrefs.setQuietEnabled(getActivity(), isChecked));
             if (rowQuiet != null) {
@@ -432,8 +428,8 @@ public class SettingsFragment extends Fragment {
                     String[] startHours = new String[24];
                     String[] endHours = new String[24];
                     for (int i = 0; i < 24; i++) {
-                        startHours[i] = hourLabel(i);
-                        endHours[i] = hourLabel(i + 1);
+                        startHours[i] = SettingsSummaries.hourLabel(i);
+                        endHours[i] = SettingsSummaries.hourLabel(i + 1);
                     }
                     int endSel = Math.max(0, Math.min(23, AppPrefs.getQuietEnd(act) - 1));
                     UiDialog.showPickerWithDesc(act, getString(R.string.j_010),
@@ -443,7 +439,7 @@ public class SettingsFragment extends Fragment {
                                 getString(R.string.j_011), endHours, endSel, end -> {
                             AppPrefs.setQuietEnd(act, end + 1);
                             if (tvQuietDesc != null) {
-                                tvQuietDesc.setText(quietSummary(act));
+                                tvQuietDesc.setText(SettingsSummaries.quiet(act));
                             }
                         });
                     });
@@ -817,12 +813,12 @@ public class SettingsFragment extends Fragment {
                         getString(R.string.j_034), timeouts, sel, w -> {
                     int sec = w == 0 ? 10 : w == 2 ? 30 : w == 3 ? 60 : 15;
                     AppPrefs.setTimeoutSec(act, sec);
-                    if (tvTimeoutDesc != null) tvTimeoutDesc.setText(timeoutSummary());
+                    if (tvTimeoutDesc != null) tvTimeoutDesc.setText(SettingsSummaries.timeout(requireCtx()));
                 });
             });
         }
         if (btnRetry != null) {
-            if (tvRetryDesc != null) tvRetryDesc.setText(retrySummary());
+            if (tvRetryDesc != null) tvRetryDesc.setText(SettingsSummaries.retry(requireCtx()));
             btnRetry.setOnClickListener(v -> {
                 MainActivity act = (MainActivity) getActivity();
                 if (act == null) return;
@@ -835,8 +831,8 @@ public class SettingsFragment extends Fragment {
                 UiDialog.showPickerWithDesc(act, getString(R.string.retry_title),
                         getString(R.string.retry_desc), retries, retrySel, r -> {
                             AppPrefs.setRetryCount(act, Integer.parseInt(retries[r]));
-                            if (tvRetryDesc != null) tvRetryDesc.setText(retrySummary());
-                            if (tvTimeoutDesc != null) tvTimeoutDesc.setText(timeoutSummary());
+                            if (tvRetryDesc != null) tvRetryDesc.setText(SettingsSummaries.retry(requireCtx()));
+                            if (tvTimeoutDesc != null) tvTimeoutDesc.setText(SettingsSummaries.timeout(requireCtx()));
                         });
             });
         }
@@ -903,10 +899,10 @@ public class SettingsFragment extends Fragment {
 
         if (btnProxy != null && swProxy != null) {
             swProxy.setChecked(AppPrefs.isProxyEnabled(getActivity()));
-            if (tvProxyDesc != null) tvProxyDesc.setText(proxySummary());
+            if (tvProxyDesc != null) tvProxyDesc.setText(SettingsSummaries.proxy(requireCtx()));
             swProxy.setOnCheckedChangeListener((b, isChecked) -> {
                 AppPrefs.setProxyEnabled(getActivity(), isChecked);
-                if (tvProxyDesc != null) tvProxyDesc.setText(proxySummary());
+                if (tvProxyDesc != null) tvProxyDesc.setText(SettingsSummaries.proxy(requireCtx()));
             });
             btnProxy.setOnClickListener(v -> {
                 MainActivity act = (MainActivity) getActivity();
@@ -921,7 +917,7 @@ public class SettingsFragment extends Fragment {
                             AppPrefs.setProxyUser(act, user);
                             AppPrefs.setProxyPass(act, pass);
                             AppPrefs.setProxyType(act, type);
-                            if (tvProxyDesc != null) tvProxyDesc.setText(proxySummary());
+                            if (tvProxyDesc != null) tvProxyDesc.setText(SettingsSummaries.proxy(requireCtx()));
                         });
             });
         }
@@ -945,13 +941,13 @@ public class SettingsFragment extends Fragment {
         }
 
         if (btnNetwork != null) {
-            if (tvNetworkDesc != null) tvNetworkDesc.setText(networkSummary());
+            if (tvNetworkDesc != null) tvNetworkDesc.setText(SettingsSummaries.network(requireCtx()));
             btnNetwork.setOnClickListener(v -> {
                 MainActivity act = (MainActivity) getActivity();
                 if (act == null) return;
                 NetworkSettingsPanel.show(act, () -> {
                     if (tvNetworkDesc != null && getActivity() != null) {
-                        tvNetworkDesc.setText(networkSummary());
+                        tvNetworkDesc.setText(SettingsSummaries.network(requireCtx()));
                     }
                 });
             });
@@ -990,8 +986,8 @@ public class SettingsFragment extends Fragment {
             });
         }
 
-        bindMuteRow(view, R.id.btn_mute_update, R.id.tv_mute_update_desc, true);
-        bindMuteRow(view, R.id.btn_mute_notice, R.id.tv_mute_notice_desc, false);
+        MuteRows.bind(requireCtx(), view, R.id.btn_mute_update, R.id.tv_mute_update_desc, true);
+        MuteRows.bind(requireCtx(), view, R.id.btn_mute_notice, R.id.tv_mute_notice_desc, false);
 
         if (btnDeps != null) {
             btnDeps.setOnClickListener(v -> {
@@ -1018,7 +1014,7 @@ public class SettingsFragment extends Fragment {
                         }
                         String current = CryptoManager.read(act, MainActivity.providerKeyName(act.getCurrentProviderId()));
                         UiDialog.showInputWithDesc(act, getString(R.string.settings_update_key_inline),
-                                getString(R.string.settings_update_key_desc), keyHintFor(act.getCurrentProviderId()),
+                                getString(R.string.settings_update_key_desc), KeyHints.forProvider(requireCtx(), act.getCurrentProviderId()),
                                 current == null ? "" : current, key -> {
                                     if (key == null || key.trim().isEmpty()) return;
                                     if (!ProviderConfig.isValidKey(act.getCurrentProviderId(), key.trim())) {
@@ -1044,7 +1040,7 @@ public class SettingsFragment extends Fragment {
         if (btnAccounts != null) {
             btnAccounts.setOnClickListener(v -> {
                 MainActivity act = (MainActivity) getActivity();
-                if (act != null) showAccountManager(act, act.getCurrentProviderId());
+                if (act != null) AccountDialogs.manage(act, act.getCurrentProviderId());
             });
         }
 
@@ -1075,6 +1071,12 @@ public class SettingsFragment extends Fragment {
             btnBack.setColorFilter(ThemeUtils.textPrimary(getActivity()));
         }
         return view;
+    }
+
+    /** 视图回调里到处要 Context，空值判断集中一处；真正调用都发生在 onViewCreated 之后。 */
+    private android.content.Context requireCtx() {
+        android.content.Context c = getActivity();
+        return c != null ? c : getContext();
     }
 
     private void bindStaggerRow(View view) {
@@ -1113,28 +1115,6 @@ public class SettingsFragment extends Fragment {
         });
     }
 
-    private String keyHintFor(int pid) {
-        switch (pid) {
-            case ProviderConfig.PROVIDER_VOLCENGINE: return getString(R.string.key_hint_volc);
-            case ProviderConfig.PROVIDER_CODEX: return getString(R.string.key_hint_codex);
-            case ProviderConfig.PROVIDER_KIMI_CODE: return getString(R.string.key_hint_kimi_code);
-            case ProviderConfig.PROVIDER_GLM_CODE: return getString(R.string.key_hint_glm_code);
-            case ProviderConfig.PROVIDER_MODELSCOPE: return getString(R.string.key_hint_modelscope);
-            case ProviderConfig.PROVIDER_SILICONFLOW: return getString(R.string.key_hint_siliconflow);
-            case ProviderConfig.PROVIDER_OPENROUTER: return getString(R.string.key_hint_openrouter);
-            case ProviderConfig.PROVIDER_STEPFUN: return getString(R.string.key_hint_stepfun);
-            case ProviderConfig.PROVIDER_PPIO: return getString(R.string.key_hint_ppio);
-            case ProviderConfig.PROVIDER_NOVITA: return getString(R.string.key_hint_novita);
-            case ProviderConfig.PROVIDER_MIMO: return getString(R.string.key_hint_mimo);
-            case ProviderConfig.PROVIDER_ZHIYUN: return getString(R.string.key_hint_zhiyun);
-            case ProviderConfig.PROVIDER_WULIANG: return getString(R.string.key_hint_wuliang);
-            case ProviderConfig.PROVIDER_ZAI: return getString(R.string.key_hint_zai);
-            case ProviderConfig.PROVIDER_AIHUBMIX: return getString(R.string.key_hint_aihubmix);
-            case ProviderConfig.PROVIDER_VERCEL: return getString(R.string.key_hint_vercel);
-            case ProviderConfig.PROVIDER_OLLAMA: return getString(R.string.key_hint_ollama);
-            default: return getString(R.string.key_hint_default);
-        }
-    }
 
     /** 自定义背景选图结果：复制到应用私有目录后应用（B2 修复）。 */
     @Override
@@ -1190,226 +1170,21 @@ public class SettingsFragment extends Fragment {
                 getString(R.string.j_016), null, null, null);
     }
 
-    private String timeoutSummary() {
-        android.content.Context c = getActivity();
-        if (c == null) return "";
-        return getString(R.string.timeout_summary, AppPrefs.getTimeoutSec(c));
-    }
 
-    private String retrySummary() {
-        android.content.Context c = getActivity();
-        if (c == null) return "";
-        return getString(R.string.retry_summary, AppPrefs.getRetryCount(c));
-    }
 
     /** 静音时段摘要：补齐前导零，并明确显示所选结束时间。 */
-    private String quietSummary(android.content.Context c) {
-        if (c == null) return "";
-        return getString(R.string.quiet_summary,
-                hourLabel(AppPrefs.getQuietStart(c)), hourLabel(AppPrefs.getQuietEnd(c)));
-    }
 
-    private static String hourLabel(int hour) {
-        return String.format(java.util.Locale.US, "%02d:00", Math.max(0, Math.min(24, hour)));
-    }
 
-    private String proxySummary() {
-        android.content.Context c = getActivity();
-        if (c == null) return "";
-        String state = AppPrefs.isProxyEnabled(c) ? getString(R.string.j_037) : getString(R.string.j_038);
-        String type = AppPrefs.getProxyType(c) == 1 ? "SOCKS5" : "HTTP";
-        return state + " · " + type + " " + AppPrefs.getProxyHost(c)
-                + ":" + AppPrefs.getProxyPort(c);
-    }
 
-    private String networkSummary() {
-        android.content.Context c = getActivity();
-        if (c == null) return "";
-        String dns = getString(R.string.net_dns_system);
-        if (AppPrefs.getDnsMode(c) == NetworkDns.DNS_DOH) {
-            String host = NetworkDns.dohSummary(c);
-            dns = "system".equals(host) ? getString(R.string.net_dns_unconfigured)
-                    : "DoH · " + host;
-        }
-        return dns + " · " + NetworkSettingsPanel.ipLabel(c, AppPrefs.getIpMode(c));
-    }
     /** 屏蔽行：显示剩余天数，点击可关闭 15 天、自定义截止日期或立即恢复。 */
-    private void bindMuteRow(View root, int rowId, int descId, final boolean forUpdate) {
-        final View row = root.findViewById(rowId);
-        final TextView desc = root.findViewById(descId);
-        if (row == null) return;
-        refreshMuteState(desc, forUpdate);
-        row.setOnClickListener(v -> {
-            final android.content.Context act = getActivity();
-            if (act == null) return;
-            final String title = getString(forUpdate
-                    ? R.string.mute_update_title : R.string.mute_notice_title);
-            final String[] opts = {getString(R.string.mute_opt_15d),
-                    getString(R.string.mute_opt_custom), getString(R.string.mute_opt_restore),
-                    getString(R.string.dlg_cancel)};
-            UiDialog.showActions(act, title, null, opts, index -> {
-                if (index == 0) {
-                    setMuteUntil(act, forUpdate,
-                            System.currentTimeMillis() + 15L * 24L * 3600L * 1000L);
-                    refreshMuteState(desc, forUpdate);
-                } else if (index == 1) {
-                    showMuteDatePicker(act, desc, forUpdate);
-                } else if (index == 2) {
-                    setMuteUntil(act, forUpdate, 0L);
-                    refreshMuteState(desc, forUpdate);
-                }
-            });
-        });
-    }
 
-    private void setMuteUntil(android.content.Context act, boolean forUpdate, long until) {
-        if (forUpdate) {
-            AppPrefs.setMuteUpdateUntil(act, until);
-        } else {
-            AppPrefs.setMuteNoticeUntil(act, until);
-        }
-        if (until > System.currentTimeMillis()) {
-            String day = new java.text.SimpleDateFormat("yyyy-MM-dd",
-                    java.util.Locale.getDefault()).format(new java.util.Date(until));
-            android.widget.Toast.makeText(act, getString(R.string.mute_toast_until, day),
-                    android.widget.Toast.LENGTH_SHORT).show();
-        } else {
-            android.widget.Toast.makeText(act, getString(R.string.mute_toast_restored),
-                    android.widget.Toast.LENGTH_SHORT).show();
-        }
-    }
 
-    private void refreshMuteState(TextView desc, boolean forUpdate) {
-        if (desc == null || getActivity() == null) return;
-        long until = forUpdate ? AppPrefs.getMuteUpdateUntil(getActivity())
-                : AppPrefs.getMuteNoticeUntil(getActivity());
-        long left = until - System.currentTimeMillis();
-        if (left > 0) {
-            // 不足一天也按一天算，避免显示“还剩 0 天”却仍然屏蔽
-            int days = (int) Math.ceil(left / (24.0 * 3600.0 * 1000.0));
-            desc.setText(getString(R.string.mute_state_days, days));
-        } else {
-            desc.setText(getString(forUpdate
-                    ? R.string.mute_update_desc : R.string.mute_notice_desc));
-        }
-    }
 
     /** 系统日期选择器：最早只能选今天，选完当天 23:59:59 解除。 */
-    private void showMuteDatePicker(android.content.Context ctx, final TextView desc,
-                                    final boolean forUpdate) {
-        java.util.Calendar init = java.util.Calendar.getInstance();
-        init.add(java.util.Calendar.DAY_OF_MONTH, 15);
-        final android.app.DatePickerDialog dlg = new android.app.DatePickerDialog(ctx,
-                (picker, year, month, dayOfMonth) -> {
-                    java.util.Calendar pick = java.util.Calendar.getInstance();
-                    pick.set(year, month, dayOfMonth, 23, 59, 59);
-                    pick.set(java.util.Calendar.MILLISECOND, 0);
-                    if (pick.getTimeInMillis() <= System.currentTimeMillis()) {
-                        android.widget.Toast.makeText(ctx, getString(R.string.mute_date_past),
-                                android.widget.Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                    setMuteUntil(ctx, forUpdate, pick.getTimeInMillis());
-                    refreshMuteState(desc, forUpdate);
-                },
-                init.get(java.util.Calendar.YEAR), init.get(java.util.Calendar.MONTH),
-                init.get(java.util.Calendar.DAY_OF_MONTH));
-        dlg.setTitle(getString(R.string.mute_pick_date));
-        dlg.getDatePicker().setMinDate(System.currentTimeMillis());
-        dlg.show();
-    }
 
     /** 账户列表：当前账户带标记，末尾是“新增账户”。 */
-    private void showAccountManager(final MainActivity act, final int pid) {
-        final java.util.List<AccountManager.Account> accounts =
-                AccountManager.getAccounts(act, pid);
-        final AccountManager.Account active = AccountManager.active(act, pid);
-
-        String[] names = new String[accounts.size() + 1];
-        for (int i = 0; i < accounts.size(); i++) {
-            AccountManager.Account a = accounts.get(i);
-            StringBuilder sb = new StringBuilder(a.name);
-            if (active != null && active.id.equals(a.id)) sb.append(" · ").append(getString(R.string.account_in_use));
-            if (a.keyMissing) sb.append(" · ").append(getString(R.string.account_unavailable));
-            names[i] = sb.toString();
-        }
-        names[accounts.size()] = getString(R.string.account_add_new);
-        if (accounts.isEmpty() && names.length == 1) {
-            // 没有账户时直接进新增，避免只弹一条“新增账户”的空列表。
-            showAddAccount(act, pid);
-            return;
-        }
-
-        UiDialog.showPicker(act, getString(R.string.j_081, ProviderConfig.get(pid).name),
-                names, -1, w -> {
-                    if (w == accounts.size()) {
-                        showAddAccount(act, pid);
-                        return;
-                    }
-                    final AccountManager.Account acc = accounts.get(w);
-                    String[] ops = {getString(R.string.account_use),
-                            getString(R.string.account_rename), getString(R.string.custom_delete)};
-                    UiDialog.showPickerWithDesc(act,
-                            getString(R.string.j_085) + acc.name + getString(R.string.j_086),
-                            getString(R.string.j_087), ops, -1, op -> {
-                                if (op == 0) {
-                                    if (acc.keyMissing) {
-                                        toastAct(act, getString(R.string.account_activate_failed));
-                                    } else if (AccountManager.activate(act, pid, acc.id)) {
-                                        act.onLoginSuccess(acc.key, pid, true);
-                                    } else {
-                                        toastAct(act, getString(R.string.account_activate_failed));
-                                    }
-                                } else if (op == 1) {
-                                    UiDialog.showInput(act, getString(R.string.account_rename),
-                                            getString(R.string.j_089), acc.name, newName -> {
-                                                if (newName == null || newName.trim().isEmpty()) {
-                                                    toastAct(act, getString(R.string.j_090));
-                                                    return;
-                                                }
-                                                if (AccountManager.rename(act, pid, acc.id, newName.trim())) {
-                                                    toastAct(act, getString(R.string.j_091) + newName.trim());
-                                                } else {
-                                                    toastAct(act, getString(R.string.account_rename_failed));
-                                                }
-                                            });
-                                } else if (op == 2) {
-                                    UiDialog.showConfirm(act, getString(R.string.j_093),
-                                            getString(R.string.j_094) + acc.name + getString(R.string.j_095),
-                                            getString(R.string.custom_delete), getString(R.string.j_016),
-                                            () -> {
-                                                AccountManager.removeById(act, pid, acc.id);
-                                                toastAct(act, getString(R.string.account_deleted) + acc.name);
-                                            }, null);
-                                }
-                            });
-                });
-    }
 
     /** 新增账户：名字 + Key，保存后直接加密落到该服务商名下。 */
-    private void showAddAccount(final MainActivity act, final int pid) {
-        UiDialog.showInput(act, act.getString(R.string.account_add_new),
-                act.getString(R.string.j_100), "", name -> {
-                    if (name == null || name.trim().isEmpty()) {
-                        toastAct(act, act.getString(R.string.j_101));
-                        return;
-                    }
-                    UiDialog.showInputWithDesc(act, act.getString(R.string.account_add_key),
-                            act.getString(R.string.settings_update_key_desc),
-                            keyHintFor(pid), "", key -> {
-                                if (key == null || key.trim().isEmpty()) return;
-                                if (AccountManager.saveAccount(act.getApplicationContext(), pid,
-                                        name.trim(), key.trim())) {
-                                    toastAct(act, act.getString(R.string.j_102) + name.trim());
-                                } else {
-                                    toastAct(act, act.getString(R.string.account_add_failed));
-                                }
-                            });
-                });
-    }
 
-    private void toastAct(android.app.Activity act, String msg) {
-        android.widget.Toast.makeText(act, msg, android.widget.Toast.LENGTH_SHORT).show();
-    }
 
 }
