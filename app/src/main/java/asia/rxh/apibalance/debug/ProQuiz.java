@@ -19,7 +19,7 @@ import java.util.Random;
 /** 开启专业模式前的安全小测验。 */
 public final class ProQuiz {
 
-    private static final int TOTAL = 5;
+    private static final int TOTAL = 3;
 
     /** 题库：{题干, 选项A, 选项B, 选项C, 正确项下标}。 */
     private static final String[][] Q_ZH = {

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 专业模式：盾牌 + 对勾，表示「更谨慎地管 Key」，比原来的滑块图标更贴这个开关的真实含义 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -6,5 +7,9 @@
     android:viewportHeight="24">
     <path
         android:fillColor="?android:attr/colorControlNormal"
-        android:pathData="M3,17v2h6v-2H3zM3,5v2h10V5H3zM13,21v-2h8v-2h-8v-2h-2v6h2zM7,9v2H3v2h4v2h2V9H7zM21,13v-2H11v2h10zM15,9h2V7h4V5h-4V3h-2v6z" />
+        android:fillType="evenOdd"
+        android:pathData="M12,2 L20,5.5 V11 C20,16 16.5,20.2 12,22.2 C7.5,20.2 4,16 4,11 V5.5 Z M12,4.4 L18,6.9 V11 C18,14.9 15.2,18.3 12,19.8 C8.8,18.3 6,14.9 6,11 V6.9 Z" />
+    <path
+        android:fillColor="?android:attr/colorControlNormal"
+        android:pathData="M10.9,15.4 L8.5,13 L7.3,14.2 L10.9,17.8 L17.1,11.6 L15.9,10.4 Z" />
 </vector>

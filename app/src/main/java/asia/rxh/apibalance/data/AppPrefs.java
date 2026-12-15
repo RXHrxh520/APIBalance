@@ -407,7 +407,8 @@ public final class AppPrefs {
     }
 
     public static boolean isLegacyUi(Context c) {
-        return sp(c).getBoolean("legacy_ui", true);
+        // 默认走新版设置：老版长列表仍保留，可在引导页最后一屏或设置里切回去
+        return sp(c).getBoolean("legacy_ui", false);
     }
 
     public static void setLegacyUi(Context c, boolean legacy) {

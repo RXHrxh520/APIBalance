@@ -719,7 +719,7 @@
     <string name="uninstall_keep">继续用</string>
     <string name="uninstall_go">卸载</string>
     <string name="pro_quiz_title">专业模式 · 安全小测验</string>
-    <string name="pro_quiz_sub">答对 5 题就能开专业模式</string>
+    <string name="pro_quiz_sub">答对 3 题就能开专业模式</string>
     <string name="pro_quiz_pass">全答对了，专业模式开了</string>
     <string name="pro_quiz_fail">有题答错了，再来一次吧</string>
     <string name="debug_close">关掉调试</string>

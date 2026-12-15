@@ -6,6 +6,7 @@ import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.debug.EggChat;
 import asia.rxh.apibalance.net.UpdateChecker;
+import asia.rxh.apibalance.util.BuildSignature;
 import asia.rxh.apibalance.util.ThemeUtils;
 
 /*
@@ -100,6 +101,8 @@ public class MineFragment extends Fragment {
                 MainActivity act = (MainActivity) getActivity();
                 if (act != null) act.showDevelopersFragment();
             });
+            // 正式签名的发布包里不出现「开发人员」入口，避免把内部页面发给普通用户
+            if (BuildSignature.isReleaseSigned(getActivity())) rowDev.setVisibility(View.GONE);
         }
         View rowUpdate = view.findViewById(R.id.row_update);
         if (rowUpdate != null) {

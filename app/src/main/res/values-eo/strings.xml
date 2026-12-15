@@ -740,7 +740,7 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="uninstall_keep">Daŭrigi uzadon</string>
     <string name="uninstall_go">Malinstali</string>
     <string name="pro_quiz_title">Profesia reĝimo · Sekureca kvizo</string>
-    <string name="pro_quiz_sub">Respondu ĝuste al ĉiuj 5 demandoj por malŝlosi la profesian reĝimon</string>
+    <string name="pro_quiz_sub">Respondu ĝuste al ĉiuj 3 demandoj por malŝlosi la profesian reĝimon</string>
     <string name="pro_quiz_pass">Ĉiuj ĝustaj; profesia reĝimo ŝaltita</string>
     <string name="pro_quiz_fail">Iuj respondoj malĝustas; provu denove</string>
     <string name="debug_close">Fermi debugadon</string>
