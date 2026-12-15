@@ -96,10 +96,30 @@ def _match(n, text=None, rid=None, desc=None):
     return text is not None or rid is not None or desc is not None
 
 
+def _dismiss_system_anr(ns):
+    """模拟器负载高时系统会弹「Pixel Launcher isn't responding」，点 Wait 让它过去。"""
+    hit = False
+    for n in ns:
+        if "isn't responding" in n["text"] or "无响应" in n["text"] or "isn't responding" in n["desc"]:
+            hit = True
+            break
+    if not hit:
+        return False
+    for n in ns:
+        if n["text"].strip() in ("Wait", "等待"):
+            tap_node(n)
+            time.sleep(1.5)
+            return True
+    return False
+
+
 def find(text=None, rid=None, desc=None, timeout=8.0, poll=0.8):
     deadline = time.time() + timeout
     while True:
-        for n in nodes():
+        ns = nodes()
+        if _dismiss_system_anr(ns):
+            continue
+        for n in ns:
             if _match(n, text, rid, desc):
                 return n
         if time.time() >= deadline:

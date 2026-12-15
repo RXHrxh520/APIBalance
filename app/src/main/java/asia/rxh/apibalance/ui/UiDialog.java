@@ -589,31 +589,33 @@ public final class UiDialog {
     private static void capBodyToScreen(final Dialog d) {
         final View body = d.findViewById(R.id.dialog_body_scroll);
         if (body == null) return;
-        // show() 之后第一次布局是异步的：直接 body.post 常常在测量之前就跑了，
-        // getHeight() 还是 0 于是直接 return，正文一长就把底部按钮顶出屏幕。
-        // 这里改成布局没完成就延迟重试，最多 30 次（约 1 秒）。
+        // 两个坑都在“什么时候量、拿什么当上限”上：
+        // 1) show() 后第一次布局是异步的，直接 body.post 常在测量之前就跑，getHeight() 还是 0；
+        // 2) 用 DisplayMetrics.heightPixels 当上限会把状态栏/导航栏也算进去，
+        //    算出来的高度比弹窗窗口实际可用高度多出两条系统栏，按钮照样被顶出屏幕。
+        // 现在改成等根布局量完，用根布局的真实高度减去标题/按钮/内外边距来夹。
         body.post(new Runnable() {
             private int tries;
 
             @Override
             public void run() {
-                int content = body.getHeight();
-                if (content <= 0) {
-                    if (d.isShowing() && tries++ < 30) body.postDelayed(this, 32);
+                View root = d.findViewById(R.id.dialog_root);
+                if (body.getHeight() <= 0 || root == null || root.getHeight() <= 0) {
+                    if (d.isShowing() && tries++ < 60) body.postDelayed(this, 32);
                     return;
                 }
                 try {
                     Context ctx = d.getContext();
                     View title = d.findViewById(R.id.dialog_title);
                     View buttons = d.findViewById(R.id.dialog_buttons);
-                    int screen = ctx.getResources().getDisplayMetrics().heightPixels;
-                    int chrome = (title == null ? 0 : title.getHeight())
+                    int fixed = root.getPaddingTop() + root.getPaddingBottom()
+                            + (title == null ? 0 : title.getHeight())
                             + (buttons == null ? 0 : buttons.getHeight())
-                            + dp(ctx, 64); // 弹窗上下 padding、标题与正文间距、屏边余量
-                    int max = screen - chrome;
+                            + dp(ctx, 16); // 按钮行与正文的间距
+                    int max = root.getHeight() - fixed;
                     int floor = dp(ctx, 140);
                     if (max < floor) max = floor;
-                    if (content > max) {
+                    if (body.getHeight() > max) {
                         ViewGroup.LayoutParams lp = body.getLayoutParams();
                         lp.height = max;
                         body.setLayoutParams(lp);
