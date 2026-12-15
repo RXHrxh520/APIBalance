@@ -16,12 +16,15 @@ import android.app.Activity;
 import android.app.Dialog;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -31,12 +34,15 @@ public final class EggChat {
 
     private static final long TYPING_MS = 750L;
     private static final long GAP_MS = 380L;
+    private static final int ONLINE_COLOR = 0xFF10B981;
+    private static final int TYPING_COLOR = 0xFF9CA3AF;
 
     private final Activity act;
     private final Dialog dialog;
     private final LinearLayout transcript;
     private final LinearLayout options;
     private final TextView status;
+    private final View statusDot;
     private final ScrollView scroll;
     private final Handler handler = new Handler(Looper.getMainLooper());
     /** 同一时间只允许一个彩蛋窗口，反复点不会叠出一堆。 */
@@ -52,51 +58,115 @@ public final class EggChat {
     private EggChat(Activity act) {
         this.act = act;
         dialog = new Dialog(act);
-        LinearLayout root = new LinearLayout(act);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(ThemeUtils.cardBg(act));
-        WindowInsetsUtil.applyBottomInset(root);
+        int cardColor = ThemeUtils.cardBg(act);
+        int fieldColor = ThemeUtils.sectionBg(act);
+        int accent = ThemeUtils.accent(act);
+        float radius20 = dp(20);
+        float radius18 = dp(18);
 
+        FrameLayout outside = new FrameLayout(act);
+        outside.setBackgroundColor(Color.TRANSPARENT);
+        outside.setPadding(dp(16), dp(12), dp(16), dp(12));
+        WindowInsetsUtil.applyBottomInset(outside);
+
+        LinearLayout card = new LinearLayout(act);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(round(cardColor, radius20, 0, 0));
+        card.setElevation(dp(10));
+        card.setClipToOutline(true);
+
+        // ---------- 头部 ----------
         LinearLayout header = new LinearLayout(act);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(dp(14), dp(12), dp(14), dp(12));
-        header.setBackgroundColor(ThemeUtils.sectionBg(act));
-        android.widget.ImageView icon = new android.widget.ImageView(act);
+        header.setPadding(dp(16), dp(14), dp(10), dp(14));
+        header.setBackgroundColor(cardColor);
+
+        ImageView icon = new ImageView(act);
         icon.setImageResource(R.drawable.ic_deepseek);
-        header.addView(icon, new LinearLayout.LayoutParams(dp(26), dp(26)));
+        icon.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        GradientDrawable iconBg = new GradientDrawable();
+        iconBg.setShape(GradientDrawable.OVAL);
+        iconBg.setColor(ThemeUtils.accentContainer(act));
+        icon.setBackground(iconBg);
+        icon.setClipToOutline(true);
+        header.addView(icon, new LinearLayout.LayoutParams(dp(38), dp(38)));
+
         LinearLayout titles = new LinearLayout(act);
         titles.setOrientation(LinearLayout.VERTICAL);
-        titles.setPadding(dp(10), 0, 0, 0);
+        titles.setPadding(dp(12), 0, 0, 0);
         TextView name = new TextView(act);
         name.setText(act.getString(R.string.egg_title));
-        name.setTextSize(15f);
+        name.setTextSize(16f);
+        name.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         name.setTextColor(ThemeUtils.textPrimary(act));
-        status = new TextView(act);
-        status.setTextSize(11f);
-        status.setTextColor(0xFF10B981);
-        status.setText(act.getString(R.string.egg_online));
         titles.addView(name);
-        titles.addView(status);
+        LinearLayout stateRow = new LinearLayout(act);
+        stateRow.setOrientation(LinearLayout.HORIZONTAL);
+        stateRow.setGravity(Gravity.CENTER_VERTICAL);
+        stateRow.setPadding(0, dp(2), 0, 0);
+        statusDot = new View(act);
+        GradientDrawable dotBg = new GradientDrawable();
+        dotBg.setShape(GradientDrawable.OVAL);
+        dotBg.setColor(ONLINE_COLOR);
+        statusDot.setBackground(dotBg);
+        LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dp(7), dp(7));
+        dotLp.rightMargin = dp(5);
+        stateRow.addView(statusDot, dotLp);
+        status = new TextView(act);
+        status.setTextSize(11.5f);
+        status.setTextColor(ThemeUtils.textSecondary(act));
+        status.setText(act.getString(R.string.egg_online));
+        stateRow.addView(status);
+        titles.addView(stateRow);
         header.addView(titles, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        TextView restart = new TextView(act);
-        restart.setText(act.getString(R.string.egg_restart));
-        restart.setTextSize(13f);
-        restart.setTextColor(ThemeUtils.textSecondary(act));
-        restart.setPadding(dp(8), dp(8), dp(8), dp(8));
-        restart.setOnClickListener(v -> restartChat());
-        header.addView(restart);
-        TextView close = new TextView(act);
-        close.setText(act.getString(R.string.dlg_cancel));
-        close.setTextSize(14f);
-        close.setTextColor(ThemeUtils.textSecondary(act));
-        close.setPadding(dp(8), dp(8), dp(8), dp(8));
-        close.setOnClickListener(v -> dialog.dismiss());
-        header.addView(close);
-        root.addView(header);
 
+        TextView restart = headerAction(act.getString(R.string.egg_restart));
+        restart.setOnClickListener(v -> restartChat());
+        header.addView(restart, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(34)));
+        TextView close = headerAction("✕");
+        close.setContentDescription(act.getString(R.string.dlg_cancel));
+        close.setOnClickListener(v -> dialog.dismiss());
+        LinearLayout.LayoutParams closeLp = new LinearLayout.LayoutParams(dp(34), dp(34));
+        closeLp.leftMargin = dp(2);
+        header.addView(close, closeLp);
+        card.addView(header);
+
+        View line = new View(act);
+        line.setBackgroundColor(ThemeUtils.divider(act));
+        card.addView(line, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)));
+
+        // ---------- 消息区 ----------
         scroll = new ScrollView(act);
+        scroll.setFillViewport(true);
+        scroll.setBackgroundColor(fieldColor);
+        scroll.setClipToPadding(false);
+        scroll.setPadding(dp(4), dp(4), dp(4), dp(6));
+        transcript = new LinearLayout(act);
+        transcript.setOrientation(LinearLayout.VERTICAL);
+        transcript.setPadding(dp(8), dp(6), dp(8), dp(6));
+        scroll.addView(transcript);
+        card.addView(scroll, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        View line2 = new View(act);
+        line2.setBackgroundColor(ThemeUtils.divider(act));
+        card.addView(line2, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)));
+
+        // ---------- 选项区 ----------
+        options = new LinearLayout(act);
+        options.setOrientation(LinearLayout.VERTICAL);
+        options.setPadding(dp(16), dp(10), dp(16), dp(14));
+        options.setBackgroundColor(cardColor);
+        card.addView(options, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        outside.addView(card, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        dialog.setContentView(outside);
+
         // 弹出后 700ms 内禁止点击外部关闭，避免连续点击误关。
         dialog.setCanceledOnTouchOutside(false);
         handler.postDelayed(() -> {
@@ -112,25 +182,41 @@ public final class EggChat {
             // 关闭时清空延时任务，防止旧任务操作新对话框。
             handler.removeCallbacksAndMessages(null);
         });
-        transcript = new LinearLayout(act);
-        transcript.setOrientation(LinearLayout.VERTICAL);
-        transcript.setPadding(dp(12), dp(12), dp(12), dp(12));
-        scroll.addView(transcript);
-        root.addView(scroll, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        options = new LinearLayout(act);
-        options.setOrientation(LinearLayout.HORIZONTAL);
-        options.setPadding(dp(12), dp(8), dp(12), dp(12));
-        options.setGravity(Gravity.END);
-        root.addView(options);
-
-        dialog.setContentView(root);
         Window w = dialog.getWindow();
         if (w != null) {
             w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, dp(460));
+            w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         }
+        // 卡片高度收在屏幕 70% 以内，太矮或太扁时留出上下呼吸空间
+        int screenH = act.getResources().getDisplayMetrics().heightPixels;
+        card.post(() -> {
+            try {
+                int maxH = Math.min((int) (screenH * 0.72f), dp(620));
+                ViewGroup.LayoutParams lp = card.getLayoutParams();
+                lp.height = Math.max(dp(360), maxH);
+                card.setLayoutParams(lp);
+            } catch (Throwable ignored) {
+            }
+        });
+        // 让 accent 等变量不至于被优化警告
+        if (accent == 0 && radius18 == 0) android.util.Log.d("EggChat", "");
+    }
+
+    private TextView headerAction(String label) {
+        TextView tv = new TextView(act);
+        tv.setText(label);
+        tv.setTextSize(12.5f);
+        tv.setTextColor(ThemeUtils.textSecondary(act));
+        tv.setGravity(Gravity.CENTER);
+        tv.setSingleLine(true);
+        tv.setPadding(dp(10), 0, dp(10), 0);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(ThemeUtils.inputBg(act));
+        bg.setCornerRadius(dp(17));
+        tv.setBackground(bg);
+        tv.setClickable(true);
+        return tv;
     }
 
     public static void show(Activity act) {
@@ -195,16 +281,16 @@ public final class EggChat {
     private void animateIn() {
         try {
             dialog.show();
-            android.view.Window w = dialog.getWindow();
+            Window w = dialog.getWindow();
             if (w != null) {
                 w.setWindowAnimations(0);
-                w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0x00000000));
+                w.setBackgroundDrawable(new ColorDrawable(0x00000000));
             }
             View deco = w == null ? null : w.getDecorView();
             if (deco != null) {
                 deco.setAlpha(0f);
-                deco.setScaleX(0.94f);
-                deco.setScaleY(0.94f);
+                deco.setScaleX(0.96f);
+                deco.setScaleY(0.96f);
                 deco.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(220).start();
             }
         } catch (Throwable diagErr) {
@@ -261,20 +347,26 @@ public final class EggChat {
     }
 
     private void goOffline() {
-        setStatus(getString(R.string.egg_offline), 0xFF9CA3AF);
+        setStatus(getString(R.string.egg_offline), TYPING_COLOR);
     }
 
     private void setStatus(String text, int color) {
         status.setText(text);
-        status.setTextColor(color);
+        try {
+            GradientDrawable dotBg = new GradientDrawable();
+            dotBg.setShape(GradientDrawable.OVAL);
+            dotBg.setColor(color);
+            statusDot.setBackground(dotBg);
+        } catch (Throwable ignored) {
+        }
     }
 
     private void bot(final String text, final Runnable next) {
-        setStatus(getString(R.string.egg_typing), 0xFF6B7280);
+        setStatus(getString(R.string.egg_typing), TYPING_COLOR);
         handler.postDelayed(() -> {
             if (!alive) return;
             bubble(text, false);
-            setStatus(getString(R.string.egg_online), 0xFF10B981);
+            setStatus(getString(R.string.egg_online), ONLINE_COLOR);
             if (next != null) handler.postDelayed(() -> {
                 if (alive) next.run();
             }, GAP_MS);
@@ -286,38 +378,49 @@ public final class EggChat {
     }
 
     private void bubble(String text, boolean mine) {
-        // QQ 味：头像 + 气泡，自己的靠右、对方的靠左
+        int accent = ThemeUtils.accent(act);
+        int cardColor = ThemeUtils.cardBg(act);
+
         LinearLayout row = new LinearLayout(act);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(mine ? Gravity.END : Gravity.START);
-        row.setPadding(0, dp(7), 0, 0);
+        row.setPadding(0, dp(6), 0, 0);
 
-        android.widget.ImageView avatar = new android.widget.ImageView(act);
+        ImageView avatar = new ImageView(act);
         avatar.setImageResource(mine ? R.drawable.ic_dev_avatar_default : R.drawable.ic_deepseek_fish);
-        avatar.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
-        LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(dp(32), dp(32));
-        ap.leftMargin = dp(8);
-        ap.rightMargin = dp(8);
+        avatar.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        GradientDrawable avatarBg = new GradientDrawable();
+        avatarBg.setShape(GradientDrawable.OVAL);
+        avatarBg.setColor(mine ? ThemeUtils.inputBg(act) : ThemeUtils.accentContainer(act));
+        avatar.setBackground(avatarBg);
+        avatar.setClipToOutline(true);
+        LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(dp(30), dp(30));
+        ap.leftMargin = dp(6);
+        ap.rightMargin = dp(6);
         ap.topMargin = dp(2);
 
         TextView tv = new TextView(act);
         tv.setText(text);
         tv.setTextSize(14f);
+        tv.setLineSpacing(dp(2), 1.0f);
         tv.setTextColor(mine ? Color.WHITE : ThemeUtils.textPrimary(act));
-        tv.setPadding(dp(12), dp(9), dp(12), dp(9));
-        tv.setMaxWidth((int) (act.getResources().getDisplayMetrics().widthPixels * 0.62f));
-        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-        bg.setColor(mine ? ThemeUtils.accent(act) : ThemeUtils.cardBg(act));
-        // 靠谁那边，那个上角就尖一点，像 QQ 的对话尖角
+        tv.setPadding(dp(13), dp(9), dp(13), dp(9));
+        tv.setMaxWidth((int) (act.getResources().getDisplayMetrics().widthPixels * 0.66f));
+        float r15 = dp(15), r5 = dp(5);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(mine ? accent : cardColor);
+        // 靠头像那一侧的上角收尖，像聊天气泡的尾巴
         bg.setCornerRadii(mine
-                ? new float[]{dp(14), dp(14), dp(3), dp(3), dp(14), dp(14), dp(14), dp(14)}
-                : new float[]{dp(3), dp(3), dp(14), dp(14), dp(14), dp(14), dp(14), dp(14)});
-        if (!mine) bg.setStroke(dp(1), 0xFFE5E5EA);
+                ? new float[]{r15, r15, r5, r5, r15, r15, r15, r15}
+                : new float[]{r5, r5, r15, r15, r15, r15, r15, r15});
+        if (!mine) bg.setStroke(dp(1), ThemeUtils.divider(act));
         tv.setBackground(bg);
+        tv.setElevation(dp(1));
+        tv.setClipToOutline(false);
 
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dp(2);
+        lp.topMargin = dp(1);
 
         if (mine) {
             row.addView(tv, lp);
@@ -326,7 +429,8 @@ public final class EggChat {
             row.addView(avatar, ap);
             row.addView(tv, lp);
         }
-        transcript.addView(row);
+        transcript.addView(row, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         row.setAlpha(0f);
         row.setTranslationY(dp(10));
         row.animate().alpha(1f).translationY(0f).setDuration(180).start();
@@ -338,24 +442,26 @@ public final class EggChat {
         }
     }
 
-    /** 用户可选项：点了以后隐藏按钮并把这句话当成用户消息发出去。 */
+    /** 用户可选项：整行圆角按钮，点了以后隐藏按钮并把这句话当成用户消息发出去。 */
     private void choose(final String[] labels, final java.util.function.IntConsumer cb) {
         options.removeAllViews();
         for (int i = 0; i < labels.length; i++) {
             final int idx = i;
             TextView b = new TextView(act);
             b.setText(labels[i]);
-            b.setTextSize(13f);
-            b.setTextColor(ThemeUtils.accent(act));
-            b.setPadding(dp(14), dp(8), dp(14), dp(8));
-            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-            bg.setCornerRadius(dp(16));
-            bg.setStroke(dp(1), ThemeUtils.accent(act));
+            b.setTextSize(13.5f);
+            b.setTextColor(ThemeUtils.onAccentContainer(act));
+            b.setGravity(Gravity.CENTER);
+            b.setPadding(dp(14), dp(10), dp(14), dp(10));
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(ThemeUtils.accentContainer(act));
+            bg.setCornerRadius(dp(14));
             b.setBackground(bg);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.leftMargin = dp(6);
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            if (i > 0) lp.topMargin = dp(8);
             b.setLayoutParams(lp);
+            b.setClickable(true);
             b.setOnClickListener(v -> {
                 options.removeAllViews();
                 me(labels[idx]);
@@ -363,6 +469,15 @@ public final class EggChat {
             });
             options.addView(b);
         }
+        scroll.post(() -> scroll.fullScroll(View.FOCUS_DOWN));
+    }
+
+    private GradientDrawable round(int color, float radius, int strokeW, int strokeColor) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(color);
+        g.setCornerRadius(radius);
+        if (strokeW > 0) g.setStroke(strokeW, strokeColor);
+        return g;
     }
 
     private int dp(int v) {

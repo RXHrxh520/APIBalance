@@ -14,6 +14,7 @@
 
 ## 仍属有意保留的硬编码中文
 
-- `DevPanelActivity`（隐藏开发者面板）、`ProQuiz`（专业模式安全测验题库，仅 debug/开发者路径）。
+- `DevPanelActivity`（隐藏开发者面板）。
+- `ProQuiz` 已改为直接读取 `quiz_q1..5` / `quiz_N_a|b|c` 资源，五语言生效，不再维护代码内题库。
 - `ProviderCatalog` 服务商中文品牌名（品牌专名）。
 - 内部日志、诊断字段与异常文本（不面向界面）。
