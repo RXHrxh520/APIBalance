@@ -420,8 +420,12 @@ public final class EnvChecker {
             else if ("warn".equals(st)) warnN++;
             else unkN++;
             sb.append("[").append(stateText(c, st)).append("]  ").append(p[0]).append("\n");
-            if (p.length > 2 && p[2] != null) sb.append("     实测：").append(p[2]).append("\n");
-            if (p.length > 3 && p[3] != null) sb.append("     说明：").append(p[3]).append("\n");
+            if (p.length > 2 && p[2] != null) {
+                sb.append("     ").append(c == null ? "" : c.getString(R.string.sec_found)).append(p[2]).append("\n");
+            }
+            if (p.length > 3 && p[3] != null) {
+                sb.append("     ").append(c == null ? "" : c.getString(R.string.sec_why)).append(p[3]).append("\n");
+            }
         }
         sb.append("\n").append(c == null ? "" : c.getString(R.string.sec_sum, okN, infoN, warnN, unkN));
         sb.append("\n\n");

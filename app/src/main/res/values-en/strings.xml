@@ -1471,4 +1471,42 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="version_with_name">v%1$s</string>
     <string name="onb_rail_sub">Setup</string>
     <string name="onb_tv_hint">Remote: D-pad moves focus, OK confirms</string>
+
+    <!-- i18n：无障碍描述、分享占位符 -->
+    <string name="about_author_name">Ruan Xiaohan</string>
+    <string name="cd_qq_group">QQ group</string>
+    <string name="cd_bonus">Bonus credit</string>
+    <string name="cd_recharge">Top-up</string>
+    <string name="cd_permission">Permissions</string>
+    <string name="cd_onboarding">Guide</string>
+    <string name="cd_auto_dark">Scheduled dark mode</string>
+    <string name="cd_change_key">Change API key</string>
+    <string name="cd_token_est">Token estimate</string>
+    <string name="cd_reminder">Reminders</string>
+    <string name="cd_refresh_schedule">Scheduled refresh</string>
+    <string name="cd_persistent_notif">Ongoing notification</string>
+    <string name="cd_lock">Lock</string>
+    <string name="cd_auto_lock">Auto-lock</string>
+    <string name="cd_no_screenshot">Block screenshots</string>
+    <string name="cd_no_notify">Block notifications</string>
+    <string name="cd_timeout">Timeout</string>
+    <string name="cd_proxy">Proxy</string>
+    <string name="cd_advanced_network">Advanced network</string>
+    <string name="cd_dependency_stats">Dependency licenses</string>
+    <string name="cd_share_preview">Balance share image preview</string>
+    <string name="share_ph_provider">[Provider]</string>
+    <string name="share_ph_balance">[Balance]</string>
+
+    <string-array name="share_templates">
+        <item>I use APIBalance to check balances — %1$s has %2$s left</item>
+        <item>Balance update · %1$s: %2$s</item>
+        <item>%1$s balance check: %2$s — take a look</item>
+        <item>Just checked with APIBalance — %1$s balance: %2$s</item>
+        <item>%1$s balance: %2$s  —— from APIBalance</item>
+        <item>Time to check the balance again — %1$s: %2$s</item>
+        <item>APIBalance report: %1$s %2$s</item>
+        <item>Balance alert: %1$s is now %2$s</item>
+        <item>Psst — %1$s balance is %2$s</item>
+        <item>%1$s balance %2$s — one tap with APIBalance</item>
+    </string-array>
 </resources>

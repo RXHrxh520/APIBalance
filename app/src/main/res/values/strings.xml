@@ -1491,4 +1491,42 @@
     <string name="version_with_name">v%1$s</string>
     <string name="onb_rail_sub">初始设置</string>
     <string name="onb_tv_hint">遥控器：方向键移动焦点，OK 键确认</string>
+
+    <!-- i18n：无障碍描述、分享占位符 -->
+    <string name="about_author_name">软小寒</string>
+    <string name="cd_qq_group">QQ群</string>
+    <string name="cd_bonus">赠金</string>
+    <string name="cd_recharge">充值</string>
+    <string name="cd_permission">权限</string>
+    <string name="cd_onboarding">引导</string>
+    <string name="cd_auto_dark">定时深色</string>
+    <string name="cd_change_key">更换密钥</string>
+    <string name="cd_token_est">Token估算</string>
+    <string name="cd_reminder">提醒</string>
+    <string name="cd_refresh_schedule">定时刷新</string>
+    <string name="cd_persistent_notif">常驻通知</string>
+    <string name="cd_lock">锁</string>
+    <string name="cd_auto_lock">自动锁</string>
+    <string name="cd_no_screenshot">禁截屏</string>
+    <string name="cd_no_notify">禁通知</string>
+    <string name="cd_timeout">超时</string>
+    <string name="cd_proxy">代理</string>
+    <string name="cd_advanced_network">高级网络</string>
+    <string name="cd_dependency_stats">依赖统计</string>
+    <string name="cd_share_preview">余额分享图预览</string>
+    <string name="share_ph_provider">[服务商]</string>
+    <string name="share_ph_balance">[余额]</string>
+
+    <string-array name="share_templates">
+        <item>我用 APIBalance 看余额，%1$s 还剩 %2$s</item>
+        <item>余额播报 · %1$s：%2$s</item>
+        <item>%1$s 余额查询结果：%2$s，快去看看吧</item>
+        <item>刚用 APIBalance 查了下，%1$s 余额 %2$s</item>
+        <item>%1$s 余额：%2$s  —— 来自 APIBalance</item>
+        <item>又到看余额的时间了，%1$s：%2$s</item>
+        <item>APIBalance 播报：%1$s %2$s</item>
+        <item>余额提醒：%1$s 现在 %2$s</item>
+        <item>悄悄告诉你，%1$s 余额是 %2$s</item>
+        <item>%1$s 余额 %2$s，APIBalance 一键查询</item>
+    </string-array>
 </resources>

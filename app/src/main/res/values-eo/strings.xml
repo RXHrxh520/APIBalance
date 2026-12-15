@@ -1203,7 +1203,7 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="custom_total">Suma kvoto</string>
     <string name="custom_used">Uzita</string>
     <string name="dep_svc_modelscope">• ModelScope  GET https://modelscope.cn/openapi/v1/magicubes/balance (Bearer, ms- token)\n</string>
-    <string name="float_mode_credit">Credit</string>
+    <string name="float_mode_credit">Kredito</string>
     <string name="mode_oneapi">One-API du paŝoj</string>
     <string name="mode_credits">Kreditoj</string>
     <string name="billing_pending_fmt">Pritraktenda %1$s</string>
@@ -1268,80 +1268,80 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="adv_log_title">Petprotokolo</string>
     <string name="adv_interval_title">Refreŝiga intervalo</string>
     <string name="float_bg_desc">Elektu bildon por la flosanta panelo. Ĝi restas nur sur ĉi tiu aparato; restarigo forigas ĝin tuj.</string>
-    <string name="env_sc_sig">App signature</string>
-    <string name="env_sc_tee">Hardware keystore (TEE)</string>
-    <string name="env_sc_root">Root traces</string>
-    <string name="env_sc_hook">Hook / injection framework</string>
-    <string name="env_sc_emu">Emulator traces</string>
-    <string name="env_sc_debug">Debugger connection</string>
-    <string name="env_sc_apk">APK integrity</string>
-    <string name="env_sc_debuggable">Debuggable flag</string>
-    <string name="env_sc_installer">Install source</string>
-    <string name="env_sc_devopt">Developer options</string>
-    <string name="env_sc_adb">USB debugging</string>
-    <string name="env_sc_unknown_sources">Unknown sources</string>
-    <string name="env_sc_accessibility">Accessibility services</string>
+    <string name="env_sc_sig">Apla subskribo</string>
+    <string name="env_sc_tee">Hardvara ŝlosilujo (TEE)</string>
+    <string name="env_sc_root">Spuroj de root</string>
+    <string name="env_sc_hook">Kroĉa / enĵeta kadro</string>
+    <string name="env_sc_emu">Spuroj de emulilo</string>
+    <string name="env_sc_debug">Konekto de sencimigilo</string>
+    <string name="env_sc_apk">Integreco de APK</string>
+    <string name="env_sc_debuggable">Flago sencimigebla</string>
+    <string name="env_sc_installer">Instal-fonto</string>
+    <string name="env_sc_devopt">Programistaj opcioj</string>
+    <string name="env_sc_adb">USB-sencimigo</string>
+    <string name="env_sc_unknown_sources">Nekonataj fontoj</string>
+    <string name="env_sc_accessibility">Faciligaj servoj</string>
     <string name="env_sc_selinux">SELinux</string>
-    <string name="env_sc_lock">Screen lock</string>
-    <string name="env_sc_time">Automatic time sync</string>
-    <string name="env_sc_proxy">Network proxy</string>
-    <string name="env_sc_overlay">Overlay permission</string>
-    <string name="env_sc_device">Device model</string>
-    <string name="env_sc_sig_ok">Matches the official release certificate</string>
-    <string name="env_sc_sig_warn">Not signed with the official certificate (actual: %1$s)</string>
-    <string name="env_sc_tee_ok">TEE available</string>
-    <string name="env_sc_tee_warn">TEE unavailable or bypassed</string>
-    <string name="env_sc_root_ok">No su or common root apps found</string>
-    <string name="env_sc_root_warn">su or a root manager detected</string>
-    <string name="env_sc_hook_ok">No common hook framework found</string>
-    <string name="env_sc_hook_warn">Xposed / Frida-like framework detected</string>
-    <string name="env_sc_emu_ok">Hardware looks like a real device</string>
-    <string name="env_sc_emu_warn">Hardware looks like an emulator</string>
-    <string name="env_sc_debug_ok">No debugger connected</string>
-    <string name="env_sc_debug_warn">A debugger is attached</string>
-    <string name="env_sc_debug_trace">Debug-related traces found (not attached)</string>
-    <string name="env_sc_apk_ok">Running code comes from this APK</string>
-    <string name="env_sc_apk_warn">Code source differs from the installed APK</string>
-    <string name="env_sc_debuggable_on">FLAG_DEBUGGABLE = on</string>
-    <string name="env_sc_debuggable_off">FLAG_DEBUGGABLE = off</string>
-    <string name="env_sc_installer_none">No install source provided by the system (common for sideloading)</string>
-    <string name="env_sc_installer_value">Install source: %1$s</string>
+    <string name="env_sc_lock">Ekranŝloso</string>
+    <string name="env_sc_time">Aŭtomata tempo-sinkronigo</string>
+    <string name="env_sc_proxy">Retprokurilo</string>
+    <string name="env_sc_overlay">Permeso de suŝvebaj fenestroj</string>
+    <string name="env_sc_device">Aparata modelo</string>
+    <string name="env_sc_sig_ok">Kongruas kun la oficiala eldona atestilo</string>
+    <string name="env_sc_sig_warn">Ne subskribita per la oficiala atestilo (vera: %1$s)</string>
+    <string name="env_sc_tee_ok">TEE disponeblas</string>
+    <string name="env_sc_tee_warn">TEE ne disponeblas aŭ estas preterpasita</string>
+    <string name="env_sc_root_ok">Neniu su aŭ kutima root-aplikajo trovita</string>
+    <string name="env_sc_root_warn">su aŭ root-administrilo detektita</string>
+    <string name="env_sc_hook_ok">Neniu kutima kroĉa kadro trovita</string>
+    <string name="env_sc_hook_warn">Xposed / Frida-simila kadro detektita</string>
+    <string name="env_sc_emu_ok">Hardvaro aspektas kiel reala aparato</string>
+    <string name="env_sc_emu_warn">Hardvaro aspektas kiel emulilo</string>
+    <string name="env_sc_debug_ok">Neniu sencimigilo konektita</string>
+    <string name="env_sc_debug_warn">Sencimigilo estas alligita</string>
+    <string name="env_sc_debug_trace">Sencimigaj spuroj trovitaj (ne alligita)</string>
+    <string name="env_sc_apk_ok">Rulata kodo venas el ĉi tiu APK</string>
+    <string name="env_sc_apk_warn">Kodfonto malsamas de la instalita APK</string>
+    <string name="env_sc_debuggable_on">FLAG_DEBUGGABLE = ŝaltita</string>
+    <string name="env_sc_debuggable_off">FLAG_DEBUGGABLE = malŝaltita</string>
+    <string name="env_sc_installer_none">La sistemo ne donis instal-fonton (ofte ĉe flankŝarĝado)</string>
+    <string name="env_sc_installer_value">Instal-fonto: %1$s</string>
     <string name="env_sc_flag_off">Off</string>
     <string name="env_sc_flag_on">On</string>
-    <string name="env_sc_flag_unreadable">This setting cannot be read</string>
-    <string name="env_sc_unknown_allow">Unknown-source installs allowed</string>
-    <string name="env_sc_unknown_deny">Unknown-source installs blocked</string>
-    <string name="env_sc_access_on">An app has accessibility enabled</string>
-    <string name="env_sc_access_off">No app has accessibility enabled</string>
-    <string name="env_sc_selinux_enforcing">Enforcing</string>
-    <string name="env_sc_selinux_permissive">Permissive</string>
-    <string name="env_sc_selinux_unknown">Cannot read status file</string>
-    <string name="env_sc_lock_set">Screen lock is set</string>
-    <string name="env_sc_lock_none">No screen lock set</string>
-    <string name="env_sc_proxy_on">System HTTP proxy is set</string>
-    <string name="env_sc_proxy_off">No system HTTP proxy</string>
-    <string name="env_sc_overlay_on">Granted; used by the floating ball</string>
-    <string name="env_sc_overlay_off">Not granted; floating ball unavailable</string>
-    <string name="env_sc_read_failed">read failed</string>
-    <string name="env_sc_why_sig">If the package is not signed by the official certificate, it was repackaged and may contain injected code.</string>
-    <string name="env_sc_why_tee">TEE is the chip security area; keys inside cannot be extracted.</string>
-    <string name="env_sc_why_root">With root, other apps may read private data of this app.</string>
-    <string name="env_sc_why_hook">Hook frameworks can change running code, including displayed balances.</string>
-    <string name="env_sc_why_emu">Emulators make bulk scraping and data tampering easier.</string>
-    <string name="env_sc_why_debug">A debugger can pause the app and inspect or modify memory.</string>
-    <string name="env_sc_why_apk">External patches can load code from elsewhere; this checks that.</string>
-    <string name="env_sc_why_debuggable">A release build with this flag lets any app attach a debugger.</string>
-    <string name="env_sc_why_installer">Sideloaded packages from browsers or chat apps are riskier when the source is unknown.</string>
-    <string name="env_sc_why_devopt">Developer options allow ADB and other tools to control this device.</string>
-    <string name="env_sc_why_adb">With USB debugging on, a connected computer can read and write this phone.</string>
-    <string name="env_sc_why_unknown">Turning it off reduces the chance of installing malicious apps.</string>
-    <string name="env_sc_why_accessibility">Accessibility can read everything on screen, including balances and keys.</string>
-    <string name="env_sc_why_selinux">SELinux is the second gate; Permissive means it is open.</string>
-    <string name="env_sc_why_lock">Without a lock screen, anyone with the phone can open this app.</string>
-    <string name="env_sc_why_time">A changed clock breaks certificate checks and record times.</string>
-    <string name="env_sc_why_proxy">A proxy can redirect requests to another machine and expose balances and keys.</string>
-    <string name="env_sc_why_overlay">Overlay permission can be abused for fake input boxes; this app only uses it for its floating ball.</string>
-    <string name="env_sc_why_device">Recorded only to identify the device when troubleshooting.</string>
+    <string name="env_sc_flag_unreadable">Ĉi tiu agordo ne legeblas</string>
+    <string name="env_sc_unknown_allow">Instalado el nekonataj fontoj permesita</string>
+    <string name="env_sc_unknown_deny">Instalado el nekonataj fontoj blokita</string>
+    <string name="env_sc_access_on">Aplikajo havas faciligservon ŝaltita</string>
+    <string name="env_sc_access_off">Neniu aplikajo havas faciligservon ŝaltita</string>
+    <string name="env_sc_selinux_enforcing">Deviga</string>
+    <string name="env_sc_selinux_permissive">Permisiva</string>
+    <string name="env_sc_selinux_unknown">Ne eblas legi la statusan dosieron</string>
+    <string name="env_sc_lock_set">Ekranŝloso starigita</string>
+    <string name="env_sc_lock_none">Neniu ekranŝloso starigita</string>
+    <string name="env_sc_proxy_on">Sistema HTTP-prokurilo agordita</string>
+    <string name="env_sc_proxy_off">Neniu sistema HTTP-prokurilo</string>
+    <string name="env_sc_overlay_on">Permesita; uzata de la flosanta globo</string>
+    <string name="env_sc_overlay_off">Ne permesita; flosanta globo ne disponeblas</string>
+    <string name="env_sc_read_failed">legado malsukcesis</string>
+    <string name="env_sc_why_sig">Se la pakaĵo ne estas subskribita per la oficiala atestilo, ĝi estis repakita kaj eble enhavas enĵetitan kodon.</string>
+    <string name="env_sc_why_tee">TEE estas la sekureca regiono de la ĉipo; ŝlosiloj en ĝi ne eltireblas.</string>
+    <string name="env_sc_why_root">Kun root, aliaj aplikajoj povas legi privatajn datumojn de ĉi tiu aplikajo.</string>
+    <string name="env_sc_why_hook">Kroĉaj kadroj povas ŝanĝi rulatan kodon, inkluzive montratajn saldojn.</string>
+    <string name="env_sc_why_emu">Emuliloj faciligas amasfrapan datentiron kaj datum-manipuladon.</string>
+    <string name="env_sc_why_debug">Sencimigilo povas paŭzigi la aplikajon kaj inspekti aŭ ŝanĝi la memoron.</string>
+    <string name="env_sc_why_apk">Eksteraj flikaĵoj povas ŝarĝi kodon de aliloke; ĉi tio kontrolas tion.</string>
+    <string name="env_sc_why_debuggable">Eldona versio kun ĉi tiu flago lasas al iu ajn aplikajo alligi sencimigilon.</string>
+    <string name="env_sc_why_installer">Flankŝarĝitaj pakaĵoj el retumiloj aŭ babilejoj pli riskas kiam la fonto nekonatas.</string>
+    <string name="env_sc_why_devopt">Programistaj opcioj permesas al ADB kaj aliaj iloj regi ĉi tiun aparaton.</string>
+    <string name="env_sc_why_adb">Kiam USB-sencimigo estas ŝaltita, konektita komputilo povas legi kaj skribi ĉi tiun telefonon.</string>
+    <string name="env_sc_why_unknown">Malŝalti ĝin malpliigas la ŝancon instali malicajn aplikajojn.</string>
+    <string name="env_sc_why_accessibility">Faciligo povas legi ĉion sur la ekrano, inkluzive saldojn kaj ŝlosilojn.</string>
+    <string name="env_sc_why_selinux">SELinux estas la dua pordego; Permisiva signifas ke ĝi estas malfermita.</string>
+    <string name="env_sc_why_lock">Sen ekranŝloso, iu ajn kun la telefono povas malfermi ĉi tiun aplikajon.</string>
+    <string name="env_sc_why_time">Ŝanĝita horloĝo rompas atestilo-kontrolojn kaj rikordajn tempojn.</string>
+    <string name="env_sc_why_proxy">Prokurilo povas alidirekti petojn al alia maŝino kaj malkaŝi saldojn kaj ŝlosilojn.</string>
+    <string name="env_sc_why_overlay">Permeso de suŝvebaj fenestroj povas esti misuzita por falsaj enigkampoj; ĉi tiu aplikajo uzas ĝin nur por sia flosanta globo.</string>
+    <string name="env_sc_why_device">Rikordita nur por identigi la aparaton dum problemosolvado.</string>
     <string name="token_result">Longo: %1$d signoj\n\nproksimume %2$d ĵetonoj\nHodiaŭe taksumitaj ĵetonoj: %3$d</string>
     <string name="interval_min">%1$d min</string>
     <string name="interval_hour">%1$d h</string>
@@ -1458,4 +1458,42 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="version_with_name">v%1$s</string>
     <string name="onb_rail_sub">Agordo</string>
     <string name="onb_tv_hint">Teleregilo: direktoj movas fokuson, OK konfirmas</string>
+
+    <!-- i18n：无障碍描述、分享占位符 -->
+    <string name="about_author_name">Ruan Xiaohan</string>
+    <string name="cd_qq_group">QQ-grupo</string>
+    <string name="cd_bonus">Bonusa kredito</string>
+    <string name="cd_recharge">Supreŝarĝo</string>
+    <string name="cd_permission">Permesoj</string>
+    <string name="cd_onboarding">Gvidilo</string>
+    <string name="cd_auto_dark">Aŭtomata malluma reĝimo</string>
+    <string name="cd_change_key">Ŝanĝi API-ŝlosilon</string>
+    <string name="cd_token_est">Tokenŝatado</string>
+    <string name="cd_reminder">Atentigoj</string>
+    <string name="cd_refresh_schedule">Aŭtomata refresko</string>
+    <string name="cd_persistent_notif">Konstanta sciigo</string>
+    <string name="cd_lock">Ŝloso</string>
+    <string name="cd_auto_lock">Aŭtomata ŝloso</string>
+    <string name="cd_no_screenshot">Bloki ekrankopiojn</string>
+    <string name="cd_no_notify">Bloki sciigojn</string>
+    <string name="cd_timeout">Tempolimo</string>
+    <string name="cd_proxy">Prokurilo</string>
+    <string name="cd_advanced_network">Altnivela reto</string>
+    <string name="cd_dependency_stats">Dependecaj licencoj</string>
+    <string name="cd_share_preview">Antaŭvido de salda kundivida bildo</string>
+    <string name="share_ph_provider">[Provizanto]</string>
+    <string name="share_ph_balance">[Saldo]</string>
+
+    <string-array name="share_templates">
+        <item>Mi uzas APIBalance por kontroli saldojn — %1$s ankoraŭ havas %2$s</item>
+        <item>Salda raporto · %1$s: %2$s</item>
+        <item>%1$s salda kontrolrezulto: %2$s, rigardu</item>
+        <item>Ĵus kontrolis per APIBalance — %1$s saldo %2$s</item>
+        <item>%1$s saldo: %2$s  —— el APIBalance</item>
+        <item>Denove tempo kontroli la saldon, %1$s: %2$s</item>
+        <item>APIBalance anoncas: %1$s %2$s</item>
+        <item>Salda atentigo: %1$s nun %2$s</item>
+        <item>Flustre: %1$s saldo estas %2$s</item>
+        <item>%1$s saldo %2$s, unuteke per APIBalance</item>
+    </string-array>
 </resources>

@@ -278,40 +278,49 @@ public class ShareFragment extends Fragment {
         }
     }
 
-    /** 内置 10 套分享文案，最后一项是自定义。%1$s=服务商 %2$s=余额 */
-    public static final String[] TEMPLATES = {
-            "我用 APIBalance 看余额，%1$s 还剩 %2$s",
-            "余额播报 · %1$s：%2$s",
-            "%1$s 余额查询结果：%2$s，快去看看吧",
-            "刚用 APIBalance 查了下，%1$s 余额 %2$s",
-            "%1$s 余额：%2$s  —— 来自 APIBalance",
-            "又到看余额的时间了，%1$s：%2$s",
-            "APIBalance 播报：%1$s %2$s",
-            "余额提醒：%1$s 现在 %2$s",
-            "悄悄告诉你，%1$s 余额是 %2$s",
-            "%1$s 余额 %2$s，APIBalance 一键查询"};
-    private static final String PLACEHOLDER_PROVIDER = "[服务商]";
-    private static final String PLACEHOLDER_BALANCE = "[余额]";
+    /** 内置 10 套分享文案，最后一项是自定义。%1$s=服务商 %2$s=余额（文案在 string-array/share_templates）。 */
+    private static String[] templates(Context ctx) {
+        if (ctx == null) return new String[0];
+        android.content.res.Resources r = ctx.getResources();
+        android.content.res.TypedArray ta = r.obtainTypedArray(R.array.share_templates);
+        String[] out = new String[ta.length()];
+        for (int i = 0; i < out.length; i++) out[i] = ta.getString(i);
+        ta.recycle();
+        return out;
+    }
+
+    private static String placeholderProvider(Context ctx) {
+        return ctx == null ? "" : ctx.getString(R.string.share_ph_provider);
+    }
+
+    private static String placeholderBalance(Context ctx) {
+        return ctx == null ? "" : ctx.getString(R.string.share_ph_balance);
+    }
 
     private String templatePreview(int idx) {
-        if (idx == TEMPLATES.length) {
+        String[] tpls = templates(getActivity());
+        if (idx == tpls.length) {
             String c = AppPrefs.getShareTplCustom(getActivity());
             return (c == null || c.isEmpty()) ? getString(R.string.share_tpl_custom) : c;
         }
-        return TEMPLATES[idx].replace("%1$s", PLACEHOLDER_PROVIDER).replace("%2$s", PLACEHOLDER_BALANCE);
+        if (idx < 0 || idx >= tpls.length) idx = 0;
+        return tpls[idx].replace("%1$s", placeholderProvider(getActivity()))
+                .replace("%2$s", placeholderBalance(getActivity()));
     }
 
     private String buildShareText(String provider, double total) {
         Context ctx = getActivity();
         if (ctx == null) return provider + " " + MoneyFmt.format(total);
         int idx = AppPrefs.getShareTpl(ctx);
+        String[] tpls = templates(ctx);
+        if (tpls.length == 0) return provider + " " + MoneyFmt.format(total);
         String tpl;
-        if (idx == TEMPLATES.length) {
+        if (idx == tpls.length) {
             tpl = AppPrefs.getShareTplCustom(ctx);
-            if (tpl == null || tpl.isEmpty()) tpl = TEMPLATES[0];
+            if (tpl == null || tpl.isEmpty()) tpl = tpls[0];
         } else {
-            if (idx < 0 || idx >= TEMPLATES.length) idx = 0;
-            tpl = TEMPLATES[idx];
+            if (idx < 0 || idx >= tpls.length) idx = 0;
+            tpl = tpls[idx];
         }
         try {
             return String.format(java.util.Locale.getDefault(), tpl, provider,
@@ -325,18 +334,19 @@ public class ShareFragment extends Fragment {
     private void showTemplatePicker() {
         final Context ctx = getActivity();
         if (ctx == null) return;
-        String[] items = new String[TEMPLATES.length + 1];
-        for (int i = 0; i < TEMPLATES.length; i++) items[i] = templatePreview(i);
-        items[TEMPLATES.length] = getString(R.string.share_tpl_custom);
+        int n = templates(ctx).length;
+        String[] items = new String[n + 1];
+        for (int i = 0; i < n; i++) items[i] = templatePreview(i);
+        items[n] = getString(R.string.share_tpl_custom);
         UiDialog.showPicker(ctx, getString(R.string.share_tpl_title), items,
-                Math.min(AppPrefs.getShareTpl(ctx), TEMPLATES.length), idx -> {
-                    if (idx == TEMPLATES.length) {
+                Math.min(AppPrefs.getShareTpl(ctx), n), idx -> {
+                    if (idx == n) {
                         UiDialog.showInputWithDesc(ctx, getString(R.string.share_tpl_custom),
                                 getString(R.string.share_tpl_hint),
                                 getString(R.string.share_tpl_hint), AppPrefs.getShareTplCustom(ctx),
                                 text -> {
                                     AppPrefs.setShareTplCustom(ctx, text);
-                                    AppPrefs.setShareTpl(ctx, TEMPLATES.length);
+                                    AppPrefs.setShareTpl(ctx, n);
                                     refreshCard();
                                     Toast.makeText(ctx, getString(R.string.share_tpl_saved),
                                             Toast.LENGTH_SHORT).show();

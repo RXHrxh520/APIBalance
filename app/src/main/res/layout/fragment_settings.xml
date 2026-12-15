@@ -21,7 +21,7 @@
             android:src="@drawable/ic_arrow_back"
             android:clickable="true"
             android:focusable="false"
-            android:contentDescription="返回"
+            android:contentDescription="@string/back_desc"
             android:background="?android:attr/selectableItemBackgroundBorderless" />
         <TextView
             android:id="@+id/tv_settings_title"
@@ -55,7 +55,7 @@
             android:drawableLeft="@drawable/ic_search"
             android:drawablePadding="10dp" />
     <LinearLayout android:id="@+id/row_pro_mode" android:layout_width="match_parent" android:layout_height="64dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="12dp" android:background="@drawable/bg_card_balance">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_marginRight="16dp" android:src="@drawable/ic_pro_mode" android:contentDescription="专业模式" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_marginRight="16dp" android:src="@drawable/ic_pro_mode" android:contentDescription="@string/pro_mode_title" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pro_mode_title" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" />
             <TextView android:id="@+id/tv_pro_mode_desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pro_mode_desc" android:textColor="@color/text_hint" android:textSize="12sp" />
@@ -72,7 +72,7 @@
     </LinearLayout>
     <TextView android:id="@+id/sec_hdr_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:layout_marginBottom="8dp" android:text="@string/str_022" android:textColor="@color/primary" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.1" />
     <LinearLayout android:id="@+id/btn_permission_center" android:layout_width="match_parent" android:layout_height="56dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_permission" android:contentDescription="权限" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_permission" android:contentDescription="@string/cd_permission" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/perm_center_title" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/perm_center_desc" android:textColor="@color/text_hint" android:textSize="12sp" />
@@ -87,7 +87,7 @@
         <Switch android:id="@+id/sw_back_guard" android:layout_width="wrap_content" android:layout_height="wrap_content" />
     </LinearLayout>
     <LinearLayout android:id="@+id/btn_theme" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_palette" android:contentDescription="主题中心" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_palette" android:contentDescription="@string/theme_center_title" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_023" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:id="@+id/tv_theme_mode" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_024" android:textColor="@color/text_hint" android:textSize="12sp" />
@@ -122,7 +122,7 @@
         </LinearLayout>
     </LinearLayout>
     <LinearLayout android:id="@+id/btn_onboarding" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_onboarding" android:contentDescription="引导" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_onboarding" android:contentDescription="@string/cd_onboarding" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/onboarding_title" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:id="@+id/tv_onboarding_desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/onboarding_desc" android:textColor="@color/text_hint" android:textSize="12sp" />
@@ -137,14 +137,14 @@
         <Switch android:id="@+id/sw_cat_animation" android:layout_width="wrap_content" android:layout_height="wrap_content" />
     </LinearLayout>
     <LinearLayout android:id="@+id/btn_font_size" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_format_size" android:contentDescription="字体大小" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_format_size" android:contentDescription="@string/str_031" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_031" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:id="@+id/tv_font_size" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_032" android:textColor="@color/text_hint" android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
     <LinearLayout android:id="@+id/row_auto_dark" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_dark_mode" android:contentDescription="定时深色" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_dark_mode" android:contentDescription="@string/cd_auto_dark" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/auto_dark" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:id="@+id/tv_auto_dark_desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/auto_dark_desc" android:textColor="@color/text_hint" android:textSize="12sp" />
@@ -152,7 +152,7 @@
         <android.widget.Switch android:id="@+id/sw_auto_dark" android:layout_width="wrap_content" android:layout_height="wrap_content" />
     </LinearLayout>
     <LinearLayout android:id="@+id/btn_currency" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_currency" android:contentDescription="币种显示" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_currency" android:contentDescription="@string/str_033" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_033" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:id="@+id/tv_currency_desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_034" android:textColor="@color/text_hint" android:textSize="12sp" />
@@ -160,28 +160,28 @@
     </LinearLayout>
     <TextView android:id="@+id/sec_hdr_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="4dp" android:layout_marginTop="20dp" android:layout_marginBottom="8dp" android:text="@string/str_035" android:textColor="@color/primary" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.1" />
     <LinearLayout android:id="@+id/btn_accounts" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_accounts" android:contentDescription="账户管理" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_accounts" android:contentDescription="@string/str_036" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_036" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_037" android:textColor="@color/text_hint" android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
     <LinearLayout android:id="@+id/btn_change_key" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_vpn_key" android:contentDescription="更换密钥" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_vpn_key" android:contentDescription="@string/cd_change_key" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_038" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_039" android:textColor="@color/text_hint" android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
     <LinearLayout android:id="@+id/btn_switch_provider" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_swap" android:contentDescription="切换服务商" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_swap" android:contentDescription="@string/switch_provider" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_040" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:id="@+id/tv_current_provider" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_041" android:textColor="@color/text_hint" android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
     <LinearLayout android:id="@+id/btn_token_est" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_calculate" android:contentDescription="Token估算" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_calculate" android:contentDescription="@string/cd_token_est" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_042" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_043" android:textColor="@color/text_hint" android:textSize="12sp" />
@@ -189,7 +189,7 @@
     </LinearLayout>
     <TextView android:id="@+id/sec_hdr_3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="4dp" android:layout_marginTop="20dp" android:layout_marginBottom="8dp" android:text="@string/str_044" android:textColor="@color/primary" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.1" />
     <LinearLayout android:id="@+id/row_alert" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_notifications" android:contentDescription="提醒" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_notifications" android:contentDescription="@string/cd_reminder" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_045" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:id="@+id/tv_alert_desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_046" android:textColor="@color/text_hint" android:textSize="12sp" />
@@ -197,7 +197,7 @@
         <android.widget.Switch android:id="@+id/sw_alert" android:layout_width="wrap_content" android:layout_height="wrap_content" />
     </LinearLayout>
     <LinearLayout android:id="@+id/row_auto_refresh" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_autorenew" android:contentDescription="定时刷新" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_autorenew" android:contentDescription="@string/cd_refresh_schedule" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_047" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_048" android:textColor="@color/text_hint" android:textSize="12sp" />
@@ -205,7 +205,7 @@
         <android.widget.Switch android:id="@+id/sw_auto_refresh" android:layout_width="wrap_content" android:layout_height="wrap_content" />
     </LinearLayout>
     <LinearLayout android:id="@+id/row_quiet" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_bedtime" android:contentDescription="静音时段" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_bedtime" android:contentDescription="@string/str_049" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_049" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:id="@+id/tv_quiet_desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_050" android:textColor="@color/text_hint" android:textSize="12sp" />
@@ -213,7 +213,7 @@
         <android.widget.Switch android:id="@+id/sw_quiet" android:layout_width="wrap_content" android:layout_height="wrap_content" />
     </LinearLayout>
     <LinearLayout android:id="@+id/row_sticky" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_push_pin" android:contentDescription="常驻通知" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_push_pin" android:contentDescription="@string/cd_persistent_notif" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_051" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_052" android:textColor="@color/text_hint" android:textSize="12sp" />
@@ -222,7 +222,7 @@
     </LinearLayout>
     <TextView android:id="@+id/sec_hdr_4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="4dp" android:layout_marginTop="20dp" android:layout_marginBottom="8dp" android:text="@string/str_053" android:textColor="@color/primary" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.1" />
     <LinearLayout android:id="@+id/row_float" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_ball" android:contentDescription="悬浮窗" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_ball" android:contentDescription="@string/onb_perm_overlay" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_054" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_055" android:textColor="@color/text_hint" android:textSize="12sp" />
@@ -230,7 +230,7 @@
         <android.widget.Switch android:id="@+id/sw_float" android:layout_width="wrap_content" android:layout_height="wrap_content" />
     </LinearLayout>
     <LinearLayout android:id="@+id/row_lock" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_lock" android:contentDescription="锁" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_lock" android:contentDescription="@string/cd_lock" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_056" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_057" android:textColor="@color/text_hint" android:textSize="12sp" />
@@ -246,14 +246,14 @@
         <android.widget.Switch android:id="@+id/sw_lock_limit" android:layout_width="wrap_content" android:layout_height="wrap_content" />
     </LinearLayout>
     <LinearLayout android:id="@+id/row_auto_lock" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_timer" android:contentDescription="自动锁" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_timer" android:contentDescription="@string/cd_auto_lock" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/auto_lock" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:id="@+id/tv_auto_lock_desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/auto_lock_desc" android:textColor="@color/text_hint" android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
     <LinearLayout android:id="@+id/row_hide_balance" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_visibility_off" android:contentDescription="隐藏余额" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_visibility_off" android:contentDescription="@string/str_058" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_058" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_059" android:textColor="@color/text_hint" android:textSize="12sp" />
@@ -261,7 +261,7 @@
         <android.widget.Switch android:id="@+id/sw_hide_balance" android:layout_width="wrap_content" android:layout_height="wrap_content" />
     </LinearLayout>
     <LinearLayout android:id="@+id/row_no_screenshot" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_block" android:contentDescription="禁截屏" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_block" android:contentDescription="@string/cd_no_screenshot" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_060" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_061" android:textColor="@color/text_hint" android:textSize="12sp" />
@@ -269,7 +269,7 @@
         <android.widget.Switch android:id="@+id/sw_no_screenshot" android:layout_width="wrap_content" android:layout_height="wrap_content" />
     </LinearLayout>
     <LinearLayout android:id="@+id/row_no_notify" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_notifications_off" android:contentDescription="禁通知" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_notifications_off" android:contentDescription="@string/cd_no_notify" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_062" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_063" android:textColor="@color/text_hint" android:textSize="12sp" />
@@ -278,7 +278,7 @@
     </LinearLayout>
     <TextView android:id="@+id/sec_hdr_5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="4dp" android:layout_marginTop="20dp" android:layout_marginBottom="8dp" android:text="@string/str_064" android:textColor="@color/primary" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.1" />
     <LinearLayout android:id="@+id/btn_timeout" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_hourglass" android:contentDescription="超时" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_hourglass" android:contentDescription="@string/cd_timeout" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_065" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:id="@+id/tv_timeout_desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_066" android:textColor="@color/text_hint" android:textSize="12sp" />
@@ -292,7 +292,7 @@
         </LinearLayout>
     </LinearLayout>
     <LinearLayout android:id="@+id/btn_proxy" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_dns" android:contentDescription="代理" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_dns" android:contentDescription="@string/cd_proxy" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_067" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:id="@+id/tv_proxy_desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_068" android:textColor="@color/text_hint" android:textSize="12sp" />
@@ -308,7 +308,7 @@
         <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_chevron_right" android:importantForAccessibility="no" android:tint="@color/text_hint" />
     </LinearLayout>
     <LinearLayout android:id="@+id/btn_advanced_net" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_router" android:contentDescription="高级网络" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_router" android:contentDescription="@string/cd_advanced_network" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_069" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_070" android:textColor="@color/text_hint" android:textSize="12sp" />
@@ -316,7 +316,7 @@
     </LinearLayout>
     <TextView android:id="@+id/sec_hdr_6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="4dp" android:layout_marginTop="20dp" android:layout_marginBottom="8dp" android:text="@string/str_071" android:textColor="@color/primary" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.1" />
     <LinearLayout android:id="@+id/btn_update" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_update" android:contentDescription="检查更新" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_update" android:contentDescription="@string/str_072" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_072" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_073" android:textColor="@color/text_hint" android:textSize="12sp" />
@@ -337,7 +337,7 @@
         </LinearLayout>
     </LinearLayout>
     <LinearLayout android:id="@+id/btn_deps" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_tools" android:contentDescription="依赖统计" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_tools" android:contentDescription="@string/cd_dependency_stats" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/settings_deps_title" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/settings_deps_desc" android:textColor="@color/text_hint" android:textSize="12sp" />
@@ -351,21 +351,21 @@
         </LinearLayout>
     </LinearLayout>
     <LinearLayout android:id="@+id/btn_about" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_info" android:contentDescription="关于" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_info" android:contentDescription="@string/about" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_071" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_074" android:textColor="@color/text_hint" android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
     <LinearLayout android:id="@+id/btn_clear_data" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_delete" android:contentDescription="清除数据" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_delete" android:contentDescription="@string/str_075" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_075" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_076" android:textColor="@color/text_hint" android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
     <LinearLayout android:id="@+id/btn_debug" android:layout_width="match_parent" android:visibility="gone" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">
-        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_bug" android:contentDescription="调试" />
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_bug" android:contentDescription="@string/debug" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginLeft="16dp" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_077" android:textColor="@color/text_primary" android:textSize="15sp" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/str_078" android:textColor="@color/text_hint" android:textSize="12sp" />

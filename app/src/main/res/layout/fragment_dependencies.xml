@@ -21,7 +21,7 @@
             android:src="@drawable/ic_arrow_back"
             android:clickable="true"
             android:focusable="false"
-            android:contentDescription="返回"
+            android:contentDescription="@string/back_desc"
             android:background="?android:attr/selectableItemBackgroundBorderless" />
         <TextView
             android:layout_width="0dp"

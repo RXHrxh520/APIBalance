@@ -286,7 +286,7 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:src="@drawable/ic_gift"
-                    android:contentDescription="赠金" />
+                    android:contentDescription="@string/cd_bonus" />
 
                 <TextView
                     android:id="@+id/tv_granted_label"
@@ -328,7 +328,7 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:src="@drawable/ic_credit_card"
-                    android:contentDescription="充值" />
+                    android:contentDescription="@string/cd_recharge" />
 
                 <TextView
                     android:id="@+id/tv_topped_label"

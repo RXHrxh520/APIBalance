@@ -120,7 +120,7 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:src="@drawable/ic_info"
-                    android:contentDescription="开发人员" />
+                    android:contentDescription="@string/developer" />
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -133,7 +133,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:gravity="end"
-                    android:text="软小寒"
+                    android:text="@string/about_author_name"
                     android:textColor="@color/text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold"
@@ -153,7 +153,7 @@
                     android:layout_height="28dp"
                     android:src="@drawable/ic_qq"
                     android:scaleType="fitCenter"
-                    android:contentDescription="QQ群" />
+                    android:contentDescription="@string/cd_qq_group" />
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
