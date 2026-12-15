@@ -195,12 +195,29 @@ def step_onboarding():
 AGREE = ("同意并继续", "Agree and continue")
 
 
+def visible_texts(limit=12):
+    out = []
+    for n in nodes():
+        t = n["text"].strip()
+        if t and len(t) < 40 and t not in out:
+            out.append(t)
+        if len(out) >= limit:
+            break
+    return " / ".join(out)
+
+
 def step_agreement():
-    if find(text=AGREE, timeout=4) is not None:
-        tap(text=AGREE, timeout=4)
-        time.sleep(2.5)
-        return True, "已同意协议", shot("03-agreement")
-    return True, "无协议弹窗", shot("03-agreement-none")
+    # 正文很长时按钮在折叠区外，先按文字找，找不到再按 id 找，再不行往上滑一次
+    for attempt in range(3):
+        if tap(text=AGREE, timeout=3):
+            time.sleep(2.5)
+            return True, "已同意协议（文字命中）", shot("03-agreement")
+        if tap(rid="dialog_positive", timeout=2):
+            time.sleep(2.5)
+            return True, "已同意协议（按钮 id 命中）", shot("03-agreement")
+        shell("input swipe 540 1800 540 700 250")
+        time.sleep(1.2)
+    return True, "无协议弹窗；可见：%s" % visible_texts(), shot("03-agreement-none")
 
 
 def step_tabs():
