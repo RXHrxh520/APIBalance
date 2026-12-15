@@ -75,6 +75,7 @@ def nodes():
                     "desc": n.get("content-desc", "") or "",
                     "rid": n.get("resource-id", "") or "",
                     "cls": n.get("class", "") or "",
+                    "enabled": n.get("enabled", "true") == "true",
                     "box": [int(v) for v in box],
                 })
             if out:
@@ -187,32 +188,35 @@ def step_cold_start():
 
 
 def step_onboarding():
-    """首次启动会进引导页；逐页点“下一步”，最后点“完成”或“跳过”。"""
-    if find(rid="btn_onboard_next", timeout=4) is None:
+    """首次启动进引导页：能“下一步”就点，按钮被禁用（比如没填 Key）就点“跳过”。"""
+    nxt = find(rid="btn_onboard_next", timeout=4)
+    if nxt is None:
         return True, "未出现引导页（非首次启动）", shot("02-onboarding-skip")
     pages = 0
     while pages < 12:
         pages += 1
         shot("02-onboarding-%02d" % pages)
-        if find(rid="btn_onboard_next", timeout=2) is None:
+        n = find(rid="btn_onboard_next", timeout=4)
+        if n is None:
             break
-        n = find(rid="btn_onboard_next", timeout=2)
-        if n is not None and n["text"] and any(k in n["text"] for k in ("完成", "开始", "Done", "Start")):
-            tap_node(n)
+        label = n["text"].strip()
+        if not n.get("enabled", True):
+            # 当前页要求先填东西（如 API Key），走“跳过”
+            if tap(rid="btn_onboard_skip", timeout=4):
+                time.sleep(2.0)
+                break
+        tap_node(n)
+        time.sleep(1.5)
+        if label in ("完成", "Done", "开始", "Start"):
+            time.sleep(1.5)
             break
-        if not tap(rid="btn_onboard_next", timeout=2):
-            break
-        time.sleep(1.2)
-    # 引导中途可能弹协议；同意并继续
-    if find(text=AGREE, timeout=4) is not None:
-        tap(text=AGREE, timeout=4)
+    # 引导结束后可能弹协议
+    if find(text=AGREE, timeout=3) is not None:
+        tap(text=AGREE, timeout=3)
         time.sleep(1.5)
     img = shot("02-onboarding-end")
-    ok = find(text="余额", timeout=8) is not None or "MainActivity" in current_package()
-    return ok, "走过 %d 页" % pages, img
-
-
-AGREE = ("同意并继续", "Agree and continue")
+    ok = "MainActivity" in current_package()
+    return ok, "走过 %d 页，前台：%s" % (pages, current_package()[:70]), img
 
 
 def visible_texts(limit=12):
