@@ -1464,7 +1464,7 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="account_add_key">Konta ŝlosilo</string>
     <string name="account_add_failed">Konservo malsukcesis; la limo (20) eble atingiĝis</string>
     <string name="github_trademark">GitHub kaj la GitHub-emblemo estas markoj de GitHub, Inc., uzataj ĉi tie nur por ligi al la deponejo de ĉi tiu projekto.</string>
-    <string name="dev_enabled">Senerigilo malfermita</string>
-    <string name="dev_taps_left">Ankoraŭ %1$d frapoj por malfermi la senerigilon</string>
+    <string name="dev_enabled">Senerigaj informoj malfermitaj</string>
+    <string name="dev_taps_left">Ankoraŭ %1$d frapoj por malfermi senerigajn informojn</string>
     <string name="version_with_name">v%1$s</string>
 </resources>
