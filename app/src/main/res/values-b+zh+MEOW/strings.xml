@@ -13,7 +13,6 @@
     <string name="auto_login_desc">下次打开就用这把钥匙～</string>
     <string name="query_balance">翻翻小金库</string>
     <string name="querying">查着呢…</string>
-    <string name="captcha_question">3 + 7 = ?</string>
     <string name="login_footer">支持 22 服务商的余额、成本、套餐配额、资源包和 Token 包查询喵，可按类型筛选喵。\n只调用各家官方 API 喵，没有私人服务器喵；密钥用系统级加密存在本机喵。</string>
     <string name="err_empty_key">钥匙还没填哦～</string>
     <string name="err_bad_key">钥匙写得不对，再瞅一眼～</string>
@@ -387,7 +386,6 @@
     <string name="onb_provider_sub">之后能在「设置 → 换一家」改</string>
     <string name="onb_key_title">填 API Key</string>
     <string name="onb_key_sub">Key 会用系统 Keystore（AES/GCM）加密，只存你手机里</string>
-    <string name="onb_captcha_label">人机验证（防误触，算数去零）</string>
     <string name="onb_test_title">试连一下</string>
     <string name="onb_test_sub">看看 Key 和查钱接口通不通，不想试就跳过</string>
     <string name="onb_pers_title">按自己的喜好来</string>
@@ -489,10 +487,7 @@
     <string name="h_050">自定义服务商</string>
     <string name="h_051">一键查钱钱</string>
     <string name="h_052">打开并查钱钱</string>
-    <string name="h_053">答案</string>
     <string name="h_054">填上 API Key～</string>
-    <string name="h_055">算术题答案不对，再算算</string>
-    <string name="h_056">填一下算术题答案</string>
     <string name="h_057">界面语言</string>
     <string name="h_058">跟随系统</string>
     <string name="h_059">简体中文</string>

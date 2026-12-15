@@ -13,7 +13,6 @@
     <string name="auto_login_desc">Uzi ĉi tiun ŝlosilon aŭtomate ĉe la sekva malfermo</string>
     <string name="query_balance">Kontroli saldon</string>
     <string name="querying">Kontrolante...</string>
-    <string name="captcha_question">3 + 7 = ?</string>
     <string name="login_footer">Serĉu saldon, koston, pakajn kvotojn, rimedpakaĵojn kaj ĵetonpakaĵojn ĉe 22 provizantoj, filtreble laŭ tipo.\nNur oficialaj API-oj, sen privataj serviloj. Ŝlosiloj restas ĉifritaj sur ĉi tiu aparato.</string>
     <string name="err_empty_key">Bonvolu enigi la API-ŝlosilon</string>
     <string name="err_bad_key">Nevalida ŝlosilformato, bonvolu kontroli kaj reprovi</string>
@@ -404,7 +403,6 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="onb_provider_sub">Poste vi povas ŝanĝi tion en «Agordoj → Ŝanĝi provizanton»</string>
     <string name="onb_key_title">Enigi API-ŝlosilon</string>
     <string name="onb_key_sub">La ŝlosilo konserviĝas loke, ĉifrite per la sistema Keystore (AES/GCM)</string>
-    <string name="onb_captcha_label">Homa kontrolo (kontraŭ hazarda tuŝo; aritmetiko sen nulo)</string>
     <string name="onb_test_title">Provi la konekton</string>
     <string name="onb_test_sub">Kontroli ĉu la ŝlosilo kaj la salda interfazo funkcias; vi povas preterlasi ĉi tion.</string>
     <string name="onb_pers_title">Personigitaj agordoj</string>
@@ -506,10 +504,7 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="h_050">Propra provizanto</string>
     <string name="h_051">Unu-klaka saldokontrolo</string>
     <string name="h_052">Malfermi kaj kontroli la saldon</string>
-    <string name="h_053">Respondo</string>
     <string name="h_054">Bonvolu enigi la API-ŝlosilon</string>
-    <string name="h_055">Malĝusta respondo al la aritmetika demando; kalkulu denove</string>
-    <string name="h_056">Bonvolu enigi la respondon al la aritmetika demando</string>
     <string name="h_057">Lingvo de interfaco</string>
     <string name="h_058">Laŭ sistemo</string>
     <string name="h_059">Simpligita ĉina</string>

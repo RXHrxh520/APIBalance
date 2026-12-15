@@ -13,7 +13,6 @@
     <string name="auto_login_desc">下次打開直接使用此金鑰</string>
     <string name="query_balance">查詢餘額</string>
     <string name="querying">正在查詢...</string>
-    <string name="captcha_question">3 + 7 = ?</string>
     <string name="login_footer">支援 22 服務商的餘額、成本、套餐配額、資源包與 Token 包查詢，可依類型篩選。\n僅呼叫各家官方 API，無私人伺服器；金鑰經系統級加密保存在本機。</string>
     <string name="err_empty_key">請輸入 API 金鑰</string>
     <string name="err_bad_key">金鑰格式不正確，請檢查後重試</string>
@@ -387,7 +386,6 @@
     <string name="onb_provider_sub">稍後可在「設定 → 切換服務商」中修改</string>
     <string name="onb_key_title">輸入 API Key</string>
     <string name="onb_key_sub">Key 將用系統 Keystore（AES/GCM）加密後本機儲存</string>
-    <string name="onb_captcha_label">人機驗證（防止誤觸，算術去零）</string>
     <string name="onb_test_title">測試連線</string>
     <string name="onb_test_sub">驗證 Key 與餘額接口是否可用，可跳過</string>
     <string name="onb_pers_title">個性化設定</string>
@@ -489,10 +487,7 @@
     <string name="h_050">自定義服務商</string>
     <string name="h_051">一鍵查餘額</string>
     <string name="h_052">打開並查詢餘額</string>
-    <string name="h_053">答案</string>
     <string name="h_054">請輸入 API Key</string>
-    <string name="h_055">算術題答案不對，再算一次</string>
-    <string name="h_056">請填寫算術題答案</string>
     <string name="h_057">界面語言</string>
     <string name="h_058">跟隨系統</string>
     <string name="h_059">簡體中文</string>

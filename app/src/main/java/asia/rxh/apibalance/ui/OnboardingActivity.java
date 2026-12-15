@@ -39,7 +39,6 @@ import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
 
-import java.util.Random;
 
 /** 首次打开引导：合并「登录」与「初始化设置」，6 步快速走完（约半分钟）。 */
 public class OnboardingActivity extends Activity {
@@ -64,18 +63,13 @@ public class OnboardingActivity extends Activity {
     private int themeChoice = AndroidThemeManager.THEME_MATERIAL_YOU;
     private boolean proMode = false;
 
-    // 算术题
-    private int captchaAnswer;
-    private final Random random = new Random();
-
     // 测试连接状态：0 未测 1 测中 2 成功 3 失败
     private int testState = 0;
     private String testError = "";
     private TextView tvTestStatus;
     private View progTest;
 
-    private EditText etKey, etCaptcha;
-    private TextView tvCaptcha;
+    private EditText etKey;
     private Switch swPro;
     private Switch swLegacy;
     private boolean legacyUi = true;
@@ -184,7 +178,7 @@ public class OnboardingActivity extends Activity {
                 showStep(2);
                 break;
             case 2:
-                if (validateKeyAndCaptcha()) {
+                if (validateKey()) {
                     showStep(3);
                     startTest();
                 }
@@ -545,58 +539,14 @@ public class OnboardingActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(52));
         root.addView(etKey, klp);
 
-        root.addView(label(getString(R.string.onb_captcha_label)));
-
-        LinearLayout capRow = new LinearLayout(this);
-        capRow.setOrientation(LinearLayout.HORIZONTAL);
-        capRow.setGravity(Gravity.CENTER_VERTICAL);
-
-        tvCaptcha = new TextView(this);
-        tvCaptcha.setTextSize(18);
-        tvCaptcha.setTextColor(ThemeUtils.textPrimary(this));
-        tvCaptcha.setTypeface(null, android.graphics.Typeface.BOLD);
-        capRow.addView(tvCaptcha);
-
-        etCaptcha = new EditText(this);
-        etCaptcha.setHint(getString(R.string.h_053));
-        etCaptcha.setSingleLine(true);
-        etCaptcha.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
-        etCaptcha.setBackgroundResource(R.drawable.bg_input_field);
-        etCaptcha.setTextColor(ThemeUtils.textPrimary(this));
-        etCaptcha.setHintTextColor(ThemeUtils.textSecondary(this));
-        ThemeUtils.tintEditCursor(etCaptcha, ThemeUtils.accent(this));
-        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(dp(100), dp(52));
-        clp.leftMargin = dp(12);
-        capRow.addView(etCaptcha, clp);
-        root.addView(capRow);
-
-        refreshCaptcha();
         return root;
     }
 
-    private void refreshCaptcha() {
-        int a = random.nextInt(10) + 1; // 1-10，无零
-        int b = random.nextInt(10) + 1;
-        captchaAnswer = a + b;
-        if (tvCaptcha != null) tvCaptcha.setText(a + " + " + b + " = ?");
-    }
-
-    private boolean validateKeyAndCaptcha() {
+    /** 只校验 Key 是否填了；格式问题交给服务商返回，不再设本地算术题。 */
+    private boolean validateKey() {
         String key = etKey.getText().toString().trim();
         if (key.isEmpty()) {
             toast(getString(R.string.h_054));
-            return false;
-        }
-        String ans = etCaptcha.getText().toString().trim();
-        try {
-            if (Integer.parseInt(ans) != captchaAnswer) {
-                toast(getString(R.string.h_055));
-                refreshCaptcha();
-                etCaptcha.setText("");
-                return false;
-            }
-        } catch (Exception e) {
-            toast(getString(R.string.h_056));
             return false;
         }
         apiKey = key;

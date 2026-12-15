@@ -17,7 +17,6 @@
     <string name="auto_login_desc">下次打开直接使用此密钥</string>
     <string name="query_balance">查询余额</string>
     <string name="querying">正在查询...</string>
-    <string name="captcha_question">3 + 7 = ?</string>
     <string name="login_footer">支持 22 服务商的余额、成本、套餐配额、资源包与 Token 包查询，可按类型筛选。\n仅调用各家官方 API，无私人服务器；密钥经系统级加密保存在本机。</string>
 
     <!-- 错误提示 -->
@@ -451,7 +450,6 @@
     <string name="onb_provider_sub">稍后可在「设置 → 切换服务商」中修改</string>
     <string name="onb_key_title">输入 API Key</string>
     <string name="onb_key_sub">Key 将用系统 Keystore（AES/GCM）加密后本地保存</string>
-    <string name="onb_captcha_label">人机验证（防止误触，算术去零）</string>
     <string name="onb_test_title">测试连接</string>
     <string name="onb_test_sub">验证 Key 与余额接口是否可用，可跳过</string>
     <string name="onb_pers_title">个性化设置</string>
@@ -553,10 +551,7 @@
     <string name="h_050">自定义服务商</string>
     <string name="h_051">一键查余额</string>
     <string name="h_052">打开并查询余额</string>
-    <string name="h_053">答案</string>
     <string name="h_054">请输入 API Key</string>
-    <string name="h_055">算术题答案不对，再算一次</string>
-    <string name="h_056">请填写算术题答案</string>
     <string name="h_057">界面语言</string>
     <string name="h_058">跟随系统</string>
     <string name="h_059">简体中文</string>
