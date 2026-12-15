@@ -67,17 +67,10 @@ public final class SettingsSearchBar {
             }
         }
 
-        // 和设置首页的搜索框同一套长相：描边容器 + 左侧放大镜 + 无底色的输入区。
-        // 从 XML 充气而不是代码 new：描边色要按当前主题的限定符解析，代码里取到的可能是深色值。
-        View searchBox = LayoutInflater.from(root.getContext())
-                .inflate(R.layout.view_settings_search, list, false);
-        final EditText input = searchBox.findViewById(R.id.et_settings_search_inline);
-        LinearLayout.LayoutParams boxLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(act, 48));
-        boxLp.topMargin = dp(act, 12);
-        boxLp.bottomMargin = dp(act, 12);
-        list.addView(searchBox, 0, boxLp);
-
+        // 搜索框本身写在 fragment_settings.xml 里，和设置首页同一个控件长相；
+        // 这里只接管它的输入，不再自己 new 一个。
+        final EditText input = root.findViewById(R.id.et_settings_search_inline);
+        if (input == null) return;
         final TextView empty = new TextView(act);
         empty.setText(R.string.settings_search_empty);
         empty.setTextSize(13);

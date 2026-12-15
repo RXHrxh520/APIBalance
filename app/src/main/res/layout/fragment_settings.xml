@@ -45,6 +45,14 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:padding="16dp">
+        <EditText android:id="@+id/et_settings_search_inline"
+            android:layout_width="match_parent" android:layout_height="48dp"
+            android:layout_marginBottom="12dp" android:background="@drawable/bg_input_field"
+            android:hint="@string/settings_search_hint" android:inputType="text"
+            android:maxLines="1" android:paddingLeft="16dp" android:paddingRight="16dp"
+            android:textColor="@color/text_primary" android:textColorHint="@color/text_hint"
+            android:textSize="14sp" android:drawableLeft="@drawable/ic_search"
+            android:drawablePadding="10dp" />
     <LinearLayout android:id="@+id/row_pro_mode" android:layout_width="match_parent" android:layout_height="64dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="12dp" android:background="@drawable/bg_card_balance">
         <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_marginRight="16dp" android:src="@drawable/ic_pro_mode" android:contentDescription="专业模式" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
