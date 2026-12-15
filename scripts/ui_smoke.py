@@ -24,7 +24,7 @@ MONKEY_EVENTS = int(os.environ.get("SMOKE_MONKEY_EVENTS", "250"))
 
 AGREE = ("同意并继续", "Agree and continue")
 SETTINGS_TITLE = ("设置", "Settings")
-THEME_CENTER = ("主题中心", "Theme Center")
+THEME_CENTER = ("主题中心", "Theme Center", "Theme center")
 AUTO_DARK = ("定时自动深色", "Scheduled Dark Mode")
 GROUPS = [
     ("通用", "General"), ("外观", "Appearance"), ("网络", "Network"),
@@ -248,6 +248,18 @@ def step_onboarding():
     return ok, "走过 %d 页，前台：%s" % (pages, current_package()[:70]), img
 
 
+def step_update_notice():
+    """首次进主界面会弹「What's new」更新公告：应能正常关闭，且关掉后不崩。"""
+    n = find(text=("Got it", "知道了", "Cancel", "取消"), timeout=4)
+    if n is None or "What's new" not in visible_texts(30):
+        return True, "无更新公告弹窗", shot("03b-notice-none")
+    img = shot("03b-update-notice")
+    tap_node(n)
+    time.sleep(1.8)
+    img2 = shot("03b-update-notice-closed")
+    return ("What's new" not in visible_texts(30)), "公告弹窗已关闭", img2
+
+
 def step_login_validation():
     """登录页（旧版查余额页）：空 Key 点查询应出错误提示；填假 Key 点查询不能崩。"""
     if find(rid="btn_query", timeout=5) is None:
@@ -331,7 +343,7 @@ def step_theme_center():
         return False, "主题中心点不到", shot("08-theme-missing")
     time.sleep(2.2)
     img = shot("08-theme-center")
-    ok = find(text=("主题中心", "Theme Center", "主题"), timeout=4) is not None
+    ok = find(text=("Theme center", "Theme Center", "主题中心", "Live preview"), timeout=4) is not None
     shell("input keyevent 4")
     time.sleep(1.2)
     shell("input keyevent 4")
@@ -431,6 +443,7 @@ def main():
     step("冷启动", step_cold_start)
     step("协议弹窗", step_agreement)
     step("引导页走完", step_onboarding)
+    step("更新公告弹窗", step_update_notice)
     step("登录页校验", step_login_validation)
     step("打开新版设置（深链）", step_open_settings)
     step("设置搜索", step_search)
