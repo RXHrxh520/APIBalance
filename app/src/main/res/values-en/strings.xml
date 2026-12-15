@@ -777,7 +777,7 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="uninstall_keep">Keep using</string>
     <string name="uninstall_go">Uninstall</string>
     <string name="pro_quiz_title">Pro mode · Security quiz</string>
-    <string name="pro_quiz_sub">Answer all 5 to unlock Pro mode</string>
+    <string name="pro_quiz_sub">Answer all 3 to unlock Pro mode</string>
     <string name="pro_quiz_pass">All correct — Pro mode unlocked</string>
     <string name="pro_quiz_fail">Some answers were wrong, try again</string>
     <string name="debug_close">Close debug</string>

@@ -80,7 +80,7 @@ public class OnboardingActivity extends Activity {
     private EditText etKey;
     private Switch swPro;
     private Switch swLegacy;
-    private boolean legacyUi = true;
+    private boolean legacyUi = false;
 
     // 屏幕形态：平板走左轨双栏，电视只做焦点与可点面积的实验性适配。
     private boolean wideLayout;

@@ -719,7 +719,7 @@
     <string name="uninstall_keep">繼續使用</string>
     <string name="uninstall_go">卸載</string>
     <string name="pro_quiz_title">專業模式 · 安全小測驗</string>
-    <string name="pro_quiz_sub">答對 5 題即可開啟專業模式</string>
+    <string name="pro_quiz_sub">答對 3 題即可開啟專業模式</string>
     <string name="pro_quiz_pass">全部答對，專業模式已開啟</string>
     <string name="pro_quiz_fail">有題目答錯了，再來一次吧</string>
     <string name="debug_close">關閉調試</string>
