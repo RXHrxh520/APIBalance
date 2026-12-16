@@ -243,6 +243,8 @@ public final class ThemeUtils {
     /** 把当前主题刷到整棵树。 */
     public static void apply(View root) {
         if (root == null) return;
+        // 先把可点击控件的系统波纹换成轻量缩放反馈，再做主题着色。
+        PressFeedback.install(root);
         paint(root, spec(root.getContext()));
         tintSwitches(root);
         tintPrimaryButtons(root);

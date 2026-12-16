@@ -11,4 +11,5 @@
     <item name="tag_theme_skip" type="id" />
     <item name="tag_theme_icon" type="id" />
     <item name="tag_theme_bevel" type="id" />
+    <item name="tag_press_feedback" type="id" />
 </resources>
