@@ -53,6 +53,21 @@ public class LoginFragment extends Fragment {
         tvError = view.findViewById(R.id.tv_error);
         ivLogo = view.findViewById(R.id.iv_logo);
         cardLogin = view.findViewById(R.id.card_login);
+        final View loginContent = view.findViewById(R.id.login_content);
+        if (loginContent != null) {
+            // 平板/横屏限制表单宽度并居中，避免输入框拉满整块屏幕。
+            view.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                int w = r - l;
+                if (w <= 0) return;
+                float d = getResources().getDisplayMetrics().density;
+                int base = Math.round(28 * d);
+                int target = Math.round(520 * d);
+                int pad = w > target ? Math.max(base, (w - target) / 2) : base;
+                if (loginContent.getPaddingLeft() != pad || loginContent.getPaddingRight() != pad) {
+                    loginContent.setPadding(pad, loginContent.getPaddingTop(), pad, loginContent.getPaddingBottom());
+                }
+            });
+        }
 
         // 服务商选择：下拉选择器；Kimi 额外显示国内 / 国际区域切换。
         MainActivity activity0 = (MainActivity) getActivity();
@@ -213,47 +228,7 @@ public class LoginFragment extends Fragment {
     }
 
     private String keyHint() {
-        switch (providerId) {
-            case ProviderConfig.PROVIDER_VOLCENGINE:
-                return getString(R.string.key_hint_volc);
-            case ProviderConfig.PROVIDER_CODEX:
-                return getString(R.string.key_hint_codex);
-            case ProviderConfig.PROVIDER_KIMI_CODE:
-                return getString(R.string.key_hint_kimi_code);
-            case ProviderConfig.PROVIDER_GLM_CODE:
-                return getString(R.string.key_hint_glm_code);
-            case ProviderConfig.PROVIDER_ANTHROPIC:
-                return getString(R.string.key_hint_anthropic);
-            case ProviderConfig.PROVIDER_MODELSCOPE:
-                return getString(R.string.key_hint_modelscope);
-            case ProviderConfig.PROVIDER_SILICONFLOW:
-                return getString(R.string.key_hint_siliconflow);
-            case ProviderConfig.PROVIDER_OPENROUTER:
-                return getString(R.string.key_hint_openrouter);
-            case ProviderConfig.PROVIDER_STEPFUN:
-                return getString(R.string.key_hint_stepfun);
-            case ProviderConfig.PROVIDER_PPIO:
-                return getString(R.string.key_hint_ppio);
-            case ProviderConfig.PROVIDER_NOVITA:
-                return getString(R.string.key_hint_novita);
-            case ProviderConfig.PROVIDER_MIMO:
-                return getString(R.string.key_hint_mimo);
-            case ProviderConfig.PROVIDER_ZHIYUN:
-                return getString(R.string.key_hint_zhiyun);
-            case ProviderConfig.PROVIDER_WULIANG:
-                return getString(R.string.key_hint_wuliang);
-            case ProviderConfig.PROVIDER_ZAI:
-                return getString(R.string.key_hint_zai);
-
-            case ProviderConfig.PROVIDER_AIHUBMIX:
-                return getString(R.string.key_hint_aihubmix);
-            case ProviderConfig.PROVIDER_VERCEL:
-                return getString(R.string.key_hint_vercel);
-            case ProviderConfig.PROVIDER_OLLAMA:
-                return getString(R.string.key_hint_ollama);
-            default:
-                return getString(R.string.key_hint_default);
-        }
+        return KeyHints.forProvider(getActivity(), providerId);
     }
 
     /** 服务商入口：不再把所有服务商塞进下拉框，统一跳到服务商中心挑选。 */

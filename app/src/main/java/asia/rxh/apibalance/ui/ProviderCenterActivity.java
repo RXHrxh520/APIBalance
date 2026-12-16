@@ -240,16 +240,17 @@ public class ProviderCenterActivity extends Activity {
         boolean current = pid == currentProviderId;
 
         LinearLayout card = card(spec.card, current ? spec.accent : spec.outline,
-                current ? 2 : Math.max(1, spec.borderWidthDp), 14);
-        card.setPadding(dp(12), dp(12), dp(12), dp(12));
+                current ? 2 : Math.max(1, spec.borderWidthDp), 18);
+        card.setPadding(dp(14), dp(14), dp(14), dp(13));
+        card.setElevation(dp(1));
         card.setOnClickListener(v -> pick(pid));
 
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.setOrientation(LinearLayout.HORIZONTAL);
-        head.addView(badge(p), new LinearLayout.LayoutParams(dp(32), dp(32)));
+        head.addView(badge(p), new LinearLayout.LayoutParams(dp(36), dp(36)));
 
-        TextView name = label(p.name, 13, spec.textPrimary, true);
+        TextView name = label(p.name, 14, spec.textPrimary, true);
         name.setSingleLine(true);
         name.setEllipsize(TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(

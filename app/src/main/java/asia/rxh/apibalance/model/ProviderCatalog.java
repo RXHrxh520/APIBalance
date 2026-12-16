@@ -82,6 +82,15 @@ final class ProviderCatalog {
         new ProviderConfig.Provider(ProviderConfig.PROVIDER_OLLAMA, "Ollama Cloud", new String[]{},
                 "https://ollama.com/api/balance", ProviderConfig.AUTH_BEARER, "USD",
                 ProviderConfig.TYPE_BALANCE, null, "@balance"),
+        new ProviderConfig.Provider(ProviderConfig.PROVIDER_KEDANG, "可当AI", new String[]{"sk-"},
+                "https://ai.kedang.net/dashboard/billing/coin_balance", ProviderConfig.AUTH_BEARER, "金币",
+                ProviderConfig.TYPE_CREDIT, null, "@coin"),
+        new ProviderConfig.Provider(ProviderConfig.PROVIDER_GITEE_AI, "模力方舟", new String[]{},
+                "https://ai.gitee.com/v1/tokens/packages/balance", ProviderConfig.AUTH_BEARER, "CNY",
+                ProviderConfig.TYPE_BALANCE, null, "@balance"),
+        new ProviderConfig.Provider(ProviderConfig.PROVIDER_302AI, "302.AI", new String[]{},
+                "https://api.302.ai/dashboard/balance", ProviderConfig.AUTH_BEARER, "USD",
+                ProviderConfig.TYPE_BALANCE, null, "@balance"),
     };
 
     /** 内置表（不含自定义服务商）。顺序必须按 id 升序，调用方依赖这一点做二分/遍历。 */

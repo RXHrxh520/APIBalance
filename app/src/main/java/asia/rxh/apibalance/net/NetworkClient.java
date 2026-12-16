@@ -36,6 +36,8 @@ import java.util.concurrent.TimeUnit;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
+import okhttp3.ConnectionPool;
+import okhttp3.Dispatcher;
 import okhttp3.HttpUrl;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -48,6 +50,40 @@ import okhttp3.Response;
 public final class NetworkClient {
 
     private NetworkClient() {
+    }
+
+    /** 多次重建客户端（切换代理/超时）时复用连接池，避免旧连接被闲置线程占着不放。 */
+    private static final ConnectionPool SHARED_POOL = new ConnectionPool(5, 5, TimeUnit.MINUTES);
+
+    /** 统一的 OkHttp 调度参数：给批量/并发刷新留余量，但不让单主机无限排队。 */
+    private static OkHttpClient.Builder tuned(OkHttpClient.Builder b) {
+        Dispatcher dispatcher = new Dispatcher();
+        dispatcher.setMaxRequests(32);
+        dispatcher.setMaxRequestsPerHost(8);
+        return b.dispatcher(dispatcher)
+                .connectionPool(SHARED_POOL)
+                .retryOnConnectionFailure(true);
+    }
+
+    /** 只有临时性错误才值得重试；400/403/404 这类重试只会浪费一次超时。 */
+    private static boolean retryableStatus(int code) {
+        return code == 408 || code == 425 || code == 429 || (code >= 500 && code <= 599);
+    }
+
+    /** 指数退避：1.2s → 2.4s → 4.8s → 封顶 6s，避免 429 时固定间隔继续撞限流。 */
+    private static long backoffMs(int attempt) {
+        return Math.min(6000L, 600L << Math.min(Math.max(attempt, 1), 4));
+    }
+
+    /** 429 优先听服务端的 Retry-After（秒），夹在 200ms~8s 之间，防止卡死后台刷新。 */
+    private static long retryAfterMs(String header, long fallback) {
+        if (header == null || header.trim().isEmpty()) return fallback;
+        try {
+            long sec = Long.parseLong(header.trim());
+            return Math.max(200L, Math.min(8000L, sec * 1000L));
+        } catch (NumberFormatException ignored) {
+            return fallback;
+        }
     }
 
     public static final class HttpException extends Exception {
@@ -192,16 +228,17 @@ public final class NetworkClient {
                     throw new HttpException(401, null);
                 } else if (code == 429) {
                     if (attempt < retryCount) {
+                        long waitMs = retryAfterMs(resp.header("Retry-After"), 1200L);
                         attempt++;
-                        sleepQuiet(1500);
+                        sleepQuiet(waitMs);
                         continue;
                     }
                     throw new HttpException(429, null);
                 } else {
                     String body = resp.body() == null ? null : resp.body().string();
-                    if (attempt < retryCount) {
+                    if (attempt < retryCount && retryableStatus(code)) {
                         attempt++;
-                        sleepQuiet(1000);
+                        sleepQuiet(backoffMs(attempt));
                         continue;
                     }
                     throw new HttpException(code, truncate(body, 200));
@@ -226,7 +263,7 @@ public final class NetworkClient {
                 }
                 if (ioe instanceof SocketTimeoutException && attempt < retryCount) {
                     attempt++;
-                    sleepQuiet(1000);
+                    sleepQuiet(backoffMs(attempt));
                     continue;
                 }
                 throw ioe;
@@ -244,10 +281,10 @@ public final class NetworkClient {
             synchronized (NetworkClient.class) {
                 c = GENERIC_HTTP;
                 if (c == null) {
-                    c = new OkHttpClient.Builder()
+                    c = tuned(new OkHttpClient.Builder()
                             .connectTimeout(15, TimeUnit.SECONDS)
                             .readTimeout(15, TimeUnit.SECONDS)
-                            .writeTimeout(15, TimeUnit.SECONDS)
+                            .writeTimeout(15, TimeUnit.SECONDS))
                             .build();
                     GENERIC_HTTP = c;
                 }
@@ -304,11 +341,11 @@ public final class NetworkClient {
             if (GENERIC_HTTP_PROXY != null && key.equals(GENERIC_HTTP_PROXY_KEY)) {
                 return GENERIC_HTTP_PROXY;
             }
-            OkHttpClient.Builder b = new OkHttpClient.Builder()
+            OkHttpClient.Builder b = tuned(new OkHttpClient.Builder()
                     .connectTimeout(15, TimeUnit.SECONDS)
                     .readTimeout(15, TimeUnit.SECONDS)
                     .writeTimeout(15, TimeUnit.SECONDS)
-                    .dns(NetworkDns.dnsFor(ctx, -1));
+                    .dns(NetworkDns.dnsFor(ctx, -1)));
             if (proxyOn) {
                 b.proxy(new Proxy(socks ? Proxy.Type.SOCKS : Proxy.Type.HTTP,
                         new InetSocketAddress(AppPrefs.getProxyHost(ctx),
@@ -347,11 +384,11 @@ public final class NetworkClient {
         OkHttpClient cached = FETCH_HTTP;
         if (cached != null && key.equals(FETCH_HTTP_KEY)) return cached;
 
-        OkHttpClient.Builder b = new OkHttpClient.Builder()
+        OkHttpClient.Builder b = tuned(new OkHttpClient.Builder()
                 .connectTimeout(timeoutSec, TimeUnit.SECONDS)
                 .readTimeout(timeoutSec, TimeUnit.SECONDS)
                 .writeTimeout(timeoutSec, TimeUnit.SECONDS)
-                .dns(NetworkDns.dnsFor(ctx, ipModeOverride));
+                .dns(NetworkDns.dnsFor(ctx, ipModeOverride)));
         if (proxyOn) {
             boolean socks = AppPrefs.getProxyType(ctx) == 1;
             b.proxy(new Proxy(socks ? Proxy.Type.SOCKS : Proxy.Type.HTTP,
@@ -560,17 +597,18 @@ public final class NetworkClient {
                     throw new HttpException(401, null);
                 } else if (responseCode == 429) {
                     if (attempt < retryCount) {
+                        long waitMs = retryAfterMs(conn.getHeaderField("Retry-After"), 1200L);
                         attempt++;
-                        sleepQuiet(1500);
+                        sleepQuiet(waitMs);
                         continue;
                     }
                     throw new HttpException(429, null);
                 } else {
                     InputStream es = conn.getErrorStream();
                     String body = es == null ? null : readStream(es);
-                    if (attempt < retryCount) {
+                    if (attempt < retryCount && retryableStatus(responseCode)) {
                         attempt++;
-                        sleepQuiet(1000);
+                        sleepQuiet(backoffMs(attempt));
                         continue;
                     }
                     throw new HttpException(responseCode, truncate(body, 200));
@@ -578,7 +616,7 @@ public final class NetworkClient {
             } catch (SocketTimeoutException e) {
                 if (attempt < retryCount) {
                     attempt++;
-                    sleepQuiet(1000);
+                    sleepQuiet(backoffMs(attempt));
                     continue;
                 }
                 throw e;
@@ -705,12 +743,13 @@ public final class NetworkClient {
     }
 
     private static String readStream(InputStream is) throws Exception {
-        BufferedReader reader = new BufferedReader(new InputStreamReader(is, "UTF-8"));
-        StringBuilder sb = new StringBuilder();
-        String line;
-        while ((line = reader.readLine()) != null) sb.append(line);
-        reader.close();
-        return sb.toString();
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(is, StandardCharsets.UTF_8))) {
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) sb.append(line);
+            return sb.toString();
+        }
     }
 
     private static String truncate(String s, int max) {
@@ -722,6 +761,7 @@ public final class NetworkClient {
         try {
             Thread.sleep(ms);
         } catch (InterruptedException diagErr) {
+            Thread.currentThread().interrupt();
             Diag.w("NetworkClient", diagErr);
         }
     }

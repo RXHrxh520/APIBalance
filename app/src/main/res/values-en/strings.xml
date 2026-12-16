@@ -1531,4 +1531,14 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="float_panel_outline">Outline</string>
     <string name="float_panel_ticket">Ticket</string>
     <string name="float_style_done">Done</string>
+
+    <string name="mode_coin">Coin balance</string>
+    <string name="coin_available">Coins available</string>
+    <string name="coin_total">Total coins</string>
+    <string name="coin_frozen">Frozen coins</string>
+    <string name="float_mode_coin">Coins</string>
+    <string name="key_hint_kedang">Kedang AI API key (sk-…)</string>
+    <string name="key_hint_gitee_ai">Gitee AI access token (ai.gitee.com)</string>
+    <string name="key_hint_302ai">302.AI API key (balance-query permission required)</string>
+    <string name="ai_302_no_balance">302.AI did not return a balance. Make sure this key has the "balance query" permission enabled in the console.</string>
 </resources>

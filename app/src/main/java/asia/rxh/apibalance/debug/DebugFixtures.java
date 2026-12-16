@@ -103,6 +103,14 @@ public final class DebugFixtures {
                         + "\"period\":{\"from\":\"2026-12-01T00:00:00Z\","
                         + "\"until\":\"2027-01-01T00:00:00Z\"}},"
                         + "\"purchased\":{\"balance_usd\":\"25.0\"}}";
+            case ProviderConfig.PROVIDER_KEDANG:
+                return "{\"object\":\"coin_balance\",\"balance\":12.3456}";
+            case ProviderConfig.PROVIDER_GITEE_AI:
+                return "{\"total_amount\":50.0,\"used_amount\":12.5,\"balance\":37.5,"
+                        + "\"details\":[{\"ident\":\"all\",\"amount\":50.0,\"balance\":37.5,"
+                        + "\"name\":\"All-model pack\"}]}";
+            case ProviderConfig.PROVIDER_302AI:
+                return "{\"data\":{\"balance\":\"1.01\"}}";
             default:
                 return null;
         }

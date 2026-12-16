@@ -746,9 +746,10 @@ public class DebugFragment extends Fragment {
             sb.append(getString(R.string.e_029)).append(AppPrefs.isProMode(getActivity()) ? getString(R.string.e_024) : getString(R.string.e_025)).append("\n");
             sb.append(getString(R.string.e_042)).append(ProviderConfig.count(getActivity())).append("\n");
             java.io.File f = new java.io.File(getActivity().getExternalFilesDir(null), "diag_report.txt");
-            java.io.FileWriter w = new java.io.FileWriter(f);
-            w.write(sb.toString());
-            w.close();
+            try (java.io.Writer w = new java.io.OutputStreamWriter(
+                    new java.io.FileOutputStream(f), java.nio.charset.StandardCharsets.UTF_8)) {
+                w.write(sb.toString());
+            }
             showResult(getString(R.string.e_043) + "\n" + f.getAbsolutePath());
         } catch (Exception e) {
             showResult(getString(R.string.e_044) + e);

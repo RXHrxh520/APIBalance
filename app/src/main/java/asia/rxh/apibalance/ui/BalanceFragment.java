@@ -572,9 +572,11 @@ public class BalanceFragment extends Fragment {
         if (cardDetails != null) cardDetails.setVisibility(View.VISIBLE);
         if (cardGranted != null) cardGranted.setVisibility(View.VISIBLE);
         if (cardTopped != null) cardTopped.setVisibility(View.VISIBLE);
-        if (tvGrantedLabel != null) tvGrantedLabel.setText(getString(R.string.credit_total));
+        if (tvGrantedLabel != null) tvGrantedLabel.setText(result.creditTotalLabel == null
+                ? getString(R.string.credit_total) : result.creditTotalLabel);
         if (tvGrantedBalance != null) tvGrantedBalance.setText(formatBalance(result.grantedBalance));
-        if (tvToppedLabel != null) tvToppedLabel.setText(getString(R.string.credit_frozen));
+        if (tvToppedLabel != null) tvToppedLabel.setText(result.creditFrozenLabel == null
+                ? getString(R.string.credit_frozen) : result.creditFrozenLabel);
         if (tvToppedUpBalance != null) tvToppedUpBalance.setText(formatBalance(result.toppedUpBalance));
         if (cardPeak != null) cardPeak.setVisibility(View.GONE);
         lastTotal = result.totalBalance;

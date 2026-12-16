@@ -735,29 +735,9 @@ public class OnboardingActivity extends Activity {
         }
     }
 
-    /** 与服务商匹配的 Key 提示，避免选了魔搭还显示 sk-。 */
+    /** 与服务商匹配的 Key 提示，避免选了魔搭还显示 sk-；与服务商中心共用同一份映射。 */
     private String keyHintFor(int pid) {
-        switch (pid) {
-            case ProviderConfig.PROVIDER_VOLCENGINE: return getString(R.string.key_hint_volc);
-            case ProviderConfig.PROVIDER_CODEX: return getString(R.string.key_hint_codex);
-            case ProviderConfig.PROVIDER_KIMI_CODE: return getString(R.string.key_hint_kimi_code);
-            case ProviderConfig.PROVIDER_GLM_CODE: return getString(R.string.key_hint_glm_code);
-            case ProviderConfig.PROVIDER_ANTHROPIC: return getString(R.string.key_hint_anthropic);
-            case ProviderConfig.PROVIDER_MODELSCOPE: return getString(R.string.key_hint_modelscope);
-            case ProviderConfig.PROVIDER_SILICONFLOW: return getString(R.string.key_hint_siliconflow);
-            case ProviderConfig.PROVIDER_OPENROUTER: return getString(R.string.key_hint_openrouter);
-            case ProviderConfig.PROVIDER_STEPFUN: return getString(R.string.key_hint_stepfun);
-            case ProviderConfig.PROVIDER_PPIO: return getString(R.string.key_hint_ppio);
-            case ProviderConfig.PROVIDER_NOVITA: return getString(R.string.key_hint_novita);
-            case ProviderConfig.PROVIDER_MIMO: return getString(R.string.key_hint_mimo);
-            case ProviderConfig.PROVIDER_ZHIYUN: return getString(R.string.key_hint_zhiyun);
-            case ProviderConfig.PROVIDER_WULIANG: return getString(R.string.key_hint_wuliang);
-            case ProviderConfig.PROVIDER_ZAI: return getString(R.string.key_hint_zai);
-            case ProviderConfig.PROVIDER_AIHUBMIX: return getString(R.string.key_hint_aihubmix);
-            case ProviderConfig.PROVIDER_VERCEL: return getString(R.string.key_hint_vercel);
-            case ProviderConfig.PROVIDER_OLLAMA: return getString(R.string.key_hint_ollama);
-            default: return getString(R.string.key_hint_default);
-        }
+        return KeyHints.forProvider(this, pid);
     }
 
     private View buildKey() {

@@ -47,6 +47,9 @@ public final class ProviderConfig {
     public static final int PROVIDER_AIHUBMIX = 20;
     public static final int PROVIDER_VERCEL = 21;
     public static final int PROVIDER_OLLAMA = 22;
+    public static final int PROVIDER_KEDANG = 23;
+    public static final int PROVIDER_GITEE_AI = 24;
+    public static final int PROVIDER_302AI = 25;
     /** 自定义服务商 id：5 是历史沿用位，100 起是后加的动态位。 */
     public static boolean isCustomId(int id) {
         return id == PROVIDER_CUSTOM
@@ -54,7 +57,7 @@ public final class ProviderConfig {
     }
 
     /** 当前最大的内置服务商 ID，备份/恢复遍历用这个。 */
-    public static final int PROVIDER_MAX = PROVIDER_OLLAMA;
+    public static final int PROVIDER_MAX = PROVIDER_302AI;
 
     public static final int AUTH_BEARER = 0;
     public static final int AUTH_X_API_KEY = 1;
@@ -163,7 +166,8 @@ public final class ProviderConfig {
                 PROVIDER_SILICONFLOW, PROVIDER_OPENROUTER, PROVIDER_STEPFUN,
                 PROVIDER_PPIO, PROVIDER_NOVITA, PROVIDER_MIMO, PROVIDER_ZHIYUN,
                 PROVIDER_WULIANG, PROVIDER_ZAI, PROVIDER_AIHUBMIX,
-                PROVIDER_VERCEL, PROVIDER_OLLAMA};
+                PROVIDER_VERCEL, PROVIDER_OLLAMA,
+                PROVIDER_KEDANG, PROVIDER_GITEE_AI, PROVIDER_302AI};
     }
 
     public static int count() {
@@ -260,6 +264,7 @@ public final class ProviderConfig {
             else if ("@costmonth".equals(m)) m = c.getString(R.string.mode_cost_month);
             else if ("@quota".equals(m)) m = c.getString(R.string.mode_quota);
             else if ("@credit".equals(m)) m = c.getString(R.string.mode_credit);
+            else if ("@coin".equals(m)) m = c.getString(R.string.mode_coin);
             else if ("@credits".equals(m)) m = c.getString(R.string.mode_credits);
             else if ("@custom".equals(m)) m = c.getString(R.string.mode_custom);
             else if ("@oneapi".equals(m)) m = c.getString(R.string.mode_oneapi);
@@ -290,32 +295,70 @@ public final class ProviderConfig {
                 double total = JsonRead.valueAtPath(root, balancePath);
                 return BalanceResult.balance(defaultCurrency, total, 0, 0);
             }
-            switch (id) {
-                case PROVIDER_DEEPSEEK: return parseDeepSeek(ctx, root);
-                case PROVIDER_KIMI: return parseKimi(ctx, root);
-                case PROVIDER_GLM: return parseGlm(ctx, root);
-                case PROVIDER_ANTHROPIC: return parseAnthropicCost(ctx, root);
-                case PROVIDER_OPENAI: return parseOpenAiCost(ctx, root);
-                case PROVIDER_VOLCENGINE: return parseVolcengine(ctx, root);
-                case PROVIDER_KIMI_CODE: return parseKimiCode(ctx, root);
-                case PROVIDER_GLM_CODE: return parseGlmCode(ctx, root);
-                case PROVIDER_CODEX: return parseCodex(ctx, root);
-                case PROVIDER_MODELSCOPE: return parseModelScope(ctx, root);
-                case PROVIDER_SILICONFLOW: return parseSiliconFlow(ctx, root);
-                case PROVIDER_OPENROUTER: return parseOpenRouter(ctx, root);
-                case PROVIDER_STEPFUN: return parseStepFun(ctx, root);
-                case PROVIDER_PPIO: return parsePpio(ctx, root);
-                case PROVIDER_NOVITA: return parseNovita(ctx, root);
-                case PROVIDER_MIMO: return parseMimo(ctx, root);
-                case PROVIDER_ZHIYUN: return parseZhiyun(ctx, root);
-                case PROVIDER_WULIANG: return parseWuliang(ctx, root);
-                case PROVIDER_ZAI: return parseGlm(ctx, root);
-                case PROVIDER_AIHUBMIX: return parseAiHubMix(ctx, root);
-                case PROVIDER_VERCEL: return parseVercel(ctx, root);
-                case PROVIDER_OLLAMA: return parseOllama(ctx, root);
-                default:
-                    throw new IllegalStateException(ctx.getString(R.string.g_012));
+            return switch (id) {
+                case PROVIDER_DEEPSEEK -> parseDeepSeek(ctx, root);
+                case PROVIDER_KIMI -> parseKimi(ctx, root);
+                case PROVIDER_GLM -> parseGlm(ctx, root);
+                case PROVIDER_ANTHROPIC -> parseAnthropicCost(ctx, root);
+                case PROVIDER_OPENAI -> parseOpenAiCost(ctx, root);
+                case PROVIDER_VOLCENGINE -> parseVolcengine(ctx, root);
+                case PROVIDER_KIMI_CODE -> parseKimiCode(ctx, root);
+                case PROVIDER_GLM_CODE -> parseGlmCode(ctx, root);
+                case PROVIDER_CODEX -> parseCodex(ctx, root);
+                case PROVIDER_MODELSCOPE -> parseModelScope(ctx, root);
+                case PROVIDER_SILICONFLOW -> parseSiliconFlow(ctx, root);
+                case PROVIDER_OPENROUTER -> parseOpenRouter(ctx, root);
+                case PROVIDER_STEPFUN -> parseStepFun(ctx, root);
+                case PROVIDER_PPIO -> parsePpio(ctx, root);
+                case PROVIDER_NOVITA -> parseNovita(ctx, root);
+                case PROVIDER_MIMO -> parseMimo(ctx, root);
+                case PROVIDER_ZHIYUN -> parseZhiyun(ctx, root);
+                case PROVIDER_WULIANG -> parseWuliang(ctx, root);
+                case PROVIDER_ZAI -> parseGlm(ctx, root);
+                case PROVIDER_AIHUBMIX -> parseAiHubMix(ctx, root);
+                case PROVIDER_VERCEL -> parseVercel(ctx, root);
+                case PROVIDER_OLLAMA -> parseOllama(ctx, root);
+                case PROVIDER_KEDANG -> parseKedang(ctx, root);
+                case PROVIDER_GITEE_AI -> parseGiteeAi(ctx, root);
+                case PROVIDER_302AI -> parse302Ai(ctx, root);
+                default -> throw new IllegalStateException(ctx.getString(R.string.g_012));
+            };
+        }
+
+        /** 可当AI：金币钱包，返回体只有 object + balance 一个数字，1 元 = 100 金币。 */
+        private BalanceResult parseKedang(Context ctx, JsonObject root) throws Exception {
+            JsonObject data = JsonRead.object(root, "data");
+            JsonObject scope = data != null && data.has("balance") ? data : root;
+            if (!scope.has("balance") || scope.get("balance").isJsonNull()) {
+                throw new IllegalStateException(JsonRead.str(root, "message",
+                        ctx.getString(R.string.err_provider_response)));
             }
+            double balance = JsonRead.num(scope, "balance");
+            return BalanceResult.credit(ctx.getString(R.string.coin_available), balance, balance, 0)
+                    .withCreditLabels(ctx.getString(R.string.coin_total), ctx.getString(R.string.coin_frozen));
+        }
+
+        /** 模力方舟：资源包余额，total_amount / used_amount / balance 三个数，剩余按元展示。 */
+        private BalanceResult parseGiteeAi(Context ctx, JsonObject root) throws Exception {
+            if (!root.has("balance") || root.get("balance").isJsonNull()) {
+                throw new IllegalStateException(JsonRead.str(root, "message",
+                        ctx.getString(R.string.err_provider_response)));
+            }
+            double balance = JsonRead.num(root, "balance");
+            double used = JsonRead.num(root, "used_amount");
+            return BalanceResult.balance(defaultCurrency, balance, used, balance)
+                    .withLabels(ctx.getString(R.string.custom_used), ctx.getString(R.string.custom_remaining));
+        }
+
+        /** 302.AI：data.balance 是十进制字符串，单位 PTC（1 PTC = 1 USD）；Key 需单独开启余额查询权限。 */
+        private BalanceResult parse302Ai(Context ctx, JsonObject root) throws Exception {
+            JsonObject data = JsonRead.object(root, "data");
+            if (data == null || !data.has("balance") || data.get("balance").isJsonNull()) {
+                throw new IllegalStateException(JsonRead.str(root, "message",
+                        ctx.getString(R.string.ai_302_no_balance)));
+            }
+            return BalanceResult.balance(defaultCurrency, JsonRead.num(data, "balance"), 0,
+                    JsonRead.num(data, "balance"));
         }
 
         private BalanceResult parseModelScope(Context ctx, JsonObject root) throws Exception {
@@ -915,6 +958,9 @@ public final class ProviderConfig {
         /** 明细卡标签；为 null 时用默认的「赠金余额/充值余额」，套餐额度这类不是赠金的服务商另给标签。 */
         public String grantedLabel;
         public String toppedLabel;
+        /** 积分类服务商自己的单位说法；为空时沿用魔粒默认文案。 */
+        public String creditTotalLabel;
+        public String creditFrozenLabel;
 
         private BalanceResult(String currency, double total, double granted, double topped,
                               boolean quota, String mainLabel, String mainValue,
@@ -968,6 +1014,8 @@ public final class ProviderConfig {
                     subLabel, subValue, footerText);
             copy.grantedLabel = grantedLabel;
             copy.toppedLabel = toppedLabel;
+            copy.creditTotalLabel = creditTotalLabel;
+            copy.creditFrozenLabel = creditFrozenLabel;
             return copy;
         }
 
@@ -975,6 +1023,13 @@ public final class ProviderConfig {
         public BalanceResult withLabels(String granted, String topped) {
             this.grantedLabel = granted;
             this.toppedLabel = topped;
+            return this;
+        }
+
+        /** 积分卡两栏的标签；可当AI 是金币，不沿用魔搭的「魔粒」。 */
+        public BalanceResult withCreditLabels(String totalLabel, String frozenLabel) {
+            this.creditTotalLabel = totalLabel;
+            this.creditFrozenLabel = frozenLabel;
             return this;
         }
 

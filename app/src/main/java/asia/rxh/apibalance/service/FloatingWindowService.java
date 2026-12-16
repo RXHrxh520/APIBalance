@@ -319,7 +319,10 @@ public class FloatingWindowService extends Service {
         ProviderConfig.Provider cp = ProviderConfig.get(this, currentPid);
         if (cp.isQuotaMode()) return getString(R.string.float_mode_quota);
         if (cp.isCostMode()) return getString(R.string.float_mode_cost);
-        if (cp.isCreditMode()) return getString(R.string.float_mode_credit);
+        if (cp.isCreditMode()) {
+            return getString(cp.id == ProviderConfig.PROVIDER_KEDANG
+                    ? R.string.float_mode_coin : R.string.float_mode_credit);
+        }
         List<BalanceHistoryStore.HistoryItem> items = BalanceHistoryStore.getAll(this);
         // 只认当前服务商的记录，切服务商后不能还挂着上一家的金额
         BalanceHistoryStore.HistoryItem last = null;
@@ -584,7 +587,8 @@ public class FloatingWindowService extends Service {
             }
             // 魔粒/配额没有金额历史，显示当前服务商对应的类型而不是英文 No data
             if (cp.isCreditMode()) {
-                tvBalance.setText(getString(R.string.float_mode_credit));
+                tvBalance.setText(getString(cp.id == ProviderConfig.PROVIDER_KEDANG
+                        ? R.string.float_mode_coin : R.string.float_mode_credit));
             } else if (cp.isQuotaMode()) {
                 tvBalance.setText(getString(R.string.float_mode_quota));
             } else if (cp.isCostMode()) {

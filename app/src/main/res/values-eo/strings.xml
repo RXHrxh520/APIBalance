@@ -1518,4 +1518,14 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="float_panel_outline">Konturo</string>
     <string name="float_panel_ticket">Bileto</string>
     <string name="float_style_done">Finite</string>
+
+    <string name="mode_coin">Monera saldo</string>
+    <string name="coin_available">Disponeblaj moneroj</string>
+    <string name="coin_total">Sumaj moneroj</string>
+    <string name="coin_frozen">Frostigitaj moneroj</string>
+    <string name="float_mode_coin">Moneroj</string>
+    <string name="key_hint_kedang">API-ŝlosilo de Kedang AI (sk-…)</string>
+    <string name="key_hint_gitee_ai">Alirtokeno de Gitee AI (ai.gitee.com)</string>
+    <string name="key_hint_302ai">API-ŝlosilo de 302.AI (permeso por saldopetado necesas)</string>
+    <string name="ai_302_no_balance">302.AI ne liveris saldon; certigu, ke ĉi tiu ŝlosilo havas la permeson «salda petado» en la konzolo</string>
 </resources>

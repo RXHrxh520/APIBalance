@@ -1551,4 +1551,14 @@
     <string name="float_panel_outline">极简描边</string>
     <string name="float_panel_ticket">票据直角</string>
     <string name="float_style_done">完成</string>
+
+    <string name="mode_coin">金币余额</string>
+    <string name="coin_available">可用金币</string>
+    <string name="coin_total">总金币</string>
+    <string name="coin_frozen">冻结金币</string>
+    <string name="float_mode_coin">金币</string>
+    <string name="key_hint_kedang">可当AI API Key（sk-…）</string>
+    <string name="key_hint_gitee_ai">模力方舟访问令牌（ai.gitee.com）</string>
+    <string name="key_hint_302ai">302.AI API Key（需在 Key 权限中开启余额查询）</string>
+    <string name="ai_302_no_balance">302.AI 没有返回余额；请确认这把 Key 已在控制台开启“余额查询”权限</string>
 </resources>
