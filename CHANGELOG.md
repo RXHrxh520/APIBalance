@@ -5,12 +5,16 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
-## [未发布]
+## [1.5.8] - 2026-12-17
 
 ### 变更
 
 - 代理设置移除未实现的 HTTPS 选项，旧配置归为 HTTP
 - 服务商与刷新间隔改为单一读取入口
+- 新增可当AI（金币）、模力方舟（资源包）、302.AI（PTC）三家服务商，共 25 家
+- 余额页、登录页与服务商中心卡片视觉升级，卡片按压改为缩放回弹反馈
+- 网络请求接入统一调度、连接池复用与 429/5xx 指数退避重试
+- Java 17 switch 表达式等语法现代化，精简重复的 Key 提示映射
 
 ### 移除
 
@@ -24,6 +28,8 @@
 - 历史记录与 Token 统计并发写入时互相覆盖
 - 非中文系统下金额小数分隔符显示错误
 - SOCKS5 代理账号密码不生效
+- 调试页结果框被后续新增按钮挤到页面中间；现固定在底部并自动滚动展示，卡片样式重做
+- 大屏设备连续点击卡片时波纹叠加产生噪点和发糊；现改用轻量缩放的按压反馈
 
 ## [1.5.7] - 2026-12-11
 
@@ -46,6 +52,7 @@
 - 支持 DeepSeek API 余额查询
 - 支持算术验证码防滥用
 
-[未发布]: https://github.com/RXHrxh520/APIBalance/compare/v1.5.7...HEAD
+[未发布]: https://github.com/RXHrxh520/APIBalance/compare/v1.5.8...HEAD
+[1.5.8]: https://github.com/RXHrxh520/APIBalance/compare/v1.5.7...v1.5.8
 [1.5.7]: https://github.com/RXHrxh520/APIBalance/compare/v1.5.6...v1.5.7
 [1.0.0]: https://github.com/RXHrxh520/APIBalance/releases/tag/v1.0

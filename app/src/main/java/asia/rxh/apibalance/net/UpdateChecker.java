@@ -379,7 +379,7 @@ public final class UpdateChecker {
 
     static int compareVersions(String a, String b) {
         if (a == null || b == null) return 0;
-        // 预发布后缀（1.5.7-beta.2）不能参与段比较，否则会被算成 1.5.7.2 而"更新"到测试版。
+        // 预发布后缀（1.5.8-beta.2）不能参与段比较，否则会被算成 1.5.8.2 而"更新"到测试版。
         String va = stripPreRelease(a).replaceAll("[^0-9.]", "");
         String vb = stripPreRelease(b).replaceAll("[^0-9.]", "");
         String[] pa = va.split("\\.");
