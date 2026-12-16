@@ -84,7 +84,7 @@ public class ProviderConfigTest {
     @Test
     public void providerIdsAreAlignedWithList() {
         // 回归：PROVIDER_CUSTOM 不在数组里，直接拿 ID 当下标会让火山方舟取到 Kimi Code 的配置。
-        assertEquals(22, ProviderConfig.list().length);
+        assertEquals(25, ProviderConfig.list().length);
         assertEquals("Codex", ProviderConfig.get(ProviderConfig.PROVIDER_CODEX).name);
         assertEquals("火山方舟", ProviderConfig.get(ProviderConfig.PROVIDER_VOLCENGINE).name);
         assertEquals("魔搭 ModelScope", ProviderConfig.get(ProviderConfig.PROVIDER_MODELSCOPE).name);
@@ -120,5 +120,21 @@ public class ProviderConfigTest {
                 ProviderConfig.get(ProviderConfig.PROVIDER_OLLAMA).type);
         assertEquals(ProviderConfig.TYPE_BALANCE,
                 ProviderConfig.get(ProviderConfig.PROVIDER_AIHUBMIX).type);
+        assertEquals("可当AI", ProviderConfig.get(ProviderConfig.PROVIDER_KEDANG).name);
+        assertEquals("https://ai.kedang.net/dashboard/billing/coin_balance",
+                ProviderConfig.get(ProviderConfig.PROVIDER_KEDANG).balanceUrl);
+        assertEquals(ProviderConfig.TYPE_CREDIT,
+                ProviderConfig.get(ProviderConfig.PROVIDER_KEDANG).type);
+        assertEquals("模力方舟", ProviderConfig.get(ProviderConfig.PROVIDER_GITEE_AI).name);
+        assertEquals("https://ai.gitee.com/v1/tokens/packages/balance",
+                ProviderConfig.get(ProviderConfig.PROVIDER_GITEE_AI).balanceUrl);
+        assertEquals(ProviderConfig.TYPE_BALANCE,
+                ProviderConfig.get(ProviderConfig.PROVIDER_GITEE_AI).type);
+        assertEquals("302.AI", ProviderConfig.get(ProviderConfig.PROVIDER_302AI).name);
+        assertEquals("https://api.302.ai/dashboard/balance",
+                ProviderConfig.get(ProviderConfig.PROVIDER_302AI).balanceUrl);
+        assertEquals(ProviderConfig.TYPE_BALANCE,
+                ProviderConfig.get(ProviderConfig.PROVIDER_302AI).type);
+        assertEquals(ProviderConfig.PROVIDER_302AI, ProviderConfig.PROVIDER_MAX);
     }
 }
