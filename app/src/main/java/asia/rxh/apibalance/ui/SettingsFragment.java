@@ -229,8 +229,8 @@ public class SettingsFragment extends Fragment {
 
     void applyGroupFilter(View root) {
         if (root == null) return;
-        if (groupFilter == null) return;
-        String[] keep = SettingsCatalog.rowsOf(groupFilter);
+        final boolean filtering = groupFilter != null;
+        String[] keep = filtering ? SettingsCatalog.rowsOf(groupFilter) : null;
         java.util.Set<String> keepSet = keep == null
                 ? java.util.Collections.<String>emptySet()
                 : new java.util.HashSet<String>(java.util.Arrays.asList(keep));
@@ -241,20 +241,22 @@ public class SettingsFragment extends Fragment {
             if (rid == 0) continue;
             View v = root.findViewById(rid);
             if (v == null) continue;
-            boolean visible = keepSet.contains(name) || always.contains(name);
+            boolean visible = !filtering || keepSet.contains(name) || always.contains(name);
             // 调试/崩溃工具入口恢复常驻：不再依赖永不开启的 debug 开关
             v.setVisibility(visible ? View.VISIBLE : View.GONE);
         }
-        for (int i = 1; i <= 7; i++) {
-            int sid = getResources().getIdentifier("sec_hdr_" + i, "id", pkg);
-            if (sid == 0) continue;
-            View sv = root.findViewById(sid);
-            if (sv != null) sv.setVisibility(View.GONE);
-        }
-        int fid = getResources().getIdentifier("tv_oss_footer", "id", pkg);
-        if (fid != 0) {
-            View fv = root.findViewById(fid);
-            if (fv != null) fv.setVisibility(View.GONE);
+        if (filtering) {
+            for (int i = 1; i <= 7; i++) {
+                int sid = getResources().getIdentifier("sec_hdr_" + i, "id", pkg);
+                if (sid == 0) continue;
+                View sv = root.findViewById(sid);
+                if (sv != null) sv.setVisibility(View.GONE);
+            }
+            int fid = getResources().getIdentifier("tv_oss_footer", "id", pkg);
+            if (fid != 0) {
+                View fv = root.findViewById(fid);
+                if (fv != null) fv.setVisibility(View.GONE);
+            }
         }
         // 分类页图标恢复旧版的固定多色；只表达分类，不跟随主题强调色。
         final int[] PALETTE_CAT = {0xFF6750A4, 0xFF0EA5E9, 0xFF10B981, 0xFFF59E0B,
@@ -1001,8 +1003,8 @@ public class SettingsFragment extends Fragment {
         View v = getView();
         if (v == null || getActivity() == null) return;
         // 主题中心返回时不一定会重建 Fragment：整页刷色后，再按分类重刷图标阶梯。
-        ThemeUtils.apply(v);
         applyGroupFilter(v);
+        ThemeUtils.apply(v);
         android.widget.Switch sw = v.findViewById(R.id.sw_lock);
         // 弹窗被返回键/点外部取消时，开关可能停在“开”但偏好没落盘；以实际状态为准。
         if (sw != null && sw.isChecked() && !PrivacyPrefs.isLockEnabled(getActivity())) {

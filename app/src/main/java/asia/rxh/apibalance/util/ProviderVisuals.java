@@ -46,6 +46,9 @@ public final class ProviderVisuals {
             case ProviderConfig.PROVIDER_AIHUBMIX -> R.drawable.ic_provider_aihubmix;
             case ProviderConfig.PROVIDER_VERCEL -> R.drawable.ic_provider_vercel;
             case ProviderConfig.PROVIDER_OLLAMA -> R.drawable.ic_provider_ollama;
+            case ProviderConfig.PROVIDER_KEDANG -> R.drawable.ic_provider_kedang;
+            case ProviderConfig.PROVIDER_GITEE_AI -> R.drawable.ic_provider_giteeai;
+            case ProviderConfig.PROVIDER_302AI -> R.drawable.ic_provider_302ai;
             default -> 0;
         };
     }
@@ -74,7 +77,7 @@ public final class ProviderVisuals {
             case ProviderConfig.PROVIDER_AIHUBMIX -> 0xFF006FFB;
             case ProviderConfig.PROVIDER_VERCEL -> 0xFF111111;
             case ProviderConfig.PROVIDER_OLLAMA -> 0xFF111111;
-            case ProviderConfig.PROVIDER_KEDANG -> 0xFF16A34A;
+            case ProviderConfig.PROVIDER_KEDANG -> 0xFF2379FB;
             case ProviderConfig.PROVIDER_GITEE_AI -> 0xFFC71D23;
             case ProviderConfig.PROVIDER_302AI -> 0xFF6D4AFF;
             default -> 0xFF6B7280;

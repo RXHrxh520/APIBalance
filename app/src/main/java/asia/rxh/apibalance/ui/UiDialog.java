@@ -346,7 +346,7 @@ public final class UiDialog {
         final EditText et = new EditText(ctx);
         et.setHint(hint);
         et.setText(initial == null ? "" : initial);
-        et.setBackgroundResource(R.drawable.bg_input_field);
+        ThemeUtils.inputField(et);
         et.setTextColor(ThemeUtils.textPrimary(ctx));
         et.setHintTextColor(ThemeUtils.textSecondary(ctx));
         et.setTextSize(15);
@@ -526,7 +526,7 @@ public final class UiDialog {
         et.setHint(hint);
         et.setText(initial == null ? "" : initial);
         et.setSingleLine(true);
-        et.setBackgroundResource(R.drawable.bg_input_field);
+        ThemeUtils.inputField(et);
         et.setTextColor(ThemeUtils.textPrimary(ctx));
         et.setHintTextColor(ThemeUtils.textSecondary(ctx));
         et.setTextSize(15);

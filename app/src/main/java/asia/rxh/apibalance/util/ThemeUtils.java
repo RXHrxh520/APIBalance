@@ -57,6 +57,26 @@ public final class ThemeUtils {
         et.setTextColor(textPrimary(et.getContext()));
     }
 
+    /**
+     * 动态创建的输入框/下拉框背景强制走当前主题 token。
+     * 不能直接 setBackgroundResource(bg_input_field)：系统深色 + 应用内浅色自定义主题时，
+     * 资源限定符仍会解析到 values-night 的深色底，弹窗里就会出现一块突兀的黑底。
+     */
+    public static void inputField(TextView field) {
+        if (field == null) return;
+        ThemeSpec s = spec(field.getContext());
+        float density = field.getResources().getDisplayMetrics().density;
+        GradientDrawable gd = new GradientDrawable();
+        gd.setShape(GradientDrawable.RECTANGLE);
+        gd.setColor(s.input);
+        gd.setCornerRadius(18f * density);
+        gd.setStroke(Math.max(1, (int) (1.5f * density)), s.divider);
+        field.setBackground(gd);
+        field.setTextColor(s.textPrimary);
+        field.setHintTextColor(s.textSecondary);
+        if (field instanceof EditText) tintEditCursor((EditText) field, s.accent);
+    }
+
     public static ThemeSpec spec(Context c) {
         return ThemeManager.spec(c);
     }

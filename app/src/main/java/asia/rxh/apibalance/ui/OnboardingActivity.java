@@ -635,7 +635,7 @@ public class OnboardingActivity extends Activity {
         tv.setTextColor(ThemeUtils.textPrimary(this));
         tv.setGravity(android.view.Gravity.CENTER_VERTICAL);
         tv.setPadding(dp(16), 0, dp(16), 0);
-        tv.setBackgroundResource(R.drawable.bg_input_field);
+        ThemeUtils.inputField(tv);
         android.graphics.drawable.Drawable chev = getDrawable(R.drawable.ic_chevron_down);
         if (chev != null) chev.setTint(ThemeUtils.textSecondary(this));
         tv.setCompoundDrawablesWithIntrinsicBounds(null, null, chev, null);
@@ -749,7 +749,7 @@ public class OnboardingActivity extends Activity {
         etKey.setHint(keyHintFor(providerId));
         etKey.setSingleLine(true);
         etKey.setTextSize(15);
-        etKey.setBackgroundResource(R.drawable.bg_input_field);
+        ThemeUtils.inputField(etKey);
         etKey.setTextColor(ThemeUtils.textPrimary(this));
         etKey.setHintTextColor(ThemeUtils.textSecondary(this));
         ThemeUtils.tintEditCursor(etKey, ThemeUtils.accent(this));
