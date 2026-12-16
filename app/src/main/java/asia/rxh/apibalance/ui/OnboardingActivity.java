@@ -184,6 +184,8 @@ public class OnboardingActivity extends Activity {
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
     }
 
+    // API 33+ 的预测式返回走已注册的 OnBackInvokedCallback；这里只是旧系统与按钮返回的兜底。
+    @android.annotation.SuppressLint("GestureBackNavigation")
     @Override
     public void onBackPressed() {
         // v1.5：从设置里重新运行引导时，按返回或侧滑不应回到设置页（那样等于白引导一次），统一回主界面并清掉旧任务栈。

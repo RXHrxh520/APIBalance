@@ -1273,6 +1273,8 @@ public class MainActivity extends Activity {
         return true;
     }
 
+    // API 33+ 的预测式返回走已注册的 OnBackInvokedCallback；这里只是旧系统与按钮返回的兜底。
+    @android.annotation.SuppressLint("GestureBackNavigation")
     @Override
     public void onBackPressed() {
         if (!handleBack()) super.onBackPressed();
