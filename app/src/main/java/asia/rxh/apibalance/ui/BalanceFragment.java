@@ -173,6 +173,9 @@ public class BalanceFragment extends Fragment {
             }
         });
 
+        // 硬件键盘 Ctrl+R / F5 走同一个刷新按钮的点击流程，避免复制状态判断。
+        // 实际入口见 MainActivity.dispatchKeyEvent。
+
 
         // 分享余额（品牌格式卡片图）
         ImageView btnShare = view.findViewById(R.id.btn_share);
@@ -240,6 +243,13 @@ public class BalanceFragment extends Fragment {
         int pid = data.getIntExtra(ProviderCenterActivity.EXTRA_PICK, providerId);
         MainActivity activity = (MainActivity) getActivity();
         if (activity != null) activity.switchProviderQuick(pid);
+    }
+
+    /** 硬件键盘 Ctrl+R / F5：与点击刷新按钮完全相同的流程（按钮内部自带防重复判断）。 */
+    public boolean refreshFromShortcut() {
+        if (btnRefresh == null) return false;
+        btnRefresh.performClick();
+        return true;
     }
 
     private void fetchBalanceData() {

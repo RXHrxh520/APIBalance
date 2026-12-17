@@ -127,6 +127,17 @@ public class LoginFragment extends Fragment {
             return false;
         });
 
+        // 硬件键盘 Enter 直接查询（软键盘仍走上面的 IME Action）。
+        etApiKey.setOnKeyListener((v, keyCode, event) -> {
+            if (event != null && event.getAction() == android.view.KeyEvent.ACTION_DOWN
+                    && (keyCode == android.view.KeyEvent.KEYCODE_ENTER
+                    || keyCode == android.view.KeyEvent.KEYCODE_NUMPAD_ENTER)) {
+                submitQuery();
+                return true;
+            }
+            return false;
+        });
+
         ThemeUtils.apply(view);
         return view;
     }
