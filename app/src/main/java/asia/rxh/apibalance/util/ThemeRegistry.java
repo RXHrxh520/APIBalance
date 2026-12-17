@@ -21,7 +21,7 @@ public final class ThemeRegistry {
     public static final int UNLOCK_NONE = 0;
     /** 崩一次才解锁。 */
     public static final int UNLOCK_HORROR = 1;
-    /** 彩蛋口令解锁。 */
+    /** 隐藏主题解锁。 */
     public static final int UNLOCK_PINK = 2;
 
     /** themeRes 取该值表示「跟随明暗动态决定」，不写死具体样式。 */

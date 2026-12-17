@@ -6,7 +6,6 @@ import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.data.ThemePrefs;
 import asia.rxh.apibalance.debug.CrashHandler;
-import asia.rxh.apibalance.debug.EggChat;
 import asia.rxh.apibalance.model.ProviderConfig;
 import asia.rxh.apibalance.model.ThemeCatalog;
 import asia.rxh.apibalance.model.ThemeSpec;
@@ -191,7 +190,7 @@ public class DevPanelActivity extends Activity {
         action("检查更新", "走 UpdateChecker 的双源逻辑", () -> UpdateChecker.check(this, true));
         action("更新弹窗宽度测试", "验证 92% 宽度和 7dp 进度条", this::showDialogWidthTest);
 
-        section("崩溃与彩蛋");
+        section("崩溃与隐藏主题");
         action("触发一次测试崩溃", "带 [测试崩溃] 标记，CrashActivity 会脱敏展示", () -> {
             throw new RuntimeException("[测试崩溃] DevPanel");
         });
@@ -208,15 +207,6 @@ public class DevPanelActivity extends Activity {
         action("解锁/锁定崩坏主题", "", () -> {
             AppPrefs.setHorror(this, !AppPrefs.isHorror(this));
             toast("horror = " + AppPrefs.isHorror(this));
-            recreate();
-        });
-        action("重置彩蛋状态", "", () -> {
-            AppPrefs.clearEggLog(this);
-            AppPrefs.setHorror(this, false);
-            AppPrefs.setPink(this, false);
-            AppPrefs.setBrokenTapped(this, false);
-            EggChat.resetState();
-            toast("彩蛋已重置");
             recreate();
         });
         action("打开安全中心", "", () -> startActivity(

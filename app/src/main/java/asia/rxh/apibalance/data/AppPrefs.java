@@ -793,49 +793,6 @@ public final class AppPrefs {
         sp(c).edit().putBoolean("pink", v).apply();
     }
 
-    // ===== 彩蛋聊天记录（换页/重开都还在）=====
-    public static String getEggLog(Context c) {
-        return sp(c).getString("egg_log", "");
-    }
-
-    public static void appendEggLog(Context c, boolean mine, String text) {
-        String old = getEggLog(c);
-        String line = (mine ? "1" : "0") + "\u0001" + (text == null ? "" : text.replace("\n", " "));
-        if (old.length() > 20000) old = "";
-        sp(c).edit().putString("egg_log", old.isEmpty() ? line : old + "\u0002" + line).apply();
-    }
-
-    /** 整体改写记录（用于清理重复）。 */
-    public static void setEggLog(Context c, String v) {
-        sp(c).edit().putString("egg_log", v == null ? "" : v).apply();
-    }
-
-    /** 去掉连续重复的聊天记录，返回清掉了几条。 */
-    public static int dedupeEggLog(Context c) {
-        String log = getEggLog(c);
-        if (log == null || log.isEmpty()) return 0;
-        String[] parts = log.split("");
-        StringBuilder sb = new StringBuilder();
-        String prev = null;
-        int removed = 0;
-        for (String line : parts) {
-            if (line.trim().isEmpty()) continue;
-            if (line.equals(prev)) {
-                removed++;
-                continue;
-            }
-            if (sb.length() > 0) sb.append('');
-            sb.append(line);
-            prev = line;
-        }
-        if (removed > 0) setEggLog(c, sb.toString());
-        return removed;
-    }
-
-    public static void clearEggLog(Context c) {
-        sp(c).edit().putString("egg_log", "").apply();
-    }
-
     /** 实验性功能：MD3 组件开关（v1.5）。 */
     public static boolean isExperimentalMd3(Context c) {
         return sp(c).getBoolean("exp_md3", false);

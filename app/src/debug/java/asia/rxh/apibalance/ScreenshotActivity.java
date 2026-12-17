@@ -266,8 +266,6 @@ public class ScreenshotActivity extends Activity {
     /** 个人主页用真实 MineFragment 渲染，只把昵称和头像换成演示用的。 */
     private void showMine() {
         AppPrefs.setNickname(this, "示例账户");
-        View fish = findViewById(R.id.fish_slot);
-        if (fish != null) fish.setVisibility(View.GONE);
         getFragmentManager().beginTransaction()
                 .replace(R.id.container, new MineFragment())
                 .commitNow();
@@ -276,8 +274,6 @@ public class ScreenshotActivity extends Activity {
     }
 
     private void fillDemoAvatar() {
-        View fish = findViewById(R.id.fish_slot);
-        if (fish != null) fish.setVisibility(View.GONE);
         ImageView avatar = findViewById(R.id.iv_mine_avatar);
         if (avatar == null) return;
         int size = dp(50);

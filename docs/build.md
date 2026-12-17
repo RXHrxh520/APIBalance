@@ -116,7 +116,7 @@ app/src/main/java/asia/rxh/apibalance/
 │   ├── SettingsFragment.java         # 设置：主题/隐私/网络/账户/工具/语言
 │   ├── SettingsHomeFragment.java     # 设置首页（分类入口 + 搜索）
 │   ├── AboutFragment.java            # 关于：联系方式/检查更新/协议查看
-│   ├── MineFragment.java             # 我的：个人信息/贡献者/开发人员/彩蛋
+│   ├── MineFragment.java             # 我的：个人信息/贡献者/开发人员
 │   ├── DevelopersFragment.java       # 开发人员页（GitHub 资料按天缓存）
 │   ├── ContributorsFragment.java     # 贡献者页（接口响应按天缓存）
 │   ├── DependenciesFragment.java     # 第三方依赖统计
@@ -202,7 +202,6 @@ app/src/main/java/asia/rxh/apibalance/
     ├── DebugFixtures.java            # Debug 专用接口夹具（Release 不生效）
     ├── DebugScreenshot.java          # View 树导出 PNG（无窗口核对 UI）
     ├── ProQuiz.java                  # 专业模式安全小测验
-    ├── EggChat.java                  # 彩蛋对话
     └── UpdateNotice.java             # 更新说明（每版本展示一次）
 ```
 

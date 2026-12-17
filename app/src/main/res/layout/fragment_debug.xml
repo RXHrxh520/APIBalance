@@ -438,21 +438,6 @@
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/btn_egg_reset"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/bg_card_balance"
-            android:clickable="true"
-            android:focusable="false"
-            android:foreground="@drawable/bg_ripple_24"
-            android:gravity="center"
-            android:text="@string/egg_reset_btn"
-            android:textColor="@color/text_primary"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <TextView
             android:id="@+id/btn_show_settings"
             android:layout_width="match_parent"
             android:layout_height="52dp"

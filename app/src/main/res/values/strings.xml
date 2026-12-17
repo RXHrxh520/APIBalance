@@ -786,11 +786,6 @@
     <string name="debug_close">关闭调试</string>
     <string name="debug_closed">调试模式已关闭</string>
     <string name="obf_title">混淆说明</string>
-    <string name="egg_online">在线</string>
-    <string name="egg_offline">离线</string>
-    <string name="egg_typing">正在输入…</string>
-    <string name="egg_yes">是</string>
-    <string name="egg_no">否</string>
     <string name="night_1">夜深啦，早点休息哦 🌙</string>
     <string name="night_2">都这个点了，眼睛也要休息的</string>
     <string name="night_3">别熬啦，明天还要用余额呢</string>
@@ -848,8 +843,6 @@
     <string name="legacy_off">返回新版</string>
     <string name="legacy_desc">在旧版设置页与新版「我的」之间切换</string>
     <string name="lock_delay_row_title">自动锁定时间</string>
-    <string name="egg_title">DeepSeek</string>
-    <string name="egg_theme_added">已为你新建一个隐藏主题：粉粉的</string>
     <string name="lock_set_done">密码已设置</string>
     <string name="mins_always">每次返回都验证</string>
     <string name="mins_unit">分钟</string>
@@ -863,21 +856,6 @@
     <string name="proxy_invalid">请输入有效的主机地址和 1–65535 端口</string>
     <string name="retry_title">失败重试次数</string>
     <string name="retry_desc">网络请求失败或超时后自动重试的次数</string>
-    <string name="egg_1">嘿嘿</string>
-    <string name="egg_2">你怎么找到这的</string>
-    <string name="egg_3">……</string>
-    <string name="egg_4">你觉得软件臃肿吗</string>
-    <string name="egg_5">好吧 感谢批判 天天开心</string>
-    <string name="egg_6">啊 你确定不是为了看另一条线</string>
-    <string name="egg_7">好吧 我承认 确实偏离了当时的小而美</string>
-    <string name="egg_8">其实只是想做一个功能比较全的查询余额</string>
-    <string name="egg_9">虽然……</string>
-    <string name="egg_10">虽然什么</string>
-    <string name="egg_11">没什么 感谢你使用我们的软件 天天开心 小宝（绝对没有敷衍的意思！）</string>
-    <string name="egg_12">……好吧 送你一个主题</string>
-    <string name="egg_14">好吧 再见</string>
-    <string name="egg_15">好的</string>
-    <string name="egg_16">没事的</string>
     <string name="share_balance_desc">分享余额</string>
     <string name="refresh_desc">刷新</string>
     <string name="balance_logo_desc">余额图标</string>
@@ -963,7 +941,6 @@
     <string name="tc_personal">个性化</string>
     <string name="tc_personal_desc">背景图、图标</string>
     <string name="tc_applied">已应用</string>
-    <string name="egg_resume">上次聊到一半，接着聊吧</string>
     <string name="hist_dedupe">清重复</string>
     <string name="hist_dedupe_done">已清除重复记录：</string>
     <string name="un_manual">请到系统「应用管理」里卸载</string>
@@ -990,9 +967,6 @@
     <string name="g_052">趁着便宜，多跑几轮</string>
     <string name="g_053">低谷时段，余额很耐用</string>
     <string name="g_054">现在不用，更待何时</string>
-    <string name="egg_reset_btn">强制重置彩蛋状态</string>
-    <string name="egg_reset_done">彩蛋状态已重置</string>
-    <string name="egg_reset_fail">重置失败</string>
     <string name="tc_color">强调色</string>
     <string name="tc_color_desc">换了颜色，按钮、选中态、图标都会跟着变</string>
     <string name="export_saved">已导出到：</string>
@@ -1098,7 +1072,6 @@
     <string name="float_bg_reset">恢复默认</string>
     <string name="float_bg_saved">背景已更新</string>
 
-    <string name="egg_restart">重新开始</string>
 
     <string name="contrib_title">贡献者</string>
     <string name="contrib_hint">以下信息来自 GitHub 公开接口，头像、昵称、简介和贡献次数均由 GitHub 返回。</string>

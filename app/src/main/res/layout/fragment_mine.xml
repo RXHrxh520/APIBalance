@@ -5,19 +5,9 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:paddingLeft="16dp" android:paddingRight="16dp"
         android:paddingTop="18dp" android:paddingBottom="24dp">
-                <LinearLayout android:id="@+id/egg_row" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="horizontal" android:gravity="center_vertical">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:text="@string/mine_title" android:textColor="@color/text_primary"
             android:textSize="22sp" android:textStyle="bold" android:layout_marginBottom="6dp" />
-            <FrameLayout android:id="@+id/fish_slot" android:layout_width="46dp"
-                android:layout_height="32dp" android:layout_marginLeft="6dp"
-                android:clipChildren="true" android:clipToPadding="true">
-                <ImageView android:id="@+id/iv_deepseek" android:layout_width="46dp"
-                    android:layout_height="46dp" android:layout_gravity="top"
-                    android:contentDescription="@string/egg_title" />
-            </FrameLayout>
-        </LinearLayout>
 
         <LinearLayout android:id="@+id/card_user"
             android:clipChildren="false"

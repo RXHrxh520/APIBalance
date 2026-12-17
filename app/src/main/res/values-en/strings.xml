@@ -776,11 +776,6 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="debug_close">Close debug</string>
     <string name="debug_closed">Debug mode turned off</string>
     <string name="obf_title">Obfuscation notes</string>
-    <string name="egg_online">Online</string>
-    <string name="egg_offline">Offline</string>
-    <string name="egg_typing">typing…</string>
-    <string name="egg_yes">Yes</string>
-    <string name="egg_no">No</string>
     <string name="night_1">It is late, get some rest 🌙</string>
     <string name="night_2">This hour again - your eyes need a break too</string>
     <string name="night_3">Stop staying up, you still need your balance tomorrow</string>
@@ -834,8 +829,6 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="legacy_off">Switch to the new version</string>
     <string name="legacy_desc">Toggle between the old settings page and the new Mine page</string>
     <string name="lock_delay_row_title">Auto-lock delay</string>
-    <string name="egg_title">DeepSeek</string>
-    <string name="egg_theme_added">A hidden theme has been created for you: pink</string>
     <string name="lock_set_done">Password set</string>
     <string name="mins_always">Every time</string>
     <string name="mins_unit">min</string>
@@ -849,21 +842,6 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="proxy_invalid">Enter a valid host and a port from 1 to 65535</string>
     <string name="retry_title">Retry count</string>
     <string name="retry_desc">Automatic retries after a failed or timed-out request</string>
-    <string name="egg_1">Hehe</string>
-    <string name="egg_2">How did you find this place</string>
-    <string name="egg_3">...</string>
-    <string name="egg_4">Do you think this app is bloated?</string>
-    <string name="egg_5">Alright, thanks for the critique. Have a good day.</string>
-    <string name="egg_6">Ah, are you sure it is not just to see the other branch?</string>
-    <string name="egg_7">Fine, I admit it. It did drift from being small and pretty.</string>
-    <string name="egg_8">I just wanted to make a fairly complete balance checker.</string>
-    <string name="egg_9">Although...</string>
-    <string name="egg_10">Although what?</string>
-    <string name="egg_11">Nothing. Thanks for using our app. Have a good day, Xiaobao! (I really mean it!)</string>
-    <string name="egg_12">...Fine, here is a theme for you.</string>
-    <string name="egg_14">Alright, bye</string>
-    <string name="egg_15">Okay</string>
-    <string name="egg_16">It is fine</string>
     <string name="share_balance_desc">Share balance</string>
     <string name="refresh_desc">Refresh</string>
     <string name="balance_logo_desc">Balance icon</string>
@@ -949,7 +927,6 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="tc_personal">Personalize</string>
     <string name="tc_personal_desc">Background, icons</string>
     <string name="tc_applied">Applied</string>
-    <string name="egg_resume">Continuing last time</string>
     <string name="hist_dedupe">Dedupe</string>
     <string name="hist_dedupe_done">Removed duplicates: </string>
     <string name="un_manual">Uninstall from system App info</string>
@@ -976,9 +953,6 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="g_052">Cheap now, run a few more rounds</string>
     <string name="g_053">Off-peak - the balance lasts longer</string>
     <string name="g_054">If not now, when</string>
-    <string name="egg_reset_btn">Force reset egg state</string>
-    <string name="egg_reset_done">Egg state reset</string>
-    <string name="egg_reset_fail">Reset failed</string>
     <string name="dev_name">Ruan Xiaohan</string>
     <string name="dev_role">Developer / maintainer</string>
     <string name="mine_developer_qq">QQ: 406992556</string>
@@ -1035,7 +1009,6 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="float_bg_reset">Restore default</string>
     <string name="float_bg_saved">Background updated</string>
 
-    <string name="egg_restart">Restart</string>
 
     <string name="contrib_title">Contributors</string>
     <string name="contrib_hint">Data comes from GitHub public APIs; avatars, names, bios and contribution counts are returned by GitHub.</string>

@@ -4,7 +4,6 @@ import asia.rxh.apibalance.BuildConfig;
 import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.data.AppPrefs;
-import asia.rxh.apibalance.debug.EggChat;
 import asia.rxh.apibalance.net.UpdateChecker;
 import asia.rxh.apibalance.util.BuildSignature;
 import asia.rxh.apibalance.util.ThemeUtils;
@@ -24,9 +23,7 @@ import android.widget.TextView;
 /** 「我的」页面：顶部个人信息，下方捐赠 / 设置 / 贡献者 / 开发人员 / 检查更新 / 构建信息。 */
 public class MineFragment extends Fragment {
 
-    private int eggTaps;
     private int avatarId = R.id.iv_mine_avatar;
-    private long lastEggTap;
 
     private TextView tvName;
     private TextView tvSub;
@@ -110,33 +107,6 @@ public class MineFragment extends Fragment {
                 if (getActivity() != null) UpdateChecker.check(getActivity(), true);
             });
         }
-        // 连续点击 DeepSeek 小图标 5 次触发彩蛋
-        View ds = view.findViewById(R.id.iv_deepseek);
-        // 图标在代码里加载：万一矢量图解析失败也只回退图标，绝不让页面崩掉
-        try {
-            ((android.widget.ImageView) ds).setImageResource(R.drawable.ic_deepseek_fish);
-        } catch (Throwable t) {
-            try {
-                ((android.widget.ImageView) ds).setImageResource(R.drawable.ic_ds_logo);
-            } catch (Throwable diagErr) {
-                Diag.w("MineFragment", diagErr);
-            }
-        }
-        // 彩蛋挂在那条黑色 DeepSeek 小鱼上（头像那一条），不是整张卡片
-        View eggRow = view.findViewById(R.id.egg_row);
-        View eggBox = ds;
-        android.view.View.OnClickListener eggTap = v -> {
-                long now = System.currentTimeMillis();
-                if (now - lastEggTap > 1500L) eggTaps = 0;
-                lastEggTap = now;
-                eggTaps++;
-                if (eggTaps >= 3) {
-                    eggTaps = 0;
-                    EggChat.show(getActivity());
-                }
-        };
-        if (eggBox != null) eggBox.setOnClickListener(eggTap);
-        if (eggRow != null) eggRow.setOnClickListener(eggTap);
         // 点头像换照片，点名字改昵称，两者互不抢
         View avatarView = view.findViewById(avatarId);
         if (avatarView != null) {

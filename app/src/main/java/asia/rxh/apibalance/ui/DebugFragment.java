@@ -10,7 +10,6 @@ import asia.rxh.apibalance.data.BalanceHistoryStore;
 import asia.rxh.apibalance.data.PrivacyPrefs;
 import asia.rxh.apibalance.data.ThemePrefs;
 import asia.rxh.apibalance.debug.CrashHandler;
-import asia.rxh.apibalance.debug.EggChat;
 import asia.rxh.apibalance.model.ProviderConfig;
 import asia.rxh.apibalance.model.ThemeSpec;
 import asia.rxh.apibalance.net.NetworkClient;
@@ -150,27 +149,6 @@ public class DebugFragment extends Fragment {
         TextView btnEnv = view.findViewById(R.id.btn_env_info);
         if (btnEnv != null) {
             btnEnv.setOnClickListener(v -> showEnvInfo());
-        }
-
-        TextView btnEggReset = view.findViewById(R.id.btn_egg_reset);
-        if (btnEggReset != null) {
-            btnEggReset.setOnClickListener(v -> {
-                MainActivity act = (MainActivity) getActivity();
-                if (act == null) return;
-                try {
-                    // 强制把彩蛋打回出厂状态：记录、隐藏主题、粉色主题、崩坏入口标记全清
-                    AppPrefs.clearEggLog(act);
-                    AppPrefs.setHorror(act, false);
-                    AppPrefs.setPink(act, false);
-                    AppPrefs.setBrokenTapped(act, false);
-                    EggChat.resetState();
-                    android.widget.Toast.makeText(act, getString(R.string.egg_reset_done),
-                            android.widget.Toast.LENGTH_SHORT).show();
-                } catch (Throwable t) {
-                    android.widget.Toast.makeText(act, getString(R.string.egg_reset_fail),
-                            android.widget.Toast.LENGTH_SHORT).show();
-                }
-            });
         }
 
         TextView btnClearCache = view.findViewById(R.id.btn_clear_cache);

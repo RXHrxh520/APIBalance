@@ -21,7 +21,7 @@ public final class ThemePrefs {
     public static final int STYLE_DEFAULT = 0;
     public static final int STYLE_Y2K = 1;
     public static final int STYLE_CODE = 2;
-    /** 隐藏主题：只能通过彩蛋获得，不出现在主题中心列表里。 */
+    /** 隐藏主题：不默认出现在主题中心列表里。 */
     public static final int STYLE_PINK = 3;
 
     public static final String[] STYLE_NAMES = {"默认", "复古2000", "Code CLI"};
