@@ -71,7 +71,7 @@ public final class ThemeManager {
         return ThemeCatalog.spec(id, ThemeCatalog.isDark(id, isNight(c)));
     }
 
-    /** 主题是否已解锁（粉色/崩坏是隐藏主题）。 */
+    /** 主题是否已解锁（崩坏仍是隐藏主题）。 */
     public static boolean isUnlocked(Context c, int id) {
         ThemeRegistry.Entry e = ThemeRegistry.byId(id);
         return e == null || ThemeRegistry.unlocked(c, e);

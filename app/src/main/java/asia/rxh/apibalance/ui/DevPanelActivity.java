@@ -124,10 +124,7 @@ public class DevPanelActivity extends Activity {
         action("强制 Android 8.0", "Material 浅色 + teal", () -> forceTheme(ThemeCatalog.T_OREO));
         action("强制复古 2000", "千禧年网页风", () -> forceTheme(ThemeCatalog.T_Y2K));
         action("强制 Code CLI", "终端黑 + 荧光绿", () -> forceTheme(ThemeCatalog.T_CODE));
-        action("强制粉色（并解锁）", "隐藏主题", () -> {
-            AppPrefs.setPink(this, true);
-            forceTheme(ThemeCatalog.T_PINK);
-        });
+        action("强制粉色", "粉色主题", () -> forceTheme(ThemeCatalog.T_PINK));
         action("强制崩坏（并解锁）", "隐藏主题", () -> {
             AppPrefs.setHorror(this, true);
             forceTheme(ThemeCatalog.T_HORROR);
@@ -198,11 +195,6 @@ public class DevPanelActivity extends Activity {
         action("清除崩溃记录", "", () -> {
             CrashHandler.clearCrash(this);
             toast("已清除");
-        });
-        action("解锁/锁定粉色主题", "", () -> {
-            AppPrefs.setPink(this, !AppPrefs.isPink(this));
-            toast("pink = " + AppPrefs.isPink(this));
-            recreate();
         });
         action("解锁/锁定崩坏主题", "", () -> {
             AppPrefs.setHorror(this, !AppPrefs.isHorror(this));

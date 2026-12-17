@@ -174,7 +174,7 @@ public final class ThemeCatalog {
                 .build();
     }
 
-    /** 隐藏粉色：白卡片 + 粉页面，避免以前卡片和页面同色看不见。 */
+    /** 粉色：白卡片 + 粉页面，避免卡片和页面同色看不见。 */
     private static ThemeSpec pink() {
         return ThemeSpec.builder(T_PINK)
                 .dark(false)

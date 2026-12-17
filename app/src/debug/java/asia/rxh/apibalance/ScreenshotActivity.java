@@ -555,7 +555,6 @@ public class ScreenshotActivity extends Activity {
     private void seedTheme() {
         int id = getIntent() == null ? ThemeCatalog.T_MATERIAL_YOU
                 : getIntent().getIntExtra(EXTRA_THEME_ID, ThemeCatalog.T_MATERIAL_YOU);
-        if (id == ThemeCatalog.T_PINK) AppPrefs.setPink(this, true);
         if (id == ThemeCatalog.T_HORROR) AppPrefs.setHorror(this, true);
         ThemeManager.setTheme(this, id);
         if (getIntent() != null && getIntent().hasExtra(EXTRA_COLOR_INDEX)) {

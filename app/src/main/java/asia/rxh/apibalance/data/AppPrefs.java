@@ -784,15 +784,6 @@ public final class AppPrefs {
         sp(c).edit().putBoolean("broken_tap", v).apply();
     }
 
-    // ===== 隐藏粉色主题 =====
-    public static boolean isPink(Context c) {
-        return sp(c).getBoolean("pink", false);
-    }
-
-    public static void setPink(Context c, boolean v) {
-        sp(c).edit().putBoolean("pink", v).apply();
-    }
-
     /** 实验性功能：MD3 组件开关（v1.5）。 */
     public static boolean isExperimentalMd3(Context c) {
         return sp(c).getBoolean("exp_md3", false);

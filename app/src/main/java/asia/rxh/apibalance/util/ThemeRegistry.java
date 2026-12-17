@@ -21,8 +21,6 @@ public final class ThemeRegistry {
     public static final int UNLOCK_NONE = 0;
     /** 崩一次才解锁。 */
     public static final int UNLOCK_HORROR = 1;
-    /** 隐藏主题解锁。 */
-    public static final int UNLOCK_PINK = 2;
 
     /** themeRes 取该值表示「跟随明暗动态决定」，不写死具体样式。 */
     public static final int NO_THEME_RES = 0;
@@ -75,7 +73,7 @@ public final class ThemeRegistry {
                     R.style.RxHTheme_Code, UNLOCK_NONE,
                     ThemePrefs.STYLE_CODE, NO_ANDROID_KEY, false),
             new Entry(ThemeCatalog.T_PINK, R.string.theme_name_pink,
-                    R.style.RxHTheme_Pink, UNLOCK_PINK,
+                    R.style.RxHTheme_Pink, UNLOCK_NONE,
                     ThemePrefs.STYLE_PINK, NO_ANDROID_KEY, false),
             new Entry(ThemeCatalog.T_HORROR, R.string.theme_name_horror,
                     R.style.RxHTheme_Horror, UNLOCK_HORROR,
@@ -121,8 +119,6 @@ public final class ThemeRegistry {
         switch (e.unlock) {
             case UNLOCK_HORROR:
                 return AppPrefs.isHorror(c);
-            case UNLOCK_PINK:
-                return AppPrefs.isPink(c);
             default:
                 return true;
         }

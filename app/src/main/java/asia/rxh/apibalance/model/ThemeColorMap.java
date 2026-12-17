@@ -106,7 +106,7 @@ public final class ThemeColorMap {
             case 0xFFD0BCFF:
             case 0xFF4F378B:
             case 0xFFC2185B: // 粉色主题 accent
-            case 0xFFFF4F97: // 隐藏粉色默认 accent
+            case 0xFFFF4F97: // 粉色默认 accent
             case 0xFFD81B60:
             case 0xFF1565C0:
             case 0xFF00838F:
