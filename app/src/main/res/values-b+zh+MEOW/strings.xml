@@ -1423,4 +1423,96 @@
     <string name="version_with_name">v%1$s</string>
     <string name="onb_rail_sub">开始设置喵</string>
     <string name="onb_tv_hint">遥控器喵：方向键移动喵，OK 确认喵</string>
+    <!-- 电视模式启动预检喵 -->
+    <string name="preflight_title">电视模式预检喵</string>
+    <string name="preflight_intro">启动预检做完啦，本机能力是这样的喵：</string>
+    <string name="preflight_device_tv">设备模式：电视喵（遥控器焦点适配开好啦）</string>
+    <string name="preflight_remote_ok">遥控器方向键：找到啦喵</string>
+    <string name="preflight_remote_missing">遥控器方向键：系统没说有喵（可以接鼠标或键盘喵）</string>
+    <string name="preflight_touch_none">触摸屏：没有喵，全都要用遥控器操作喵</string>
+    <string name="preflight_touch_present">触摸屏：有喵，触摸和遥控器都能用喵</string>
+    <string name="preflight_network_ok">网络：连上啦喵</string>
+    <string name="preflight_network_off">网络：没连上喵，暂时查不了余额喵</string>
+    <string name="preflight_keystore_ok">安全密钥存储：能用喵</string>
+    <string name="preflight_keystore_fail">安全密钥存储：用不了喵，API Key 可能存不进去喵</string>
+    <string name="preflight_ime_ok">输入法：能用喵</string>
+    <string name="preflight_ime_missing">输入法：没找到喵，输 API Key 可能要接键盘喵</string>
+    <string name="preflight_notify_on">通知：开着喵</string>
+    <string name="preflight_notify_off">通知：没开喵（不影响查余额喵）</string>
+    <string name="preflight_overlay_ok">悬浮球：能用喵（悬浮窗权限给了喵）</string>
+    <string name="preflight_overlay_off">悬浮球：电视上一般用不了喵，不影响查询喵</string>
+    <string name="preflight_biometric_ok">指纹/生物识别：能用喵</string>
+    <string name="preflight_biometric_off">指纹/生物识别：用不了喵，改用密码锁啦喵</string>
+    <string name="preflight_storage_ok">导出存储：能用喵</string>
+    <string name="preflight_storage_off">导出存储：用不了喵，CSV/备份导出可能不行喵</string>
+    <string name="preflight_install_ok">应用内更新安装：允许啦喵</string>
+    <string name="preflight_install_off">应用内更新安装：没允许喵，要自己下载或去系统设置开喵</string>
+    <string name="preflight_tips">操作提示：方向键移动喵，OK 确认喵，返回键返回喵。遥控器不好打字的话，可以接 USB 鼠标或键盘喵。</string>
+
+    <!-- 补齐 key 对齐（萌语沿用简中占位） -->
+    <string name="about_author_name">软小寒</string>
+    <string name="cd_qq_group">QQ群</string>
+    <string name="cd_bonus">赠金</string>
+    <string name="cd_recharge">充值</string>
+    <string name="cd_permission">权限</string>
+    <string name="cd_onboarding">引导</string>
+    <string name="cd_auto_dark">定时深色</string>
+    <string name="cd_change_key">更换密钥</string>
+    <string name="cd_token_est">Token估算</string>
+    <string name="cd_reminder">提醒</string>
+    <string name="cd_refresh_schedule">定时刷新</string>
+    <string name="cd_persistent_notif">常驻通知</string>
+    <string name="cd_lock">锁</string>
+    <string name="cd_auto_lock">自动锁</string>
+    <string name="cd_no_screenshot">禁截屏</string>
+    <string name="cd_no_notify">禁通知</string>
+    <string name="cd_timeout">超时</string>
+    <string name="cd_proxy">代理</string>
+    <string name="cd_advanced_network">高级网络</string>
+    <string name="cd_dependency_stats">依赖统计</string>
+    <string name="cd_share_preview">余额分享图预览</string>
+    <string name="share_ph_provider">[服务商]</string>
+    <string name="share_ph_balance">[余额]</string>
+    <string-array name="share_templates">
+        <item>我用 APIBalance 看余额，%1$s 还剩 %2$s</item>
+        <item>余额播报 · %1$s：%2$s</item>
+        <item>%1$s 余额查询结果：%2$s，快去看看吧</item>
+        <item>刚用 APIBalance 查了下，%1$s 余额 %2$s</item>
+        <item>%1$s 余额：%2$s  —— 来自 APIBalance</item>
+        <item>又到看余额的时间了，%1$s：%2$s</item>
+        <item>APIBalance 播报：%1$s %2$s</item>
+        <item>余额提醒：%1$s 现在 %2$s</item>
+        <item>悄悄告诉你，%1$s 余额是 %2$s</item>
+        <item>%1$s 余额 %2$s，APIBalance 一键查询</item>
+    </string-array>
+    <string name="float_style_title">悬浮球样式</string>
+    <string name="float_style_desc">形状、大小、配色和透明度都能自己挑</string>
+    <string name="float_style_quick">自定义悬浮球样式</string>
+    <string name="float_shape">形状</string>
+    <string name="float_shape_pill">胶囊</string>
+    <string name="float_shape_circle">圆形</string>
+    <string name="float_shape_squircle">圆角方</string>
+    <string name="float_shape_glass">极简玻璃</string>
+    <string name="float_size">大小</string>
+    <string name="float_size_s">小</string>
+    <string name="float_size_m">中</string>
+    <string name="float_size_l">大</string>
+    <string name="float_color">配色</string>
+    <string name="float_color_theme">跟随主题</string>
+    <string name="float_opacity">透明度</string>
+    <string name="float_panel_style">面板样式</string>
+    <string name="float_panel_card">圆角卡片</string>
+    <string name="float_panel_outline">极简描边</string>
+    <string name="float_panel_ticket">票据直角</string>
+    <string name="float_style_done">完成</string>
+    <string name="mode_coin">金币余额</string>
+    <string name="coin_available">可用金币</string>
+    <string name="coin_total">总金币</string>
+    <string name="coin_frozen">冻结金币</string>
+    <string name="float_mode_coin">金币</string>
+    <string name="key_hint_kedang">可当AI API Key（sk-…）</string>
+    <string name="key_hint_gitee_ai">模力方舟访问令牌（ai.gitee.com）</string>
+    <string name="key_hint_302ai">302.AI API Key（需在 Key 权限中开启余额查询）</string>
+    <string name="ai_302_no_balance">302.AI 没有返回余额；请确认这把 Key 已在控制台开启“余额查询”权限</string>
+
 </resources>

@@ -1499,4 +1499,29 @@
     <string name="key_hint_gitee_ai">模力方舟存取權杖（ai.gitee.com）</string>
     <string name="key_hint_302ai">302.AI API Key（需在 Key 權限中開啟餘額查詢）</string>
     <string name="ai_302_no_balance">302.AI 沒有回傳餘額；請確認這把 Key 已在控制台開啟「餘額查詢」權限</string>
+    <!-- 電視模式啟動預檢 -->
+    <string name="preflight_title">電視模式預檢</string>
+    <string name="preflight_intro">啟動預檢已完成，本機能力如下：</string>
+    <string name="preflight_device_tv">裝置模式：電視（已啟用遙控器焦點適配）</string>
+    <string name="preflight_remote_ok">遙控器方向鍵：已偵測到</string>
+    <string name="preflight_remote_missing">遙控器方向鍵：系統未宣告（可外接滑鼠或鍵盤）</string>
+    <string name="preflight_touch_none">觸控螢幕：未偵測到，全部操作可用遙控器完成</string>
+    <string name="preflight_touch_present">觸控螢幕：已偵測到，觸控與遙控器均可使用</string>
+    <string name="preflight_network_ok">網路：已連線</string>
+    <string name="preflight_network_off">網路：未連線，暫時無法查詢餘額</string>
+    <string name="preflight_keystore_ok">安全金鑰儲存：可用</string>
+    <string name="preflight_keystore_fail">安全金鑰儲存：不可用，API Key 可能無法加密儲存</string>
+    <string name="preflight_ime_ok">輸入法：可用</string>
+    <string name="preflight_ime_missing">輸入法：未偵測到，可能需要外接鍵盤輸入 API Key</string>
+    <string name="preflight_notify_on">通知：已開啟</string>
+    <string name="preflight_notify_off">通知：未開啟（不影響餘額查詢）</string>
+    <string name="preflight_overlay_ok">懸浮球：可用（已授予懸浮窗權限）</string>
+    <string name="preflight_overlay_off">懸浮球：電視端通常不可用，不影響查詢</string>
+    <string name="preflight_biometric_ok">指紋/生物辨識：可用</string>
+    <string name="preflight_biometric_off">指紋/生物辨識：不可用，已改用密碼鎖</string>
+    <string name="preflight_storage_ok">匯出儲存：可用</string>
+    <string name="preflight_storage_off">匯出儲存：不可用，CSV/備份匯出可能受限</string>
+    <string name="preflight_install_ok">應用內更新安裝：已允許</string>
+    <string name="preflight_install_off">應用內更新安裝：未允許，需手動下載或至系統設定開啟</string>
+    <string name="preflight_tips">操作提示：方向鍵移動焦點，確定鍵點擊，返回鍵返回。若遙控器不便輸入，可外接 USB 滑鼠或鍵盤。</string>
 </resources>

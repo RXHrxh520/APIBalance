@@ -1514,4 +1514,29 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="key_hint_gitee_ai">Gitee AI access token (ai.gitee.com)</string>
     <string name="key_hint_302ai">302.AI API key (balance-query permission required)</string>
     <string name="ai_302_no_balance">302.AI did not return a balance. Make sure this key has the "balance query" permission enabled in the console.</string>
+    <!-- TV mode startup preflight -->
+    <string name="preflight_title">TV mode preflight</string>
+    <string name="preflight_intro">Startup preflight complete. Device capabilities:</string>
+    <string name="preflight_device_tv">Device mode: TV (remote focus support enabled)</string>
+    <string name="preflight_remote_ok">Remote D-pad: detected</string>
+    <string name="preflight_remote_missing">Remote D-pad: not declared by the system (a USB mouse or keyboard can be used)</string>
+    <string name="preflight_touch_none">Touchscreen: not detected; all actions can be done with the remote</string>
+    <string name="preflight_touch_present">Touchscreen: detected; both touch and remote work</string>
+    <string name="preflight_network_ok">Network: connected</string>
+    <string name="preflight_network_off">Network: not connected; balance queries are unavailable for now</string>
+    <string name="preflight_keystore_ok">Secure keystore: available</string>
+    <string name="preflight_keystore_fail">Secure keystore: unavailable; API keys may not be saved encrypted</string>
+    <string name="preflight_ime_ok">Input method: available</string>
+    <string name="preflight_ime_missing">Input method: not detected; a USB keyboard may be needed to enter the API key</string>
+    <string name="preflight_notify_on">Notifications: enabled</string>
+    <string name="preflight_notify_off">Notifications: disabled (does not affect balance queries)</string>
+    <string name="preflight_overlay_ok">Floating ball: available (overlay permission granted)</string>
+    <string name="preflight_overlay_off">Floating ball: usually unavailable on TV; does not affect queries</string>
+    <string name="preflight_biometric_ok">Fingerprint / biometrics: available</string>
+    <string name="preflight_biometric_off">Fingerprint / biometrics: unavailable; password lock is used instead</string>
+    <string name="preflight_storage_ok">Export storage: available</string>
+    <string name="preflight_storage_off">Export storage: unavailable; CSV/backup export may be limited</string>
+    <string name="preflight_install_ok">In-app update install: allowed</string>
+    <string name="preflight_install_off">In-app update install: not allowed; download manually or enable it in system settings</string>
+    <string name="preflight_tips">Controls: D-pad moves focus, OK selects, Back returns. For easier typing, connect a USB mouse or keyboard.</string>
 </resources>

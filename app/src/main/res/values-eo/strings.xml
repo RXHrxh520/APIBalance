@@ -1501,4 +1501,29 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="key_hint_gitee_ai">Alirtokeno de Gitee AI (ai.gitee.com)</string>
     <string name="key_hint_302ai">API-ŝlosilo de 302.AI (permeso por saldopetado necesas)</string>
     <string name="ai_302_no_balance">302.AI ne liveris saldon; certigu, ke ĉi tiu ŝlosilo havas la permeson «salda petado» en la konzolo</string>
+    <!-- Starta antaŭkontrolo de televida reĝimo -->
+    <string name="preflight_title">Antaŭkontrolo de televida reĝimo</string>
+    <string name="preflight_intro">Starta antaŭkontrolo finita. Kapabloj de ĉi tiu aparato:</string>
+    <string name="preflight_device_tv">Aparata reĝimo: televido (fora fokusa adapto ŝaltita)</string>
+    <string name="preflight_remote_ok">Fora direktilo: trovita</string>
+    <string name="preflight_remote_missing">Fora direktilo: ne deklarita de la sistemo (eblas uzi USB-muson aŭ klavaron)</string>
+    <string name="preflight_touch_none">Tuŝekrano: ne trovita; ĉio estas farata per la direktilo</string>
+    <string name="preflight_touch_present">Tuŝekrano: trovita; tuŝado kaj direktilo ambaŭ funkcias</string>
+    <string name="preflight_network_ok">Reto: konektita</string>
+    <string name="preflight_network_off">Reto: ne konektita; saldopetado provizore ne eblas</string>
+    <string name="preflight_keystore_ok">Sekura ŝlosilujo: disponebla</string>
+    <string name="preflight_keystore_fail">Sekura ŝlosilujo: nedisponebla; API-ŝlosiloj eble ne povas esti ŝifritaj</string>
+    <string name="preflight_ime_ok">Enigmetodo: disponebla</string>
+    <string name="preflight_ime_missing">Enigmetodo: ne trovita; eble necesas USB-klavaro por enigi la API-ŝlosilon</string>
+    <string name="preflight_notify_on">Sciigoj: ŝaltitaj</string>
+    <string name="preflight_notify_off">Sciigoj: malŝaltitaj (ne influas saldopetadon)</string>
+    <string name="preflight_overlay_ok">Flosanta globo: disponebla (supermetpermeso donita)</string>
+    <string name="preflight_overlay_off">Flosanta globo: kutime nedisponebla en televido; ne influas petadon</string>
+    <string name="preflight_biometric_ok">Fingrospuro / biometrio: disponebla</string>
+    <string name="preflight_biometric_off">Fingrospuro / biometrio: nedisponebla; pasvorta ŝloso estas uzata</string>
+    <string name="preflight_storage_ok">Elporta konservejo: disponebla</string>
+    <string name="preflight_storage_off">Elporta konservejo: nedisponebla; CSV/copia elportado eble limiĝas</string>
+    <string name="preflight_install_ok">Endoma instalado de ĝisdatigoj: permesita</string>
+    <string name="preflight_install_off">Endoma instalado de ĝisdatigoj: ne permesita; elŝutu mane aŭ ŝaltu en sistemaj agordoj</string>
+    <string name="preflight_tips">Uzado: la direkta klavaro movas fokuson, OK elektas, Reen revenas. Por pli facila tajpado, konektu USB-muson aŭ klavaron.</string>
 </resources>

@@ -142,8 +142,12 @@ public class MainActivity extends Activity {
         checkIntegrityQuietly();
         maybeNightGreeting();
         handleUninstallAction();
-        if (handleQuickQuery()) return;
+        if (handleQuickQuery()) {
+            DevicePreflight.showTvReportOnce(this);
+            return;
+        }
         routeToStart(savedInstanceState);
+        if (!isFinishing()) DevicePreflight.showTvReportOnce(this);
     }
 
     /** values-night 跟随系统 uiMode，这里按用户设置覆盖一次。 */

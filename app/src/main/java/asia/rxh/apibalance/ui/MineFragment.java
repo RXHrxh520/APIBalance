@@ -48,7 +48,7 @@ public class MineFragment extends Fragment {
                 commitName();
                 return true;
             });
-            etName.setOnFocusChangeListener((v, hasFocus) -> {
+            TvFocus.bindFocusChangeListener(etName, (v, hasFocus) -> {
                 if (!hasFocus) commitName();
             });
         }

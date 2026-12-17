@@ -85,6 +85,7 @@ public final class AdvancedNetworkPanel {
         } catch (Throwable diagErr) { Diag.w("AdvancedNetworkPanel", diagErr); }
         try {
             dialog.show();
+            TvFocus.installDialog(dialog);
         } catch (Throwable diagErr) { Diag.w("AdvancedNetworkPanel", diagErr); }
     }
 
