@@ -12,4 +12,9 @@
     <item name="tag_theme_icon" type="id" />
     <item name="tag_theme_bevel" type="id" />
     <item name="tag_press_feedback" type="id" />
+    <!-- 电视遥控焦点适配：已处理标记、已挂接动态子树监听、待补焦点 -->
+    <item name="tag_tv_focus" type="id" />
+    <item name="tag_tv_hierarchy" type="id" />
+    <item name="tag_tv_focus_pending" type="id" />
+    <item name="tag_tv_business_focus" type="id" />
 </resources>
