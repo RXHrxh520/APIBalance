@@ -573,10 +573,15 @@ public final class UiDialog {
         dismissActive();
         if (d == null) return;
         try {
+            android.app.Activity owner = TvFocus.findActivity(d.getContext());
+            final View previousFocus = owner == null ? null : owner.getCurrentFocus();
             remember(d);
+            d.setOnDismissListener(dialog -> TvFocus.restoreFocus(previousFocus));
             d.show();
             centerWindow(d);
             capBodyToScreen(d);
+            // 弹窗内容在 show 之前才拼完：显示后补一次电视遥控焦点。
+            TvFocus.installDialog(d);
         } catch (android.view.WindowManager.BadTokenException diagErr) {
             // 页面已销毁时 show() 必然抛这个，属于正常竞态：留痕即可，不打扰用户。
             Diag.w("UiDialog.show", diagErr);

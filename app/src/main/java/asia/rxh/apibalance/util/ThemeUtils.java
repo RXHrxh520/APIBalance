@@ -268,6 +268,8 @@ public final class ThemeUtils {
         paint(root, spec(root.getContext()));
         tintSwitches(root);
         tintPrimaryButtons(root);
+        // 只有电视/遥控器环境会生效；触摸设备不改焦点属性。
+        asia.rxh.apibalance.ui.TvFocus.install(root);
     }
 
     /** 状态栏/导航栏跟着主题走。 */
