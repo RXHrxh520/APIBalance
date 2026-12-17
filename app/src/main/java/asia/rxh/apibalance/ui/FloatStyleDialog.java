@@ -47,7 +47,9 @@ public final class FloatStyleDialog {
     public static void show(Activity act) {
         if (act == null) return;
         try {
-            new FloatStyleDialog(act).build().show();
+            Dialog dialog = new FloatStyleDialog(act).build();
+            dialog.show();
+            TvFocus.installDialog(dialog);
         } catch (Throwable diagErr) {
             Diag.w("FloatStyleDialog", diagErr);
         }

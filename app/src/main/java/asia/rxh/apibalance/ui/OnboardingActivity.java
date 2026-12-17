@@ -552,7 +552,7 @@ public class OnboardingActivity extends Activity {
             if (v == null) continue;
             v.setFocusable(true);
             v.setFocusableInTouchMode(false);
-            v.setOnFocusChangeListener((view, hasFocus) -> view.animate()
+            TvFocus.bindFocusChangeListener(v, (view, hasFocus) -> view.animate()
                     .scaleX(hasFocus ? 1.05f : 1f)
                     .scaleY(hasFocus ? 1.05f : 1f)
                     .setDuration(120)
@@ -1083,6 +1083,7 @@ public class OnboardingActivity extends Activity {
     private void showAgreementOnce() {
         try {
             if (AppPrefs.isLegalAccepted(this)) {
+                DevicePreflight.showTvReportOnce(this);
                 return;
             }
             String body = getString(R.string.agreement_user) + "\n\n"
@@ -1092,7 +1093,10 @@ public class OnboardingActivity extends Activity {
                     body,
                     getString(R.string.agreement_agree),
                     getString(R.string.agreement_reject),
-                    () -> AppPrefs.acceptLegal(this),
+                    () -> {
+                        AppPrefs.acceptLegal(this);
+                        DevicePreflight.showTvReportOnce(this);
+                    },
                     this::finish);
         } catch (Throwable diagErr) {
             Diag.w("OnboardingActivity", diagErr);

@@ -106,6 +106,7 @@ public final class NetworkSettingsPanel {
         } catch (Throwable diagErr) { Diag.w("NetworkSettingsPanel", diagErr); }
         try {
             dialog.show();
+            TvFocus.installDialog(dialog);
         } catch (Throwable diagErr) { Diag.w("NetworkSettingsPanel", diagErr); }
         return dialog;
     }

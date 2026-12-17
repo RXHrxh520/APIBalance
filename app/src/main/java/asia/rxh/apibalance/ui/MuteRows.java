@@ -102,5 +102,6 @@ public final class MuteRows {
         dlg.setTitle(c.getString(R.string.mute_pick_date));
         dlg.getDatePicker().setMinDate(System.currentTimeMillis());
         dlg.show();
+        TvFocus.installDialog(dlg);
     }
 }
