@@ -17,4 +17,8 @@
     <item name="tag_tv_hierarchy" type="id" />
     <item name="tag_tv_focus_pending" type="id" />
     <item name="tag_tv_business_focus" type="id" />
+    <!-- 键盘 / 桌面形态：前景原图、已绑定按键与触摸模式监听 -->
+    <item name="tag_tv_orig_fg" type="id" />
+    <item name="tag_tv_keyboard_active" type="id" />
+    <item name="tag_tv_touch_mode_watch" type="id" />
 </resources>

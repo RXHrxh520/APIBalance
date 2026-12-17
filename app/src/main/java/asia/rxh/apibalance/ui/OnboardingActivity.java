@@ -184,6 +184,11 @@ public class OnboardingActivity extends Activity {
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
     }
 
+    /** 硬件键盘 Esc：等同系统返回（重新运行引导时不回设置页，统一回主界面）。 */
+    void handleKeyboardBack() {
+        gotoMain();
+    }
+
     // API 33+ 的预测式返回走已注册的 OnBackInvokedCallback；这里只是旧系统与按钮返回的兜底。
     @android.annotation.SuppressLint("GestureBackNavigation")
     @Override

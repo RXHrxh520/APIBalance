@@ -1539,4 +1539,5 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="preflight_install_ok">In-app update install: allowed</string>
     <string name="preflight_install_off">In-app update install: not allowed; download manually or enable it in system settings</string>
     <string name="preflight_tips">Controls: D-pad moves focus, OK selects, Back returns. For easier typing, connect a USB mouse or keyboard.</string>
+    <string name="kbd_mode_tip">Keyboard mode: use arrow keys or Tab to move focus, Enter to confirm, Esc to go back, Ctrl+R to refresh</string>
 </resources>

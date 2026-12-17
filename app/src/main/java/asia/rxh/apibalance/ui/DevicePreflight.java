@@ -38,6 +38,7 @@ public final class DevicePreflight {
 
     private static final String PREFS = "device_preflight";
     private static final String KEY_SHOWN_VERSION = "tv_report_shown_version";
+    private static final String KEY_KBD_TIP_VERSION = "kbd_tip_shown_version";
 
     private static volatile Report sCached;
     private static boolean sReportScheduled;
@@ -238,6 +239,24 @@ public final class DevicePreflight {
         } catch (Throwable t) {
             sReportScheduled = false;
             Diag.w("DevicePreflight.show", t);
+        }
+    }
+
+    /**
+     * 硬件键盘 / 桌面形态每个版本首次启动提示一次快捷键。
+     * 电视端已有完整预检弹窗，这里不重复打扰。
+     */
+    public static void showKeyboardTipOnce(final Activity activity) {
+        if (activity == null || activity.isFinishing()) return;
+        try {
+            if (TvFocus.isTv(activity) || !TvFocus.isKeyboardUi(activity)) return;
+            SharedPreferences sp = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            if (sp.getInt(KEY_KBD_TIP_VERSION, -1) == BuildConfig.VERSION_CODE) return;
+            sp.edit().putInt(KEY_KBD_TIP_VERSION, BuildConfig.VERSION_CODE).apply();
+            android.widget.Toast.makeText(activity, activity.getString(R.string.kbd_mode_tip),
+                    android.widget.Toast.LENGTH_LONG).show();
+        } catch (Throwable t) {
+            Diag.w("DevicePreflight.showKeyboardTipOnce", t);
         }
     }
 
