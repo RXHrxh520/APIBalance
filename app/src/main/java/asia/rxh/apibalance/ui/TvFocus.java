@@ -188,26 +188,42 @@ public final class TvFocus {
         return false;
     }
 
-    /** Tab / Shift+Tab 走焦：到末尾自动回到第一个（Shift+Tab 反向回到最后一个）。 */
+    /** Tab / Shift+Tab 走焦：按界面树顺序循环，到末尾自动回到第一个。 */
     public static boolean moveFocusByTab(Activity activity, boolean backward) {
         if (activity == null) return false;
         try {
             Window w = activity.getWindow();
             View decor = w == null ? null : w.getDecorView();
             if (decor == null) return false;
+            java.util.List<View> targets = new java.util.ArrayList<>();
+            collectFocusables(decor, targets);
+            if (targets.isEmpty()) return false;
             View focused = decor.findFocus();
-            View next = null;
-            if (focused != null) {
-                next = focused.focusSearch(backward ? View.FOCUS_BACKWARD : View.FOCUS_FORWARD);
+            int idx = targets.indexOf(focused);
+            int next;
+            if (idx < 0) {
+                next = backward ? targets.size() - 1 : 0;
+            } else {
+                next = (idx + (backward ? -1 : 1) + targets.size()) % targets.size();
             }
-            if (next == null || next == focused) {
-                next = backward ? findLastFocusable(decor, true) : findFirstFocusable(decor, true);
-            }
-            if (next != null && next.requestFocus()) return true;
+            return targets.get(next).requestFocus();
         } catch (Throwable t) {
             Diag.w("TvFocus.moveFocusByTab", t);
         }
         return false;
+    }
+
+    private static void collectFocusables(View v, java.util.List<View> out) {
+        if (v == null || v.getVisibility() != View.VISIBLE) return;
+        if (v.isFocusable() && v.isEnabled() && v.getWidth() > 0 && v.getHeight() > 0) {
+            out.add(v);
+        }
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                collectFocusables(g.getChildAt(i), out);
+            }
+        }
     }
 
     /** 弹窗显示后调用：补焦点并把初始焦点放到输入框 / 确认按钮上。 */
@@ -482,19 +498,4 @@ public final class TvFocus {
         return null;
     }
 
-    private static View findLastFocusable(View v, boolean requireSize) {
-        if (v == null || v.getVisibility() != View.VISIBLE) return null;
-        if (v instanceof ViewGroup) {
-            ViewGroup g = (ViewGroup) v;
-            for (int i = g.getChildCount() - 1; i >= 0; i--) {
-                View hit = findLastFocusable(g.getChildAt(i), requireSize);
-                if (hit != null) return hit;
-            }
-        }
-        if (v.isFocusable() && v.isEnabled()
-                && (!requireSize || (v.getWidth() > 0 && v.getHeight() > 0))) {
-            return v;
-        }
-        return null;
     }
-}
