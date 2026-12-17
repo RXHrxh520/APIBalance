@@ -1524,4 +1524,5 @@
     <string name="preflight_install_ok">應用內更新安裝：已允許</string>
     <string name="preflight_install_off">應用內更新安裝：未允許，需手動下載或至系統設定開啟</string>
     <string name="preflight_tips">操作提示：方向鍵移動焦點，確定鍵點擊，返回鍵返回。若遙控器不便輸入，可外接 USB 滑鼠或鍵盤。</string>
+    <string name="kbd_mode_tip">鍵盤模式：方向鍵或 Tab 移動焦點，Enter 確認，Esc 返回，Ctrl+R 重新整理餘額</string>
 </resources>

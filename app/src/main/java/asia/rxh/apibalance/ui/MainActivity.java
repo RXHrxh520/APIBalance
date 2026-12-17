@@ -144,10 +144,58 @@ public class MainActivity extends Activity {
         handleUninstallAction();
         if (handleQuickQuery()) {
             DevicePreflight.showTvReportOnce(this);
+            DevicePreflight.showKeyboardTipOnce(this);
             return;
         }
         routeToStart(savedInstanceState);
-        if (!isFinishing()) DevicePreflight.showTvReportOnce(this);
+        if (!isFinishing()) {
+            DevicePreflight.showTvReportOnce(this);
+            DevicePreflight.showKeyboardTipOnce(this);
+        }
+    }
+
+    /**
+     * 硬件键盘 / 桌面形态快捷键：
+     * Esc 走统一返回，Ctrl+R / F5 刷新余额，Tab 与方向键懒激活焦点体系。
+     * 触摸设备的普通触摸事件不经过这里，行为不变。
+     */
+    @Override
+    public boolean dispatchKeyEvent(android.view.KeyEvent event) {
+        if (event != null && event.getAction() == android.view.KeyEvent.ACTION_DOWN
+                && event.getRepeatCount() == 0) {
+            int key = event.getKeyCode();
+            if (key == android.view.KeyEvent.KEYCODE_ESCAPE) {
+                if (handleBack()) return true;
+                finish();
+                return true;
+            }
+            if (key == android.view.KeyEvent.KEYCODE_F5
+                    || (event.isCtrlPressed() && key == android.view.KeyEvent.KEYCODE_R)) {
+                try {
+                    android.app.Fragment f = getFragmentManager().findFragmentById(R.id.container);
+                    if (f instanceof BalanceFragment
+                            && ((BalanceFragment) f).refreshFromShortcut()) {
+                        return true;
+                    }
+                } catch (Throwable diagErr) {
+                    Diag.w("MainActivity", diagErr);
+                }
+            }
+            boolean navKey = key == android.view.KeyEvent.KEYCODE_TAB
+                    || key == android.view.KeyEvent.KEYCODE_DPAD_UP
+                    || key == android.view.KeyEvent.KEYCODE_DPAD_DOWN
+                    || key == android.view.KeyEvent.KEYCODE_DPAD_LEFT
+                    || key == android.view.KeyEvent.KEYCODE_DPAD_RIGHT;
+            if (navKey && !TvFocus.usesKeyFocus(this)) {
+                // 配置没识别出硬件键盘时的兜底：第一次按导航键再启用焦点。
+                TvFocus.activateForKeyboard(this);
+                if (key == android.view.KeyEvent.KEYCODE_TAB
+                        && TvFocus.moveFocusByTab(this, event.isShiftPressed())) {
+                    return true;
+                }
+            }
+        }
+        return super.dispatchKeyEvent(event);
     }
 
     /** values-night 跟随系统 uiMode，这里按用户设置覆盖一次。 */
