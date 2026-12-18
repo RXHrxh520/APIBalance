@@ -12,24 +12,24 @@
         android:orientation="vertical"
         android:paddingLeft="28dp"
         android:paddingRight="28dp"
-        android:paddingTop="44dp"
+        android:paddingTop="30dp"
         android:paddingBottom="28dp">
 
-        <!-- Logo 区域：图标放进柔和的圆角底座里，不再是孤零零贴在背景上 -->
+        <!-- 登录页小徽章：保留品牌温度，但不抢输入框的视觉中心 -->
         <LinearLayout
             android:id="@+id/logo_tile"
-            android:layout_width="104dp"
-            android:layout_height="104dp"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
             android:background="@drawable/bg_card_balance"
-            android:elevation="3dp"
+            android:elevation="1dp"
             android:gravity="center"
             android:orientation="vertical">
 
             <ImageView
                 android:id="@+id/iv_logo"
-                android:layout_width="68dp"
-                android:layout_height="68dp"
-                android:src="@drawable/ic_app_logo"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:src="@drawable/ic_app_logo_compact"
                 android:contentDescription="@string/app_name"
                 android:scaleType="fitCenter" />
         </LinearLayout>
@@ -38,7 +38,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
+            android:layout_marginTop="14dp"
             android:letterSpacing="0.02"
             android:text="@string/str_001"
             android:textColor="@color/text_primary"
