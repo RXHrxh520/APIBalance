@@ -40,7 +40,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.view.Window;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -597,14 +596,9 @@ public class ScreenshotActivity extends Activity {
     }
 
     private void styleWindow() {
-        Window w = getWindow();
-        w.setStatusBarColor(ThemeUtils.accent(this));
-        w.setNavigationBarColor(ThemeUtils.cardBg(this));
-        // 状态栏是品牌紫，强制用白色图标；导航栏是浅色，保持深色图标
-        int flags = w.getDecorView().getSystemUiVisibility();
-        flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-        flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-        w.getDecorView().setSystemUiVisibility(flags);
+        // 与真实页面保持一致：Android 15+ 强制边到边时由统一样式入口给内容区补系统栏内边距，
+        // 避免截图夹具里的顶部操作栏压到状态栏、底部导航被手势条遮住。
+        ThemeUtils.applySystemBars(this);
     }
 
     private int dp(int value) {
