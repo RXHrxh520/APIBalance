@@ -74,87 +74,129 @@ public final class AppPrefs {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
+    // 统一读写入口：只在这里拼 key 和 SharedPreferences 编辑操作，设置项方法只关心默认值和业务含义。
+
+    private static boolean readBool(Context c, String key, boolean def) {
+        return sp(c).getBoolean(key, def);
+    }
+
+    private static void writeBool(Context c, String key, boolean value) {
+        sp(c).edit().putBoolean(key, value).apply();
+    }
+
+    private static int readInt(Context c, String key, int def) {
+        return sp(c).getInt(key, def);
+    }
+
+    private static void writeInt(Context c, String key, int value) {
+        sp(c).edit().putInt(key, value).apply();
+    }
+
+    private static long readLong(Context c, String key, long def) {
+        return sp(c).getLong(key, def);
+    }
+
+    private static void writeLong(Context c, String key, long value) {
+        sp(c).edit().putLong(key, value).apply();
+    }
+
+    private static float readFloat(Context c, String key, float def) {
+        return sp(c).getFloat(key, def);
+    }
+
+    private static void writeFloat(Context c, String key, float value) {
+        sp(c).edit().putFloat(key, value).apply();
+    }
+
+    private static String readString(Context c, String key, String def) {
+        return sp(c).getString(key, def);
+    }
+
+    private static void writeString(Context c, String key, String value) {
+        sp(c).edit().putString(key, value).apply();
+    }
+
     // ---- 超时/重试 ----
     public static int getTimeoutSec(Context c) {
-        return sp(c).getInt(KEY_TIMEOUT, 15);
+        return readInt(c, KEY_TIMEOUT, 15);
     }
 
     public static void setTimeoutSec(Context c, int sec) {
-        sp(c).edit().putInt(KEY_TIMEOUT, sec).apply();
+        writeInt(c, KEY_TIMEOUT, sec);
     }
 
     public static int getRetryCount(Context c) {
-        return sp(c).getInt(KEY_RETRY, 0);
+        return readInt(c, KEY_RETRY, 0);
     }
 
     public static void setRetryCount(Context c, int n) {
-        sp(c).edit().putInt(KEY_RETRY, n).apply();
+        writeInt(c, KEY_RETRY, n);
     }
 
     // ---- 多币种显示 ----
     public static int getDisplayCurrency(Context c) {
-        return sp(c).getInt(KEY_CURRENCY, 0);
+        return readInt(c, KEY_CURRENCY, 0);
     }
 
     public static void setDisplayCurrency(Context c, int mode) {
-        sp(c).edit().putInt(KEY_CURRENCY, mode).apply();
+        writeInt(c, KEY_CURRENCY, mode);
     }
 
     // ---- 代理 ----
     public static boolean isProxyEnabled(Context c) {
-        return sp(c).getBoolean(KEY_PROXY, false);
+        return readBool(c, KEY_PROXY, false);
     }
 
     public static void setProxyEnabled(Context c, boolean b) {
-        sp(c).edit().putBoolean(KEY_PROXY, b).apply();
+        writeBool(c, KEY_PROXY, b);
     }
 
     public static String getProxyHost(Context c) {
-        return sp(c).getString(KEY_PROXY_HOST, "127.0.0.1");
+        return readString(c, KEY_PROXY_HOST, "127.0.0.1");
     }
 
     public static void setProxyHost(Context c, String h) {
-        sp(c).edit().putString(KEY_PROXY_HOST, h).apply();
+        writeString(c, KEY_PROXY_HOST, h);
     }
 
     public static int getProxyPort(Context c) {
-        return sp(c).getInt(KEY_PROXY_PORT, 7890);
+        return readInt(c, KEY_PROXY_PORT, 7890);
     }
 
     public static void setProxyPort(Context c, int p) {
-        sp(c).edit().putInt(KEY_PROXY_PORT, p).apply();
+        writeInt(c, KEY_PROXY_PORT, p);
     }
 
     /** 0=HTTP，1=SOCKS5；默认 HTTP，兼容旧版本只有 host/port 的配置。 */
     public static int getProxyType(Context c) {
         // 旧版本存过 2（HTTPS 代理），这条链路从来没实现过，读出来一律按 HTTP 处理。
-        return sp(c).getInt("proxy_type", 0) == 1 ? 1 : 0;
+        return readInt(c, "proxy_type", 0) == 1 ? 1 : 0;
     }
 
     public static void setProxyType(Context c, int type) {
-        sp(c).edit().putInt("proxy_type", type == 1 ? 1 : 0).apply();
+        writeInt(c, "proxy_type", type == 1 ? 1 : 0);
     }
 
     // ---- DNS / IP 协议（只影响本应用，不改系统设置） ----
     public static int getDnsMode(Context c) {
-        return sp(c).getInt("dns_mode", NetworkDns.DNS_SYSTEM);
+        return readInt(c, "dns_mode", NetworkDns.DNS_SYSTEM);
     }
 
     public static void setDnsMode(Context c, int mode) {
-        sp(c).edit().putInt("dns_mode", mode == NetworkDns.DNS_DOH
-                ? NetworkDns.DNS_DOH : NetworkDns.DNS_SYSTEM).apply();
+        writeInt(c, "dns_mode", mode == NetworkDns.DNS_DOH
+                ? NetworkDns.DNS_DOH : NetworkDns.DNS_SYSTEM);
     }
 
     public static String getDohUrl(Context c) {
-        return sp(c).getString("doh_url", "");
+        return readString(c, "doh_url", "");
     }
 
     public static void setDohUrl(Context c, String url) {
-        sp(c).edit().putString("doh_url", url == null ? "" : url.trim()).apply();
+        writeString(c, "doh_url", url == null ? "" : url.trim());
     }
 
     public static int getIpMode(Context c) {
-        int mode = sp(c).getInt("ip_mode", NetworkDns.IP_AUTO);
+        int mode = readInt(c, "ip_mode", NetworkDns.IP_AUTO);
         return mode >= NetworkDns.IP_AUTO && mode <= NetworkDns.IP_V6_ONLY
                 ? mode : NetworkDns.IP_AUTO;
     }
@@ -163,58 +205,58 @@ public final class AppPrefs {
         if (mode < NetworkDns.IP_AUTO || mode > NetworkDns.IP_V6_ONLY) {
             mode = NetworkDns.IP_AUTO;
         }
-        sp(c).edit().putInt("ip_mode", mode).apply();
+        writeInt(c, "ip_mode", mode);
     }
 
     // ---- 隐私开关 ----
     public static boolean noScreenshot(Context c) {
-        return sp(c).getBoolean(KEY_NO_SCREENSHOT, false);
+        return readBool(c, KEY_NO_SCREENSHOT, false);
     }
 
     public static void setNoScreenshot(Context c, boolean b) {
-        sp(c).edit().putBoolean(KEY_NO_SCREENSHOT, b).apply();
+        writeBool(c, KEY_NO_SCREENSHOT, b);
     }
 
     public static boolean noNotify(Context c) {
-        return sp(c).getBoolean(KEY_NO_NOTIFY, false);
+        return readBool(c, KEY_NO_NOTIFY, false);
     }
 
     public static void setNoNotify(Context c, boolean b) {
-        sp(c).edit().putBoolean(KEY_NO_NOTIFY, b).apply();
+        writeBool(c, KEY_NO_NOTIFY, b);
     }
 
     public static boolean hideRecents(Context c) {
-        return sp(c).getBoolean(KEY_HIDE_RECENTS, false);
+        return readBool(c, KEY_HIDE_RECENTS, false);
     }
 
     public static void setHideRecents(Context c, boolean b) {
-        sp(c).edit().putBoolean(KEY_HIDE_RECENTS, b).apply();
+        writeBool(c, KEY_HIDE_RECENTS, b);
     }
 
     // ---- 余额提醒 ----
     public static boolean isAlertEnabled(Context c) {
-        return sp(c).getBoolean(KEY_ALERT_ENABLED, false);
+        return readBool(c, KEY_ALERT_ENABLED, false);
     }
 
     public static void setAlertEnabled(Context c, boolean b) {
-        sp(c).edit().putBoolean(KEY_ALERT_ENABLED, b).apply();
+        writeBool(c, KEY_ALERT_ENABLED, b);
     }
 
     /** 锁屏连续输错限制：默认开启，用户可在设置里关掉。 */
     public static boolean isLockLimitEnabled(Context c) {
-        return sp(c).getBoolean("lock_limit_enabled", true);
+        return readBool(c, "lock_limit_enabled", true);
     }
 
     public static void setLockLimitEnabled(Context c, boolean enabled) {
-        sp(c).edit().putBoolean("lock_limit_enabled", enabled).apply();
+        writeBool(c, "lock_limit_enabled", enabled);
     }
 
     public static double getAlertThreshold(Context c) {
-        return sp(c).getFloat(KEY_ALERT_THRESHOLD, 10f);
+        return readFloat(c, KEY_ALERT_THRESHOLD, 10f);
     }
 
     public static void setAlertThreshold(Context c, double v) {
-        sp(c).edit().putFloat(KEY_ALERT_THRESHOLD, (float) v).apply();
+        writeFloat(c, KEY_ALERT_THRESHOLD, (float) v);
     }
 
     /**
@@ -225,30 +267,30 @@ public final class AppPrefs {
 
     /** 上次见到的配额百分比，用来判断窗口有没有重置过。 */
     public static int getQuotaLastPercent(Context c, int providerId) {
-        return sp(c).getInt("quota_last_pct_" + providerId, -1);
+        return readInt(c, "quota_last_pct_" + providerId, -1);
     }
 
     public static void setQuotaLastPercent(Context c, int providerId, int pct) {
-        sp(c).edit().putInt("quota_last_pct_" + providerId, pct).apply();
+        writeInt(c, "quota_last_pct_" + providerId, pct);
     }
 
     /** 这一轮低配额提醒是否已经发过，避免每 15 分钟重复响。 */
     public static boolean isQuotaLowSent(Context c, int providerId) {
-        return sp(c).getBoolean("quota_low_sent_" + providerId, false);
+        return readBool(c, "quota_low_sent_" + providerId, false);
     }
 
     public static void setQuotaLowSent(Context c, int providerId, boolean sent) {
-        sp(c).edit().putBoolean("quota_low_sent_" + providerId, sent).apply();
+        writeBool(c, "quota_low_sent_" + providerId, sent);
     }
 
     // ---- 后台刷新退避 ----
     /** 连续失败次数：成功清零，失败累加，调度按 2 的幂延后。 */
     public static int getRefreshFails(Context c) {
-        return sp(c).getInt("refresh_fails", 0);
+        return readInt(c, "refresh_fails", 0);
     }
 
     public static void setRefreshFails(Context c, int n) {
-        sp(c).edit().putInt("refresh_fails", Math.max(n, 0)).apply();
+        writeInt(c, "refresh_fails", Math.max(n, 0));
     }
 
     public static int bumpRefreshFails(Context c) {
@@ -259,36 +301,36 @@ public final class AppPrefs {
 
     // ---- 定时刷新 ----
     public static boolean isAutoRefresh(Context c) {
-        return sp(c).getBoolean(KEY_AUTO_REFRESH, false);
+        return readBool(c, KEY_AUTO_REFRESH, false);
     }
 
     public static void setAutoRefresh(Context c, boolean b) {
-        sp(c).edit().putBoolean(KEY_AUTO_REFRESH, b).apply();
+        writeBool(c, KEY_AUTO_REFRESH, b);
     }
 
     // ---- 静音时段 ----
     public static boolean isQuietEnabled(Context c) {
-        return sp(c).getBoolean(KEY_QUIET_ENABLED, false);
+        return readBool(c, KEY_QUIET_ENABLED, false);
     }
 
     public static void setQuietEnabled(Context c, boolean b) {
-        sp(c).edit().putBoolean(KEY_QUIET_ENABLED, b).apply();
+        writeBool(c, KEY_QUIET_ENABLED, b);
     }
 
     public static int getQuietStart(Context c) {
-        return sp(c).getInt(KEY_QUIET_START, 23); // 23:00
+        return readInt(c, KEY_QUIET_START, 23); // 23:00
     }
 
     public static void setQuietStart(Context c, int h) {
-        sp(c).edit().putInt(KEY_QUIET_START, h).apply();
+        writeInt(c, KEY_QUIET_START, h);
     }
 
     public static int getQuietEnd(Context c) {
-        return sp(c).getInt(KEY_QUIET_END, 7); // 07:00
+        return readInt(c, KEY_QUIET_END, 7); // 07:00
     }
 
     public static void setQuietEnd(Context c, int h) {
-        sp(c).edit().putInt(KEY_QUIET_END, h).apply();
+        writeInt(c, KEY_QUIET_END, h);
     }
 
     public static boolean inQuietHours(Context c) {
@@ -308,11 +350,11 @@ public final class AppPrefs {
 
     // ---- 常驻通知 ----
     public static boolean isStickyNotify(Context c) {
-        return sp(c).getBoolean(KEY_STICKY_NOTIFY, false);
+        return readBool(c, KEY_STICKY_NOTIFY, false);
     }
 
     public static void setStickyNotify(Context c, boolean b) {
-        sp(c).edit().putBoolean(KEY_STICKY_NOTIFY, b).apply();
+        writeBool(c, KEY_STICKY_NOTIFY, b);
     }
 
     // ---- UA / 日志 ---- TLS 证书校验恒开启（安全要求），不再提供关闭开关
@@ -331,28 +373,28 @@ public final class AppPrefs {
 
     /** 用户自定义的趣味卡片文案；为空则用内置文案。 */
     public static String getCustomQuip(Context c) {
-        return sp(c).getString("custom_quip", "");
+        return readString(c, "custom_quip", "");
     }
 
     public static void setCustomQuip(Context c, String q) {
-        sp(c).edit().putString("custom_quip", q == null ? "" : q).apply();
+        writeString(c, "custom_quip", q == null ? "" : q);
     }
 
     /** 代理鉴权（部分企业代理需要账号密码）。 */
     public static String getProxyUser(Context c) {
-        return sp(c).getString("proxy_user", "");
+        return readString(c, "proxy_user", "");
     }
 
     public static void setProxyUser(Context c, String u) {
-        sp(c).edit().putString("proxy_user", u == null ? "" : u).apply();
+        writeString(c, "proxy_user", u == null ? "" : u);
     }
 
     public static String getProxyPass(Context c) {
-        return sp(c).getString("proxy_pass", "");
+        return readString(c, "proxy_pass", "");
     }
 
     public static void setProxyPass(Context c, String pw) {
-        sp(c).edit().putString("proxy_pass", pw == null ? "" : pw).apply();
+        writeString(c, "proxy_pass", pw == null ? "" : pw);
     }
 
     /** 用户昵称（仅本机保存）。未设置时返回空串，界面显示 NULL。 */
@@ -364,11 +406,11 @@ public final class AppPrefs {
 
     /** 屏蔽更新提示的截止时间戳；0 表示未屏蔽。 */
     public static long getMuteUpdateUntil(Context c) {
-        return sp(c).getLong("mute_update_until", 0L);
+        return readLong(c, "mute_update_until", 0L);
     }
 
     public static void setMuteUpdateUntil(Context c, long until) {
-        sp(c).edit().putLong("mute_update_until", until).apply();
+        writeLong(c, "mute_update_until", until);
     }
 
     public static boolean isUpdateMuted(Context c) {
@@ -377,11 +419,11 @@ public final class AppPrefs {
 
     /** 屏蔽公告提示的截止时间戳；0 表示未屏蔽。 */
     public static long getMuteNoticeUntil(Context c) {
-        return sp(c).getLong("mute_notice_until", 0L);
+        return readLong(c, "mute_notice_until", 0L);
     }
 
     public static void setMuteNoticeUntil(Context c, long until) {
-        sp(c).edit().putLong("mute_notice_until", until).apply();
+        writeLong(c, "mute_notice_until", until);
     }
 
     public static boolean isNoticeMuted(Context c) {
@@ -390,41 +432,41 @@ public final class AppPrefs {
 
     /** 引导页选了专业模式，进主界面后补答 5 道安全题。 */
     public static boolean isPendingProQuiz(Context c) {
-        return sp(c).getBoolean("pending_pro_quiz", false);
+        return readBool(c, "pending_pro_quiz", false);
     }
 
     public static void setPendingProQuiz(Context c, boolean pending) {
-        sp(c).edit().putBoolean("pending_pro_quiz", pending).apply();
+        writeBool(c, "pending_pro_quiz", pending);
     }
 
     /** 是否已经提示过「长按可自定义峰谷文案」。 */
     public static boolean isQuipHintShown(Context c) {
-        return sp(c).getBoolean("quip_hint_shown", false);
+        return readBool(c, "quip_hint_shown", false);
     }
 
     public static void setQuipHintShown(Context c, boolean shown) {
-        sp(c).edit().putBoolean("quip_hint_shown", shown).apply();
+        writeBool(c, "quip_hint_shown", shown);
     }
 
     public static boolean isLegacyUi(Context c) {
         // 默认走新版设置：老版长列表仍保留，可在引导页最后一屏或设置里切回去
-        return sp(c).getBoolean("legacy_ui", false);
+        return readBool(c, "legacy_ui", false);
     }
 
     public static void setLegacyUi(Context c, boolean legacy) {
-        sp(c).edit().putBoolean("legacy_ui", legacy).apply();
+        writeBool(c, "legacy_ui", legacy);
     }
 
     public static String getNickname(Context c) {
-        return sp(c).getString("nickname", "");
+        return readString(c, "nickname", "");
     }
 
     public static void setNickname(Context c, String n) {
-        sp(c).edit().putString("nickname", n == null ? "" : n).apply();
+        writeString(c, "nickname", n == null ? "" : n);
     }
 
     public static String getUserAgent(Context c) {
-        String v = sp(c).getString(KEY_USER_AGENT, null);
+        String v = readString(c, KEY_USER_AGENT, null);
         // 旧版本存下来的 "APIBalance/1.x.x" 视为未自定义：跟随当前版本号重新生成
         if (v == null || v.trim().isEmpty() || v.matches("APIBalance/[0-9]+(\\.[0-9]+)*")) {
             return defaultUserAgent(c);
@@ -433,24 +475,24 @@ public final class AppPrefs {
     }
 
     public static void setUserAgent(Context c, String ua) {
-        sp(c).edit().putString(KEY_USER_AGENT, ua).apply();
+        writeString(c, KEY_USER_AGENT, ua);
     }
 
     public static boolean isReqLog(Context c) {
-        return sp(c).getBoolean(KEY_REQ_LOG, false);
+        return readBool(c, KEY_REQ_LOG, false);
     }
 
     public static void setReqLog(Context c, boolean b) {
-        sp(c).edit().putBoolean(KEY_REQ_LOG, b).apply();
+        writeBool(c, KEY_REQ_LOG, b);
     }
 
     // ---- 字体大小 ----
     public static int getFontSize(Context c) {
-        return sp(c).getInt(KEY_FONT_SIZE, 1);
+        return readInt(c, KEY_FONT_SIZE, 1);
     }
 
     public static void setFontSize(Context c, int v) {
-        sp(c).edit().putInt(KEY_FONT_SIZE, v).apply();
+        writeInt(c, KEY_FONT_SIZE, v);
     }
 
     public static float getFontScale(Context c) {
@@ -460,29 +502,29 @@ public final class AppPrefs {
 
     // ---- 自定义背景 ----
     public static String getBgPath(Context c) {
-        return sp(c).getString(KEY_BG_PATH, null);
+        return readString(c, KEY_BG_PATH, null);
     }
 
     public static void setBgPath(Context c, String p) {
-        sp(c).edit().putString(KEY_BG_PATH, p).apply();
+        writeString(c, KEY_BG_PATH, p);
     }
 
     // ---- 悬浮窗 ----
     public static boolean isFloatWin(Context c) {
-        return sp(c).getBoolean(KEY_FLOAT, false);
+        return readBool(c, KEY_FLOAT, false);
     }
 
     public static void setFloatWin(Context c, boolean b) {
-        sp(c).edit().putBoolean(KEY_FLOAT, b).apply();
+        writeBool(c, KEY_FLOAT, b);
     }
 
     // ---- 刷新间隔（秒）----
     public static int getRefreshIntervalSec(Context c) {
-        return sp(c).getInt(KEY_REFRESH_INTERVAL, 3600); // 默认 1 小时
+        return readInt(c, KEY_REFRESH_INTERVAL, 3600); // 默认 1 小时
     }
 
     public static void setRefreshIntervalSec(Context c, int sec) {
-        sp(c).edit().putInt(KEY_REFRESH_INTERVAL, sec).apply();
+        writeInt(c, KEY_REFRESH_INTERVAL, sec);
     }
 
     /**
@@ -509,20 +551,20 @@ public final class AppPrefs {
     private static final String KEY_LAST_UPDATE_CHECK = "last_update_check";
 
     public static int getLanguage(Context c) {
-        return sp(c).getInt(KEY_LANG, 0);
+        return readInt(c, KEY_LANG, 0);
     }
 
 
     public static void setLanguage(Context c, int lang) {
-        sp(c).edit().putInt(KEY_LANG, lang).apply();
+        writeInt(c, KEY_LANG, lang);
     }
 
     public static long getLastUpdateCheck(Context c) {
-        return sp(c).getLong(KEY_LAST_UPDATE_CHECK, 0);
+        return readLong(c, KEY_LAST_UPDATE_CHECK, 0);
     }
 
     public static void setLastUpdateCheck(Context c, long t) {
-        sp(c).edit().putLong(KEY_LAST_UPDATE_CHECK, t).apply();
+        writeLong(c, KEY_LAST_UPDATE_CHECK, t);
     }
 
     // ---- 自定义汇率（URL + 约定 JSON，用户提供地址）----
@@ -532,29 +574,29 @@ public final class AppPrefs {
 
     /** 用户自定义汇率 JSON（从用户提供的 URL 拉取缓存），如 {"usd_cny": 7.20}。 */
     public static String getRateJson(Context c) {
-        return sp(c).getString(KEY_RATE_JSON, null);
+        return readString(c, KEY_RATE_JSON, null);
     }
 
     public static void setRateJson(Context c, String json) {
-        sp(c).edit().putString(KEY_RATE_JSON, json).apply();
+        writeString(c, KEY_RATE_JSON, json);
     }
 
     /** 用户提供的汇率 JSON 地址（约定的 JSON 格式：{"usd_cny": 7.20}）。 */
     public static String getRateUrl(Context c) {
-        return sp(c).getString(KEY_RATE_URL, null);
+        return readString(c, KEY_RATE_URL, null);
     }
 
     public static void setRateUrl(Context c, String url) {
-        sp(c).edit().putString(KEY_RATE_URL, url).apply();
+        writeString(c, KEY_RATE_URL, url);
     }
 
     /** 调试开关：只允许汇率请求使用 HTTP，默认关闭。 */
     public static boolean isRateHttpAllowed(Context c) {
-        return sp(c).getBoolean(KEY_RATE_HTTP, false);
+        return readBool(c, KEY_RATE_HTTP, false);
     }
 
     public static void setRateHttpAllowed(Context c, boolean allowed) {
-        sp(c).edit().putBoolean(KEY_RATE_HTTP, allowed).apply();
+        writeBool(c, KEY_RATE_HTTP, allowed);
     }
 
     /** 解析用户汇率（USD→CNY）。JSON 无效或缺失时返回默认 7.2。 */
@@ -578,27 +620,27 @@ public final class AppPrefs {
     private static final String KEY_AUTO_DARK_END = "auto_dark_end";
 
     public static boolean isAutoDark(Context c) {
-        return sp(c).getBoolean(KEY_AUTO_DARK, false);
+        return readBool(c, KEY_AUTO_DARK, false);
     }
 
     public static void setAutoDark(Context c, boolean b) {
-        sp(c).edit().putBoolean(KEY_AUTO_DARK, b).apply();
+        writeBool(c, KEY_AUTO_DARK, b);
     }
 
     public static int getAutoDarkStart(Context c) {
-        return sp(c).getInt(KEY_AUTO_DARK_START, 22);
+        return readInt(c, KEY_AUTO_DARK_START, 22);
     }
 
     public static int getAutoDarkEnd(Context c) {
-        return sp(c).getInt(KEY_AUTO_DARK_END, 7);
+        return readInt(c, KEY_AUTO_DARK_END, 7);
     }
 
     public static void setAutoDarkStart(Context c, int h) {
-        sp(c).edit().putInt(KEY_AUTO_DARK_START, h).apply();
+        writeInt(c, KEY_AUTO_DARK_START, h);
     }
 
     public static void setAutoDarkEnd(Context c, int h) {
-        sp(c).edit().putInt(KEY_AUTO_DARK_END, h).apply();
+        writeInt(c, KEY_AUTO_DARK_END, h);
     }
 
     public static boolean inAutoDarkHours(Context c) {
@@ -616,11 +658,11 @@ public final class AppPrefs {
     private static final String KEY_AUTO_LOCK_MIN = "auto_lock_minutes";
 
     public static int getAutoLockMinutes(Context c) {
-        return sp(c).getInt(KEY_AUTO_LOCK_MIN, 0);
+        return readInt(c, KEY_AUTO_LOCK_MIN, 0);
     }
 
     public static void setAutoLockMinutes(Context c, int minutes) {
-        sp(c).edit().putInt(KEY_AUTO_LOCK_MIN, minutes).apply();
+        writeInt(c, KEY_AUTO_LOCK_MIN, minutes);
     }
 
     // ---- 首次引导 / 专业模式 ----
@@ -628,7 +670,7 @@ public final class AppPrefs {
     private static final String KEY_PRO_MODE = "pro_mode";
 
     public static boolean isOnboardingDone(Context c) {
-        return sp(c).getBoolean(KEY_ONBOARDING_DONE, false);
+        return readBool(c, KEY_ONBOARDING_DONE, false);
     }
 
     public static void setOnboardingDone(Context c, boolean b) {
@@ -640,7 +682,7 @@ public final class AppPrefs {
 
     /** 当前版本协议是否已被用户接受。 */
     public static boolean isLegalAccepted(Context c) {
-        return LEGAL_VERSION.equals(sp(c).getString("legal_version", ""));
+        return LEGAL_VERSION.equals(readString(c, "legal_version", ""));
     }
 
     /** 记录用户已同意当前版本协议。 */
@@ -649,22 +691,22 @@ public final class AppPrefs {
     }
 
     public static boolean isProMode(Context c) {
-        return sp(c).getBoolean(KEY_PRO_MODE, true); // 默认专业模式开（保持现状）
+        return readBool(c, KEY_PRO_MODE, true); // 默认专业模式开（保持现状）
     }
 
     public static void setProMode(Context c, boolean b) {
-        sp(c).edit().putBoolean(KEY_PRO_MODE, b).apply();
+        writeBool(c, KEY_PRO_MODE, b);
     }
 
     // ---- Kimi 开放平台区域：0=国内 api.moonshot.cn，1=国际 api.moonshot.ai ----
     private static final String KEY_KIMI_REGION = "kimi_region";
 
     public static int getKimiRegion(Context c) {
-        return sp(c).getInt(KEY_KIMI_REGION, 0);
+        return readInt(c, KEY_KIMI_REGION, 0);
     }
 
     public static void setKimiRegion(Context c, int region) {
-        sp(c).edit().putInt(KEY_KIMI_REGION, region == 1 ? 1 : 0).apply();
+        writeInt(c, KEY_KIMI_REGION, region == 1 ? 1 : 0);
     }
 
     // ---- 自定义供应商配置 ----
@@ -679,52 +721,52 @@ public final class AppPrefs {
     public static final int CUSTOM_MODE_ONEAPI = 1;
 
     public static String getCustomProviderName(Context c) {
-        return sp(c).getString(KEY_CUSTOM_NAME, "");
+        return readString(c, KEY_CUSTOM_NAME, "");
     }
 
     public static void setCustomProviderName(Context c, String v) {
-        sp(c).edit().putString(KEY_CUSTOM_NAME, v).apply();
+        writeString(c, KEY_CUSTOM_NAME, v);
     }
 
     public static String getCustomProviderUrl(Context c) {
-        return sp(c).getString(KEY_CUSTOM_URL, "");
+        return readString(c, KEY_CUSTOM_URL, "");
     }
 
     public static void setCustomProviderUrl(Context c, String v) {
-        sp(c).edit().putString(KEY_CUSTOM_URL, v).apply();
+        writeString(c, KEY_CUSTOM_URL, v);
     }
 
     public static int getCustomProviderAuth(Context c) {
-        return sp(c).getInt(KEY_CUSTOM_AUTH, ProviderConfig.AUTH_BEARER);
+        return readInt(c, KEY_CUSTOM_AUTH, ProviderConfig.AUTH_BEARER);
     }
 
     public static void setCustomProviderAuth(Context c, int v) {
-        sp(c).edit().putInt(KEY_CUSTOM_AUTH, v).apply();
+        writeInt(c, KEY_CUSTOM_AUTH, v);
     }
 
     public static String getCustomProviderCurrency(Context c) {
-        return sp(c).getString(KEY_CUSTOM_CURRENCY, "CNY");
+        return readString(c, KEY_CUSTOM_CURRENCY, "CNY");
     }
 
     public static void setCustomProviderCurrency(Context c, String v) {
-        sp(c).edit().putString(KEY_CUSTOM_CURRENCY, v).apply();
+        writeString(c, KEY_CUSTOM_CURRENCY, v);
     }
 
     public static String getCustomProviderPath(Context c) {
-        return sp(c).getString(KEY_CUSTOM_PATH, "");
+        return readString(c, KEY_CUSTOM_PATH, "");
     }
 
     public static void setCustomProviderPath(Context c, String v) {
-        sp(c).edit().putString(KEY_CUSTOM_PATH, v).apply();
+        writeString(c, KEY_CUSTOM_PATH, v);
     }
 
     public static int getCustomProviderMode(Context c) {
-        return sp(c).getInt(KEY_CUSTOM_MODE, CUSTOM_MODE_SINGLE);
+        return readInt(c, KEY_CUSTOM_MODE, CUSTOM_MODE_SINGLE);
     }
 
     public static void setCustomProviderMode(Context c, int v) {
-        sp(c).edit().putInt(KEY_CUSTOM_MODE, v == CUSTOM_MODE_ONEAPI
-                ? CUSTOM_MODE_ONEAPI : CUSTOM_MODE_SINGLE).apply();
+        writeInt(c, KEY_CUSTOM_MODE, v == CUSTOM_MODE_ONEAPI
+                ? CUSTOM_MODE_ONEAPI : CUSTOM_MODE_SINGLE);
     }
 
     /** 是否已配置自定义供应商（名称与 URL 均非空）。 */
@@ -734,139 +776,139 @@ public final class AppPrefs {
 
     /** 我的页自定义头像（SAF 授权后的 URI）。 */
     public static String getAvatarUri(Context c) {
-        return sp(c).getString("avatar_uri", "");
+        return readString(c, "avatar_uri", "");
     }
 
     public static void setAvatarUri(Context c, String uri) {
-        sp(c).edit().putString("avatar_uri", uri == null ? "" : uri).apply();
+        writeString(c, "avatar_uri", uri == null ? "" : uri);
     }
 
     /** 上次运行的版本号，用于识别强制降级。 */
     public static int getLastVersionCode(Context c) {
-        return sp(c).getInt("last_version_code", 0);
+        return readInt(c, "last_version_code", 0);
     }
 
     public static void setLastVersionCode(Context c, int v) {
-        sp(c).edit().putInt("last_version_code", v).apply();
+        writeInt(c, "last_version_code", v);
     }
 
     // ===== 分享文案模板 =====
     public static int getShareTpl(Context c) {
-        return sp(c).getInt("share_tpl", 0);
+        return readInt(c, "share_tpl", 0);
     }
 
     public static void setShareTpl(Context c, int v) {
-        sp(c).edit().putInt("share_tpl", v).apply();
+        writeInt(c, "share_tpl", v);
     }
 
     public static String getShareTplCustom(Context c) {
-        return sp(c).getString("share_tpl_custom", "");
+        return readString(c, "share_tpl_custom", "");
     }
 
     public static void setShareTplCustom(Context c, String v) {
-        sp(c).edit().putString("share_tpl_custom", v == null ? "" : v).apply();
+        writeString(c, "share_tpl_custom", v == null ? "" : v);
     }
 
     // ===== 隐藏主题 =====
     public static boolean isHorror(Context c) {
-        return sp(c).getBoolean("horror", false);
+        return readBool(c, "horror", false);
     }
 
     public static void setHorror(Context c, boolean v) {
-        sp(c).edit().putBoolean("horror", v).apply();
+        writeBool(c, "horror", v);
     }
 
     public static boolean isBrokenTapped(Context c) {
-        return sp(c).getBoolean("broken_tap", false);
+        return readBool(c, "broken_tap", false);
     }
 
     public static void setBrokenTapped(Context c, boolean v) {
-        sp(c).edit().putBoolean("broken_tap", v).apply();
+        writeBool(c, "broken_tap", v);
     }
 
     /** 实验性功能：MD3 组件开关（v1.5）。 */
     public static boolean isExperimentalMd3(Context c) {
-        return sp(c).getBoolean("exp_md3", false);
+        return readBool(c, "exp_md3", false);
     }
 
     public static void setExperimentalMd3(Context c, boolean on) {
-        sp(c).edit().putBoolean("exp_md3", on).apply();
+        writeBool(c, "exp_md3", on);
     }
 
     /** 分享卡片配色：0 深蓝 / 1 粉色 / 2 极简白 / 3 跟随主题强调色（v1.5）。 */
     public static int getShareCardStyle(Context c) {
-        return sp(c).getInt("share_card_style", 0);
+        return readInt(c, "share_card_style", 0);
     }
 
     public static void setShareCardStyle(Context c, int v) {
-        sp(c).edit().putInt("share_card_style", v).apply();
+        writeInt(c, "share_card_style", v);
     }
 
     /** 崩溃页紧急备份：开启后允许无密码导出，关闭时只能凭密码导出。 */
     public static boolean isEmergencyBackup(Context c) {
-        return sp(c).getBoolean("exp_emergency_backup", false);
+        return readBool(c, "exp_emergency_backup", false);
     }
 
     public static void setEmergencyBackup(Context c, boolean on) {
-        sp(c).edit().putBoolean("exp_emergency_backup", on).apply();
+        writeBool(c, "exp_emergency_backup", on);
     }
 
     /** 设置页响应式布局，仅在平板/折叠屏且本开关开启时生效。 */
     public static boolean isResponsiveSettings(Context c) {
-        return sp(c).getBoolean("exp_responsive_settings", false);
+        return readBool(c, "exp_responsive_settings", false);
     }
 
     public static void setResponsiveSettings(Context c, boolean on) {
-        sp(c).edit().putBoolean("exp_responsive_settings", on).apply();
+        writeBool(c, "exp_responsive_settings", on);
     }
 
     /** 设置页导航位置：0 左、1 上、2 右。 */
     public static int getSettingsNavPosition(Context c) {
-        return sp(c).getInt("settings_nav_position", 0);
+        return readInt(c, "settings_nav_position", 0);
     }
 
     public static void setSettingsNavPosition(Context c, int pos) {
-        sp(c).edit().putInt("settings_nav_position", pos).apply();
+        writeInt(c, "settings_nav_position", pos);
     }
 
     /** 设置分类进入时的逐项滑入动画；关闭后沿用整体淡入。 */
     public static boolean isSettingsStagger(Context c) {
-        return sp(c).getBoolean("settings_stagger", true);
+        return readBool(c, "settings_stagger", true);
     }
 
     public static void setSettingsStagger(Context c, boolean on) {
-        sp(c).edit().putBoolean("settings_stagger", on).apply();
+        writeBool(c, "settings_stagger", on);
     }
 
     /** 返回二次确认：默认开启，避免侧滑一次就退出桌面。 */
     public static boolean isBackGuard(Context c) {
-        return sp(c).getBoolean("back_guard", true);
+        return readBool(c, "back_guard", true);
     }
 
     public static void setBackGuard(Context c, boolean on) {
-        sp(c).edit().putBoolean("back_guard", on).apply();
+        writeBool(c, "back_guard", on);
     }
 
     /** 悬浮窗面板自定义背景（SAF URI）。 */
     public static String getFloatBgUri(Context c) {
-        return sp(c).getString("float_bg_uri", "");
+        return readString(c, "float_bg_uri", "");
     }
 
     public static void setFloatBgUri(Context c, String uri) {
-        sp(c).edit().putString("float_bg_uri", uri == null ? "" : uri).apply();
+        writeString(c, "float_bg_uri", uri == null ? "" : uri);
     }
 
     // ---- 悬浮窗自定义样式：形状 / 大小 / 配色 / 透明度 / 面板风格 ----
-    public static int getFloatStyle(Context c) { return sp(c).getInt("float_style", 0); }
-    public static void setFloatStyle(Context c, int v) { sp(c).edit().putInt("float_style", v).apply(); }
-    public static int getFloatSizeIdx(Context c) { return sp(c).getInt("float_size", 1); }
-    public static void setFloatSizeIdx(Context c, int v) { sp(c).edit().putInt("float_size", v).apply(); }
-    public static int getFloatOpacity(Context c) { return sp(c).getInt("float_opacity", 88); }
-    public static void setFloatOpacity(Context c, int v) { sp(c).edit().putInt("float_opacity", Math.max(30, Math.min(100, v))).apply(); }
-    public static int getFloatColor(Context c) { return sp(c).getInt("float_color", 0); }
-    public static void setFloatColor(Context c, int v) { sp(c).edit().putInt("float_color", v).apply(); }
-    public static int getFloatPanelStyle(Context c) { return sp(c).getInt("float_panel_style", 0); }
-    public static void setFloatPanelStyle(Context c, int v) { sp(c).edit().putInt("float_panel_style", v).apply(); }
+    public static int getFloatStyle(Context c) { return readInt(c, "float_style", 0); }
+    public static void setFloatStyle(Context c, int v) { writeInt(c, "float_style", v); }
+    public static int getFloatSizeIdx(Context c) { return readInt(c, "float_size", 1); }
+    public static void setFloatSizeIdx(Context c, int v) { writeInt(c, "float_size", v); }
+    public static int getFloatOpacity(Context c) { return readInt(c, "float_opacity", 88); }
+    public static void setFloatOpacity(Context c, int v) { writeInt(c, "float_opacity", Math.max(30, Math.min(100, v))); }
+    public static int getFloatColor(Context c) { return readInt(c, "float_color", 0); }
+    public static void setFloatColor(Context c, int v) { writeInt(c, "float_color", v); }
+    public static int getFloatPanelStyle(Context c) { return readInt(c, "float_panel_style", 0); }
+    public static void setFloatPanelStyle(Context c, int v) { writeInt(c, "float_panel_style", v); }
 }
 
 
