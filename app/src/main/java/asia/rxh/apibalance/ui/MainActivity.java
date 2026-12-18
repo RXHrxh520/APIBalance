@@ -408,76 +408,7 @@ public class MainActivity extends Activity {
 
     /** 底部标签栏位置：0 底部、1 顶部、2 左侧（竖排）、3 右侧（竖排）。 */
     void applyNavBarPosition() {
-        try {
-            android.widget.LinearLayout nav =
-                    (android.widget.LinearLayout) findViewById(R.id.bottom_nav);
-            if (nav == null || !(nav.getParent() instanceof android.widget.LinearLayout)) return;
-            android.widget.LinearLayout root = (android.widget.LinearLayout) nav.getParent();
-            View container = findViewById(R.id.container);
-            int pos = AppPrefs.isResponsiveSettings(this)
-                    ? AppPrefs.getSettingsNavPosition(this) : 0;
-            root.removeAllViews();
-            boolean horizontalBar = (pos == 0 || pos == 1);
-            nav.setOrientation(horizontalBar
-                    ? android.widget.LinearLayout.HORIZONTAL
-                    : android.widget.LinearLayout.VERTICAL);
-            applyNavChildLayout(nav, !horizontalBar);
-            if (pos == 0) {
-                root.setOrientation(android.widget.LinearLayout.VERTICAL);
-                root.addView(container, new android.widget.LinearLayout.LayoutParams(
-                        android.view.ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-                root.addView(nav, new android.widget.LinearLayout.LayoutParams(
-                        android.view.ViewGroup.LayoutParams.MATCH_PARENT, dp(56)));
-            } else if (pos == 1) {
-                root.setOrientation(android.widget.LinearLayout.VERTICAL);
-                root.addView(nav, new android.widget.LinearLayout.LayoutParams(
-                        android.view.ViewGroup.LayoutParams.MATCH_PARENT, dp(56)));
-                root.addView(container, new android.widget.LinearLayout.LayoutParams(
-                        android.view.ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-            } else if (pos == 2) {
-                root.setOrientation(android.widget.LinearLayout.HORIZONTAL);
-                root.addView(nav, new android.widget.LinearLayout.LayoutParams(
-                        dp(72), android.view.ViewGroup.LayoutParams.MATCH_PARENT));
-                root.addView(container, new android.widget.LinearLayout.LayoutParams(
-                        0, android.view.ViewGroup.LayoutParams.MATCH_PARENT, 1f));
-            } else {
-                root.setOrientation(android.widget.LinearLayout.HORIZONTAL);
-                root.addView(container, new android.widget.LinearLayout.LayoutParams(
-                        0, android.view.ViewGroup.LayoutParams.MATCH_PARENT, 1f));
-                root.addView(nav, new android.widget.LinearLayout.LayoutParams(
-                        dp(72), android.view.ViewGroup.LayoutParams.MATCH_PARENT));
-            }
-        } catch (Throwable diagErr) {
-            Diag.w("MainActivity", diagErr);
-        }
-    }
-
-    /** 横排 tab 用 0dp 宽 + weight 平分；竖排必须改成撑满宽 + 0dp 高 + weight，否则宽为 0 不可见也点不到。 */
-    private void applyNavChildLayout(android.widget.LinearLayout nav, boolean vertical) {
-        for (int i = 0; i < nav.getChildCount(); i++) {
-            View child = nav.getChildAt(i);
-            android.widget.LinearLayout.LayoutParams lp;
-            if (child.getLayoutParams() instanceof android.widget.LinearLayout.LayoutParams) {
-                lp = (android.widget.LinearLayout.LayoutParams) child.getLayoutParams();
-            } else {
-                lp = new android.widget.LinearLayout.LayoutParams(
-                        android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                        android.view.ViewGroup.LayoutParams.MATCH_PARENT);
-            }
-            if (vertical) {
-                lp.width = android.view.ViewGroup.LayoutParams.MATCH_PARENT;
-                lp.height = 0;
-            } else {
-                lp.width = 0;
-                lp.height = android.view.ViewGroup.LayoutParams.MATCH_PARENT;
-            }
-            lp.weight = 1f;
-            child.setLayoutParams(lp);
-        }
-    }
-
-    private int dp(int v) {
-        return (int) (v * getResources().getDisplayMetrics().density + 0.5f);
+        MainNavLayout.apply(this);
     }
 
     @Override
@@ -670,36 +601,7 @@ public class MainActivity extends Activity {
     /** 数据结构比当前版本新 —— 说明用户装了旧版，引导去恢复。 */
 
     private void highlightTab(android.widget.LinearLayout nav, int tab) {
-        if (nav == null) return;
-        TextView[] texts = new TextView[]{
-                (TextView) findViewById(R.id.nav_balance_text),
-                (TextView) findViewById(R.id.nav_trend_text),
-                (TextView) findViewById(R.id.nav_settings_text)
-        };
-        android.widget.ImageView[] icons = new android.widget.ImageView[]{
-                (android.widget.ImageView) findViewById(R.id.nav_balance_icon),
-                (android.widget.ImageView) findViewById(R.id.nav_trend_icon),
-                (android.widget.ImageView) findViewById(R.id.nav_settings_icon)
-        };
-        boolean legacy = AppPrefs.isLegacyUi(this);
-        if (texts[2] != null) {
-            texts[2].setText(legacy ? getString(R.string.nav_tab_settings) : getString(R.string.mine_title));
-        }
-        if (icons[2] != null) {
-            icons[2].setImageResource(legacy ? R.drawable.ic_settings : R.drawable.ic_person);
-        }
-        int accent = ThemeUtils.navActive(this);
-        int secondary = ThemeUtils.navInactive(this);
-        for (int i = 0; i < texts.length; i++) {
-            boolean active = i == tab;
-            if (texts[i] != null) {
-                texts[i].setTextColor(active ? accent : secondary);
-                texts[i].setTypeface(null, active ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
-            }
-            if (icons[i] != null) {
-                icons[i].setColorFilter(active ? accent : secondary);
-            }
-        }
+        MainNavLayout.highlight(this, nav, tab);
     }
 
     private void applyBottomNavTheme() {

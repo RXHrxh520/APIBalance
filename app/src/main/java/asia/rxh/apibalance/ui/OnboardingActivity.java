@@ -907,7 +907,15 @@ public class OnboardingActivity extends Activity {
 
     private View buildPersonalize() {
         LinearLayout root = page(getString(R.string.onb_pers_title), getString(R.string.onb_pers_sub));
+        addLanguagePicker(root);
+        addThemePicker(root);
+        addProModeRow(root);
+        addLegacyUiRow(root);
+        ThemeUtils.tintSwitches(root);
+        return root;
+    }
 
+    private void addLanguagePicker(LinearLayout root) {
         root.addView(label(getString(R.string.h_057)));
         final String[] langs = new String[]{getString(R.string.h_058), getString(R.string.h_059),
                 "English", getString(R.string.h_060), getString(R.string.h_061)};
@@ -922,7 +930,9 @@ public class OnboardingActivity extends Activity {
                             .putInt("step", step).apply();
                     recreate();
                 }));
+    }
 
+    private void addThemePicker(LinearLayout root) {
         root.addView(label(getString(R.string.h_062)));
         final String[] themes = AndroidThemeManager.names(this);
         final TextView tvTheme = pickRow(root, themes, themeChoice);
@@ -931,7 +941,9 @@ public class OnboardingActivity extends Activity {
                     themeChoice = pos;
                     tvTheme.setText(themes[pos]);
                 }));
+    }
 
+    private void addProModeRow(LinearLayout root) {
         LinearLayout proRow = new LinearLayout(this);
         proRow.setOrientation(LinearLayout.HORIZONTAL);
         proRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -970,7 +982,9 @@ public class OnboardingActivity extends Activity {
         });
         proRow.addView(swPro);
         root.addView(proRow);
+    }
 
+    private void addLegacyUiRow(LinearLayout root) {
         LinearLayout uiRow = new LinearLayout(this);
         uiRow.setOrientation(LinearLayout.HORIZONTAL);
         uiRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
@@ -994,8 +1008,6 @@ public class OnboardingActivity extends Activity {
         swLegacy.setText(getString(R.string.onb_ui_legacy));
         uiRow.addView(swLegacy);
         root.addView(uiRow);
-        ThemeUtils.tintSwitches(root);
-        return root;
     }
 
     private void readPersonalize() {
@@ -1043,6 +1055,29 @@ public class OnboardingActivity extends Activity {
         gotoMain();
     }
 
+    private void saveCustomProvider(String name, String url, int auth, String path) {
+        String err = ProviderConfig.validateCustom(this, name, url, auth, path, "CNY");
+        if (err != null) {
+            toast(err);
+            return;
+        }
+        CustomProviderStore.Item item = new CustomProviderStore.Item();
+        item.name = name.trim();
+        item.url = url.trim();
+        item.auth = auth;
+        item.currency = "CNY";
+        item.path = path.trim();
+        item.mode = AppPrefs.CUSTOM_MODE_SINGLE;
+        int newId = CustomProviderStore.add(this, item);
+        if (newId < 0) {
+            toast(getString(R.string.custom_limit_reached));
+            return;
+        }
+        providerId = newId;
+        toast(getString(R.string.custom_saved) + name.trim());
+        showStep(1); // 刷新下拉
+    }
+
     private void showCustomProviderEditor() {
         UiDialog.showInput(this, getString(R.string.custom_title), getString(R.string.custom_name_hint),
                 "", name -> {
@@ -1054,26 +1089,7 @@ public class OnboardingActivity extends Activity {
                     UiDialog.showInput(this, getString(R.string.h_050),
                             getString(R.string.custom_path_hint),
                             "", path -> {
-                        String err = ProviderConfig.validateCustom(this,name, url, auth, path, "CNY");
-                        if (err != null) {
-                            toast(err);
-                            return;
-                        }
-                        CustomProviderStore.Item item = new CustomProviderStore.Item();
-                        item.name = name.trim();
-                        item.url = url.trim();
-                        item.auth = auth;
-                        item.currency = "CNY";
-                        item.path = path.trim();
-                        item.mode = AppPrefs.CUSTOM_MODE_SINGLE;
-                        int newId = CustomProviderStore.add(this, item);
-                        if (newId < 0) {
-                            toast(getString(R.string.custom_limit_reached));
-                            return;
-                        }
-                        providerId = newId;
-                        toast(getString(R.string.custom_saved) + name.trim());
-                        showStep(1); // 刷新下拉
+                        saveCustomProvider(name, url, auth, path);
                     });
                 });
             });

@@ -426,160 +426,160 @@ public final class ThemeUtils {
 
     private static Painted paintDrawable(Drawable d, ThemeSpec s, View host) {
         if (d == null) return null;
-        Context c = host.getContext();
-        float density = c.getResources().getDisplayMetrics().density;
+        if (d instanceof StateListDrawable) return paintStateList((StateListDrawable) d, s, host);
+        if (d instanceof RippleDrawable) return paintRipple((RippleDrawable) d, s, host);
+        if (d instanceof LayerDrawable) return paintLayer((LayerDrawable) d, s, host);
+        if (d instanceof ColorDrawable) return paintColor((ColorDrawable) d, s, host);
+        if (d instanceof GradientDrawable) return paintGradient((GradientDrawable) d, s, host);
+        // Bitmap / NinePatch / StateList / Inset 等：不动，避免把插画和选择器刷坏
+        return new Painted(d, ThemeColorMap.NONE);
+    }
 
-        if (d instanceof StateListDrawable) {
-            if (Build.VERSION.SDK_INT < 29) return new Painted(d, ThemeColorMap.NONE);
-            StateListDrawable sd = (StateListDrawable) d;
-            StateListDrawable out = new StateListDrawable();
-            int role = ThemeColorMap.NONE;
-            int count = sd.getStateCount();
-            for (int i = 0; i < count; i++) {
-                int[] states = sd.getStateSet(i);
-                Drawable child = sd.getStateDrawable(i);
-                Drawable copy = copy(child, host);
-                Painted p = copy == null ? null : paintDrawable(copy, s, host);
-                if (p != null) {
-                    out.addState(states == null ? new int[0] : states, p.drawable);
-                    if (role == ThemeColorMap.NONE) role = p.role;
-                }
+    private static Painted paintStateList(StateListDrawable sd, ThemeSpec s, View host) {
+        if (Build.VERSION.SDK_INT < 29) return new Painted(sd, ThemeColorMap.NONE);
+        StateListDrawable out = new StateListDrawable();
+        int role = ThemeColorMap.NONE;
+        int count = sd.getStateCount();
+        for (int i = 0; i < count; i++) {
+            int[] states = sd.getStateSet(i);
+            Drawable child = sd.getStateDrawable(i);
+            Drawable copy = copy(child, host);
+            Painted p = copy == null ? null : paintDrawable(copy, s, host);
+            if (p != null) {
+                out.addState(states == null ? new int[0] : states, p.drawable);
+                if (role == ThemeColorMap.NONE) role = p.role;
             }
-            if (count == 0) return new Painted(d, ThemeColorMap.NONE);
-            return new Painted(out, role);
         }
+        if (count == 0) return new Painted(sd, ThemeColorMap.NONE);
+        return new Painted(out, role);
+    }
 
-        if (d instanceof RippleDrawable) {
-            RippleDrawable rd = (RippleDrawable) d;
-            if (rd.getNumberOfLayers() == 1) {
-                // mask-only：保留透明内容，只换成当前主题的 ripple 颜色。
-                Drawable mask = copy(rd.getDrawable(0), host);
-                return new Painted(new RippleDrawable(
-                        ColorStateList.valueOf(ThemeSpec.withAlpha(s.accent, 0x33)),
-                        new ColorDrawable(0x00000000), mask), ThemeColorMap.NONE);
-            }
-            // 递归拷贝一遍，避免 mutate 之后还把「原始背景」里的层一起改掉。
-            Drawable content = rd.getNumberOfLayers() > 0 ? copy(rd.getDrawable(0), host) : null;
-            Drawable mask = rd.getNumberOfLayers() > 1 ? copy(rd.getDrawable(1), host) : null;
-            Painted pc = content == null ? null : paintDrawable(content, s, host);
-            if (pc == null) return new Painted(rd, ThemeColorMap.NONE);
-            if (mask != null) paintDrawable(mask, s, host);
-            RippleDrawable out = new RippleDrawable(
-                    ColorStateList.valueOf(ThemeSpec.withAlpha(s.accent, 0x40)),
-                    pc.drawable, mask);
-            return new Painted(out, pc.role);
+    private static Painted paintRipple(RippleDrawable rd, ThemeSpec s, View host) {
+        if (rd.getNumberOfLayers() == 1) {
+            // mask-only：保留透明内容，只换成当前主题的 ripple 颜色。
+            Drawable mask = copy(rd.getDrawable(0), host);
+            return new Painted(new RippleDrawable(
+                    ColorStateList.valueOf(ThemeSpec.withAlpha(s.accent, 0x33)),
+                    new ColorDrawable(0x00000000), mask), ThemeColorMap.NONE);
         }
+        // 递归拷贝一遍，避免 mutate 之后还把「原始背景」里的层一起改掉。
+        Drawable content = rd.getNumberOfLayers() > 0 ? copy(rd.getDrawable(0), host) : null;
+        Drawable mask = rd.getNumberOfLayers() > 1 ? copy(rd.getDrawable(1), host) : null;
+        Painted pc = content == null ? null : paintDrawable(content, s, host);
+        if (pc == null) return new Painted(rd, ThemeColorMap.NONE);
+        if (mask != null) paintDrawable(mask, s, host);
+        RippleDrawable out = new RippleDrawable(
+                ColorStateList.valueOf(ThemeSpec.withAlpha(s.accent, 0x40)),
+                pc.drawable, mask);
+        return new Painted(out, pc.role);
+    }
 
-        if (d instanceof LayerDrawable) {
-            LayerDrawable ld = (LayerDrawable) d;
-            int role = ThemeColorMap.NONE;
-            for (int i = 0; i < ld.getNumberOfLayers(); i++) {
-                Drawable layer = ld.getDrawable(i);
-                if (layer == null) continue;
-                Painted p = paintDrawable(layer, s, host);
-                if (p != null) {
-                    try {
-                        ld.setDrawable(i, p.drawable);
-                    } catch (Throwable diagErr) {
-                        Diag.w("ThemeUtils", diagErr);
-                    }
-                    if (role == ThemeColorMap.NONE && p.role != ThemeColorMap.NONE) {
-                        role = p.role;
-                    }
-                }
-            }
-            return new Painted(ld, role);
-        }
-
-        if (d instanceof ColorDrawable) {
-            int color = ((ColorDrawable) d).getColor();
-            if ((color >>> 24) == 0) return new Painted(d, ThemeColorMap.NONE);
-            int role = ThemeColorMap.backgroundRole(color, s);
-            if (role == ThemeColorMap.NONE) return new Painted(d, ThemeColorMap.NONE);
-            if (color == 0xFFFFFFFF && isPageLike(host)) role = ThemeColorMap.BG;
-            if (color == 0xFF000000 || color == 0xFF121212) {
-                role = isPageLike(host) ? ThemeColorMap.BG : ThemeColorMap.CARD;
-            }
-            return new Painted(new ColorDrawable(ThemeColorMap.colorFor(s, role)), role);
-        }
-
-        if (d instanceof GradientDrawable) {
-            GradientDrawable gd = (GradientDrawable) d;
-            int[] grad = null;
-            try {
-                grad = gd.getColors();
-            } catch (Throwable diagErr) {
-                Diag.w("ThemeUtils", diagErr);
-            }
-            ColorStateList csl = null;
-            try {
-                csl = gd.getColor();
-            } catch (Throwable diagErr) {
-                Diag.w("ThemeUtils", diagErr);
-            }
-            int color = csl == null ? 0 : csl.getDefaultColor();
-
-            if (grad != null && grad.length >= 2) {
-                int r0 = ThemeColorMap.backgroundRole(grad[0], s);
-                if (r0 == ThemeColorMap.NONE) return new Painted(gd, ThemeColorMap.NONE);
-                if (s.bevelButtons && isTextButton(host)) {
-                    return bevel(s, host, density, r0);
-                }
-                int a = ThemeColorMap.colorFor(s, r0);
-                int r1 = ThemeColorMap.backgroundRole(grad[grad.length - 1], s);
-                int b = r1 == ThemeColorMap.NONE ? ThemeSpec.darker(a) : ThemeColorMap.colorFor(s, r1);
+    private static Painted paintLayer(LayerDrawable ld, ThemeSpec s, View host) {
+        int role = ThemeColorMap.NONE;
+        for (int i = 0; i < ld.getNumberOfLayers(); i++) {
+            Drawable layer = ld.getDrawable(i);
+            if (layer == null) continue;
+            Painted p = paintDrawable(layer, s, host);
+            if (p != null) {
                 try {
-                    gd.setColors(new int[]{a, b});
+                    ld.setDrawable(i, p.drawable);
                 } catch (Throwable diagErr) {
                     Diag.w("ThemeUtils", diagErr);
                 }
-                return new Painted(gd, r0);
-            }
-
-            if ((color >>> 24) != 0xff) {
-                // 半透明蒙层（如键盘按键 #14000000）：按当前主题前景色调一层，避免深色下整块消失
-                if (color != 0 && ((color >> 16) & 0xFF) == 0 && ((color >> 8) & 0xFF) == 0
-                        && (color & 0xFF) == 0) {
-                    int overlay = ThemeSpec.withAlpha(s.textPrimary, color >>> 24);
-                    try {
-                        gd.setColor(overlay);
-                    } catch (Throwable diagErr) {
-                        Diag.w("ThemeUtils", diagErr);
-                    }
-                    return new Painted(gd, ThemeColorMap.NONE);
+                if (role == ThemeColorMap.NONE && p.role != ThemeColorMap.NONE) {
+                    role = p.role;
                 }
-                return new Painted(gd, ThemeColorMap.NONE);
             }
-            if (color == 0) return new Painted(gd, ThemeColorMap.NONE);
+        }
+        return new Painted(ld, role);
+    }
 
-            int role = ThemeColorMap.backgroundRole(color, s);
-            if (role == ThemeColorMap.NONE && host instanceof EditText) role = ThemeColorMap.INPUT;
-            if (role == ThemeColorMap.NONE) return new Painted(gd, ThemeColorMap.NONE);
+    private static Painted paintColor(ColorDrawable d, ThemeSpec s, View host) {
+        int color = d.getColor();
+        if ((color >>> 24) == 0) return new Painted(d, ThemeColorMap.NONE);
+        int role = ThemeColorMap.backgroundRole(color, s);
+        if (role == ThemeColorMap.NONE) return new Painted(d, ThemeColorMap.NONE);
+        if (color == 0xFFFFFFFF && isPageLike(host)) role = ThemeColorMap.BG;
+        if (color == 0xFF000000 || color == 0xFF121212) {
+            role = isPageLike(host) ? ThemeColorMap.BG : ThemeColorMap.CARD;
+        }
+        return new Painted(new ColorDrawable(ThemeColorMap.colorFor(s, role)), role);
+    }
 
-            if (s.bevelButtons && isTextButton(host)
-                    && (role == ThemeColorMap.PRIMARY || role == ThemeColorMap.ACCENT)) {
-                return bevel(s, host, density, role);
+    private static Painted paintGradient(GradientDrawable gd, ThemeSpec s, View host) {
+        Context c = host.getContext();
+        float density = c.getResources().getDisplayMetrics().density;
+        int[] grad = null;
+        try {
+            grad = gd.getColors();
+        } catch (Throwable diagErr) {
+            Diag.w("ThemeUtils", diagErr);
+        }
+        ColorStateList csl = null;
+        try {
+            csl = gd.getColor();
+        } catch (Throwable diagErr) {
+            Diag.w("ThemeUtils", diagErr);
+        }
+        int color = csl == null ? 0 : csl.getDefaultColor();
+
+        if (grad != null && grad.length >= 2) {
+            int r0 = ThemeColorMap.backgroundRole(grad[0], s);
+            if (r0 == ThemeColorMap.NONE) return new Painted(gd, ThemeColorMap.NONE);
+            if (s.bevelButtons && isTextButton(host)) {
+                return bevel(s, host, density, r0);
             }
-
+            int a = ThemeColorMap.colorFor(s, r0);
+            int r1 = ThemeColorMap.backgroundRole(grad[grad.length - 1], s);
+            int b = r1 == ThemeColorMap.NONE ? ThemeSpec.darker(a) : ThemeColorMap.colorFor(s, r1);
             try {
-                gd.setColor(ThemeColorMap.colorFor(s, role));
-                if (role == ThemeColorMap.CARD || role == ThemeColorMap.SURFACE
-                        || role == ThemeColorMap.SECTION) {
-                    if (specCorner(s) >= 0 && gd.getShape() == GradientDrawable.RECTANGLE) {
-                        gd.setCornerRadius(specCorner(s) * density);
-                    }
-                    if (s.borderWidthDp > 0) {
-                        gd.setStroke(Math.max(1, (int) (s.borderWidthDp * density)), s.borderColor);
-                    }
-                }
+                gd.setColors(new int[]{a, b});
             } catch (Throwable diagErr) {
                 Diag.w("ThemeUtils", diagErr);
             }
-            return new Painted(gd, role);
+            return new Painted(gd, r0);
         }
 
-        // Bitmap / NinePatch / StateList / Inset 等：不动，避免把插画和选择器刷坏
-        return new Painted(d, ThemeColorMap.NONE);
+        if ((color >>> 24) != 0xff) {
+            // 半透明蒙层（如键盘按键 #14000000）：按当前主题前景色调一层，避免深色下整块消失
+            if (color != 0 && ((color >> 16) & 0xFF) == 0 && ((color >> 8) & 0xFF) == 0
+                    && (color & 0xFF) == 0) {
+                int overlay = ThemeSpec.withAlpha(s.textPrimary, color >>> 24);
+                try {
+                    gd.setColor(overlay);
+                } catch (Throwable diagErr) {
+                    Diag.w("ThemeUtils", diagErr);
+                }
+                return new Painted(gd, ThemeColorMap.NONE);
+            }
+            return new Painted(gd, ThemeColorMap.NONE);
+        }
+        if (color == 0) return new Painted(gd, ThemeColorMap.NONE);
+
+        int role = ThemeColorMap.backgroundRole(color, s);
+        if (role == ThemeColorMap.NONE && host instanceof EditText) role = ThemeColorMap.INPUT;
+        if (role == ThemeColorMap.NONE) return new Painted(gd, ThemeColorMap.NONE);
+
+        if (s.bevelButtons && isTextButton(host)
+                && (role == ThemeColorMap.PRIMARY || role == ThemeColorMap.ACCENT)) {
+            return bevel(s, host, density, role);
+        }
+
+        try {
+            gd.setColor(ThemeColorMap.colorFor(s, role));
+            if (role == ThemeColorMap.CARD || role == ThemeColorMap.SURFACE
+                    || role == ThemeColorMap.SECTION) {
+                if (specCorner(s) >= 0 && gd.getShape() == GradientDrawable.RECTANGLE) {
+                    gd.setCornerRadius(specCorner(s) * density);
+                }
+                if (s.borderWidthDp > 0) {
+                    gd.setStroke(Math.max(1, (int) (s.borderWidthDp * density)), s.borderColor);
+                }
+            }
+        } catch (Throwable diagErr) {
+            Diag.w("ThemeUtils", diagErr);
+        }
+        return new Painted(gd, role);
     }
 
     private static float specCorner(ThemeSpec s) {
