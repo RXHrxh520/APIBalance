@@ -336,15 +336,15 @@ public class BalanceFragment extends Fragment {
         applyBreakdownVisibility(provider, result);
         applyCostBlock(provider, result);
 
-        double[] conv = convertBalance(result);
-        lastCurrency = currencyLabel(result.currency);
+        double[] conv = BalanceFormatting.convertBalance(getActivity(), result);
+        lastCurrency = BalanceFormatting.currencyLabel(getActivity(), result.currency);
         lastTotal = conv[0];
         lastGranted = conv[1];
         lastTopped = conv[2];
 
-        tvCurrency.setText(appendFooter(provider.isCostMode()
-                ? costWindowLabel(provider) + " · " + lastCurrency
-                : currencyLabel(result.currency), result.footer));
+        tvCurrency.setText(BalanceFormatting.appendFooter(provider.isCostMode()
+                ? BalanceFormatting.costWindowLabel(getActivity(), provider) + " · " + lastCurrency
+                : BalanceFormatting.currencyLabel(getActivity(), result.currency), result.footer));
         String symbol = lastCurrency.contains("CNY") ? "¥" : "$";
         tvCurrencySymbol.setText(symbol);
 
@@ -360,13 +360,13 @@ public class BalanceFragment extends Fragment {
             if (PrivacyPrefs.isHideBalance(getActivity())) {
                 tvTotalBalance.setText("****");
             } else if (lastTotal < 0) {
-                tvTotalBalance.setText(formatBalance(lastTotal));
+                tvTotalBalance.setText(BalanceFormatting.formatBalance(getContext(), lastTotal));
             } else {
                 activity.animateNumberCount(tvTotalBalance, 0, lastTotal, "", "");
             }
         }
-        tvGrantedBalance.setText(formatBalance(lastGranted));
-        tvToppedUpBalance.setText(formatBalance(lastTopped));
+        tvGrantedBalance.setText(BalanceFormatting.formatBalance(getContext(), lastGranted));
+        tvToppedUpBalance.setText(BalanceFormatting.formatBalance(getContext(), lastTopped));
     }
 
     /** OpenAI / Anthropic 的成本接口没有“赠送/充值”两栏，隐藏两张空卡，避免两个 0.00 占位。 */
@@ -374,12 +374,6 @@ public class BalanceFragment extends Fragment {
      * 成本口径：Anthropic 按自然月统计，OpenAI 是滚动 30 天窗口，
      * 副标题必须跟着接口的真实区间走，不能一律写“本月至今”。
      */
-    private String costWindowLabel(ProviderConfig.Provider provider) {
-        return provider != null && provider.id == ProviderConfig.PROVIDER_OPENAI
-                ? getString(R.string.cost_window_30d)
-                : getString(R.string.cost_since_month);
-    }
-
     private void applyBreakdownVisibility(ProviderConfig.Provider provider) {
         applyBreakdownVisibility(provider, null);
     }
@@ -423,11 +417,6 @@ public class BalanceFragment extends Fragment {
         }
         tvCostSummary.setText(getString(R.string.cost_daily_summary,
                 daily.length, MoneyFmt.format(sum / daily.length), MoneyFmt.format(peak)));
-    }
-
-    private static String appendFooter(String base, String footer) {
-        if (footer == null || footer.trim().isEmpty()) return base;
-        return base + " · " + footer.trim();
     }
 
     private void animateLogo() {
@@ -477,11 +466,11 @@ public class BalanceFragment extends Fragment {
         }
         applyBreakdownVisibility(provider, result);
         applyCostBlock(provider, result);
-        double[] conv = convertBalance(result);
-        tvCurrency.setText(appendFooter(provider.isCostMode()
-                ? costWindowLabel(provider) + " · " + currencyLabel(result.currency)
-                : currencyLabel(result.currency), result.footer));
-        String symbol = currencyLabel(result.currency).contains("CNY") ? "¥" : "$";
+        double[] conv = BalanceFormatting.convertBalance(getActivity(), result);
+        tvCurrency.setText(BalanceFormatting.appendFooter(provider.isCostMode()
+                ? BalanceFormatting.costWindowLabel(getActivity(), provider) + " · " + BalanceFormatting.currencyLabel(getActivity(), result.currency)
+                : BalanceFormatting.currencyLabel(getActivity(), result.currency), result.footer));
+        String symbol = BalanceFormatting.currencyLabel(getActivity(), result.currency).contains("CNY") ? "¥" : "$";
         tvCurrencySymbol.setText(symbol);
 
         double newTotal = conv[0];
@@ -507,18 +496,18 @@ public class BalanceFragment extends Fragment {
         if (PrivacyPrefs.isHideBalance(getActivity())) {
             tvTotalBalance.setText("****");
         } else if (newTotal < 0) {
-            tvTotalBalance.setText(formatBalance(newTotal));
+            tvTotalBalance.setText(BalanceFormatting.formatBalance(getContext(), newTotal));
         } else if (Math.abs(newTotal - lastTotal) > 0.001) {
             MainActivity activity = (MainActivity) getActivity();
             if (activity != null) activity.animateNumberCount(tvTotalBalance, lastTotal, newTotal, "", "");
         } else {
-            tvTotalBalance.setText(formatBalance(newTotal));
+            tvTotalBalance.setText(BalanceFormatting.formatBalance(getContext(), newTotal));
         }
         lastTotal = newTotal;
 
-        tvGrantedBalance.setText(formatBalance(newGranted));
+        tvGrantedBalance.setText(BalanceFormatting.formatBalance(getContext(), newGranted));
         lastGranted = newGranted;
-        tvToppedUpBalance.setText(formatBalance(newTopped));
+        tvToppedUpBalance.setText(BalanceFormatting.formatBalance(getContext(), newTopped));
         lastTopped = newTopped;
 
         hideError();
@@ -574,20 +563,20 @@ public class BalanceFragment extends Fragment {
         tvProviderTitle.setText(provider.name + " · " + provider.modeLabel);
         tvTotalLabel.setText(result.mainLabel == null ? getString(R.string.credit_available) : result.mainLabel);
         tvTotalBalance.setText(PrivacyPrefs.isHideBalance(getActivity())
-                ? "****" : formatBalance(result.totalBalance));
+                ? "****" : BalanceFormatting.formatBalance(getContext(), result.totalBalance));
         tvCurrencySymbol.setVisibility(View.GONE);
         if (quotaProgress != null) quotaProgress.setVisibility(View.GONE);
         tvCurrency.setText(getString(R.string.credit_summary_fmt,
-                formatBalance(result.grantedBalance), formatBalance(result.toppedUpBalance)));
+                BalanceFormatting.formatBalance(getContext(), result.grantedBalance), BalanceFormatting.formatBalance(getContext(), result.toppedUpBalance)));
         if (cardDetails != null) cardDetails.setVisibility(View.VISIBLE);
         if (cardGranted != null) cardGranted.setVisibility(View.VISIBLE);
         if (cardTopped != null) cardTopped.setVisibility(View.VISIBLE);
         if (tvGrantedLabel != null) tvGrantedLabel.setText(result.creditTotalLabel == null
                 ? getString(R.string.credit_total) : result.creditTotalLabel);
-        if (tvGrantedBalance != null) tvGrantedBalance.setText(formatBalance(result.grantedBalance));
+        if (tvGrantedBalance != null) tvGrantedBalance.setText(BalanceFormatting.formatBalance(getContext(), result.grantedBalance));
         if (tvToppedLabel != null) tvToppedLabel.setText(result.creditFrozenLabel == null
                 ? getString(R.string.credit_frozen) : result.creditFrozenLabel);
-        if (tvToppedUpBalance != null) tvToppedUpBalance.setText(formatBalance(result.toppedUpBalance));
+        if (tvToppedUpBalance != null) tvToppedUpBalance.setText(BalanceFormatting.formatBalance(getContext(), result.toppedUpBalance));
         if (cardPeak != null) cardPeak.setVisibility(View.GONE);
         lastTotal = result.totalBalance;
         lastGranted = result.grantedBalance;
@@ -660,43 +649,6 @@ public class BalanceFragment extends Fragment {
             tvBalanceError.animate().alpha(0f).setDuration(200)
                     .withEndAction(() -> tvBalanceError.setVisibility(View.GONE)).start();
         }
-    }
-
-    /** 按用户设置的币种显示换算：自动识别 / 强制 CNY / 强制 USD。近似汇率 1 USD = 7.2 CNY（离线参考）。 */
-    private String currencyLabel(String currency) {
-        int mode = AppPrefs.getDisplayCurrency(getActivity());
-        if (mode == 1) return "CNY";
-        if (mode == 2) return "USD";
-        return currency;
-    }
-
-    private double[] convertBalance(ProviderConfig.BalanceResult r) {
-        // 成本是平台自己的计费口径，按汇率换成别的货币只会让数字对不上账单
-        if (r != null && r.dailyCosts != null) {
-            return new double[]{r.totalBalance, 0, 0};
-        }
-        double total = r.totalBalance;
-        double granted = r.grantedBalance;
-        double topped = r.toppedUpBalance;
-        int mode = AppPrefs.getDisplayCurrency(getActivity());
-        // 用户自定义汇率（JSON）优先，否则离线近似 7.2
-        final double rate = AppPrefs.getUsdCnyRate(getActivity());
-        if (mode == 1 && "USD".equals(r.currency)) {
-            // 强制 CNY：USD -> CNY
-            total *= rate; granted *= rate; topped *= rate;
-        } else if (mode == 2 && "CNY".equals(r.currency)) {
-            // 强制 USD：CNY -> USD
-            total /= rate; granted /= rate; topped /= rate;
-        }
-        return new double[]{total, granted, topped};
-    }
-
-    private String formatBalance(double d) {
-        android.content.Context ctx = getContext();
-        if (ctx != null && PrivacyPrefs.isHideBalance(ctx)) {
-            return "****";
-        }
-        return MoneyFmt.format(d);
     }
 
 

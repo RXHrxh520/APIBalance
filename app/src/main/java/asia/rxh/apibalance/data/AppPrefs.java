@@ -601,15 +601,22 @@ public final class AppPrefs {
 
     /** 解析用户汇率（USD→CNY）。JSON 无效或缺失时返回默认 7.2。 */
     public static double getUsdCnyRate(Context c) {
-        String json = getRateJson(c);
-        if (json != null) {
-            try {
-                org.json.JSONObject o = new org.json.JSONObject(json);
-                double rate = o.optDouble("usd_cny", 7.2);
-                if (rate > 0.1 && rate < 100) return rate;
-            } catch (Exception diagErr) {
-                Diag.w("AppPrefs", diagErr);
-            }
+        return parseUsdCnyRate(getRateJson(c));
+    }
+
+    /** 纯解析逻辑，方便单测覆盖异常 JSON 与边界值。 */
+    static double parseUsdCnyRate(String json) {
+        if (json == null || json.trim().isEmpty()) return 7.2;
+        try {
+            com.google.gson.JsonElement root =
+                    com.google.gson.JsonParser.parseString(json);
+            if (!root.isJsonObject()) return 7.2;
+            com.google.gson.JsonElement value = root.getAsJsonObject().get("usd_cny");
+            if (value == null || !value.isJsonPrimitive()) return 7.2;
+            double rate = Double.parseDouble(value.getAsString());
+            if (rate > 0.1 && rate < 100) return rate;
+        } catch (Exception ignored) {
+            // 用户填错地址或接口返回非 JSON 时静默回退默认汇率，页面仍可用。
         }
         return 7.2;
     }
@@ -904,7 +911,11 @@ public final class AppPrefs {
     public static int getFloatSizeIdx(Context c) { return readInt(c, "float_size", 1); }
     public static void setFloatSizeIdx(Context c, int v) { writeInt(c, "float_size", v); }
     public static int getFloatOpacity(Context c) { return readInt(c, "float_opacity", 88); }
-    public static void setFloatOpacity(Context c, int v) { writeInt(c, "float_opacity", Math.max(30, Math.min(100, v))); }
+    public static void setFloatOpacity(Context c, int v) { writeInt(c, "float_opacity", clampFloatOpacity(v)); }
+
+    static int clampFloatOpacity(int v) {
+        return Math.max(30, Math.min(100, v));
+    }
     public static int getFloatColor(Context c) { return readInt(c, "float_color", 0); }
     public static void setFloatColor(Context c, int v) { writeInt(c, "float_color", v); }
     public static int getFloatPanelStyle(Context c) { return readInt(c, "float_panel_style", 0); }
