@@ -91,17 +91,12 @@ public class LoginFragment extends Fragment {
         // 应用自定义应用图标（登录小头像），无自定义则保留默认
         AppIconManager.applyIconTo(ivLogo, getActivity());
 
-        // Entrance animations
+        // 登录页小徽章只做轻微淡入，把视觉重点留给输入框和查询按钮。
         ivLogo.setAlpha(0f);
-        ivLogo.setScaleX(0.5f);
-        ivLogo.setScaleY(0.5f);
         ivLogo.animate()
                 .alpha(1f)
-                .scaleX(1f)
-                .scaleY(1f)
-                .setDuration(600)
-                .setStartDelay(100)
-                .setInterpolator(new OvershootInterpolator(1.2f))
+                .setDuration(260)
+                .setInterpolator(new android.view.animation.DecelerateInterpolator())
                 .start();
 
         cardLogin.setAlpha(0f);
