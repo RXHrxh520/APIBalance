@@ -132,16 +132,16 @@ public class MainActivity extends Activity {
         DebugFixtures.clear();
 
         registerQuickShortcut();
-        handlePendingQuiz();
-        if (handleStartupTasks()) return;
+        MainStartup.handlePendingQuiz(this);
+        if (MainStartup.handleStartupTasks(this)) return;
 
-        applyWindowFlags();
+        MainStartup.applyWindowFlags(this);
         applyPrivacyFlags();
-        handleLegalAndNotice();
-        checkUpdateQuietly();
-        checkIntegrityQuietly();
-        maybeNightGreeting();
-        handleUninstallAction();
+        MainStartup.handleLegalAndNotice(this);
+        MainStartup.checkUpdateQuietly(this);
+        MainStartup.checkIntegrityQuietly(this);
+        MainStartup.maybeNightGreeting(this);
+        MainStartup.handleUninstallAction(this);
         if (handleQuickQuery()) {
             DevicePreflight.showTvReportOnce(this);
             DevicePreflight.showKeyboardTipOnce(this);
@@ -293,98 +293,17 @@ public class MainActivity extends Activity {
     }
 
     /** 待办的专业模式答题：等布局完成再弹，onCreate 里直接弹会被吞掉。 */
-    private void handlePendingQuiz() {
-        if (!AppPrefs.isPendingProQuiz(this)) return;
-        AppPrefs.setPendingProQuiz(this, false);
-        final View quizRoot = findViewById(android.R.id.content);
-        if (quizRoot != null) {
-            quizRoot.post(() -> ProQuiz.start(MainActivity.this,
-                    () -> AppPrefs.setProMode(MainActivity.this, true)));
-        }
-    }
 
     /** 崩溃捕获、仓库公告与版本更新说明。@return true 表示检测到上次崩溃并已跳转 */
-    private boolean handleStartupTasks() {
-        CrashHandler.install(getApplicationContext());
-        // 启动时刷新仓库公告；失败时保留上次缓存，不阻塞首页。
-        RemoteConfig.refresh(this);
-        // 每次版本更新后展示一次更新说明；失败按 6 小时间隔最多重试三次。
-        UpdateNotice.check(this);
 
-        if (CrashHandler.hasPendingCrash(getApplicationContext())) {
-            String[] crashInfo = CrashHandler.getCrashInfo(getApplicationContext());
-            Intent crashIntent = new Intent(this, CrashActivity.class);
-            crashIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            crashIntent.putExtra("crash_message", crashInfo[0]);
-            crashIntent.putExtra("crash_trace", crashInfo[1]);
-            startActivity(crashIntent);
-            finish();
-            return true;
-        }
-        return false;
-    }
-
-    private void applyWindowFlags() {
-        Window window = getWindow();
-        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-        window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-            window.setStatusBarColor(android.graphics.Color.TRANSPARENT);
-            window.getDecorView().setSystemUiVisibility(
-                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
-        } else {
-            window.setStatusBarColor(0x00000000);
-        }
-    }
 
     /** 协议版本化与开源声明，只在需要时弹一次。 */
-    private void handleLegalAndNotice() {
-        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-        // 协议版本化：已安装用户升级后必须重新阅读并同意，避免新协议只对新装生效
-        boolean legalPending = AppPrefs.isOnboardingDone(this) && !AppPrefs.isLegalAccepted(this);
-        if (legalPending) {
-            showLegalUpdateDialog();
-        }
-        if (!legalPending && !prefs.getBoolean("oss_notice_shown", false)) {
-            prefs.edit().putBoolean("oss_notice_shown", true).apply();
-            UiDialog.showConfirm(this, getString(R.string.j_136),
-                    getString(R.string.j_137),
-                    getString(R.string.j_138), null, null, null);
-        }
-    }
 
     /** 启动静默检查更新（24 小时节流，有新版才提示）。 */
-    private void checkUpdateQuietly() {
-        try {
-            long lastCheck = AppPrefs.getLastUpdateCheck(this);
-            if (System.currentTimeMillis() - lastCheck > 24L * 3600 * 1000) {
-                AppPrefs.setLastUpdateCheck(this, System.currentTimeMillis());
-                UpdateChecker.check(this, false);
-            }
-        } catch (Exception diagErr) {
-            Diag.w("MainActivity", diagErr);
-        }
-    }
 
     /** 运行时完整性 + 环境风险检测（只在本地进行，不采集任何信息）。 */
-    private void checkIntegrityQuietly() {
-        try {
-            EnvChecker.markChecked(this);
-            checkDowngrade();
-        } catch (Throwable diagErr) {
-            Diag.w("MainActivity", diagErr);
-        }
-    }
 
     /** 长按桌面图标「卸载」进入的引导页，处理完必须清掉 action。 */
-    private void handleUninstallAction() {
-        String startAction = getIntent() != null ? getIntent().getAction() : null;
-        if (ACTION_UNINSTALL.equals(startAction)) {
-            // 处理完必须清掉，否则 recreate()/重启后会再跳一次卸载页
-            getIntent().setAction(null);
-            startActivity(new android.content.Intent(this, UninstallActivity.class));
-        }
-    }
 
     /** 快捷方式「余额查询」直达。@return true 表示已处理并已跳转 */
     private boolean handleQuickQuery() {
@@ -477,17 +396,6 @@ public class MainActivity extends Activity {
     }
 
     /** 协议更新后向已安装用户重新征得同意；不同意直接退出。 */
-    private void showLegalUpdateDialog() {
-        String body = getString(R.string.agreement_user) + "\n\n"
-                + getString(R.string.agreement_privacy);
-        UiDialog.showConfirm(this,
-                getString(R.string.agreement_title),
-                body,
-                getString(R.string.agreement_agree),
-                getString(R.string.agreement_reject),
-                () -> AppPrefs.acceptLegal(this),
-                this::finish);
-    }
 
     @Override
     protected void onPause() {
@@ -760,28 +668,6 @@ public class MainActivity extends Activity {
     }
 
     /** 数据结构比当前版本新 —— 说明用户装了旧版，引导去恢复。 */
-    private void checkDowngrade() {
-        try {
-            int cur = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
-            int last = AppPrefs.getLastVersionCode(this);
-            if (last > cur) {
-                final android.app.Activity self = this;
-                UiDialog.showConfirm(this, getString(R.string.backup_downgrade),
-                        getString(R.string.backup_downgrade_desc),
-                        getString(R.string.backup_restore), getString(R.string.h_004),
-                        () -> {
-                            try {
-                                startActivity(new android.content.Intent(self, BackupActivity.class));
-                            } catch (Throwable diagErr) {
-                                Diag.w("MainActivity", diagErr);
-                            }
-                        }, null);
-            }
-            AppPrefs.setLastVersionCode(this, cur);
-        } catch (Throwable diagErr) {
-            Diag.w("MainActivity", diagErr);
-        }
-    }
 
     private void highlightTab(android.widget.LinearLayout nav, int tab) {
         if (nav == null) return;
@@ -841,18 +727,7 @@ public class MainActivity extends Activity {
     }
 
     public void showSettingsHome() {
-
-        if (!unlocked) {
-            showLockFragment();
-            return;
-        }
-        SettingsHomeFragment frag = new SettingsHomeFragment();
-        getFragmentManager()
-                .beginTransaction()
-                .setCustomAnimations(R.animator.slide_in_right, R.animator.slide_out_left)
-                .replace(R.id.container, frag)
-                .addToBackStack(null)
-                .commitAllowingStateLoss();
+        pages().showSettingsHome();
     }
 
     public void showSettingsGroup(String group) {
@@ -861,95 +736,29 @@ public class MainActivity extends Activity {
 
     /** 打开分类并滚动到指定功能行（设置搜索使用）。 */
     public void showSettingsGroup(String group, String row) {
-
-        if (!unlocked) {
-            showLockFragment();
-            return;
-        }
-        SettingsFragment frag = row == null
-                ? SettingsFragment.newInstance(group)
-                : SettingsFragment.newInstance(group, row);
-        getFragmentManager()
-                .beginTransaction()
-                .setCustomAnimations(R.animator.slide_in_right, R.animator.slide_out_left)
-                .replace(R.id.container, frag)
-                .addToBackStack(null)
-                .commitAllowingStateLoss();
+        pages().showSettingsGroup(group, row);
     }
 
     public void showDevelopersFragment() {
-
-        if (!unlocked) {
-            showLockFragment();
-            return;
-        }
-        DevelopersFragment frag = new DevelopersFragment();
-        getFragmentManager()
-                .beginTransaction()
-                .setCustomAnimations(R.animator.slide_in_right, R.animator.slide_out_left)
-                .replace(R.id.container, frag)
-                .addToBackStack(null)
-                .commitAllowingStateLoss();
+        pages().showDevelopersFragment();
     }
 
     public void showDependenciesFragment() {
-
-        if (!unlocked) {
-            showLockFragment();
-            return;
-        }
-        DependenciesFragment frag = new DependenciesFragment();
-        getFragmentManager()
-                .beginTransaction()
-                .setCustomAnimations(R.animator.slide_in_right, R.animator.slide_out_left)
-                .replace(R.id.container, frag)
-                .addToBackStack(null)
-                .commitAllowingStateLoss();
+        pages().showDependenciesFragment();
     }
 
     /** 贡献者页面（v1.5：骨架屏，数据后续接入）。 */
     public void showContributorsFragment() {
-
-        if (!unlocked) {
-            showLockFragment();
-            return;
-        }
-        ContributorsFragment frag = new ContributorsFragment();
-        NavAnim.enter(getFragmentManager()
-                .beginTransaction()
-                .replace(R.id.container, frag)
-                .addToBackStack(null))
-                .commitAllowingStateLoss();
+        pages().showContributorsFragment();
     }
 
     /** 实验性功能页面（v1.5：MD3 开关，开启前有风险协议）。 */
     public void showExperimentalFragment() {
-
-        if (!unlocked) {
-            showLockFragment();
-            return;
-        }
-        ExperimentalFragment frag = new ExperimentalFragment();
-        NavAnim.enter(getFragmentManager()
-                .beginTransaction()
-                .replace(R.id.container, frag)
-                .addToBackStack(null))
-                .commitAllowingStateLoss();
+        pages().showExperimentalFragment();
     }
 
     public void showShareFragment() {
-
-        if (!unlocked) {
-            showLockFragment();
-            return;
-        }
-        ShareFragment frag = new ShareFragment();
-        getFragmentManager()
-                .beginTransaction()
-                .setCustomAnimations(R.animator.slide_in_right, R.animator.slide_out_left)
-                .replace(R.id.container, frag)
-                .addToBackStack(null)
-                .commitAllowingStateLoss();
+        pages().showShareFragment();
     }
 
     public void showHistoryFragment() {
@@ -957,28 +766,11 @@ public class MainActivity extends Activity {
     }
 
     public void showAboutFragment() {
-
-        if (!unlocked) {
-            showLockFragment();
-            return;
-        }
-        AboutFragment frag = new AboutFragment();
-        getFragmentManager()
-                .beginTransaction()
-                .setCustomAnimations(R.animator.slide_in_right, R.animator.slide_out_left)
-                .replace(R.id.container, frag)
-                .addToBackStack(null)
-                .commitAllowingStateLoss();
+        pages().showAboutFragment();
     }
 
     public void showDebugFragment() {
-        DebugFragment frag = new DebugFragment();
-        getFragmentManager()
-                .beginTransaction()
-                .setCustomAnimations(R.animator.slide_in_right, R.animator.slide_out_left)
-                .replace(R.id.container, frag)
-                .addToBackStack(null)
-                .commitAllowingStateLoss();
+        pages().showDebugFragment();
     }
 
     /** 快捷切换服务商：若该服务商已保存 Key 则直接切换，否则回登录页。 */
@@ -1040,6 +832,13 @@ public class MainActivity extends Activity {
         return bgSurface;
     }
 
+    private MainPageRouter pageRouter;
+
+    private MainPageRouter pages() {
+        if (pageRouter == null) pageRouter = new MainPageRouter(this);
+        return pageRouter;
+    }
+
     private SurfaceStyler surfaces() {
         if (surfaceStyler == null) surfaceStyler = new SurfaceStyler(this, bg());
         return surfaceStyler;
@@ -1050,9 +849,6 @@ public class MainActivity extends Activity {
         AppResetter.showUninstallPrompt(this);
     }
 
-    private void maybeNightGreeting() {
-        NightGreeting.showIfDue(this);
-    }
 
     /** 恢复初始状态：清空本应用的全部数据后重启到首屏。 */
     public void wipeAndRestart() {
@@ -1115,6 +911,10 @@ public class MainActivity extends Activity {
 
     public int getThemeMode() {
         return getSharedPreferences(PREFS_NAME, MODE_PRIVATE).getInt(KEY_THEME, 0);
+    }
+
+    boolean isUnlocked() {
+        return unlocked;
     }
 
     public String getCurrentApiKey() {
