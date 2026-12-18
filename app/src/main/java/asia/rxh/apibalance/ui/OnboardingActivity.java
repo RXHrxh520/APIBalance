@@ -373,56 +373,8 @@ public class OnboardingActivity extends Activity {
     }
 
     private LinearLayout page(String title, String subtitle) {
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        int pad = dp(8);
-        if (wideLayout) {
-            // 宽屏：正文左对齐并限宽。有左轨时算上轨道与分隔占位，避免 640dp 撑出容器。
-            root.setGravity(Gravity.START);
-            root.setPadding(pad, dp(4), pad, pad);
-            int width;
-            if (railSteps != null) {
-                // 左轨 320 + 页面左右内边距 64 + 轨道右内边距 28 + 分隔线 1 + 分隔线右外边距 28
-                int avail = getResources().getConfiguration().screenWidthDp - 441;
-                // 窄一点的 expanded（840dp）上可用只有 400dp 左右，正文必须跟着收，不能写死 640
-                width = Math.max(280, Math.min(avail, 640));
-            } else {
-                width = 560;
-            }
-            root.setLayoutParams(new FrameLayout.LayoutParams(dp(width),
-                    ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL));
-        } else {
-            root.setGravity(Gravity.CENTER_HORIZONTAL);
-            root.setPadding(pad, dp(12), pad, pad);
-        }
-        final int titleSize = tvLayout ? 30 : watchLayout ? 20 : wideLayout ? 24 : 26;
-        final int subSize = tvLayout ? 16 : watchLayout ? 12 : 14;
-        final int gravity = wideLayout ? Gravity.START : Gravity.CENTER;
-
-        if (step > 0 && !watchLayout) {
-            root.addView(iconTile(stepIcon(step)), new LinearLayout.LayoutParams(dp(54), dp(54)));
-            View spacer = new View(this);
-            root.addView(spacer, new LinearLayout.LayoutParams(1, dp(12)));
-        }
-
-        TextView tvTitle = new TextView(this);
-        tvTitle.setText(title);
-        tvTitle.setTextColor(ThemeUtils.textPrimary(this));
-        tvTitle.setTypeface(null, android.graphics.Typeface.BOLD);
-        tvTitle.setTextSize(titleSize);
-        tvTitle.setGravity(gravity);
-        root.addView(tvTitle);
-
-        if (subtitle != null && !subtitle.isEmpty()) {
-            TextView tvSub = new TextView(this);
-            tvSub.setText(subtitle);
-            tvSub.setTextSize(subSize);
-            tvSub.setTextColor(ThemeUtils.textSecondary(this));
-            tvSub.setGravity(gravity);
-            tvSub.setPadding(0, dp(10), 0, dp(18));
-            root.addView(tvSub);
-        }
-        return root;
+        return OnboardingPageScaffold.create(this, step, wideLayout, tvLayout, watchLayout,
+                railSteps != null, title, subtitle);
     }
 
     private TextView label(String text) {
@@ -569,37 +521,13 @@ public class OnboardingActivity extends Activity {
         if (btnNext != null) btnNext.requestFocus();
     }
 
-    private View iconTile(int res) {
-        FrameLayout tile = new FrameLayout(this);
-        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-        bg.setColor(ThemeUtils.accentContainer(this));
-        bg.setCornerRadius(dp(17));
-        tile.setBackground(bg);
-        ImageView icon = new ImageView(this);
-        icon.setImageResource(res);
-        icon.setColorFilter(ThemeUtils.accent(this));
-        tile.addView(icon, new FrameLayout.LayoutParams(dp(28), dp(28), Gravity.CENTER));
-        return tile;
-    }
-
-    private int stepIcon(int step) {
-        switch (step) {
-            case 1: return R.drawable.ic_n_globe;
-            case 2: return R.drawable.ic_shield;
-            case 3: return R.drawable.ic_n_tune;
-            case 4: return R.drawable.ic_permission;
-            case 5: return R.drawable.ic_n_palette;
-            default: return R.drawable.ic_check_circle;
-        }
-    }
-
     private View featureRow(int iconRes, String title, String desc) {
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setPadding(dp(14), dp(12), dp(14), dp(12));
         row.setBackgroundResource(R.drawable.bg_card_balance);
-        row.addView(iconTile(iconRes), new LinearLayout.LayoutParams(dp(38), dp(38)));
+        row.addView(OnboardingPageScaffold.iconTile(this, iconRes), new LinearLayout.LayoutParams(dp(38), dp(38)));
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);
         texts.setPadding(dp(12), 0, 0, 0);

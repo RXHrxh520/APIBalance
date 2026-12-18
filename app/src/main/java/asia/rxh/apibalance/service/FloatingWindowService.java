@@ -239,11 +239,6 @@ public class FloatingWindowService extends Service {
         });
     }
 
-    /** 可选悬浮球配色（顺序与设置页色板一致）。 */
-    private static final int[] FLOAT_PALETTE = {
-            0xFF6750A4, 0xFF0EA5E9, 0xFF10B981, 0xFFF59E0B,
-            0xFFEF4444, 0xFFEC4899, 0xFF14B8A6, 0xFF475569};
-
     /** 悬浮球按用户自定义样式渲染：形状 / 大小 / 配色 / 透明度，切主题或改设置后都会刷新。 */
     private void applyBallTheme() {
         if (!(floatBall instanceof TextView)) return;
@@ -251,21 +246,9 @@ public class FloatingWindowService extends Service {
         ThemeSpec spec = ThemeUtils.spec(this);
         int style = AppPrefs.getFloatStyle(this);
         int sizeIdx = AppPrefs.getFloatSizeIdx(this);
-        int base = sizeIdx <= 0 ? 44 : (sizeIdx >= 2 ? 66 : 54);
-        int h, w;
-        if (style == 1) {            // 圆形
-            w = base;
-            h = base;
-        } else if (style == 2) {     // 圆角方
-            w = base;
-            h = base;
-        } else if (style == 3) {     // 极简玻璃
-            w = base + 24;
-            h = Math.max(34, base - 14);
-        } else {                     // 胶囊
-            w = base + 30;
-            h = Math.max(36, base - 8);
-        }
+        int base = FloatingBallStyle.baseSizeDp(sizeIdx);
+        int w = FloatingBallStyle.widthDp(style, base);
+        int h = FloatingBallStyle.heightDp(style, base);
         try {
             if (floatParamsUpdatable(w, h)) {
                 ballParams.width = dp(w);
@@ -275,9 +258,7 @@ public class FloatingWindowService extends Service {
         } catch (Throwable ignored) {
         }
         int colorPref = AppPrefs.getFloatColor(this);
-        int accent = colorPref <= 0
-                ? spec.accent
-                : FLOAT_PALETTE[Math.min(FLOAT_PALETTE.length - 1, colorPref - 1)];
+        int accent = FloatingBallStyle.accentColor(colorPref, spec.accent);
         try {
             android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
             int textColor;
@@ -286,21 +267,19 @@ public class FloatingWindowService extends Service {
                         & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
                         == android.content.res.Configuration.UI_MODE_NIGHT_YES;
                 bg.setColor(night ? 0xCC111827 : 0xCCFFFFFF);
-                bg.setCornerRadius(dp(h / 2));
+                bg.setCornerRadius(dp(FloatingBallStyle.cornerRadiusDp(style, base, h)));
                 bg.setStroke(dp(1), accent);
-                textColor = colorPref <= 0 ? spec.accent : accent;
+                textColor = FloatingBallStyle.textColor(style, colorPref, accent, spec.accent);
             } else {
                 bg.setOrientation(android.graphics.drawable.GradientDrawable.Orientation.TL_BR);
                 bg.setColors(new int[]{accent, ThemeSpec.darker(accent)});
-                bg.setCornerRadius(style == 2 ? dp(base / 4) : dp(h / 2));
-                textColor = 0xFFFFFFFF;
+                bg.setCornerRadius(dp(FloatingBallStyle.cornerRadiusDp(style, base, h)));
+                textColor = FloatingBallStyle.textColor(style, colorPref, accent, spec.accent);
             }
             ball.setBackground(bg);
             ball.setTextColor(textColor);
-            boolean narrow = style == 1 || style == 2;
-            ball.setTextSize(narrow ? (sizeIdx <= 0 ? 9.5f : (sizeIdx >= 2 ? 12.5f : 11f))
-                    : (sizeIdx <= 0 ? 12 : (sizeIdx >= 2 ? 16 : 14)));
-            int pxPad = narrow ? dp(2) : dp(6);
+            ball.setTextSize(FloatingBallStyle.textSizeSp(style, sizeIdx));
+            int pxPad = dp(FloatingBallStyle.horizontalPaddingDp(style));
             ball.setPadding(pxPad, 0, pxPad, 0);
             ball.setAlpha(AppPrefs.getFloatOpacity(this) / 100f);
         } catch (Throwable diagErr) {
