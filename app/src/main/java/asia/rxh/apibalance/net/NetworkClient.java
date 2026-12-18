@@ -212,12 +212,7 @@ public final class NetworkClient {
                 }
                 if (code == 200) {
                     String json = resp.body() == null ? "" : resp.body().string();
-                    try {
-                        return provider.parse(ctx, json);
-                    } catch (Exception parseEx) {
-                        throw new ParseException(parseEx.getMessage() == null
-                                ? "unknown" : parseEx.getMessage());
-                    }
+                    return parseBody(ctx, provider, json);
                 } else if (code == 401) {
                     if (provider.id == ProviderConfig.PROVIDER_OPENROUTER && !openRouterKeyFallback) {
                         openRouterKeyFallback = true;
@@ -587,12 +582,7 @@ public final class NetworkClient {
                 int responseCode = conn.getResponseCode();
                 if (responseCode == 200) {
                     String json = readStream(conn.getInputStream());
-                    try {
-                        return provider.parse(ctx, json);
-                    } catch (Exception parseEx) {
-                        throw new ParseException(parseEx.getMessage() == null
-                                ? "unknown" : parseEx.getMessage());
-                    }
+                    return parseBody(ctx, provider, json);
                 } else if (responseCode == 401) {
                     throw new HttpException(401, null);
                 } else if (responseCode == 429) {
@@ -749,6 +739,17 @@ public final class NetworkClient {
             String line;
             while ((line = reader.readLine()) != null) sb.append(line);
             return sb.toString();
+        }
+    }
+
+    /** 两条传输链路共用同一套响应解析与异常归一化，避免错误文案分叉。 */
+    private static ProviderConfig.BalanceResult parseBody(Context ctx,
+            ProviderConfig.Provider provider, String json) throws ParseException {
+        try {
+            return provider.parse(ctx, json);
+        } catch (Exception parseEx) {
+            throw new ParseException(parseEx.getMessage() == null
+                    ? "unknown" : parseEx.getMessage());
         }
     }
 
