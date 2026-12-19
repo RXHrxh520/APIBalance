@@ -66,6 +66,8 @@ python3 scripts/check-i18n.py
 | `docs/errors.md` | 新增了错误码或改了提示文案 |
 | `docs/faq.md` | 用户反复问的新问题 |
 | `docs/roadmap.md` | 计划项完成或调整 |
+| `docs/releases.md` | 新增版本时补版本对账表与附件记录 |
+| `CHANGELOG.md` | 汇总本次新增 / 修复 / 变更 |
 | `docs/permissions.md` | 权限申请有变化 |
 | `docs/security.md` | 加密、备份、日志策略有变化 |
 | `docs/errors.md` / `docs/index.md` | 首页入口表有新增页面时补链接 |
@@ -113,7 +115,7 @@ git clone https://github.com/RXHrxh520/APIBalance.wiki.git /tmp/wiki
 ## 七、发布（必做）
 
 1. GitHub Release：打 tag `v1.5.x`，上传 APK，正文写「新增 / 修复 / 变更」三段。
-2. QQ 群资源发布界面同步一份更新说明（仓库不放 CHANGELOG）。
+2. `CHANGELOG.md` 与 QQ 群资源发布界面各同步一份更新说明。
 3. Release 里必须带 APK，否则 `release-asset-check` 工作流会自动开 Issue。
 4. `release-checksum` 工作流会在发布后（以及每天定时）生成并上传 `SHA256SUMS.txt`，包含 APK 与源码压缩包。
 5. 发布后确认：
@@ -129,7 +131,7 @@ git clone https://github.com/RXHrxh520/APIBalance.wiki.git /tmp/wiki
 - [ ] README 版本徽章与新版本一致
 - [ ] Wiki「版本与下载说明」已写本版本
 - [ ] Release 带 APK
-- [ ] 文档站 9 个页面都能打开
+- [ ] 文档站首页、文档导航页与本次改动过的页面都能打开
 - [ ] 关于页的版本号与 `versionName` 一致
 
 ---
