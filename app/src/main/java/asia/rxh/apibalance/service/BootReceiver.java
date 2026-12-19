@@ -2,6 +2,7 @@ package asia.rxh.apibalance.service;
 
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.util.Diag;
+import asia.rxh.apibalance.util.StorageReadiness;
 
 /*
  * Copyright (c) 2026, 软小寒
@@ -23,12 +24,13 @@ public class BootReceiver extends BroadcastReceiver {
                 && !"android.intent.action.QUICKBOOT_POWERON".equals(action)) {
             return;
         }
-        if (!AppPrefs.isAutoRefresh(context)) return;
         try {
+            if (!StorageReadiness.isReady(context)) return;
+            if (!AppPrefs.isAutoRefresh(context)) return;
             // 开机只负责把「第一枪」安上，之后每次刷新结束自己排下一次（可按失败退避）。
             RefreshScheduler.scheduleFirst(context);
         } catch (Throwable t) {
-            // 闹钟注册失败不能让开机广播崩掉，但必须留下记录。
+            // 开机存储未就绪或闹钟注册失败不能让广播崩溃，但必须留下记录。
             Diag.w("BootReceiver", t);
         }
     }

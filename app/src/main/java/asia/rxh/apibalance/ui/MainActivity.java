@@ -25,6 +25,7 @@ import asia.rxh.apibalance.util.ErrorText;
 import asia.rxh.apibalance.util.NavAnim;
 import asia.rxh.apibalance.util.Notifier;
 import asia.rxh.apibalance.util.Shortcuts;
+import asia.rxh.apibalance.util.StorageReadiness;
 import asia.rxh.apibalance.util.ThemeManager;
 import asia.rxh.apibalance.util.ThemeUtils;
 
@@ -35,6 +36,9 @@ import asia.rxh.apibalance.util.ThemeUtils;
 
 import android.animation.ValueAnimator;
 import android.app.Activity;
+import android.content.BroadcastReceiver;
+import android.content.IntentFilter;
+import android.os.Build;
 import android.app.Fragment;
 import android.app.FragmentTransaction;
 import android.content.Intent;
@@ -44,6 +48,7 @@ import android.content.Context;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -80,31 +85,42 @@ public class MainActivity extends Activity {
     /** 记录当前已生效的主题签名，用于切换主题/深浅色后自动重建。 */
     private String appliedThemeSig;
 
+    private boolean waitingForStorage;
+    private BroadcastReceiver unlockReceiver;
+    private final Handler storageWaitHandler = new Handler(Looper.getMainLooper());
+    private final Runnable storageWaitRetry = new Runnable() {
+        @Override
+        public void run() {
+            if (!waitingForStorage) return;
+            if (StorageReadiness.isReady(MainActivity.this)) {
+                stopStorageWaiting();
+                recreate();
+            } else {
+                storageWaitHandler.postDelayed(this, 250);
+            }
+        }
+    };
+
     @Override
     protected void attachBaseContext(Context base) {
-        // 应用用户选择的语言（0=跟随 1=中文 2=English 3=繁體 4=萌语 5=世界语）
-        int lang = AppPrefs.getLanguage(base);
-        appliedLang = lang;
-        if (lang >= 1 && lang <= 5) {
-            android.content.res.Configuration cfg = new android.content.res.Configuration(base.getResources().getConfiguration());
-            if (lang == 2) {
-                cfg.setLocale(new java.util.Locale("en"));
-            } else if (lang == 3) {
-                cfg.setLocale(java.util.Locale.TRADITIONAL_CHINESE); // zh-rTW
-            } else if (lang == 4) {
-                cfg.setLocale(java.util.Locale.forLanguageTag("zh-MEOW")); // 萌语独立资源
-            } else if (lang == 5) {
-                cfg.setLocale(new java.util.Locale("eo")); // 世界语占位
-            } else {
-                cfg.setLocale(new java.util.Locale("zh"));
-            }
-            base = base.createConfigurationContext(cfg);
+        // 应用用户选择的语言；开机存储尚未就绪时 wrapLocale 会自动回退系统语言。
+        Context wrapped = AppPrefs.wrapLocale(base);
+        super.attachBaseContext(wrapped);
+        try {
+            appliedLang = AppPrefs.getLanguage(wrapped);
+        } catch (Throwable diagErr) {
+            appliedLang = -1;
         }
-        super.attachBaseContext(base);
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // 开机瞬间用户加密存储可能还没就绪，先显示等待页，绝不提前读偏好。
+        if (!StorageReadiness.isReady(this)) {
+            super.onCreate(savedInstanceState);
+            showStorageWaiting();
+            return;
+        }
         // 只有带 dev_key 启动才打开隐藏的 Dev 入口，平时完全不可见
         DevGate.tryEnable(this, getIntent());
         DevGate.refresh(this);
@@ -400,6 +416,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        if (waitingForStorage) {
+            storageWaitHandler.removeCallbacks(storageWaitRetry);
+            return;
+        }
         if (!isChangingConfigurations()) {
             pausedAt = System.currentTimeMillis();
         }
@@ -411,9 +431,64 @@ public class MainActivity extends Activity {
         MainNavLayout.apply(this);
     }
 
+    /** 存储未就绪时的轻量等待页，不依赖主题/偏好，解锁后自动重建进入正常首页。 */
+    private void showStorageWaiting() {
+        waitingForStorage = true;
+        TextView tv = new TextView(this);
+        tv.setText(R.string.boot_storage_waiting);
+        tv.setTextColor(0xFF49454F);
+        tv.setTextSize(15);
+        tv.setGravity(Gravity.CENTER);
+        tv.setBackgroundColor(0xFFF6F3FA);
+        int pad = Math.round(24 * getResources().getDisplayMetrics().density);
+        tv.setPadding(pad, pad, pad, pad);
+        setContentView(tv);
+        if (unlockReceiver == null) {
+            unlockReceiver = new BroadcastReceiver() {
+                @Override
+                public void onReceive(Context context, Intent intent) {
+                    if (!waitingForStorage) return;
+                    if (StorageReadiness.isReady(MainActivity.this)) {
+                        stopStorageWaiting();
+                        recreate();
+                    }
+                }
+            };
+            try {
+                IntentFilter filter = new IntentFilter(Intent.ACTION_USER_UNLOCKED);
+                if (Build.VERSION.SDK_INT >= 33) {
+                    registerReceiver(unlockReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+                } else {
+                    registerReceiver(unlockReceiver, filter);
+                }
+            } catch (Throwable diagErr) {
+                Diag.w("MainActivity.unlockReceiver", diagErr);
+            }
+        }
+        storageWaitHandler.removeCallbacks(storageWaitRetry);
+        storageWaitHandler.postDelayed(storageWaitRetry, 250);
+    }
+
+    private void stopStorageWaiting() {
+        waitingForStorage = false;
+        storageWaitHandler.removeCallbacks(storageWaitRetry);
+        if (unlockReceiver != null) {
+            try {
+                unregisterReceiver(unlockReceiver);
+            } catch (Throwable ignored) {
+            }
+            unlockReceiver = null;
+        }
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        if (waitingForStorage) {
+            storageWaitHandler.removeCallbacks(storageWaitRetry);
+            storageWaitHandler.postDelayed(storageWaitRetry, 250);
+            return;
+        }
         if (isChangingConfigurations()) return;
         // 语言在别处（引导页/设置页）被改过：重建自身让新语言立刻生效
         if (appliedLang >= 0 && AppPrefs.getLanguage(this) != appliedLang) {
@@ -984,6 +1059,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        stopStorageWaiting();
         if (android.os.Build.VERSION.SDK_INT >= 33 && backCallback != null) {
             try {
                 getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backCallback);

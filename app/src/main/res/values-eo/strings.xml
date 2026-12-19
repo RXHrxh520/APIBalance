@@ -1527,4 +1527,5 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="preflight_install_off">Endoma instalado de ĝisdatigoj: ne permesita; elŝutu mane aŭ ŝaltu en sistemaj agordoj</string>
     <string name="preflight_tips">Uzado: la direkta klavaro movas fokuson, OK elektas, Reen revenas. Por pli facila tajpado, konektu USB-muson aŭ klavaron.</string>
     <string name="kbd_mode_tip">Klavara reĝimo: sagklavoj aŭ Tab movas fokuson, Enter konfirmas, Esc revenas, Ctrl+R refreŝigas saldon</string>
+    <string name="boot_storage_waiting">La sistemo ankoraŭ komenciĝas. Bonvolu atendi, ĝis viaj datumoj pretiĝos…</string>
 </resources>

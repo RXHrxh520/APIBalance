@@ -2,6 +2,7 @@ package asia.rxh.apibalance.debug;
 
 import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.util.Diag;
+import asia.rxh.apibalance.util.StorageReadiness;
 import asia.rxh.apibalance.ui.CrashActivity;
 
 /*
@@ -44,67 +45,89 @@ public class CrashHandler implements Thread.UncaughtExceptionHandler {
 
     @Override
     public void uncaughtException(Thread thread, Throwable throwable) {
-        // 1. 解析异常
-        String message = throwable.getMessage();
-        if (message == null || message.isEmpty()) {
-            message = throwable.getClass().getSimpleName();
-        }
-        StringWriter sw = new StringWriter();
-        throwable.printStackTrace(new PrintWriter(sw));
-        String trace = sw.toString();
-
-        // 截断过长堆栈；2000 字符会切断调用链，放宽到 8000
-        if (trace.length() > 8000) {
-            trace = trace.substring(0, 8000) + appContext.getString(R.string.f_026);
-        }
-
-        // 2. 保存到 SharedPreferences（进程安全）
-        SharedPreferences prefs = appContext.getSharedPreferences(CRASH_PREFS, Context.MODE_PRIVATE);
-        prefs.edit()
-                .putBoolean(KEY_HAS_CRASH, true)
-                .putString(KEY_CRASH_MSG, message)
-                .putString(KEY_CRASH_TRACE, trace)
-                .putLong(KEY_CRASH_TIME, System.currentTimeMillis())
-                .commit(); // 同步写入，确保不丢失
-
-        // 3. 尝试启动 CrashActivity
+        String message = throwable.getClass().getSimpleName();
+        String trace = "";
         try {
-            Intent intent = new Intent(appContext, CrashActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            intent.putExtra("crash_message", message);
-            intent.putExtra("crash_trace", trace);
-            appContext.startActivity(intent);
-        } catch (Exception diagErr) {
-            // 弹出失败不影响记录：下次启动仍会检测到，但要留下失败原因。
+            String rawMsg = throwable.getMessage();
+            if (rawMsg != null && !rawMsg.isEmpty()) message = rawMsg;
+            StringWriter sw = new StringWriter();
+            throwable.printStackTrace(new PrintWriter(sw));
+            trace = sw.toString();
+            if (trace.length() > 8000) {
+                trace = trace.substring(0, 8000) + appContext.getString(R.string.f_026);
+            }
+            SharedPreferences prefs = appContext.getSharedPreferences(CRASH_PREFS, Context.MODE_PRIVATE);
+            prefs.edit()
+                    .putBoolean(KEY_HAS_CRASH, true)
+                    .putString(KEY_CRASH_MSG, message)
+                    .putString(KEY_CRASH_TRACE, trace)
+                    .putLong(KEY_CRASH_TIME, System.currentTimeMillis())
+                    .commit();
+        } catch (Throwable diagErr) {
+            Diag.w("CrashHandler.save", diagErr);
+        }
+
+        try {
+            // 开机尚未解锁/加密存储未就绪时不要启 CrashActivity，它还会读偏好；
+            // 交给系统默认处理器结束进程，下次正常启动再展示错误。
+            if (StorageReadiness.isReady(appContext)) {
+                Intent intent = new Intent(appContext, CrashActivity.class);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                intent.putExtra("crash_message", message);
+                intent.putExtra("crash_trace", trace);
+                appContext.startActivity(intent);
+            }
+        } catch (Throwable diagErr) {
             Diag.w("CrashHandler.launch", diagErr);
         }
 
-        // 4. 等待一小会让 Activity 有机会启动，然后交给默认处理器（杀死进程）
-        try { Thread.sleep(500); } catch (InterruptedException diagErr) { Diag.w("CrashHandler", diagErr); }
+        try { Thread.sleep(500); } catch (Throwable ignored) { }
 
-        if (defaultHandler != null && defaultHandler != this) {
-            defaultHandler.uncaughtException(thread, throwable);
-        } else {
+        try {
+            if (defaultHandler != null && defaultHandler != this) {
+                defaultHandler.uncaughtException(thread, throwable);
+            } else {
+                Process.killProcess(Process.myPid());
+            }
+        } catch (Throwable ignored) {
             Process.killProcess(Process.myPid());
         }
     }
 
     public static boolean hasPendingCrash(Context context) {
-        return context.getSharedPreferences(CRASH_PREFS, Context.MODE_PRIVATE)
-                .getBoolean(KEY_HAS_CRASH, false);
+        try {
+            return context.getSharedPreferences(CRASH_PREFS, Context.MODE_PRIVATE)
+                    .getBoolean(KEY_HAS_CRASH, false);
+        } catch (Throwable diagErr) {
+            Diag.w("CrashHandler.read", diagErr);
+            return false;
+        }
     }
 
     public static String[] getCrashInfo(Context context) {
-        SharedPreferences prefs = context.getSharedPreferences(CRASH_PREFS, Context.MODE_PRIVATE);
-        return new String[]{
-                prefs.getString(KEY_CRASH_MSG, context.getString(R.string.f_039)),
-                prefs.getString(KEY_CRASH_TRACE, context.getString(R.string.f_040)),
-                String.valueOf(prefs.getLong(KEY_CRASH_TIME, 0))
-        };
+        try {
+            SharedPreferences prefs = context.getSharedPreferences(CRASH_PREFS, Context.MODE_PRIVATE);
+            return new String[]{
+                    prefs.getString(KEY_CRASH_MSG, context.getString(R.string.f_039)),
+                    prefs.getString(KEY_CRASH_TRACE, context.getString(R.string.f_040)),
+                    String.valueOf(prefs.getLong(KEY_CRASH_TIME, 0))
+            };
+        } catch (Throwable diagErr) {
+            Diag.w("CrashHandler.read", diagErr);
+            return new String[]{
+                    context.getString(R.string.f_039),
+                    context.getString(R.string.f_040),
+                    "0"
+            };
+        }
     }
 
     public static void clearCrash(Context context) {
-        context.getSharedPreferences(CRASH_PREFS, Context.MODE_PRIVATE)
-                .edit().clear().commit();
+        try {
+            context.getSharedPreferences(CRASH_PREFS, Context.MODE_PRIVATE)
+                    .edit().clear().commit();
+        } catch (Throwable diagErr) {
+            Diag.w("CrashHandler.clear", diagErr);
+        }
     }
 }

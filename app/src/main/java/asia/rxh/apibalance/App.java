@@ -1,6 +1,7 @@
 package asia.rxh.apibalance;
 
 import asia.rxh.apibalance.data.PrefsMigrator;
+import asia.rxh.apibalance.debug.CrashHandler;
 import asia.rxh.apibalance.service.FloatingWindowService;
 import asia.rxh.apibalance.ui.DevicePreflight;
 import asia.rxh.apibalance.ui.TvFocus;
@@ -26,6 +27,7 @@ public class App extends Application {
         super.onCreate();
         // 先给诊断日志装上上下文，后面任何地方记录失败才不会丢。
         Diag.init(this);
+        CrashHandler.install(this);
         PrefsMigrator.migrate(this);
         // 启动预检：把本机关键能力过一遍（电视端首次启动会展示结果说明）。
         DevicePreflight.run(this);

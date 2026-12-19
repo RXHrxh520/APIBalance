@@ -1560,4 +1560,5 @@
     <string name="preflight_install_off">应用内更新安装：未允许，需手动下载或去系统设置开启</string>
     <string name="preflight_tips">操作提示：方向键移动焦点，确定键点击，返回键返回。若遥控器不便输入，可外接 USB 鼠标或键盘。</string>
     <string name="kbd_mode_tip">键盘模式：方向键或 Tab 移动焦点，Enter 确认，Esc 返回，Ctrl+R 刷新余额</string>
+    <string name="boot_storage_waiting">系统刚启动，正在等待用户数据就绪，请稍候…</string>
 </resources>
