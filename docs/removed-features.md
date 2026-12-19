@@ -1,3 +1,10 @@
+---
+layout: default
+title: 已撤掉的功能 · APIBalance
+description: 记录 APIBalance 曾实现后撤下的功能、原因与时间线。
+permalink: /removed-features.html
+---
+
 # 已撤掉的功能
 
 有些功能做完又撤了。撤的原因往往比功能本身更值得记下来——不然过几个月，同样的问题会被重新提一遍，同样 47 分钟会被重新浪费一次。
@@ -40,7 +47,7 @@
 
 - 走的是 `activity-alias` + `setComponentEnabledSetting`。改完图标后，桌面启动器要不要刷新完全由启动器自己决定，不少启动器根本不刷新，用户点了「换图标」看不到任何变化。
 - 会在桌面上多出第二个入口，设置里也重复出现一项，看着就像两个 App。
-- 从未发布过，`versionName` 一直停在 1.5.7 / `versionCode` 14。
+- 从未发布过：撤下时 `versionName` 仍停在 1.5.7 / `versionCode` 14，随后 v1.5.8 在不含此功能的代码上发布。
 
 ### 什么条件下可以重做
 
