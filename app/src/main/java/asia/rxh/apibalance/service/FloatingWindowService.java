@@ -14,6 +14,7 @@ import asia.rxh.apibalance.ui.MainActivity;
 import asia.rxh.apibalance.util.AppExecutors;
 import asia.rxh.apibalance.util.CryptoManager;
 import asia.rxh.apibalance.util.MoneyFmt;
+import asia.rxh.apibalance.util.StorageReadiness;
 import asia.rxh.apibalance.util.ThemeUtils;
 
 /*
@@ -86,40 +87,63 @@ public class FloatingWindowService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        if (Build.VERSION.SDK_INT >= 23 && !android.provider.Settings.canDrawOverlays(this)) {
-            // 拿不到悬浮窗权限：明确告知用户，而不是静默退出
-            android.widget.Toast.makeText(this, getString(R.string.j_014),
-                    android.widget.Toast.LENGTH_LONG).show();
+        try {
+            // 开机恢复 START_STICKY 时存储可能还没就绪，读偏好会直接崩掉整个进程。
+            if (!StorageReadiness.isReady(this)) {
+                stopSelf();
+                return START_NOT_STICKY;
+            }
+            boolean canOverlay;
+            try {
+                canOverlay = Build.VERSION.SDK_INT < 23
+                        || android.provider.Settings.canDrawOverlays(this);
+            } catch (Throwable t) {
+                Diag.w("FloatingWindowService.overlay", t);
+                canOverlay = false;
+            }
+            if (!canOverlay) {
+                // 拿不到悬浮窗权限：明确告知用户，而不是静默退出
+                try {
+                    android.widget.Toast.makeText(this, getString(R.string.j_014),
+                            android.widget.Toast.LENGTH_LONG).show();
+                } catch (Throwable ignored) {
+                }
+                stopSelf();
+                return START_NOT_STICKY;
+            }
+            if (!startForegroundCompat()) return START_NOT_STICKY;
+            if (intent != null && "theme".equals(intent.getAction())) {
+                if (floatBall == null && AppPrefs.isFloatWin(this)) createFloatBall();
+                applyBallTheme();
+                if (floatPanel != null) {
+                    ThemeUtils.apply(floatPanel);
+                    applyPanelBackground();
+                }
+                return START_STICKY;
+            }
+            if (intent != null && ("float_bg".equals(intent.getAction()) || "float_style".equals(intent.getAction()))) {
+                if (floatBall == null) createFloatBall();
+                applyBallTheme();
+                applyPanelBackground();
+                return START_STICKY;
+            }
+            if (floatBall == null) {
+                createFloatBall();
+            } else {
+                applyBallTheme();
+            }
+            return START_STICKY;
+        } catch (Throwable t) {
+            // 任一环节失败（开机服务未就绪、窗口令牌异常等）都只停服务，不能带崩主界面。
+            Diag.w("FloatingWindowService.start", t);
             stopSelf();
             return START_NOT_STICKY;
         }
-        startForegroundCompat();
-        if (intent != null && "theme".equals(intent.getAction())) {
-            if (floatBall == null && AppPrefs.isFloatWin(this)) createFloatBall();
-            applyBallTheme();
-            if (floatPanel != null) {
-                ThemeUtils.apply(floatPanel);
-                applyPanelBackground();
-            }
-            return START_STICKY;
-        }
-        if (intent != null && ("float_bg".equals(intent.getAction()) || "float_style".equals(intent.getAction()))) {
-            if (floatBall == null) createFloatBall();
-            applyBallTheme();
-            applyPanelBackground();
-            return START_STICKY;
-        }
-        if (floatBall == null) {
-            createFloatBall();
-        } else {
-            applyBallTheme();
-        }
-        return START_STICKY;
     }
 
 
     /** Android 8+ 后台服务需要前台通知；Android 14+ 由清单声明 specialUse 类型。 */
-    private void startForegroundCompat() {
+    private boolean startForegroundCompat() {
         try {
             final String channelId = "floating_balance";
             if (Build.VERSION.SDK_INT >= 26) {
@@ -150,8 +174,11 @@ public class FloatingWindowService extends Service {
                     .setOngoing(true)
                     .build();
             startForeground(1003, n);
+            return true;
         } catch (Throwable t) {
+            Diag.w("FloatingWindowService.foreground", t);
             stopSelf();
+            return false;
         }
     }
 

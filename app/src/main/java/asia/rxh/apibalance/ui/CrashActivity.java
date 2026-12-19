@@ -32,18 +32,7 @@ public class CrashActivity extends Activity {
 
     @Override
     protected void attachBaseContext(android.content.Context base) {
-        int lang = AppPrefs.getLanguage(base);
-        if (lang >= 1 && lang <= 5) {
-            android.content.res.Configuration cfg =
-                    new android.content.res.Configuration(base.getResources().getConfiguration());
-            if (lang == 2) cfg.setLocale(new java.util.Locale("en"));
-            else if (lang == 3) cfg.setLocale(java.util.Locale.TRADITIONAL_CHINESE);
-            else if (lang == 4) cfg.setLocale(java.util.Locale.forLanguageTag("zh-MEOW"));
-            else if (lang == 5) cfg.setLocale(new java.util.Locale("eo"));
-            else cfg.setLocale(new java.util.Locale("zh"));
-            base = base.createConfigurationContext(cfg);
-        }
-        super.attachBaseContext(base);
+        super.attachBaseContext(AppPrefs.wrapLocale(base));
     }
 
     @Override
@@ -52,8 +41,10 @@ public class CrashActivity extends Activity {
             setTheme(ThemeManager.themeRes(this));
         } catch (Throwable diagErr) { Diag.w("CrashActivity", diagErr); }
         super.onCreate(savedInstanceState);
-        // 隐藏彩蛋：上次是故意崩的，就给一个不一样的画面
-        if (AppPrefs.isBrokenTapped(this)) {
+        // 隐藏状态读取失败（开机存储未就绪）时退回普通崩溃页
+        boolean brokenTapped = false;
+        try { brokenTapped = AppPrefs.isBrokenTapped(this); } catch (Throwable ignored) { }
+        if (brokenTapped) {
             buildHorror();
             return;
         }

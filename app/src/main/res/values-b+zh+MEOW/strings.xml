@@ -1516,4 +1516,5 @@
     <string name="ai_302_no_balance">302.AI 没有返回余额；请确认这把 Key 已在控制台开启“余额查询”权限</string>
 
     <string name="kbd_mode_tip">键盘模式喵：方向键或 Tab 移动焦点喵，Enter 确认喵，Esc 返回喵，Ctrl+R 刷新余额喵</string>
+    <string name="boot_storage_waiting">系统刚开机喵，用户数据还没暖好，等一小会儿喵…</string>
 </resources>

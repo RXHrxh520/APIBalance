@@ -7,9 +7,11 @@ import asia.rxh.apibalance.model.ProviderConfig;
 import asia.rxh.apibalance.net.NetworkClient;
 import asia.rxh.apibalance.ui.BalanceFragment;
 import asia.rxh.apibalance.util.AppExecutors;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.util.CryptoManager;
 import asia.rxh.apibalance.util.MoneyFmt;
 import asia.rxh.apibalance.util.Notifier;
+import asia.rxh.apibalance.util.StorageReadiness;
 
 /*
  * Copyright (c) 2026, 软小寒
@@ -27,11 +29,19 @@ public class AutoRefreshReceiver extends BroadcastReceiver {
     public void onReceive(Context context, Intent intent) {
         // 小组件「刷新」是手动触发：不看自动刷新总开关，否则按钮就是个死键
         boolean manual = intent != null && "REFRESH".equals(intent.getAction());
-        if (!manual && !AppPrefs.isAutoRefresh(context)) return;
-        final Context ctx = context.getApplicationContext();
-
-        final int providerId = AppPrefs.getProviderId(ctx);
-        String key = CryptoManager.read(ctx, "provider_" + providerId + "_api_key");
+        final Context ctx;
+        final int providerId;
+        final String key;
+        try {
+            if (!StorageReadiness.isReady(context)) return;
+            if (!manual && !AppPrefs.isAutoRefresh(context)) return;
+            ctx = context.getApplicationContext();
+            providerId = AppPrefs.getProviderId(ctx);
+            key = CryptoManager.read(ctx, "provider_" + providerId + "_api_key");
+        } catch (Throwable t) {
+            Diag.w("AutoRefreshReceiver.start", t);
+            return;
+        }
         if (key == null || key.isEmpty()) return;
 
         // goAsync() 让 onReceive 返回后线程仍可存活，避免后台刷新被中途终止（B7）
@@ -70,8 +80,12 @@ public class AutoRefreshReceiver extends BroadcastReceiver {
                 // 以前这里完全静默：用户开着自动刷新却从不更新，日志里也找不到任何线索
                 android.util.Log.w("AutoRefresh", "后台刷新失败 provider=" + providerId, e);
             } finally {
-                // 手动刷新不改排期，否则点一下小组件就把整条节奏打乱
-                if (!manual) RefreshScheduler.scheduleAfterRun(ctx, ok);
+                try {
+                    // 手动刷新不改排期，否则点一下小组件就把整条节奏打乱
+                    if (!manual) RefreshScheduler.scheduleAfterRun(ctx, ok);
+                } catch (Throwable t) {
+                    Diag.w("AutoRefreshReceiver.finish", t);
+                }
                 if (pendingResult != null) pendingResult.finish();
             }
         });
