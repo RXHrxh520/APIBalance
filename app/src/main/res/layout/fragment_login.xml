@@ -134,7 +134,7 @@
                 android:layout_height="52dp"
                 android:layout_marginTop="10dp"
                 android:background="@drawable/bg_input_field"
-                android:hint="sk-xxxxxxxxxxxxxxxxxxxxxxxx"
+                android:hint="@string/api_key_hint"
                 android:imeOptions="actionDone"
                 android:inputType="textPassword"
                 android:maxLines="1"

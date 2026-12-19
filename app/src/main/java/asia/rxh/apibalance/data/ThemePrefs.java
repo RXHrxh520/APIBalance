@@ -24,8 +24,6 @@ public final class ThemePrefs {
     /** 粉色主题界面风格。 */
     public static final int STYLE_PINK = 3;
 
-    public static final String[] STYLE_NAMES = {"默认", "复古2000", "Code CLI"};
-
     /** 每套主题的默认 accent 色。 */
     public static final int[] STYLE_ACCENT = {
         0xFF6750A4, // 默认紫
@@ -45,8 +43,6 @@ public final class ThemePrefs {
         0xFFF9A825, // 黄
         0xFFC62828  // 红
     };
-
-    public static final String[] COLOR_NAMES = {"紫色", "绿色", "蓝色", "橙色", "粉色", "青色", "黄色", "红色"};
 
     private ThemePrefs() {
     }

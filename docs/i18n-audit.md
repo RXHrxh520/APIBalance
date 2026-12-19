@@ -7,7 +7,7 @@ permalink: /i18n-audit.html
 
 # 五语言文案排查记录
 
-> 本页是 2026-12 中旬的排查快照；当前基准已增长到 1480 条，新增条目的五语言键位齐平由 `scripts/check-i18n.py` 在 CI 持续校验。
+> 本页是 2026-12 中旬的排查快照；清理未引用旧文案后当前基准为 1321 条，新增条目的五语言键位齐平由 `scripts/check-i18n.py` 在 CI 持续校验。
 
 排查时基准：`values/strings.xml` 1430 条；语言：简中（默认）、English（en）、繁體中文（zh-rTW）、Esperanto（eo）、MEOW（values-b+zh+MEOW，彩蛋语）。
 

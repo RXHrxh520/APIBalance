@@ -134,10 +134,21 @@ public final class ProviderConfig {
     public static Provider get(Context ctx, int providerId) {
         if (isCustomId(providerId)) {
             Provider custom = CustomProviderStore.provider(ctx, providerId);
+            if (custom != null) return custom.localized(ctx);
             // 配置被删掉时不要拿别家的地址凑数，返回占位让界面显示“未配置”。
-            return (custom == null ? get(providerId) : custom).localized(ctx);
+            Provider fallback = get(providerId);
+            String name = ctx.getString(providerId == PROVIDER_CUSTOM
+                    ? R.string.provider_custom_name : R.string.provider_unknown_name);
+            return withName(fallback, name).localized(ctx);
         }
-        return get(providerId).localized(ctx);
+        Provider p = get(providerId);
+        if (p.balanceUrl == null) p = withName(p, ctx.getString(R.string.provider_unknown_name));
+        return p.localized(ctx);
+    }
+
+    private static Provider withName(Provider p, String name) {
+        return new Provider(p.id, name, p.keyPrefixes, p.balanceUrl, p.authType,
+                p.defaultCurrency, p.type, p.balancePath, p.modeLabel);
     }
 
     /** 是否 One-API 两段式；多实例后必须按 id 判断，不能读全局那一份。 */

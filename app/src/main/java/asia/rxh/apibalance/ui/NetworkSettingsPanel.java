@@ -320,7 +320,7 @@ public final class NetworkSettingsPanel {
                     int code = response.code();
                     out.append("GET api.deepseek.com/user/balance -> HTTP ").append(code);
                     // 探针不带 Key，401/403 只说明 TLS 与 HTTP 都通了，别让用户以为网络或 Key 坏了。
-                    if (code == 401 || code == 403) out.append("（连通正常，未带 Key 属预期）");
+                    if (code == 401 || code == 403) out.append(ctx.getString(R.string.net_probe_unauth_expected));
                     out.append(" (").append(System.currentTimeMillis() - start).append("ms)\n");
                     if (BuildConfig.DEBUG) {
                         android.util.Log.d("APIBalance-Net", "diag provider " + response.code()

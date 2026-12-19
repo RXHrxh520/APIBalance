@@ -3,21 +3,12 @@
     <string name="app_name">APIBalance</string>
 
     <!-- 通用 -->
-    <string name="loading_query">正在查询余额...</string>
-    <string name="reload">重载</string>
-    <string name="reloading">重载中…</string>
 
     <!-- 登录页 -->
-    <string name="login_title">余额查询</string>
-    <string name="login_subtitle">请输入您的 API 密钥以查询余额</string>
     <string name="select_provider">选择服务商</string>
-    <string name="api_key_label">API 密钥</string>
     <string name="api_key_hint">sk-xxxxxxxxxxxxxxxxxxxxxxxx</string>
-    <string name="auto_login">自动登录</string>
-    <string name="auto_login_desc">下次打开直接使用此密钥</string>
     <string name="query_balance">查询余额</string>
     <string name="querying">正在查询...</string>
-    <string name="login_footer">支持 22 服务商的余额、成本、套餐配额、资源包与 Token 包查询，可按类型筛选。\n仅调用各家官方 API，无私人服务器；密钥经系统级加密保存在本机。</string>
 
     <!-- 错误提示 -->
     <string name="err_empty_key">请输入 API 密钥</string>
@@ -26,42 +17,21 @@
     <string name="err_too_frequent">请求过于频繁，请稍后重试</string>
     <string name="err_timeout">网络连接超时，请检查网络后重试</string>
     <string name="err_no_network">无法连接到服务器，请检查网络</string>
-    <string name="err_network">网络错误: %1$s</string>
-    <string name="err_parse">数据解析失败: %1$s</string>
 
     <!-- 余额页 -->
-    <string name="total_balance">总可用余额</string>
-    <string name="granted_balance">赠金余额</string>
-    <string name="topped_balance">充值余额</string>
-    <string name="account_balance">账户余额</string>
 
     <!-- 设置页 -->
     <string name="settings_title">设置</string>
-    <string name="settings_general">通用</string>
     <string name="about">关于</string>
-    <string name="about_desc">版本信息与联系方式</string>
-    <string name="change_key">更换 API 密钥</string>
-    <string name="change_key_desc">更换后需重新验证</string>
     <string name="switch_provider">切换服务商</string>
     <string name="current_provider">当前：%1$s</string>
-    <string name="balance_trend">余额趋势</string>
-    <string name="balance_trend_desc">查看历史余额与变化趋势</string>
     <string name="debug">调试</string>
-    <string name="debug_desc">开发者工具</string>
 
     <!-- 历史页 -->
-    <string name="history_title">余额趋势</string>
-    <string name="history_empty">暂无历史记录，查询余额后将自动记录</string>
     <string name="history_clear">清空</string>
-    <string name="history_cleared">历史记录已清空</string>
-    <string name="history_list">历史记录</string>
 
     <!-- 关于页 -->
-    <string name="app_full_name">DS 余额查询</string>
     <string name="developer">开发人员</string>
-    <string name="qq_group">交流群</string>
-    <string name="repo">仓库地址</string>
-    <string name="debug_toast">调试模式已启用</string>
 
 <!-- GENERATED-LAYOUT -->
     <string name="str_001">余额查询</string>
@@ -90,9 +60,6 @@
     <string name="str_025">语言</string>
     <string name="str_026">跟随系统</string>
     <string name="str_027">余额趋势</string>
-    <string name="str_028">查看历史余额与变化趋势折线图</string>
-    <string name="str_029">自定义背景</string>
-    <string name="str_030">选择图片作为首页背景</string>
     <string name="str_031">字体大小</string>
     <string name="str_032">标准</string>
     <string name="str_033">币种显示</string>
@@ -202,9 +169,6 @@
     <string name="str_109">预览即最终分享样式 · Android 10+ 可分享图片，低版本自动降级为文字分享</string>
     <string name="str_110">分享图片</string>
     <string name="str_111">保存到相册</string>
-    <string name="str_112">APIBalance 已锁定</string>
-    <string name="str_113">请验证身份以继续</string>
-    <string name="str_114">解锁</string>
     <string name="str_115">标题</string>
     <string name="str_116">取消</string>
     <string name="str_117">确定</string>
@@ -212,15 +176,10 @@
 <!-- END -->
 
 <!-- GENERATED-JAVA -->
-    <string name="j_001">当前：</string>
-    <string name="j_002">超时 </string>
-    <string name="j_003">s · 重试 </string>
-    <string name="j_004"> 次</string>
     <string name="j_005">自动识别</string>
     <string name="j_006">提醒阈值</string>
     <string name="j_007">开启「余额不足提醒」后，余额低于所选金额时发通知提醒</string>
     <string name="j_008">低于阈值时通知 · 阈值 </string>
-    <string name="j_009">:00 不响铃</string>
     <string name="j_010">静音开始</string>
     <string name="j_011">设定时间段内余额提醒不响铃（跨午夜自动处理）</string>
     <string name="j_012">静音结束</string>
@@ -234,12 +193,6 @@
     <string name="j_020">切换界面语言，选择后立即生效</string>
     <string name="j_021">深色</string>
     <string name="j_022">浅色</string>
-    <string name="j_023">主题中心 · 明暗模式</string>
-    <string name="j_024">三步设置：明暗模式 → 主题风格 → 强调色</string>
-    <string name="j_025">主题中心 · 风格</string>
-    <string name="j_026">默认 / 复古2000（千禧年霓虹）/ Code CLI（终端风）</string>
-    <string name="j_027">主题中心 · 强调色</string>
-    <string name="j_028">选择整套界面的强调色</string>
     <string name="j_029">10 秒</string>
     <string name="j_030">15 秒</string>
     <string name="j_031">30 秒</string>
@@ -247,14 +200,10 @@
     <string name="j_033">超时时间</string>
     <string name="j_034">网络请求超时时间（秒）</string>
     <string name="j_035">币种显示</string>
-    <string name="j_036">余额换算为离线近似值（1 USD ≈ 7.2 CNY）</string>
     <string name="j_037">开启</string>
     <string name="j_038">关闭</string>
     <string name="j_039">代理设置</string>
     <string name="j_040">代理用于网络受限环境（如科学上网），作用于全部 App 网络请求</string>
-    <string name="j_041">如 127.0.0.1</string>
-    <string name="j_042">代理端口</string>
-    <string name="j_043">如 7890</string>
     <string name="j_044">小</string>
     <string name="j_045">大</string>
     <string name="j_046">标准</string>
@@ -264,8 +213,6 @@
     <string name="j_050">自定义背景</string>
     <string name="j_051">选择图片作为应用背景（复制到私有目录，重启不失效）</string>
     <string name="j_052">User-Agent：修改</string>
-    <string name="j_053">请求日志：</string>
-    <string name="j_054">刷新间隔：手动设置</string>
     <string name="j_055">高级网络设置</string>
     <string name="j_056">自定义 UA</string>
     <string name="j_057">手动刷新</string>
@@ -283,40 +230,26 @@
     <string name="j_069">估算文本的 token 数（1 英文≈1 token，1 中文≈1.5 token）</string>
     <string name="j_070">粘贴文本，估算 token 数</string>
     <string name="j_071">估算结果</string>
-    <string name="j_072">文本长度：</string>
-    <string name="j_073"> 字符\n\n约 </string>
-    <string name="j_074"> 个 token</string>
-    <string name="j_075">好</string>
     <string name="j_076">清除数据</string>
     <string name="j_077">将清空历史记录、API 密钥、多账户、锁屏密码与所有设置，确定继续？</string>
     <string name="j_078">清除</string>
-    <string name="j_079">账户管理</string>
-    <string name="j_080">当前服务商暂无已保存账户。\n\n登录成功时会询问是否保存为账户。</string>
     <string name="j_081">选择账户（%1$s）</string>
-    <string name="j_082">切换到此账户</string>
-    <string name="j_083">重命名</string>
-    <string name="j_084">删除</string>
     <string name="j_085">账户「</string>
     <string name="j_086">」操作</string>
     <string name="j_087">切换：立即使用该账户查询；重命名/删除：管理账户</string>
-    <string name="j_088">重命名账户</string>
     <string name="j_089">输入新名称</string>
     <string name="j_090">名称不能为空</string>
     <string name="j_091">已重命名为 </string>
-    <string name="j_092">重命名失败</string>
     <string name="j_093">删除账户</string>
     <string name="j_094">确定删除账户「</string>
     <string name="j_095">」？删除后需重新保存才能使用。</string>
-    <string name="j_096">已删除账户 </string>
     <string name="j_097">背景设置失败</string>
-    <string name="j_098">背景已设置</string>
     <string name="j_099">保存为账户</string>
     <string name="j_100">账户名称（如：工作号）</string>
     <string name="j_101">请输入账户名称</string>
     <string name="j_102">已保存账户：</string>
     <string name="j_103">账户保存失败，请重试</string>
     <string name="j_104"> 账户余额</string>
-    <string name="j_105">切换服务商</string>
     <string name="j_106">重载</string>
     <string name="j_107">重载中…</string>
     <string name="j_108">梁文峰 · 峰时</string>
@@ -330,11 +263,9 @@
     <string name="j_116">余额不足提醒</string>
     <string name="j_117"> 余额仅剩 </string>
     <string name="j_118">，低于阈值 </string>
-    <string name="j_119"> 账户余额 </string>
     <string name="j_120">发现新版本</string>
     <string name="j_121">最新版本：</string>
     <string name="j_122">\n当前版本：</string>
-    <string name="j_123">前往下载</string>
     <string name="j_124">稍后</string>
     <string name="j_125">检查更新</string>
     <string name="j_126">当前已是最新版本 (</string>
@@ -355,12 +286,6 @@
     <string name="j_141"> 的 API 密钥无效，请检查</string>
     <string name="j_142">解析失败</string>
     <string name="j_143"> 返回数据无法解析</string>
-    <string name="j_144">请设置至少 4 位密码</string>
-    <string name="j_145">密码已设置</string>
-    <string name="j_146">密码错误</string>
-    <string name="j_147">调试模式已启用</string>
-    <string name="j_148">再点击 </string>
-    <string name="j_149"> 次进入调试模式</string>
     <string name="j_150">历史记录已清空</string>
     <string name="j_151">全部服务商</string>
     <string name="j_152">按服务商筛选</string>
@@ -376,13 +301,8 @@
     <string name="j_162">查询时间 </string>
     <string name="j_163">APIBalance · BSD 3-Clause · 仅供学习交流</string>
     <string name="j_164">生成分享图失败</string>
-    <string name="j_165">我的 </string>
-    <string name="j_166"> API 余额</string>
     <string name="j_167">分享余额图</string>
     <string name="j_168">分享失败: </string>
-    <string name="j_169">【APIBalance】我的 </string>
-    <string name="j_170"> 余额：</string>
-    <string name="j_171">（Android 10+ 支持图片分享）</string>
     <string name="j_172">分享余额</string>
     <string name="j_173">已保存到相册</string>
     <string name="j_174">保存失败</string>
@@ -395,7 +315,6 @@
     <string name="j_181">无堆栈信息</string>
     <string name="j_182">重启应用</string>
     <string name="j_183"> · 开发人员：软小寒 · 交流群：235492286</string>
-    <string name="j_184">查询余额后显示</string>
 <!-- END -->
     <string name="channel_alerts">余额提醒</string>
     <string-array name="theme_styles">
@@ -416,11 +335,9 @@
     <string name="rate_custom">自定义汇率(JSON)</string>
     <string name="rate_desc">币种换算为离线近似值（1 USD ≈ 7.2 CNY），可自定义</string>
     <string name="rate_title">自定义汇率 JSON</string>
-    <string name="rate_hint">{"usd_cny": 7.20}</string>
     <string name="rate_cleared">已清除自定义汇率，恢复默认 7.2</string>
     <string name="rate_invalid">JSON 无效或 usd_cny 不在 0.1~100 范围</string>
     <string name="rate_saved">自定义汇率已保存: </string>
-    <string name="usage_today">今日已估算 Token: </string>
     <string name="auto_dark">定时自动深色</string>
     <string name="auto_dark_desc">到点自动切深色（默认 22:00 - 07:00）</string>
     <string name="auto_dark_start">深色开始</string>
@@ -435,7 +352,6 @@
     <string name="update_sig_mismatch">安装包签名与官方证书不一致，已拒绝安装。</string>
     <string name="update_bad_url">更新地址不是 GitHub，已拒绝下载。</string>
     <string name="update_fail">下载失败</string>
-    <string name="update_saved_to">更新包已保存：</string>
     <string name="update_manual_install">请到通知/下载目录手动安装更新包</string>
     <string name="rate_refresh">刷新汇率</string>
     <string name="rate_url_desc">填写「汇率 JSON 地址」（如 https://example.com/rate.json），App 会拉取并解析 {"usd_cny": 7.2}</string>
@@ -460,8 +376,6 @@
     <string name="onb_done_btn">完成</string>
     <string name="onb_skip">跳过</string>
     <string name="onb_retry">重试</string>
-    <string name="onb_custom_entry">＋ 配置自定义服务商…</string>
-    <string name="onb_unsupported">（不支持）</string>
     <string name="onb_pro_title">专业模式</string>
     <string name="onb_pro_desc">开启全部高级功能与自定义选项</string>
     <string name="onb_connecting">正在连接服务商…</string>
@@ -482,7 +396,6 @@
     <string name="custom_currency">币种</string>
     <string name="custom_path_hint">余额字段路径，如 balance_infos[0].total_balance</string>
     <string name="custom_saved">已保存自定义服务商：</string>
-    <string name="custom_error_tip">配置不合法，请检查各项</string>
     <string name="lang_meow">萌语</string>
     <string name="lang_eo">世界语</string>
     <string name="lang_trad">繁體中文</string>
@@ -546,8 +459,6 @@
     <string name="h_045">Keystore 异常</string>
     <string name="h_046">暂无历史记录可导出</string>
     <string name="h_047">导出格式</string>
-    <string name="h_048">APIBalance 历史导出</string>
-    <string name="h_049">导出历史</string>
     <string name="h_050">自定义服务商</string>
     <string name="h_051">一键查余额</string>
     <string name="h_052">打开并查询余额</string>
@@ -559,7 +470,6 @@
     <string name="h_061">萌语</string>
     <string name="h_062">界面主题风格</string>
     <string name="h_063">未授予</string>
-    <string name="h_064">已授予（系统版本无需单独授权）</string>
     <string name="h_065">通知：</string>
     <string name="h_066">悬浮窗：</string>
     <string name="h_067">隐藏余额、隐藏最近任务为应用内开关，见下方隐私设置。</string>
@@ -568,11 +478,6 @@
     <string name="h_070">更换应用图标</string>
     <string name="h_071">上传的图片将用作主界面图标与登录头像；桌面图标受系统限制，不支持运行时任意替换。</string>
     <string name="h_072">已清除，正在重启</string>
-    <string name="h_073">安卓主题设置</string>
-    <string name="h_074">仿经典安卓 UI 风格（4.4 / 5.1.1 / 8 / 12）</string>
-    <string name="h_075">无法读取所选图片</string>
-    <string name="h_076">应用图标已更新，正在重启</string>
-    <string name="h_077">图片保存失败</string>
     <string name="dbg_device">设备与屏幕信息</string>
     <string name="dbg_mem">内存与存储占用</string>
     <string name="dbg_time">时间与时钟</string>
@@ -616,8 +521,6 @@
     <string name="e_034">读取隐私状态失败: </string>
     <string name="e_035">可用数量: </string>
     <string name="e_036">自定义名称: </string>
-    <string name="e_037">自定义 URL: </string>
-    <string name="e_038">余额字段路径: </string>
     <string name="e_039">读取供应商失败: </string>
     <string name="e_040">时间: </string>
     <string name="e_041">锁: </string>
@@ -629,29 +532,6 @@
     <string name="e_047">赠 </string>
     <string name="e_048">充 </string>
     <string name="f_001">── 版本信息 ──\n</string>
-    <string name="f_002">── 编程语言 ──\n</string>
-    <string name="f_003">• Java 8 语法（100% 应用代码，无 Kotlin）\n\n</string>
-    <string name="f_004">── 运行时 / 平台 ──\n</string>
-    <string name="f_005">• Android Framework 系统库：\n</string>
-    <string name="f_006">  - android.security.keystore（AES/GCM 密钥存储）\n</string>
-    <string name="f_007">  - com.google.gson 2.14.0（JSON 解析）\n</string>
-    <string name="f_008">  - android.widget.*（原生控件，无 AndroidX）\n</string>
-    <string name="f_009">  - OkHttp 4.12.1（HTTP/2，优先）+ HttpURLConnection（崩溃回退）\n\n</string>
-    <string name="f_010">── 构建工具链 ──\n</string>
-    <string name="f_011">• aapt2 37.0.0（build-tools）\n</string>
-    <string name="f_012">── 第三方运行时依赖 ──\n</string>
-    <string name="f_013">• 图表/分享图：Canvas 自绘\n</string>
-    <string name="f_014">• 图标：Material Design Icons（Apache 2.0）\n\n</string>
-    <string name="f_015">── 网络服务（第三方） ──\n</string>
-    <string name="f_016">• DeepSeek 官方余额 API\n</string>
-    <string name="f_017">• Moonshot (Kimi) 官方余额 API\n</string>
-    <string name="f_018">• 智谱 BigModel 官方余额 API\n</string>
-    <string name="f_020">• Anthropic 官方 Usage API\n</string>
-    <string name="f_021">• GitHub API（版本检查）\n</string>
-    <string name="f_022">• 用户自定义汇率 JSON 地址（可选）\n\n</string>
-    <string name="f_023">── 许可 ──\n</string>
-    <string name="f_024">• BSD 3-Clause（本应用开源协议）\n</string>
-    <string name="f_025">• 服务商 API 的使用遵守各服务商服务条款\n</string>
     <string name="f_026">\n... (已截断)</string>
     <string name="f_027">=== 最近崩溃（脱敏） ===\n</string>
     <string name="f_028">堆栈(代码位置):\n</string>
@@ -667,8 +547,6 @@
     <string name="f_038">APIBalance 诊断报告\n</string>
     <string name="f_039">未知错误</string>
     <string name="f_040">无堆栈信息</string>
-    <string name="g_001">智谱GLM</string>
-    <string name="g_002">自定义服务商</string>
     <string name="g_003">服务商名称不能为空</string>
     <string name="g_004">服务商名称过长（≤20 字符）</string>
     <string name="g_005">余额查询 URL 不能为空</string>
@@ -713,17 +591,13 @@
     <string name="perm_manual_hint">本机无法自动跳转授权页：请到「系统设置 → 应用 → APIBalance → 权限」中手动开启「显示在其他应用上层」，然后回到应用重试。</string>
     <string name="mine_title">我的</string>
     <string name="mine_default_name">APIBalance 用户</string>
-    <string name="mine_account_null">NULL</string>
     <string name="mine_account_hint">点击设置昵称</string>
-    <string name="mine_account_none">还没有设置账户</string>
     <string name="mine_settings">设置</string>
     <string name="mine_contributors">贡献者</string>
     <string name="mine_developers">开发人员</string>
     <string name="mine_check_update">检查更新</string>
     <string name="mine_build_time">构建时间</string>
     <string name="mine_build_version">构建版本号</string>
-    <string name="contrib_null">暂时没有记录</string>
-    <string name="dev_qq">QQ：406992556</string>
     <string name="settings_home_title">设置</string>
     <string name="cat_general">通用</string>
     <string name="cat_privacy">隐私与安全</string>
@@ -734,8 +608,6 @@
     <string name="cat_advanced">进阶</string>
     <string name="cat_about">关于</string>
 
-    <string name="lock_time_title">锁定时间</string>
-    <string name="lock_time_hint">离开多久后需要重新验证（0 = 每次返回都验证）</string>
     <string name="lock_forgot">忘记密码</string>
     <string name="lock_forgot_clear">清除所有数据</string>
     <string name="lock_forgot_clear_desc">清空全部数据并恢复到初始状态，该操作无法撤销</string>
@@ -745,8 +617,6 @@
     <string name="lock_forgot_no_code">未设置恢复代码，只能清除所有数据。请先在设置中设置恢复代码。</string>
     <string name="lock_reset_done">密码已重置，请重新设置</string>
     <string name="lock_clear_confirm">确定要清空所有数据吗？</string>
-    <string name="lock_clear_done">数据已清空</string>
-    <string name="lock_method">验证方式</string>
     <string name="lock_method_app">软件密码</string>
     <string name="lock_method_system">系统原生验证</string>
     <string name="lock_fp_start">指纹解锁</string>
@@ -757,12 +627,10 @@
     <string name="lock_checking">验证中…</string>
     <string name="lock_enter">请输入密码</string>
     <string name="lock_confirm_title">确认密码</string>
-    <string name="lock_confirm_hint">请再次输入</string>
     <string name="lock_mismatch">两次输入不一致</string>
     <string name="lock_wrong">密码不正确</string>
     <string name="f2a_set_title">设置恢复代码</string>
     <string name="f2a_set_hint">忘记密码时用它重置，请牢记</string>
-    <string name="f2a_not_set">尚未设置恢复代码</string>
     <string name="env_title">环境安全检测</string>
     <string name="env_warn_title">环境风险提醒</string>
     <string name="env_warn_body">当前软件运行环境不可靠，请注意您的隐私安全！</string>
@@ -779,13 +647,8 @@
     <string name="uninstall_title">卸载软件</string>
     <string name="uninstall_keep">继续使用</string>
     <string name="uninstall_go">卸载</string>
-    <string name="pro_quiz_title">专业模式 · 安全小测验</string>
-    <string name="pro_quiz_sub">答对 3 题即可开启专业模式</string>
-    <string name="pro_quiz_pass">全部答对，专业模式已开启</string>
-    <string name="pro_quiz_fail">有题目答错了，再来一次吧</string>
     <string name="debug_close">关闭调试</string>
     <string name="debug_closed">调试模式已关闭</string>
-    <string name="obf_title">混淆说明</string>
     <string name="night_1">夜深啦，早点休息哦 🌙</string>
     <string name="night_2">都这个点了，眼睛也要休息的</string>
     <string name="night_3">别熬啦，明天还要用余额呢</string>
@@ -809,10 +672,7 @@
     <string name="dev_name">Ruan Xiaohan</string>
     <string name="dev_role">Developer / maintainer</string>
     <string name="mine_developer_qq">QQ: 406992556</string>
-    <string name="mine_contributors_none">None yet</string>
     <string name="mine_account_edit">点击修改昵称</string>
-    <string name="mine_account_desc">昵称只保存在本机，不会上传。留空则显示 NULL。</string>
-    <string name="dev_note">APIBalance 由软小寒独立开发与维护，感谢每一位用户的反馈与支持。</string>
     <string name="quiz_q1">API Key 不小心泄露了，第一步应该做什么？</string>
     <string name="quiz_1_a">先继续用，等出问题再说</string>
     <string name="quiz_1_b">立刻去服务商后台吊销这把 Key 并换新的</string>
@@ -840,7 +700,6 @@
     <string name="f2a_row_set">已设置恢复代码</string>
     <string name="f2a_row_unset">未设置</string>
     <string name="legacy_on">返回旧版</string>
-    <string name="legacy_off">返回新版</string>
     <string name="legacy_desc">在旧版设置页与新版「我的」之间切换</string>
     <string name="lock_delay_row_title">自动锁定时间</string>
     <string name="lock_set_done">密码已设置</string>
@@ -861,29 +720,20 @@
     <string name="balance_logo_desc">余额图标</string>
     <string name="language_desc">语言</string>
     <string name="quip_hint">长按这里可以自定义这句话</string>
-    <string name="float_hint">点按打开应用 · 拖动小球移动位置</string>
     <string name="nav_tab_settings">设置</string>
     <string name="legacy_to_new">切换到新版</string>
     <string name="legacy_to_old">切换到旧版</string>
     <string name="legacy_switched_new">已切换到新版界面</string>
     <string name="legacy_switched_old">已切换到旧版界面</string>
     <string name="lock_forgot_code_new">代码验证（用恢复代码重置）</string>
-    <string name="f2a_set_now_title">还没有恢复代码</string>
-    <string name="f2a_set_now_desc">现在设一个，之后忘记密码就靠它重置</string>
     <string name="f2a_row_hint">恢复代码</string>
-    <string name="f2a_saved">恢复代码已保存</string>
     <string name="perm_notif">通知权限</string>
     <string name="perm_overlay">悬浮窗权限</string>
-    <string name="perm_alarm">精确闹钟权限</string>
     <string name="perm_install">安装更新权限</string>
-    <string name="perm_center_go">去授权</string>
     <string name="sec_center_title">安全中心</string>
     <string name="sec_center_desc">环境检测、签名校验与隐私风险</string>
-    <string name="sec_summary">本次检测结果</string>
-    <string name="sec_last_check">上次检测</string>
     <string name="backup_row_title">备份与恢复</string>
     <string name="backup_row_desc">导出备份、恢复数据与降级修复</string>
-    <string name="backup_title">备份与恢复</string>
     <string name="backup_do">备份数据</string>
     <string name="backup_restore">恢复数据</string>
     <string name="backup_restore_desc">从备份文件恢复数据</string>
@@ -899,7 +749,6 @@
     <string name="backup_restore_failed">恢复失败，文件可能已损坏</string>
     <string name="backup_downgrade">检测到版本回退</string>
     <string name="backup_downgrade_desc">数据结构比当前版本新，建议从备份恢复</string>
-    <string name="mine_avatar_set">点击更换头像</string>
     <string name="mine_avatar_done">头像已更新</string>
     <string name="back_desc">返回</string>
     <string name="backup_pick_format">请选择您需要的格式</string>
@@ -909,7 +758,6 @@
     <string name="sec_info">提示</string>
     <string name="sec_sum">正常 %1$d · 提示 %2$d · 异常 %3$d · 未知 %4$d</string>
     <string name="sec_chart_legend">正常 %1$d · 提示 %2$d · 异常 %3$d · 未知 %4$d</string>
-    <string name="mine_avatar_hint">点头像换照片，点名字改昵称</string>
     <string name="onb_ui_title">界面版本</string>
     <string name="onb_ui_desc">想用新版还是旧版设置，随时可在这里定</string>
     <string name="onb_ui_legacy">使用旧版界面</string>
@@ -920,8 +768,6 @@
     <string name="share_tpl_custom">自定义文案…</string>
     <string name="share_tpl_hint">可用 %1$s 代表服务商，%2$s 代表余额</string>
     <string name="share_tpl_saved">分享文案已保存</string>
-    <string name="broken_item"≯̛̪̮̤̯ 崩 坏 的 东 西</string>
-    <string name="broken_item_desc"≯̛̪̮ 不 要 点</string>
     <string name="horror_title">世 界 崩 坏 了</string>
     <string name="horror_desc">上一次的崩溃还在这里。你点了不该点的东西。</string>
     <string name="horror_unlock">解 锁 隐 藏 主 题</string>
@@ -950,7 +796,6 @@
     <string name="quiz_fail_desc">这次没通过，弄明白之后再来一次吧。</string>
     <string name="quiz_wrong">答错了</string>
     <string name="quiz_wrong_desc">这道题答错了，重新开始测验。</string>
-    <string name="newui_desc">新版设置：卡片式分类，功能位置更好找</string>
     <string name="tc_text">文案</string>
     <string name="tc_text_desc">卡片上那句话、分享用语，都可以在这里改</string>
     <string name="tc_quip_pick">直接挑一句内置文案；也可以在上面自己写</string>
@@ -986,7 +831,6 @@
     <string name="cat_advanced_sub">专业模式、备份与数据清理</string>
     <string name="cat_about_sub">关于、更新与依赖声明</string>
 
-    <string name="contrib_skeleton_hint">贡献者名单正在整理中，下面先占个位，数据接入后会直接显示在这里。</string>
 
     <string name="exp_title">实验性功能</string>
     <string name="exp_desc">这些功能仍在试验阶段，可能随版本调整或移除。开启前会先说明风险；遇到界面异常，回到本页关掉开关即可恢复。</string>
@@ -1006,7 +850,6 @@
     <string name="dev_github">GitHub 主页</string>
     <string name="dev_repo">项目仓库</string>
     <string name="dev_links">相关链接</string>
-    <string name="dev_intro">一个人维护的小工具，从界面到网络层都是自己写的。有问题欢迎在群里或仓库里提。</string>
     <string name="dev_avatar_from">头像来源：github.com/RXHrxh520.png</string>
 
     <string name="dev_intro_title">关于作者</string>
@@ -1057,8 +900,6 @@
     <string name="exp_nav_left">左侧</string>
     <string name="exp_nav_top">顶部</string>
     <string name="exp_nav_right">右侧</string>
-    <string name="exp_back_guard_title">返回二次确认</string>
-    <string name="exp_back_guard_desc">首页返回需连按两次才退出，避免侧滑误触直接关闭。</string>
 
     <string name="share_style_button">换配色</string>
     <string name="share_template_button">换文案</string>
@@ -1167,10 +1008,6 @@
     <string name="nav_tab_trend">趋势</string>
     <string name="history_export_btn">导出</string>
     <string name="deps_title">第三方依赖统计</string>
-    <string name="settings_icon_title">更换应用图标</string>
-    <string name="settings_icon_desc">应用图标 + 主界面图标 + 登录头像</string>
-    <string name="settings_android_title">安卓主题设置</string>
-    <string name="settings_android_desc">仿 4.4 / 5.1.1 / 8 / 12 四种 UI 风格</string>
     <string name="settings_deps_title">第三方依赖统计</string>
     <string name="settings_deps_desc">编程语言 / 构建工具链 / 许可声明</string>
     <string name="about_policy_user">用户协议</string>
@@ -1178,7 +1015,6 @@
     <string name="float_mode_quota">配额</string>
     <string name="float_mode_cost">成本</string>
     <string name="onb_step_fmt">"第 %1$d 步 / 共 %2$d 步"</string>
-    <string name="exp_nav_phone_hint">当前屏幕宽度不足 600dp，导航仍固定在底部；平板/折叠屏才会切到侧边或顶部。</string>
     <string name="mode_balance">预存余额</string>
     <string name="mode_cost_30d">近 30 天成本</string>
     <string name="mode_cost_month">本月成本</string>
@@ -1222,8 +1058,6 @@
     <string name="provider_center_kimi_region">Kimi 余额区域</string>
     <string name="provider_center_kimi_cn">国内 .cn</string>
     <string name="provider_center_kimi_intl">国际 .ai</string>
-    <string name="provider_center_edit">编辑</string>
-    <string name="provider_center_add">添加自定义服务商</string>
     <string name="mode_credit">魔粒余额</string>
     <string name="credit_available">可用魔粒</string>
     <string name="credit_total">总魔粒</string>
@@ -1280,7 +1114,6 @@
     <string name="back_guard_title">返回二次确认</string>
     <string name="back_guard_desc">首页返回需连按两次，避免侧滑误触退出</string>
     <string name="settings_search_empty">没有找到相关设置</string>
-    <string name="settings_search_category">分类</string>
     <string name="advanced_net_hint">User-Agent、请求日志与刷新间隔都是独立设置，不会互相替换。</string>
     <string name="req_log_desc">将请求错误写入系统日志，便于排查响应问题</string>
     <string name="lock_method_desc">选择用应用密码，或调用手机自身的锁屏密码/生物识别；系统密码不会交给 App</string>
@@ -1430,7 +1263,6 @@
     <string name="ollama_reset_fmt">%1$s 刷新</string>
     <string name="ollama_session_weekly">会话/每周剩余</string>
     <string name="key_save_failed">密钥没能存进本机密钥库，重启后可能需要重新填写</string>
-    <string name="diag_title">诊断日志</string>
     <string name="diag_recent">最近失败记录</string>
     <string name="diag_clear">清空</string>
     <string name="diag_empty">日志为空</string>
@@ -1506,7 +1338,6 @@
     <!-- 悬浮球样式自定义 -->
     <string name="float_style_title">悬浮球样式</string>
     <string name="float_style_desc">形状、大小、配色和透明度都能自己挑</string>
-    <string name="float_style_quick">自定义悬浮球样式</string>
     <string name="float_shape">形状</string>
     <string name="float_shape_pill">胶囊</string>
     <string name="float_shape_circle">圆形</string>
@@ -1561,4 +1392,13 @@
     <string name="preflight_tips">操作提示：方向键移动焦点，确定键点击，返回键返回。若遥控器不便输入，可外接 USB 鼠标或键盘。</string>
     <string name="kbd_mode_tip">键盘模式：方向键或 Tab 移动焦点，Enter 确认，Esc 返回，Ctrl+R 刷新余额</string>
     <string name="boot_storage_waiting">系统刚启动，正在等待用户数据就绪，请稍候…</string>
+    <string name="provider_custom_name">自定义服务商</string>
+    <string name="provider_unknown_name">未知服务商</string>
+    <string name="provider_custom_badge">自</string>
+    <string name="net_probe_unauth_expected">（连通正常，未带 Key 属预期）</string>
+    <string name="about_app_icon_desc">APIBalance 应用图标</string>
+    <string name="debug_theme_dark">深色</string>
+    <string name="debug_theme_light">浅色</string>
+    <string name="debug_accent_follow">强调色跟随主题</string>
+    <string name="debug_accent_index">强调色 #%1$d</string>
 </resources>

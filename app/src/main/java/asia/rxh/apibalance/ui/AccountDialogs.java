@@ -49,7 +49,7 @@ public final class AccountDialogs {
             return;
         }
 
-        UiDialog.showPicker(act, act.getString(R.string.j_081, ProviderConfig.get(pid).name),
+        UiDialog.showPicker(act, act.getString(R.string.j_081, ProviderConfig.get(act, pid).name),
                 names, -1, w -> {
                     if (w == accounts.size()) {
                         add(act, pid);

@@ -149,7 +149,7 @@ final class SettingsBinder {
                 btnDebug.setVisibility(View.VISIBLE);
             }
             if (tvCurrentProvider != null) {
-                tvCurrentProvider.setText(host.getString(R.string.current_provider, ProviderConfig.get(activity.getCurrentProviderId()).name));
+                tvCurrentProvider.setText(host.getString(R.string.current_provider, ProviderConfig.get(activity, activity.getCurrentProviderId()).name));
             }
             if (tvTimeoutDesc != null) {
                 tvTimeoutDesc.setText(SettingsSummaries.timeout(host.requireCtx()));

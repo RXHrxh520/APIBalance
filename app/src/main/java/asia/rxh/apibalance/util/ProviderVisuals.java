@@ -111,7 +111,7 @@ public final class ProviderVisuals {
                 addView(iv, new LinearLayout.LayoutParams(
                         LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
             } else {
-                ProviderConfig.Provider p = ProviderConfig.get(id);
+                ProviderConfig.Provider p = ProviderConfig.get(c, id);
                 TextView tv = new TextView(c);
                 tv.setText(p.name.length() > 0 ? p.name.substring(0, 1) : "?");
                 tv.setTextColor(Color.WHITE);

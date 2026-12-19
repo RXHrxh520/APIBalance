@@ -204,8 +204,9 @@ public class DebugFragment extends Fragment {
             tv.setText("v" + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")\n"
                     + BuildConfig.BUILD_TIME + "\n"
                     + ThemeManager.name(getActivity(), ThemeManager.themeId(getActivity()))
-                    + " · " + (spec.dark ? "深色" : "浅色")
-                    + " · " + (ci < 0 ? "强调色跟随主题" : "强调色 #" + ci));
+                    + " · " + getString(spec.dark ? R.string.debug_theme_dark : R.string.debug_theme_light)
+                    + " · " + (ci < 0 ? getString(R.string.debug_accent_follow)
+                    : getString(R.string.debug_accent_index, ci)));
         } catch (Throwable t) {
             tv.setText("v" + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")");
         }
@@ -344,11 +345,11 @@ public class DebugFragment extends Fragment {
         MainActivity act = (MainActivity) getActivity();
         if (act == null) return;
         StringBuilder sb = new StringBuilder();
-        sb.append("Provider: ").append(ProviderConfig.get(act.getCurrentProviderId()).name);
+        sb.append("Provider: ").append(ProviderConfig.get(act, act.getCurrentProviderId()).name);
         int themeId = ThemeManager.themeId(act);
         int colorIndex = ThemePrefs.getColorIndex(act);
         sb.append(" | Theme: ").append(ThemeManager.name(act, themeId)).append(" (#").append(themeId).append(")");
-        sb.append(" | Accent: ").append(colorIndex < 0 ? "跟随主题" : ThemePrefs.colorNames(act)[colorIndex % ThemePrefs.colorNames(act).length] + " (#" + colorIndex + ")");
+        sb.append(" | Accent: ").append(colorIndex < 0 ? getString(R.string.tc_color_default) : ThemePrefs.colorNames(act)[colorIndex % ThemePrefs.colorNames(act).length] + " (#" + colorIndex + ")");
         sb.append(" | Mode: ").append(ThemeManager.isNight(act) ? "dark" : "light");
         sb.append(" | Timeout: ").append(AppPrefs.getTimeoutSec(act)).append("s");
         sb.append(" | Retry: ").append(AppPrefs.getRetryCount(act));
@@ -428,11 +429,11 @@ public class DebugFragment extends Fragment {
             showProgress("no API key to test");
             return;
         }
-        showProgress("testing key for " + ProviderConfig.get(pid).name + "...");
+        showProgress("testing key for " + ProviderConfig.get(act, pid).name + "...");
         act.fetchBalance(key, pid, new MainActivity.OnBalanceFetchListener() {
             @Override
             public void onSuccess(int pid2, ProviderConfig.BalanceResult result) {
-                showResult("key OK! " + ProviderConfig.get(pid2).name + " balance: "
+                showResult("key OK! " + ProviderConfig.get(act, pid2).name + " balance: "
                         + MoneyFmt.format(result.totalBalance) + " " + result.currency);
             }
 
@@ -474,7 +475,7 @@ public class DebugFragment extends Fragment {
         BalanceHistoryStore.HistoryItem last = items.get(items.size() - 1);
         java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.getDefault());
         showResult(getString(R.string.h_018) + items.size() + getString(R.string.f_031)
-                + getString(R.string.h_019) + ProviderConfig.get(last.providerId).name + " "
+                + getString(R.string.h_019) + ProviderConfig.get(ctx, last.providerId).name + " "
                 + MoneyFmt.format(last.total) + " " + last.currency
                 + " @ " + sdf.format(new java.util.Date(last.ts)));
     }

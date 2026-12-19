@@ -158,7 +158,7 @@ public class ShareFragment extends Fragment {
         // 服务商
         MainActivity act = (MainActivity) getActivity();
         int pid = act != null ? act.getCurrentProviderId() : ProviderConfig.PROVIDER_DEEPSEEK;
-        ProviderConfig.Provider provider = ProviderConfig.get(pid);
+        ProviderConfig.Provider provider = ProviderConfig.get(getActivity(), pid);
 
         Paint providerName = new Paint(Paint.ANTI_ALIAS_FLAG);
         providerName.setColor(cMain);
@@ -419,7 +419,7 @@ public class ShareFragment extends Fragment {
                 share.setType("image/png");
                 share.putExtra(Intent.EXTRA_STREAM, uri);
                 share.setClipData(android.content.ClipData.newRawUri("APIBalance", uri));
-                share.putExtra(Intent.EXTRA_TEXT, buildShareText(ProviderConfig.get(currentPid()).name, lastTotal()));
+                share.putExtra(Intent.EXTRA_TEXT, buildShareText(ProviderConfig.get(ctx, currentPid()).name, lastTotal()));
                 share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 startActivity(Intent.createChooser(share, getString(R.string.j_167)));
             } catch (Exception e) {
@@ -436,7 +436,7 @@ public class ShareFragment extends Fragment {
             try {
                 Intent share = new Intent(Intent.ACTION_SEND);
                 share.setType("text/plain");
-                share.putExtra(Intent.EXTRA_TEXT, buildShareText(ProviderConfig.get(currentPid()).name, total));
+                share.putExtra(Intent.EXTRA_TEXT, buildShareText(ProviderConfig.get(ctx, currentPid()).name, total));
                 startActivity(Intent.createChooser(share, getString(R.string.j_172)));
             } catch (Exception e) {
                 Diag.w("ShareFragment.text", e);

@@ -445,7 +445,7 @@ public class ProviderCenterActivity extends Activity {
     }
 
     private TextView badgeForCustom() {
-        TextView b = label("自", 12, Color.WHITE, true);
+        TextView b = label(getString(R.string.provider_custom_badge), 12, Color.WHITE, true);
         b.setGravity(Gravity.CENTER);
         b.setBackground(shape(0xFF6B7280, 0, 0, 16));
         return b;

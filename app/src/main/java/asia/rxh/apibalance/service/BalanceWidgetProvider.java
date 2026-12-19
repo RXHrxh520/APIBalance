@@ -66,7 +66,7 @@ public class BalanceWidgetProvider extends AppWidgetProvider {
             }
         }
         if (last != null) {
-            providerName = ProviderConfig.get(last.providerId).name;
+            providerName = ProviderConfig.get(context, last.providerId).name;
             String symbol = "CNY".equals(last.currency) ? "¥" : "$";
             balance = MoneyFmt.withSymbol(symbol, last.total);
         }

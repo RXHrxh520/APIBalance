@@ -160,7 +160,7 @@ public class HistoryFragment extends Fragment {
                 sb.append(getString(R.string.x_001));
                 for (BalanceHistoryStore.HistoryItem it : all) {
                     sb.append(sdf.format(new java.util.Date(it.ts))).append(',')
-                      .append(csvEscape(ProviderConfig.get(it.providerId).name)).append(',')
+                      .append(csvEscape(ProviderConfig.get(act, it.providerId).name)).append(',')
                       .append(csvEscape(it.currency)).append(',')
                       .append(fmtExport(it.total)).append(',')
                       .append(fmtExport(it.granted)).append(',')
@@ -311,7 +311,7 @@ public class HistoryFragment extends Fragment {
             }
 
             btnFilterProvider.setText(filterProvider == FILTER_ALL_PROVIDER ? getString(R.string.j_151)
-                    : ProviderConfig.get(filterProvider).name);
+                    : ProviderConfig.get(getActivity(), filterProvider).name);
             btnFilterTime.setText(filterTime == FILTER_ALL_TIME ? getString(R.string.j_153)
                     : filterTime == FILTER_7D ? getString(R.string.j_154) : filterTime == FILTER_30D ? getString(R.string.j_155) : getString(R.string.j_156));
 
@@ -381,7 +381,7 @@ public class HistoryFragment extends Fragment {
                 row.setLayoutParams(lp);
 
                 TextView tvProvider = new TextView(getActivity());
-                tvProvider.setText(ProviderConfig.get(it.providerId).name + "  ·  " + sdf.format(new Date(it.ts)));
+                tvProvider.setText(ProviderConfig.get(getActivity(), it.providerId).name + "  ·  " + sdf.format(new Date(it.ts)));
                 tvProvider.setTextColor(ThemeUtils.accent(getActivity()));
                 tvProvider.setTextSize(12);
                 tvProvider.setTypeface(null, android.graphics.Typeface.BOLD);
