@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="quick_query" android:enabled="true"
+        android:icon="@drawable/ic_wallet"
+        android:shortcutShortLabel="@string/h_051"
+        android:shortcutLongLabel="@string/h_052">
+        <intent android:action="QUICK_QUERY"
+            android:targetPackage="asia.rxh.apibalance"
+            android:targetClass="asia.rxh.apibalance.ui.MainActivity" />
+    </shortcut>
     <shortcut android:shortcutId="uninstall_app" android:enabled="true"
         android:icon="@drawable/ic_warn"
         android:shortcutShortLabel="@string/uninstall_title"

@@ -755,15 +755,6 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="share_tpl_custom">Custom template…</string>
     <string name="share_tpl_hint">%1$s = provider, %2$s = balance</string>
     <string name="share_tpl_saved">Template saved</string>
-    <string name="horror_title">The world broke</string>
-    <string name="horror_desc">You tapped what you should not</string>
-    <string name="horror_unlock">Unlock hidden theme</string>
-    <string name="horror_congrats">Hidden theme unlocked</string>
-    <string name="horror_congrats_desc">You unlocked the hidden Broken theme</string>
-    <string name="horror_ok">OK</string>
-    <string name="err_continue">Continue</string>
-    <string name="err_emergency_backup">Emergency backup</string>
-    <string name="g_035">Broken (hidden)</string>
     <string name="sec_rescan">Rescan</string>
     <string name="sec_scanning">Scanning…</string>
     <string name="sec_scan_failed">Scan failed</string>

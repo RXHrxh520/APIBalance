@@ -721,15 +721,6 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="share_tpl_custom">Propra teksto…</string>
     <string name="share_tpl_hint">Uzu %1$s por la provizanto kaj %2$s por la saldo</string>
     <string name="share_tpl_saved">Kunhaviga teksto konservita</string>
-    <string name="horror_title">L A   M O N D O   R O M P I Ĝ I S</string>
-    <string name="horror_desc">La lasta kolapso ankoraŭ estas ĉi tie. Vi tuŝis tion, kion vi ne devis.</string>
-    <string name="horror_unlock">M A L Ŝ L O S I   K A Ŝ I T A N   T E M O N</string>
-    <string name="horror_congrats">Gratulon, vi malŝlosis la kaŝitan temon</string>
-    <string name="horror_congrats_desc">Vi malŝlosis la kaŝitan temon "Rompita"; ĝi jam estas ŝaltita por vi.</string>
-    <string name="horror_ok">Bone</string>
-    <string name="err_continue">Daŭrigi kaj malfermi la aplikaĵon</string>
-    <string name="err_emergency_backup">Urĝa savkopio</string>
-    <string name="g_035">Rompita (kaŝita)</string>
     <string name="sec_rescan">Ree kontroli</string>
     <string name="sec_scanning">Kontrolante…</string>
     <string name="sec_scan_failed">Kontrolo malsukcesis; bonvolu reprovi poste</string>

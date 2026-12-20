@@ -125,10 +125,6 @@ public class DevPanelActivity extends Activity {
         action("强制复古 2000", "千禧年网页风", () -> forceTheme(ThemeCatalog.T_Y2K));
         action("强制 Code CLI", "终端黑 + 荧光绿", () -> forceTheme(ThemeCatalog.T_CODE));
         action("强制粉色", "粉色主题", () -> forceTheme(ThemeCatalog.T_PINK));
-        action("强制崩坏（并解锁）", "隐藏主题", () -> {
-            AppPrefs.setHorror(this, true);
-            forceTheme(ThemeCatalog.T_HORROR);
-        });
         action("强调色循环 +1", "测试 8 色在所有主题下的对比度", () -> {
             int ci = ThemePrefs.getColorIndex(this);
             ThemePrefs.setColorIndex(this, (ci + 1) % ThemeCatalog.accents().length);
@@ -187,7 +183,7 @@ public class DevPanelActivity extends Activity {
         action("检查更新", "走 UpdateChecker 的双源逻辑", () -> UpdateChecker.check(this, true));
         action("更新弹窗宽度测试", "验证 92% 宽度和 7dp 进度条", this::showDialogWidthTest);
 
-        section("崩溃与隐藏主题");
+        section("崩溃");
         action("触发一次测试崩溃", "带 [测试崩溃] 标记，CrashActivity 会脱敏展示", () -> {
             throw new RuntimeException("[测试崩溃] DevPanel");
         });
@@ -195,11 +191,6 @@ public class DevPanelActivity extends Activity {
         action("清除崩溃记录", "", () -> {
             CrashHandler.clearCrash(this);
             toast("已清除");
-        });
-        action("解锁/锁定崩坏主题", "", () -> {
-            AppPrefs.setHorror(this, !AppPrefs.isHorror(this));
-            toast("horror = " + AppPrefs.isHorror(this));
-            recreate();
         });
         action("打开安全中心", "", () -> startActivity(
                 new Intent(this, SecurityCenterActivity.class)));

@@ -816,23 +816,6 @@ public final class AppPrefs {
         writeString(c, "share_tpl_custom", v == null ? "" : v);
     }
 
-    // ===== 隐藏主题 =====
-    public static boolean isHorror(Context c) {
-        return readBool(c, "horror", false);
-    }
-
-    public static void setHorror(Context c, boolean v) {
-        writeBool(c, "horror", v);
-    }
-
-    public static boolean isBrokenTapped(Context c) {
-        return readBool(c, "broken_tap", false);
-    }
-
-    public static void setBrokenTapped(Context c, boolean v) {
-        writeBool(c, "broken_tap", v);
-    }
-
     /** 实验性功能：MD3 组件开关（v1.5）。 */
     public static boolean isExperimentalMd3(Context c) {
         return readBool(c, "exp_md3", false);

@@ -1,7 +1,6 @@
 package asia.rxh.apibalance.util;
 
 import asia.rxh.apibalance.R;
-import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.data.ThemePrefs;
 import asia.rxh.apibalance.model.ThemeCatalog;
 import asia.rxh.apibalance.model.ThemeSpec;
@@ -21,7 +20,7 @@ public final class AndroidThemeManager {
     public static final int THEME_LOLLIPOP = 1;
     public static final int THEME_OREO = 2;
     public static final int THEME_MATERIAL_YOU = 3;
-    /** 隐藏主题：崩坏（崩一次才能解锁）。 */
+    /** 崩坏主题。 */
     public static final int THEME_HORROR = 4;
 
     private static final String PREFS = "android_theme";
@@ -55,15 +54,6 @@ public final class AndroidThemeManager {
         };
     }
 
-    /** 主题名列表：崩坏主题解锁后才多出第 5 项。 */
-    public static String[] namesUnlocked(android.content.Context c) {
-        String[] base = names(c);
-        if (!AppPrefs.isHorror(c)) return base;
-        String[] more = new String[base.length + 1];
-        System.arraycopy(base, 0, more, 0, base.length);
-        more[base.length] = c.getString(R.string.g_035);
-        return more;
-    }
 
     /** 对应系统内建主题资源 id（用于 Activity.setTheme 换内建控件样式）。 */
     public static int themeRes(int t) {

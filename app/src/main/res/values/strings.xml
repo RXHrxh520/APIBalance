@@ -768,15 +768,6 @@
     <string name="share_tpl_custom">自定义文案…</string>
     <string name="share_tpl_hint">可用 %1$s 代表服务商，%2$s 代表余额</string>
     <string name="share_tpl_saved">分享文案已保存</string>
-    <string name="horror_title">世 界 崩 坏 了</string>
-    <string name="horror_desc">上一次的崩溃还在这里。你点了不该点的东西。</string>
-    <string name="horror_unlock">解 锁 隐 藏 主 题</string>
-    <string name="horror_congrats">恭喜解锁隐藏主题</string>
-    <string name="horror_congrats_desc">你解锁了隐藏主题「崩坏」，已为你切换过去。</string>
-    <string name="horror_ok">好</string>
-    <string name="err_continue">继续打开软件</string>
-    <string name="err_emergency_backup">紧急备份</string>
-    <string name="g_035">崩坏（隐藏）</string>
     <string name="sec_rescan">重新检测</string>
     <string name="sec_scanning">正在检测…</string>
     <string name="sec_scan_failed">检测失败，请稍后再试</string>

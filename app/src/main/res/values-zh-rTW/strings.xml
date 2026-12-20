@@ -699,15 +699,6 @@
     <string name="share_tpl_custom">自定義文案…</string>
     <string name="share_tpl_hint">可用 %1$s 代表服務商，%2$s 代表餘額</string>
     <string name="share_tpl_saved">分享文案已儲存</string>
-    <string name="horror_title">世 界 崩 壞 了</string>
-    <string name="horror_desc">上一次的崩潰還在這裡。你點了不該點的東西。</string>
-    <string name="horror_unlock">解 鎖 隱 藏 主 題</string>
-    <string name="horror_congrats">恭喜解鎖隱藏主題</string>
-    <string name="horror_congrats_desc">你解鎖了隱藏主題「崩壞」，已為你切換過去。</string>
-    <string name="horror_ok">好</string>
-    <string name="err_continue">繼續開啟軟體</string>
-    <string name="err_emergency_backup">緊急備份</string>
-    <string name="g_035">崩壞（隱藏）</string>
     <string name="sec_rescan">重新檢測</string>
     <string name="sec_scanning">正在檢測…</string>
     <string name="sec_scan_failed">檢測失敗，請稍後再試</string>

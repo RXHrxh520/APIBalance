@@ -27,14 +27,9 @@ public final class ThemeManager {
     public static int themeId(Context c) {
         // 界面风格优先：Y2K / Code / 粉色会盖住安卓主题层的选择
         ThemeRegistry.Entry byStyle = ThemeRegistry.byStyle(ThemePrefs.getStyle(c));
-        if (byStyle != null) {
-            return ThemeRegistry.unlocked(c, byStyle) ? byStyle.id : ThemeCatalog.T_MATERIAL_YOU;
-        }
+        if (byStyle != null) return byStyle.id;
         ThemeRegistry.Entry byAndroid = ThemeRegistry.byAndroid(AndroidThemeManager.get(c));
-        if (byAndroid == null || !ThemeRegistry.unlocked(c, byAndroid)) {
-            return ThemeCatalog.T_MATERIAL_YOU;
-        }
-        return byAndroid.id;
+        return byAndroid == null ? ThemeCatalog.T_MATERIAL_YOU : byAndroid.id;
     }
 
     /** 切换主题：同时写回旧的两套 key，保证引导页/设置的旧入口也能用。 */
@@ -71,13 +66,12 @@ public final class ThemeManager {
         return ThemeCatalog.spec(id, ThemeCatalog.isDark(id, isNight(c)));
     }
 
-    /** 主题是否已解锁（崩坏仍是隐藏主题）。 */
+    /** 所有内置主题都直接可用，不再有隐藏解锁条件。 */
     public static boolean isUnlocked(Context c, int id) {
-        ThemeRegistry.Entry e = ThemeRegistry.byId(id);
-        return e == null || ThemeRegistry.unlocked(c, e);
+        return ThemeRegistry.byId(id) != null;
     }
 
-    /** 主题中心要显示的 id 列表，由注册表顺序与解锁状态决定。 */
+    /** 主题中心要显示的 id 列表，顺序与注册表一致。 */
     public static int[] visibleThemes(Context c) {
         return ThemeRegistry.visibleIds(c);
     }

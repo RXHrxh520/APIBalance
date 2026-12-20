@@ -35,23 +35,24 @@ public final class Shortcuts {
             if (sm == null) return;
             int max = sm.getMaxShortcutCountPerActivity();
             if (max <= 0) return;
-            ArrayList<ShortcutInfo> list = new ArrayList<>();
-            list.add(new ShortcutInfo.Builder(a, ID_UNINSTALL)
+            ShortcutInfo quick = new ShortcutInfo.Builder(a, ID_QUICK_QUERY)
+                    .setShortLabel(a.getString(R.string.h_051))
+                    .setLongLabel(a.getString(R.string.h_052))
+                    .setIcon(Icon.createWithResource(a, R.drawable.ic_wallet))
+                    .setIntent(new Intent(a, MainActivity.class)
+                            .setAction(MainActivity.ACTION_QUICK_QUERY))
+                    .build();
+            ShortcutInfo uninstall = new ShortcutInfo.Builder(a, ID_UNINSTALL)
                     .setShortLabel(a.getString(R.string.uninstall_title))
                     .setLongLabel(a.getString(R.string.uninstall_title))
                     .setIcon(Icon.createWithResource(a, R.drawable.ic_warn))
                     .setIntent(new Intent(a, MainActivity.class)
                             .setAction(MainActivity.ACTION_UNINSTALL))
-                    .build());
-            if (max > 1) {
-                list.add(new ShortcutInfo.Builder(a, ID_QUICK_QUERY)
-                        .setShortLabel(a.getString(R.string.h_051))
-                        .setLongLabel(a.getString(R.string.h_052))
-                        .setIcon(Icon.createWithResource(a, R.drawable.ic_wallet))
-                        .setIntent(new Intent(a, MainActivity.class)
-                                .setAction(MainActivity.ACTION_QUICK_QUERY))
-                        .build());
-            }
+                    .build();
+            ArrayList<ShortcutInfo> list = new ArrayList<>();
+            // 先放「一键查余额」：部分桌面把快捷方式上限误报为 1，顺序靠前的不能丢。
+            list.add(quick);
+            if (max > 1) list.add(uninstall);
             sm.setDynamicShortcuts(list);
         } catch (Exception e) {
             Diag.w("Shortcuts.register", e);
