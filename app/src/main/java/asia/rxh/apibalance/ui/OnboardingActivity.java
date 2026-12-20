@@ -12,6 +12,7 @@ import asia.rxh.apibalance.debug.ProQuiz;
 import asia.rxh.apibalance.model.CustomProviderStore;
 import asia.rxh.apibalance.model.ProviderConfig;
 import asia.rxh.apibalance.net.NetworkClient;
+import asia.rxh.apibalance.net.RequestCancel;
 import asia.rxh.apibalance.util.AndroidThemeManager;
 import asia.rxh.apibalance.util.AppExecutors;
 import asia.rxh.apibalance.util.CryptoManager;
@@ -714,21 +715,42 @@ public class OnboardingActivity extends Activity {
         return root;
     }
 
+    private final java.util.concurrent.atomic.AtomicInteger testSeq =
+            new java.util.concurrent.atomic.AtomicInteger();
+    private RequestCancel activeTestCancel;
+
+    private void cancelActiveTest() {
+        testSeq.incrementAndGet();
+        final RequestCancel old = activeTestCancel;
+        activeTestCancel = null;
+        if (old != null) old.cancel();
+    }
+
     private void startTest() {
         testState = 1;
         testError = "";
         updateTestUi();
+        final int seq = testSeq.incrementAndGet();
+        final RequestCancel cancel = new RequestCancel();
+        final RequestCancel previous = activeTestCancel;
+        activeTestCancel = cancel;
+        if (previous != null) previous.cancel();
         AppExecutors.io().execute(() -> {
+            if (cancel.isCancelled()) return;
             try {
-                ProviderConfig.BalanceResult r = NetworkClient.fetch(OnboardingActivity.this, providerId, apiKey);
+                ProviderConfig.BalanceResult r = NetworkClient.fetch(OnboardingActivity.this, providerId, apiKey, cancel);
+                if (cancel.isCancelled()) return;
                 runOnUiThread(() -> {
+                    if (seq != testSeq.get() || cancel.isCancelled() || isFinishing() || isDestroyed()) return;
                     testState = 2;
                     testError = String.format(java.util.Locale.US, "%.2f %s", r.totalBalance, r.currency);
                     updateTestUi();
                     btnNext.setText(getString(R.string.onb_next));
                 });
             } catch (Exception e) {
+                if (RequestCancel.isCanceled(e) || cancel.isCancelled()) return;
                 runOnUiThread(() -> {
+                    if (seq != testSeq.get() || cancel.isCancelled() || isFinishing() || isDestroyed()) return;
                     testState = 3;
                     testError = ErrorText.message(OnboardingActivity.this, providerId, e);
                     updateTestUi();
@@ -1040,4 +1062,11 @@ public class OnboardingActivity extends Activity {
             Diag.w("OnboardingActivity", diagErr);
         }
     }
+
+    @Override
+    protected void onDestroy() {
+        cancelActiveTest();
+        super.onDestroy();
+    }
+
 }

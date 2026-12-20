@@ -107,7 +107,7 @@ public final class ThemeRegistry {
     }
 
     /** 主题中心要显示的 id，顺序与表一致。 */
-    public static int[] visibleIds(android.content.Context c) {
+    public static int[] visibleIds() {
         int[] out = new int[TABLE.length];
         for (int i = 0; i < TABLE.length; i++) out[i] = TABLE[i].id;
         return out;

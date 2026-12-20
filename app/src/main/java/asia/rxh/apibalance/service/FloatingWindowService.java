@@ -9,6 +9,7 @@ import asia.rxh.apibalance.data.PrivacyPrefs;
 import asia.rxh.apibalance.model.ProviderConfig;
 import asia.rxh.apibalance.model.ThemeSpec;
 import asia.rxh.apibalance.net.NetworkClient;
+import asia.rxh.apibalance.net.RequestCancel;
 import asia.rxh.apibalance.ui.FloatBgPickerActivity;
 import asia.rxh.apibalance.ui.MainActivity;
 import asia.rxh.apibalance.util.AppExecutors;
@@ -344,6 +345,22 @@ public class FloatingWindowService extends Service {
         return MoneyFmt.withSymbol(symbol, last.total);
     }
 
+    /** 悬浮球刷新序号与取消信号：连点刷新时旧请求立刻取消，旧结果不能再覆盖新面板。 */
+    private final java.util.concurrent.atomic.AtomicInteger refreshSeq =
+            new java.util.concurrent.atomic.AtomicInteger();
+    private final Object refreshLock = new Object();
+    private RequestCancel activeRefresh;
+
+    private void cancelActiveRefresh() {
+        refreshSeq.incrementAndGet();
+        final RequestCancel old;
+        synchronized (refreshLock) {
+            old = activeRefresh;
+            activeRefresh = null;
+        }
+        if (old != null) old.cancel();
+    }
+
     /** 点击悬浮球：后台刷新余额并更新悬浮球文本（无需打开 App）。 */
     private void refreshAndUpdate() {
         final android.widget.TextView ball = (android.widget.TextView) floatBall;
@@ -351,17 +368,30 @@ public class FloatingWindowService extends Service {
         final int pid = AppPrefs.getProviderId(this);
         final String key = CryptoManager.read(this, "provider_" + pid + "_api_key");
         if (key == null || key.isEmpty()) {
+            cancelActiveRefresh();
             if (ball != null) ball.setText(compactBalance());
             return;
         }
+        final int seq = refreshSeq.incrementAndGet();
+        final RequestCancel cancel = new RequestCancel();
+        final RequestCancel previous;
+        synchronized (refreshLock) {
+            previous = activeRefresh;
+            activeRefresh = cancel;
+        }
+        if (previous != null) previous.cancel();
         AppExecutors.io().execute(() -> {
+            if (cancel.isCancelled()) return;
             try {
-                ProviderConfig.BalanceResult result = NetworkClient.fetch(this, pid, key);
+                ProviderConfig.BalanceResult result = NetworkClient.fetch(this, pid, key, cancel);
+                if (cancel.isCancelled()) return;
                 if (!result.isQuota() && !result.isCredit()) {
                     BalanceHistoryStore.add(this, pid, result);
                     BalanceWidgetProvider.updateAll(this);
                 }
                 new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                    if (seq != refreshSeq.get() || cancel.isCancelled()) return;
+                    if (pid != AppPrefs.getProviderId(this)) return;
                     lastPanelResult = result;
                     lastPanelPid = pid;
                     if (floatBall != null) {
@@ -369,8 +399,10 @@ public class FloatingWindowService extends Service {
                     }
                     if (floatPanel != null) renderPanelResult(result);
                 });
-            } catch (Exception ignored) {
+            } catch (Exception e) {
+                if (RequestCancel.isCanceled(e) || cancel.isCancelled()) return;
                 new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                    if (seq != refreshSeq.get() || cancel.isCancelled()) return;
                     if (floatBall != null) {
                         ((TextView) floatBall).setText(compactBalance());
                     }
@@ -643,6 +675,7 @@ public class FloatingWindowService extends Service {
 
     @Override
     public void onDestroy() {
+        cancelActiveRefresh();
         if (current == this) current = null;
         if (floatBall != null) {
             try {

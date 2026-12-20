@@ -14,6 +14,7 @@ import asia.rxh.apibalance.debug.UpdateNotice;
 import asia.rxh.apibalance.model.ProviderConfig;
 import asia.rxh.apibalance.model.RemoteConfig;
 import asia.rxh.apibalance.net.NetworkClient;
+import asia.rxh.apibalance.net.RequestCancel;
 import asia.rxh.apibalance.net.NetworkDns;
 import asia.rxh.apibalance.net.UpdateChecker;
 import asia.rxh.apibalance.service.FloatingWindowService;
@@ -601,6 +602,7 @@ public class MainActivity extends Activity {
     }
 
     public void showLoginFragment(boolean animate) {
+        cancelActiveBalanceFetch();
         updateBottomNavVisibility();
         LoginFragment frag = new LoginFragment();
         FragmentTransaction ft = getFragmentManager().beginTransaction();
@@ -622,6 +624,7 @@ public class MainActivity extends Activity {
     }
 
     public void showBalanceFragment(String apiKey, int providerId, boolean animate) {
+        cancelActiveBalanceFetch();
         currentApiKey = apiKey;
         currentProviderId = providerId;
         switchTab(0);
@@ -631,6 +634,7 @@ public class MainActivity extends Activity {
     public void switchTab(int tab) {
         android.widget.LinearLayout nav = (android.widget.LinearLayout) findViewById(R.id.bottom_nav);
         if (nav == null) return;
+        cancelActiveBalanceFetch();
         try {
             if (getFragmentManager().getBackStackEntryCount() > 0) {
                 getFragmentManager().popBackStackImmediate(null,
@@ -964,23 +968,46 @@ public class MainActivity extends Activity {
     /** 每次查询递增；回调前比对，避免快速切服务商时旧结果覆盖新页面。 */
     private final java.util.concurrent.atomic.AtomicInteger fetchSeq =
             new java.util.concurrent.atomic.AtomicInteger();
+    private final Object fetchLock = new Object();
+    private RequestCancel activeBalanceFetch;
+
+    /** 放弃当前余额请求：切换服务商、切页、退出登录或销毁页面时调用。 */
+    public void cancelActiveBalanceFetch() {
+        fetchSeq.incrementAndGet();
+        final RequestCancel old;
+        synchronized (fetchLock) {
+            old = activeBalanceFetch;
+            activeBalanceFetch = null;
+        }
+        if (old != null) old.cancel();
+    }
 
     public void fetchBalance(final String apiKey, final int providerId, final OnBalanceFetchListener listener) {
         final int seq = fetchSeq.incrementAndGet();
+        final RequestCancel cancel = new RequestCancel();
+        final RequestCancel previous;
+        synchronized (fetchLock) {
+            previous = activeBalanceFetch;
+            activeBalanceFetch = cancel;
+        }
+        if (previous != null) previous.cancel();
         AppExecutors.io().execute(() -> {
+            if (cancel.isCancelled()) return;
             try {
-                ProviderConfig.BalanceResult result = NetworkClient.fetch(MainActivity.this, providerId, apiKey);
+                ProviderConfig.BalanceResult result = NetworkClient.fetch(MainActivity.this, providerId, apiKey, cancel);
+                if (cancel.isCancelled()) return;
                 mainHandler.post(() -> {
-                    if (seq != fetchSeq.get()) return;
+                    if (seq != fetchSeq.get() || cancel.isCancelled()) return;
                     listener.onSuccess(providerId, result);
                 });
             } catch (Exception e) {
+                if (RequestCancel.isCanceled(e) || cancel.isCancelled()) return;
                 final String friendly = ErrorText.message(MainActivity.this, providerId, e);
                 if (e instanceof NetworkClient.HttpException
                         && ((NetworkClient.HttpException) e).code == 401) {
                     final ProviderConfig.Provider provider = ProviderConfig.get(MainActivity.this, providerId);
                     mainHandler.post(() -> {
-                        if (seq != fetchSeq.get()) return;
+                        if (seq != fetchSeq.get() || cancel.isCancelled()) return;
                         listener.onError(friendly);
                         Notifier.notifyBalance(MainActivity.this, getString(R.string.j_140),
                                 provider.name + getString(R.string.j_141));
@@ -988,7 +1015,7 @@ public class MainActivity extends Activity {
                 } else if (e instanceof NetworkClient.ParseException) {
                     final ProviderConfig.Provider provider = ProviderConfig.get(MainActivity.this, providerId);
                     mainHandler.post(() -> {
-                        if (seq != fetchSeq.get()) return;
+                        if (seq != fetchSeq.get() || cancel.isCancelled()) return;
                         listener.onError(friendly);
                         Notifier.notifyBalance(MainActivity.this, getString(R.string.j_142),
                                 provider.name + getString(R.string.j_143));
@@ -998,7 +1025,7 @@ public class MainActivity extends Activity {
                         android.util.Log.d("APIBalance", "request failed: " + e.getClass().getSimpleName());
                     }
                     mainHandler.post(() -> {
-                        if (seq != fetchSeq.get()) return;
+                        if (seq != fetchSeq.get() || cancel.isCancelled()) return;
                         listener.onError(friendly);
                     });
                 }
@@ -1059,6 +1086,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        cancelActiveBalanceFetch();
         stopStorageWaiting();
         if (android.os.Build.VERSION.SDK_INT >= 33 && backCallback != null) {
             try {

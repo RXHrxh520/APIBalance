@@ -36,6 +36,7 @@ import java.util.concurrent.TimeUnit;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
+import okhttp3.Call;
 import okhttp3.ConnectionPool;
 import okhttp3.Dispatcher;
 import okhttp3.HttpUrl;
@@ -56,34 +57,14 @@ public final class NetworkClient {
     private static final ConnectionPool SHARED_POOL = new ConnectionPool(5, 5, TimeUnit.MINUTES);
 
     /** 统一的 OkHttp 调度参数：给批量/并发刷新留余量，但不让单主机无限排队。 */
-    private static OkHttpClient.Builder tuned(OkHttpClient.Builder b) {
+    private static OkHttpClient.Builder tuned(OkHttpClient.Builder b, int timeoutSec) {
+        RequestPolicy.applyTimeouts(b, timeoutSec);
         Dispatcher dispatcher = new Dispatcher();
         dispatcher.setMaxRequests(32);
         dispatcher.setMaxRequestsPerHost(8);
         return b.dispatcher(dispatcher)
                 .connectionPool(SHARED_POOL)
                 .retryOnConnectionFailure(true);
-    }
-
-    /** 只有临时性错误才值得重试；400/403/404 这类重试只会浪费一次超时。 */
-    private static boolean retryableStatus(int code) {
-        return code == 408 || code == 425 || code == 429 || (code >= 500 && code <= 599);
-    }
-
-    /** 指数退避：1.2s → 2.4s → 4.8s → 封顶 6s，避免 429 时固定间隔继续撞限流。 */
-    private static long backoffMs(int attempt) {
-        return Math.min(6000L, 600L << Math.min(Math.max(attempt, 1), 4));
-    }
-
-    /** 429 优先听服务端的 Retry-After（秒），夹在 200ms~8s 之间，防止卡死后台刷新。 */
-    private static long retryAfterMs(String header, long fallback) {
-        if (header == null || header.trim().isEmpty()) return fallback;
-        try {
-            long sec = Long.parseLong(header.trim());
-            return Math.max(200L, Math.min(8000L, sec * 1000L));
-        } catch (NumberFormatException ignored) {
-            return fallback;
-        }
     }
 
     public static final class HttpException extends Exception {
@@ -113,22 +94,36 @@ public final class NetworkClient {
     }
 
     public static ProviderConfig.BalanceResult fetch(Context ctx, int providerId, String apiKey) throws Exception {
-        return fetchProvider(ctx, ProviderConfig.get(ctx, providerId), apiKey);
+        return fetch(ctx, providerId, apiKey, null);
+    }
+
+    /** 可取消版本：切换服务商/离开页面时传入的 Cancel 会中止当前 Call 和后续重试。 */
+    public static ProviderConfig.BalanceResult fetch(Context ctx, int providerId, String apiKey,
+            RequestCancel cancel) throws Exception {
+        return fetchProvider(ctx, ProviderConfig.get(ctx, providerId), apiKey, cancel);
     }
 
     /** 内部入口：允许 One-API 两段式构造临时 Provider，但仍复用同一套网络/认证/重试。 */
     static ProviderConfig.BalanceResult fetchProvider(Context ctx,
             ProviderConfig.Provider provider, String apiKey) throws Exception {
+        return fetchProvider(ctx, provider, apiKey, null);
+    }
+
+    static ProviderConfig.BalanceResult fetchProvider(Context ctx,
+            ProviderConfig.Provider provider, String apiKey, RequestCancel cancel) throws Exception {
+        RequestCancel.throwIfCancelled(cancel);
         try {
-            return fetchProviderOnce(ctx, provider, apiKey);
+            return fetchProviderOnce(ctx, provider, apiKey, cancel);
         } catch (Exception first) {
+            if (RequestCancel.isCanceled(first) || RequestCancel.isCancelled(cancel)) throw first;
             // 硅基流动有国内站和国际站两套域名，key 归属决定哪套能通；
             // 国内站失败时换国际站再试一次，仍失败就报原始错误。
             ProviderConfig.Provider alt = alternateProvider(provider);
             if (alt == null) throw first;
             try {
-                return fetchProviderOnce(ctx, alt, apiKey);
+                return fetchProviderOnce(ctx, alt, apiKey, cancel);
             } catch (Exception ignored) {
+                if (RequestCancel.isCanceled(ignored) || RequestCancel.isCancelled(cancel)) throw ignored;
                 throw first;
             }
         }
@@ -146,12 +141,13 @@ public final class NetworkClient {
     }
 
     private static ProviderConfig.BalanceResult fetchProviderOnce(Context ctx,
-            ProviderConfig.Provider provider, String apiKey) throws Exception {
+            ProviderConfig.Provider provider, String apiKey, RequestCancel cancel) throws Exception {
+        RequestCancel.throwIfCancelled(cancel);
         if (!provider.isQuerySupported()) {
             throw new UnsupportedException(ctx, provider.name);
         }
         if (ProviderConfig.isOneApiCustom(ctx, provider.id)) {
-            return OneApiBilling.fetch(ctx, provider, apiKey);
+            return OneApiBilling.fetch(ctx, provider, apiKey, cancel);
         }
         // Debug 夹具：仍走 provider.parse()，保证验证的是真实解析与 UI，而不是硬编码结果。
         if (DebugFixtures.isEnabled(provider.id)) {
@@ -160,7 +156,7 @@ public final class NetworkClient {
         }
         if (okHttpAvailable()) {
             try {
-                return fetchViaOkHttp(ctx, provider, apiKey);
+                return fetchViaOkHttp(ctx, provider, apiKey, cancel);
             } catch (HttpException | ParseException | UnsupportedException e) {
                 throw e;
             } catch (java.io.IOException e) {
@@ -170,7 +166,7 @@ public final class NetworkClient {
                 Diag.w("NetworkClient.okhttp", diagErr);
             }
         }
-        return fetchViaHttpUrlConnection(ctx, provider, apiKey);
+        return fetchViaHttpUrlConnection(ctx, provider, apiKey, cancel);
     }
 
     private static boolean okHttpAvailable() {
@@ -183,9 +179,10 @@ public final class NetworkClient {
     }
 
     private static ProviderConfig.BalanceResult fetchViaOkHttp(Context ctx,
-            ProviderConfig.Provider provider, String apiKey) throws Exception {
-        int timeoutSec = AppPrefs.getTimeoutSec(ctx);
-        int retryCount = AppPrefs.getRetryCount(ctx);
+            ProviderConfig.Provider provider, String apiKey, RequestCancel cancel) throws Exception {
+        RequestCancel.throwIfCancelled(cancel);
+        int timeoutSec = RequestPolicy.timeoutSec(AppPrefs.getTimeoutSec(ctx));
+        int retryCount = RequestPolicy.retryCount(AppPrefs.getRetryCount(ctx));
         int configuredIpMode = AppPrefs.getIpMode(ctx);
         int activeIpMode = NetworkDns.initialMode(configuredIpMode);
         int fallbackIpMode = NetworkDns.fallbackMode(configuredIpMode);
@@ -202,8 +199,11 @@ public final class NetworkClient {
         }
 
         while (true) {
+            RequestCancel.throwIfCancelled(cancel);
             long started = System.currentTimeMillis();
-            try (Response resp = client.newCall(request).execute()) {
+            Call call = client.newCall(request);
+            if (!cancelRegister(call, cancel)) throw new RequestCancel.CanceledException();
+            try (Response resp = call.execute()) {
                 int code = resp.code();
                 if (BuildConfig.DEBUG) {
                     android.util.Log.d("APIBalance-Net", "http " + code + " "
@@ -223,22 +223,23 @@ public final class NetworkClient {
                     throw new HttpException(401, null);
                 } else if (code == 429) {
                     if (attempt < retryCount) {
-                        long waitMs = retryAfterMs(resp.header("Retry-After"), 1200L);
+                        long waitMs = RequestPolicy.retryAfterMs(resp.header("Retry-After"));
                         attempt++;
-                        sleepQuiet(waitMs);
+                        RequestPolicy.sleep(waitMs, cancel);
                         continue;
                     }
                     throw new HttpException(429, null);
                 } else {
                     String body = resp.body() == null ? null : resp.body().string();
-                    if (attempt < retryCount && retryableStatus(code)) {
+                    if (attempt < retryCount && RequestPolicy.retryableStatus(code)) {
                         attempt++;
-                        sleepQuiet(backoffMs(attempt));
+                        RequestPolicy.sleep(RequestPolicy.backoffMs(attempt), cancel);
                         continue;
                     }
                     throw new HttpException(code, truncate(body, 200));
                 }
             } catch (java.io.IOException ioe) {
+                if (RequestCancel.isCanceled(ioe) || RequestCancel.isCancelled(cancel)) throw ioe;
                 if (BuildConfig.DEBUG) {
                     android.util.Log.w("APIBalance-Net", "io " + ioe.getClass().getSimpleName()
                             + " after " + (System.currentTimeMillis() - started) + "ms"
@@ -258,12 +259,22 @@ public final class NetworkClient {
                 }
                 if (ioe instanceof SocketTimeoutException && attempt < retryCount) {
                     attempt++;
-                    sleepQuiet(backoffMs(attempt));
+                    RequestPolicy.sleep(RequestPolicy.backoffMs(attempt), cancel);
                     continue;
                 }
                 throw ioe;
+            } finally {
+                cancelUnregister(call, cancel);
             }
         }
+    }
+
+    private static boolean cancelRegister(Call call, RequestCancel cancel) {
+        return cancel == null || cancel.register(call);
+    }
+
+    private static void cancelUnregister(Call call, RequestCancel cancel) {
+        if (cancel != null) cancel.unregister(call);
     }
 
     private static volatile OkHttpClient GENERIC_HTTP;
@@ -276,10 +287,7 @@ public final class NetworkClient {
             synchronized (NetworkClient.class) {
                 c = GENERIC_HTTP;
                 if (c == null) {
-                    c = tuned(new OkHttpClient.Builder()
-                            .connectTimeout(15, TimeUnit.SECONDS)
-                            .readTimeout(15, TimeUnit.SECONDS)
-                            .writeTimeout(15, TimeUnit.SECONDS))
+                    c = tuned(new OkHttpClient.Builder(), RequestPolicy.DEFAULT_TIMEOUT_SEC)
                             .build();
                     GENERIC_HTTP = c;
                 }
@@ -336,11 +344,8 @@ public final class NetworkClient {
             if (GENERIC_HTTP_PROXY != null && key.equals(GENERIC_HTTP_PROXY_KEY)) {
                 return GENERIC_HTTP_PROXY;
             }
-            OkHttpClient.Builder b = tuned(new OkHttpClient.Builder()
-                    .connectTimeout(15, TimeUnit.SECONDS)
-                    .readTimeout(15, TimeUnit.SECONDS)
-                    .writeTimeout(15, TimeUnit.SECONDS)
-                    .dns(NetworkDns.dnsFor(ctx, -1)));
+            OkHttpClient.Builder b = tuned(new OkHttpClient.Builder(), RequestPolicy.DEFAULT_TIMEOUT_SEC)
+                    .dns(NetworkDns.dnsFor(ctx, -1));
             if (proxyOn) {
                 b.proxy(new Proxy(socks ? Proxy.Type.SOCKS : Proxy.Type.HTTP,
                         new InetSocketAddress(AppPrefs.getProxyHost(ctx),
@@ -379,11 +384,8 @@ public final class NetworkClient {
         OkHttpClient cached = FETCH_HTTP;
         if (cached != null && key.equals(FETCH_HTTP_KEY)) return cached;
 
-        OkHttpClient.Builder b = tuned(new OkHttpClient.Builder()
-                .connectTimeout(timeoutSec, TimeUnit.SECONDS)
-                .readTimeout(timeoutSec, TimeUnit.SECONDS)
-                .writeTimeout(timeoutSec, TimeUnit.SECONDS)
-                .dns(NetworkDns.dnsFor(ctx, ipModeOverride)));
+        OkHttpClient.Builder b = tuned(new OkHttpClient.Builder(), timeoutSec)
+                .dns(NetworkDns.dnsFor(ctx, ipModeOverride));
         if (proxyOn) {
             boolean socks = AppPrefs.getProxyType(ctx) == 1;
             b.proxy(new Proxy(socks ? Proxy.Type.SOCKS : Proxy.Type.HTTP,
@@ -547,13 +549,15 @@ public final class NetworkClient {
     }
 
     private static ProviderConfig.BalanceResult fetchViaHttpUrlConnection(Context ctx,
-            ProviderConfig.Provider provider, String apiKey) throws Exception {
-        int timeoutSec = AppPrefs.getTimeoutSec(ctx);
-        int retryCount = AppPrefs.getRetryCount(ctx);
+            ProviderConfig.Provider provider, String apiKey, RequestCancel cancel) throws Exception {
+        RequestCancel.throwIfCancelled(cancel);
+        int timeoutSec = RequestPolicy.timeoutSec(AppPrefs.getTimeoutSec(ctx));
+        int retryCount = RequestPolicy.retryCount(AppPrefs.getRetryCount(ctx));
         int attempt = 0;
         String clean = cleanKey(apiKey);
 
         while (true) {
+            RequestCancel.throwIfCancelled(cancel);
             HttpURLConnection conn = null;
             try {
                 URL url = new URL(buildUrl(ctx, provider));
@@ -578,6 +582,9 @@ public final class NetworkClient {
                 applyAuth(conn, provider, clean);
                 conn.setConnectTimeout(timeoutSec * 1000);
                 conn.setReadTimeout(timeoutSec * 1000);
+                if (cancel != null) {
+                    if (!cancel.register(conn)) throw new RequestCancel.CanceledException();
+                }
 
                 int responseCode = conn.getResponseCode();
                 if (responseCode == 200) {
@@ -587,31 +594,37 @@ public final class NetworkClient {
                     throw new HttpException(401, null);
                 } else if (responseCode == 429) {
                     if (attempt < retryCount) {
-                        long waitMs = retryAfterMs(conn.getHeaderField("Retry-After"), 1200L);
+                        long waitMs = RequestPolicy.retryAfterMs(conn.getHeaderField("Retry-After"));
                         attempt++;
-                        sleepQuiet(waitMs);
+                        RequestPolicy.sleep(waitMs, cancel);
                         continue;
                     }
                     throw new HttpException(429, null);
                 } else {
                     InputStream es = conn.getErrorStream();
                     String body = es == null ? null : readStream(es);
-                    if (attempt < retryCount && retryableStatus(responseCode)) {
+                    if (attempt < retryCount && RequestPolicy.retryableStatus(responseCode)) {
                         attempt++;
-                        sleepQuiet(backoffMs(attempt));
+                        RequestPolicy.sleep(RequestPolicy.backoffMs(attempt), cancel);
                         continue;
                     }
                     throw new HttpException(responseCode, truncate(body, 200));
                 }
-            } catch (SocketTimeoutException e) {
-                if (attempt < retryCount) {
+            } catch (RequestCancel.CanceledException e) {
+                throw e;
+            } catch (java.io.IOException e) {
+                if (RequestCancel.isCanceled(e) || RequestCancel.isCancelled(cancel)) throw e;
+                if (e instanceof SocketTimeoutException && attempt < retryCount) {
                     attempt++;
-                    sleepQuiet(backoffMs(attempt));
+                    RequestPolicy.sleep(RequestPolicy.backoffMs(attempt), cancel);
                     continue;
                 }
                 throw e;
             } finally {
-                if (conn != null) conn.disconnect();
+                if (conn != null) {
+                    if (cancel != null) cancel.unregister(conn);
+                    conn.disconnect();
+                }
             }
         }
     }
@@ -758,12 +771,4 @@ public final class NetworkClient {
         return s.length() <= max ? s : s.substring(0, max) + "...";
     }
 
-    private static void sleepQuiet(long ms) {
-        try {
-            Thread.sleep(ms);
-        } catch (InterruptedException diagErr) {
-            Thread.currentThread().interrupt();
-            Diag.w("NetworkClient", diagErr);
-        }
-    }
 }

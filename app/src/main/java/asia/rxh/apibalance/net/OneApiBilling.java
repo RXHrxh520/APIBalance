@@ -23,6 +23,12 @@ public final class OneApiBilling {
 
     static ProviderConfig.BalanceResult fetch(Context ctx, ProviderConfig.Provider custom,
                                               String apiKey) throws Exception {
+        return fetch(ctx, custom, apiKey, null);
+    }
+
+    static ProviderConfig.BalanceResult fetch(Context ctx, ProviderConfig.Provider custom,
+                                              String apiKey, RequestCancel cancel) throws Exception {
+        RequestCancel.throwIfCancelled(cancel);
         String subscriptionUrl = custom.balanceUrl;
         if (subscriptionUrl == null || subscriptionUrl.trim().isEmpty()) {
             throw new IllegalArgumentException("CUSTOM_URL_EMPTY");
@@ -32,13 +38,14 @@ public final class OneApiBilling {
                 1001, custom.name, new String[]{}, subscriptionUrl.trim(),
                 custom.authType, custom.defaultCurrency, ProviderConfig.TYPE_BALANCE,
                 "hard_limit_usd", "@oneapi");
-        ProviderConfig.BalanceResult limit = NetworkClient.fetchProvider(ctx, sub, apiKey);
+        ProviderConfig.BalanceResult limit = NetworkClient.fetchProvider(ctx, sub, apiKey, cancel);
+        RequestCancel.throwIfCancelled(cancel);
 
         ProviderConfig.Provider usage = new ProviderConfig.Provider(
                 1002, custom.name, new String[]{}, usageUrl(subscriptionUrl),
                 custom.authType, custom.defaultCurrency, ProviderConfig.TYPE_BALANCE,
                 "total_usage", "@oneapi");
-        ProviderConfig.BalanceResult used = NetworkClient.fetchProvider(ctx, usage, apiKey);
+        ProviderConfig.BalanceResult used = NetworkClient.fetchProvider(ctx, usage, apiKey, cancel);
 
         double hard = limit.totalBalance;
         // 字段名带 USD，但数值跟着站点「显示类型」走：美元站是刀，人民币站是元，

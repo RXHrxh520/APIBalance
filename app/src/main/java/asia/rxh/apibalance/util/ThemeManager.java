@@ -66,14 +66,10 @@ public final class ThemeManager {
         return ThemeCatalog.spec(id, ThemeCatalog.isDark(id, isNight(c)));
     }
 
-    /** 所有内置主题都直接可用，不再有隐藏解锁条件。 */
-    public static boolean isUnlocked(Context c, int id) {
-        return ThemeRegistry.byId(id) != null;
-    }
 
     /** 主题中心要显示的 id 列表，顺序与注册表一致。 */
-    public static int[] visibleThemes(Context c) {
-        return ThemeRegistry.visibleIds(c);
+    public static int[] visibleThemes() {
+        return ThemeRegistry.visibleIds();
     }
 
     /** 主题显示名（沿用现有资源，避免再维护一套翻译）。 */

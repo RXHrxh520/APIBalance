@@ -550,7 +550,7 @@ public class ThemeCenterActivity extends Activity {
 
     private int[] visibleThemes() {
         // 列表由主题注册表推导，不再在这里手写数组
-        return ThemeManager.visibleThemes(this);
+        return ThemeManager.visibleThemes();
     }
 
     private TextView label(String text, float size, int color, boolean bold) {

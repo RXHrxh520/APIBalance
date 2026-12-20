@@ -256,6 +256,16 @@ public class LoginFragment extends Fragment {
     }
 
     private void applyProvider(int pid) {
+        MainActivity host = (MainActivity) getActivity();
+        if (host != null) host.cancelActiveBalanceFetch();
+        if (isQuerying) {
+            isQuerying = false;
+            if (btnQuery != null) {
+                btnQuery.setText(R.string.query_balance);
+                btnQuery.setAlpha(1f);
+                btnQuery.setClickable(true);
+            }
+        }
         providerId = pid;
         hideError();
         ProviderConfig.Provider p = ProviderConfig.get(getActivity(), pid);
