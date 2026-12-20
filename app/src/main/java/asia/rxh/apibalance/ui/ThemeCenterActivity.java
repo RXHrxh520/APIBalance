@@ -505,11 +505,23 @@ public class ThemeCenterActivity extends Activity {
         UiDialog.showActions(this, getString(R.string.j_050), getString(R.string.j_051),
                 opts, w -> {
                     if (w == 0) {
-                        Intent pick = new Intent(Intent.ACTION_GET_CONTENT);
+                        // 先走系统文档选择器，没有 DocumentsUI 的 ROM 再退回普通选图。
+                        Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                        pick.addCategory(Intent.CATEGORY_OPENABLE);
                         pick.setType("image/*");
                         try {
                             startActivityForResult(pick, REQ_BG);
-                        } catch (Throwable diagErr) { Diag.w("ThemeCenterActivity", diagErr); }
+                        } catch (Throwable diagErr) {
+                            Intent fallback = new Intent(Intent.ACTION_GET_CONTENT);
+                            fallback.setType("image/*");
+                            try {
+                                startActivityForResult(fallback, REQ_BG);
+                            } catch (Throwable diagErr2) {
+                                Diag.w("ThemeCenterActivity", diagErr2);
+                                android.widget.Toast.makeText(this, getString(R.string.j_097),
+                                        android.widget.Toast.LENGTH_SHORT).show();
+                            }
+                        }
                     } else {
                         AppPrefs.setBgPath(this, null);
                         restart();
@@ -600,14 +612,14 @@ public class ThemeCenterActivity extends Activity {
                     return;
                 }
                 java.io.File out = new java.io.File(getFilesDir(), "custom_bg.png");
-                java.io.FileOutputStream fos = new java.io.FileOutputStream(out);
-                byte[] buf = new byte[8192];
-                int n;
-                while ((n = in.read(buf)) != -1) fos.write(buf, 0, n);
-                fos.flush();
-                fos.close();
-                in.close();
-                AppPrefs.setBgPath(this, out.getAbsolutePath());
+                try (java.io.InputStream src = in;
+                     java.io.FileOutputStream fos = new java.io.FileOutputStream(out)) {
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = src.read(buf)) != -1) fos.write(buf, 0, n);
+                    fos.flush();
+                }
+                AppPrefs.setBgPath(this, android.net.Uri.fromFile(out).toString());
                 restart();
             }
         } catch (Throwable t) {

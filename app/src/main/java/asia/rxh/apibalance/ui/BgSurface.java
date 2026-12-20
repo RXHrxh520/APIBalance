@@ -10,6 +10,7 @@ import java.io.InputStream;
 
 import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.data.AppPrefs;
+import asia.rxh.apibalance.data.ImageStore;
 import asia.rxh.apibalance.util.AppExecutors;
 import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.util.ThemeManager;
@@ -41,7 +42,7 @@ public final class BgSurface {
         String bgPath = AppPrefs.getBgPath(host);
         // 背景换了，ThemeUtils 缓存的原背景也要失效，否则下一轮刷色会把旧图/旧色放回来。
         root.setTag(R.id.tag_theme_orig_bg, null);
-        if (bgPath == null) {
+        if (bgPath == null || bgPath.trim().isEmpty()) {
             pathCache = null;
             drawableCache = null;
             root.setBackgroundColor(ThemeManager.spec(host).bg);
@@ -83,10 +84,10 @@ public final class BgSurface {
     /** 解码背景图；失败返回 null，但不再无声：路径坏了要能在诊断日志里看到。 */
     private Drawable decode(String stored) {
         try {
-            Uri uri = Uri.parse(stored);
-            InputStream is = "file".equals(uri.getScheme())
-                    ? new FileInputStream(uri.getPath())
-                    : host.getContentResolver().openInputStream(uri);
+            String localPath = ImageStore.localPathOf(stored);
+            InputStream is = localPath != null
+                    ? new FileInputStream(localPath)
+                    : host.getContentResolver().openInputStream(Uri.parse(stored));
             if (is == null) return null;
             try {
                 return Drawable.createFromStream(is, null);

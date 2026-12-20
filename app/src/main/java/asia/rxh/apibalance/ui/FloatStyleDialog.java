@@ -179,6 +179,36 @@ public final class FloatStyleDialog {
                 () -> { AppPrefs.setFloatPanelStyle(act, 1); apply(); },
                 () -> { AppPrefs.setFloatPanelStyle(act, 2); apply(); }});
 
+        // 悬浮窗背景：样式弹窗里补回入口，选择图片后由服务立即刷新
+        addSection(body, R.string.float_bg_title);
+        TextView bgDesc = new TextView(act);
+        bgDesc.setText(R.string.float_bg_desc);
+        bgDesc.setTextSize(11.5f);
+        bgDesc.setTextColor(ThemeUtils.textSecondary(act));
+        bgDesc.setPadding(0, 0, 0, dp(6));
+        body.addView(bgDesc);
+        LinearLayout bgRow = new LinearLayout(act);
+        bgRow.setOrientation(LinearLayout.HORIZONTAL);
+        TextView pickBg = makeChip(act.getString(R.string.float_bg_pick));
+        pickBg.setOnClickListener(v -> {
+            dialog.dismiss();
+            try {
+                act.startActivity(new Intent(act, FloatBgPickerActivity.class));
+            } catch (Throwable diagErr) {
+                Diag.w("FloatStyleDialog", diagErr);
+            }
+        });
+        bgRow.addView(pickBg);
+        TextView resetBg = makeChip(act.getString(R.string.float_bg_reset));
+        LinearLayout.LayoutParams rbgLp = (LinearLayout.LayoutParams) resetBg.getLayoutParams();
+        rbgLp.leftMargin = dp(8);
+        resetBg.setOnClickListener(v -> {
+            AppPrefs.setFloatBgUri(act, "");
+            apply();
+        });
+        bgRow.addView(resetBg);
+        body.addView(bgRow);
+
         TextView done = new TextView(act);
         done.setText(R.string.float_style_done);
         done.setTextSize(14f);
