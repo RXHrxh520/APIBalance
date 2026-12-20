@@ -111,6 +111,20 @@ public final class DebugFixtures {
                         + "\"name\":\"All-model pack\"}]}";
             case ProviderConfig.PROVIDER_302AI:
                 return "{\"data\":{\"balance\":\"1.01\"}}";
+            case ProviderConfig.PROVIDER_KIE:
+                return "{\"code\":200,\"msg\":\"success\",\"data\":100.5}";
+            case ProviderConfig.PROVIDER_SEGMIND:
+                return "{\"credits\":25.0,\"free-credits\":0.0184921035}";
+            case ProviderConfig.PROVIDER_COMPSHARE:
+                return "{\"total_points\":1000,\"reserved_points\":150,\"available_points\":850}";
+            case ProviderConfig.PROVIDER_RECRAFT:
+                return "{\"id\":\"u-1\",\"email\":\"dev@example.com\",\"name\":\"Dev\",\"credits\":1000}";
+            case ProviderConfig.PROVIDER_STABILITY:
+                return "{\"credits\":0.6336833840314097}";
+            case ProviderConfig.PROVIDER_AIMLAPI:
+                return "{\"current_balance\":25.0,\"currency\":\"USD\"}";
+            case ProviderConfig.PROVIDER_WAVESPEED:
+                return "{\"code\":200,\"message\":\"success\",\"data\":{\"balance\":50.25}}";
             default:
                 return null;
         }

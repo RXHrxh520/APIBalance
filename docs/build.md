@@ -156,7 +156,7 @@ app/src/main/java/asia/rxh/apibalance/
 │   └── UpdateChecker.java            # 检查更新（GitHub 优先，Gitee 兜底）
 │
 ├── model/                            # 数据模型与配置表
-│   ├── ProviderCatalog.java          # 25 家内置服务商定义表
+│   ├── ProviderCatalog.java          # 32 家内置服务商定义表
 │   ├── ProviderConfig.java           # 服务商查询定义与 BalanceResult
 │   ├── ProviderParsers.java          # 各服务商余额/成本/额度响应解析
 │   ├── CustomProviderStore.java      # 自定义服务商存储

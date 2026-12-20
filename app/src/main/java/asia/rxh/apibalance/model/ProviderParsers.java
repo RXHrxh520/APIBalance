@@ -30,6 +30,15 @@ final class ProviderParsers {
     private ProviderParsers() {
     }
 
+    /** 解析单测没有 Android 资源上下文时，标签留空由界面回退；正式运行不会走到空上下文。 */
+    private static String label(Context ctx, int res) {
+        return ctx == null ? null : ctx.getString(res);
+    }
+
+    private static String responseError(Context ctx) {
+        return ctx == null ? "Invalid provider response" : ctx.getString(R.string.err_provider_response);
+    }
+
     static BalanceResult parse(Provider p, Context ctx, String json) throws Exception {
         JsonObject root = JsonParser.parseString(json).getAsJsonObject();
         if (p.balancePath != null && !p.balancePath.isEmpty()) {
@@ -62,6 +71,13 @@ final class ProviderParsers {
             case PROVIDER_KEDANG -> parseKedang(p, ctx, root);
             case PROVIDER_GITEE_AI -> parseGiteeAi(p, ctx, root);
             case PROVIDER_302AI -> parse302Ai(p, ctx, root);
+            case PROVIDER_KIE -> parseKie(p, ctx, root);
+            case PROVIDER_SEGMIND -> parseSegmind(p, ctx, root);
+            case PROVIDER_COMPSHARE -> parseCompshare(p, ctx, root);
+            case PROVIDER_RECRAFT -> parseRecraft(p, ctx, root);
+            case PROVIDER_STABILITY -> parseStability(p, ctx, root);
+            case PROVIDER_AIMLAPI -> parseAimlApi(p, ctx, root);
+            case PROVIDER_WAVESPEED -> parseWaveSpeed(p, ctx, root);
             default -> throw new IllegalStateException(ctx.getString(R.string.g_012));
         };
     }
@@ -100,6 +116,98 @@ final class ProviderParsers {
         }
         return BalanceResult.balance(p.defaultCurrency, JsonRead.num(data, "balance"), 0,
                 JsonRead.num(data, "balance"));
+    }
+
+    /**
+     * Kie.ai：返回 {code,msg,data}，data 直接是积分数字。
+     * 鉴权失败时 HTTP 状态码仍是 200，只在 code 里给 401，所以必须检查 code 才能报错。
+     */
+    static BalanceResult parseKie(Provider p, Context ctx, JsonObject root) throws Exception {
+        if (root.has("code")) {
+            double code = JsonRead.primitiveNumber(root.get("code"), Double.NaN);
+            if (!Double.isFinite(code) || code != 200) {
+                String msg = JsonRead.str(root, "msg", "");
+                throw new IllegalStateException(msg.isEmpty() ? responseError(ctx) : msg);
+            }
+        }
+        double balance = JsonRead.primitiveNumber(root.get("data"), Double.NaN);
+        if (!Double.isFinite(balance)) {
+            throw new IllegalStateException(responseError(ctx));
+        }
+        return BalanceResult.credit(label(ctx, R.string.points_available), balance, balance, 0)
+                .withCreditLabels(label(ctx, R.string.points_total), label(ctx, R.string.points_frozen));
+    }
+
+    /**
+     * Segmind：credits 是控制台显示的可用余额（美元计价），free-credits 单独返回、不叠加。
+     * 官方响应只有两个数字字段，缺失 credits 时按接口异常处理。
+     */
+    static BalanceResult parseSegmind(Provider p, Context ctx, JsonObject root) throws Exception {
+        double credits = JsonRead.primitiveNumber(root.get("credits"), Double.NaN);
+        if (!Double.isFinite(credits)) {
+            throw new IllegalStateException(responseError(ctx));
+        }
+        return BalanceResult.credit(label(ctx, R.string.credits_available), credits, credits, 0)
+                .withCreditLabels(label(ctx, R.string.credits_total), label(ctx, R.string.credits_frozen));
+    }
+
+    /** 优云智算 MiniMax H3：total_points 含预占，reserved_points 是冻结，available_points = 两者之差。 */
+    static BalanceResult parseCompshare(Provider p, Context ctx, JsonObject root) throws Exception {
+        double total = JsonRead.primitiveNumber(root.get("total_points"), Double.NaN);
+        double available = JsonRead.primitiveNumber(root.get("available_points"), Double.NaN);
+        if (!Double.isFinite(total) || !Double.isFinite(available)) {
+            throw new IllegalStateException(responseError(ctx));
+        }
+        double reserved = JsonRead.primitiveNumber(root.get("reserved_points"), 0);
+        return BalanceResult.credit(label(ctx, R.string.points_available), available, total, reserved)
+                .withCreditLabels(label(ctx, R.string.points_total), label(ctx, R.string.points_frozen));
+    }
+
+    /** Recraft：/v1/users/me 里的 credits 是剩余 API 额度（1000 额度 = 1 USD）。 */
+    static BalanceResult parseRecraft(Provider p, Context ctx, JsonObject root) throws Exception {
+        double credits = JsonRead.primitiveNumber(root.get("credits"), Double.NaN);
+        if (!Double.isFinite(credits)) {
+            throw new IllegalStateException(responseError(ctx));
+        }
+        return BalanceResult.credit(label(ctx, R.string.api_units_available), credits, credits, 0)
+                .withCreditLabels(label(ctx, R.string.api_units_total), label(ctx, R.string.api_units_frozen));
+    }
+
+    /** Stability AI：/v1/user/balance 只返回一个 credits 数字。 */
+    static BalanceResult parseStability(Provider p, Context ctx, JsonObject root) throws Exception {
+        double credits = JsonRead.primitiveNumber(root.get("credits"), Double.NaN);
+        if (!Double.isFinite(credits)) {
+            throw new IllegalStateException(responseError(ctx));
+        }
+        return BalanceResult.credit(label(ctx, R.string.credits_available), credits, credits, 0)
+                .withCreditLabels(label(ctx, R.string.credits_total), label(ctx, R.string.credits_frozen));
+    }
+
+    /** AI/ML API：/v2/billing 的轻量摘要，current_balance 直接是美元余额。 */
+    static BalanceResult parseAimlApi(Provider p, Context ctx, JsonObject root) throws Exception {
+        double balance = JsonRead.primitiveNumber(root.get("current_balance"), Double.NaN);
+        if (!Double.isFinite(balance)) {
+            throw new IllegalStateException(responseError(ctx));
+        }
+        String currency = JsonRead.str(root, "currency", "USD");
+        return BalanceResult.balance(JsonRead.normalizeCurrency(currency), balance, 0, 0);
+    }
+
+    /** WaveSpeedAI：data.balance 是账户美元余额，code 非 200 时抛服务端的 message。 */
+    static BalanceResult parseWaveSpeed(Provider p, Context ctx, JsonObject root) throws Exception {
+        if (root.has("code")) {
+            double code = JsonRead.primitiveNumber(root.get("code"), Double.NaN);
+            if (!Double.isFinite(code) || code != 200) {
+                String msg = JsonRead.str(root, "message", "");
+                throw new IllegalStateException(msg.isEmpty() ? responseError(ctx) : msg);
+            }
+        }
+        JsonObject data = JsonRead.object(root, "data");
+        double balance = JsonRead.primitiveNumber(data == null ? null : data.get("balance"), Double.NaN);
+        if (!Double.isFinite(balance)) {
+            throw new IllegalStateException(responseError(ctx));
+        }
+        return BalanceResult.balance(p.defaultCurrency, balance, 0, 0);
     }
 
     static BalanceResult parseModelScope(Provider p, Context ctx, JsonObject root) throws Exception {

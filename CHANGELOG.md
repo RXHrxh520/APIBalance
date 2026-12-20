@@ -9,6 +9,7 @@
 
 ### 新增
 
+- 新增 Kie.ai、Segmind、优云智算（MiniMax H3）、Recraft、Stability AI、AI/ML API、WaveSpeedAI 七家服务商，共 32 家
 - 电视 / 机顶盒遥控器方向键与实体键盘焦点适配，支持确认 / 返回与 Tab 走焦；触摸手势保持原样
 - 启动环境预检：初始化时检查本机关键能力，电视等特殊设备首次启动给出明确提示
 

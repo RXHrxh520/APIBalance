@@ -49,6 +49,13 @@ public final class ProviderVisuals {
             case ProviderConfig.PROVIDER_KEDANG -> R.drawable.ic_provider_kedang;
             case ProviderConfig.PROVIDER_GITEE_AI -> R.drawable.ic_provider_giteeai;
             case ProviderConfig.PROVIDER_302AI -> R.drawable.ic_provider_302ai;
+            case ProviderConfig.PROVIDER_KIE -> R.drawable.ic_provider_kie;
+            case ProviderConfig.PROVIDER_SEGMIND -> R.drawable.ic_provider_segmind;
+            case ProviderConfig.PROVIDER_COMPSHARE -> R.drawable.ic_provider_compshare;
+            case ProviderConfig.PROVIDER_RECRAFT -> R.drawable.ic_provider_recraft;
+            case ProviderConfig.PROVIDER_STABILITY -> R.drawable.ic_provider_stability;
+            case ProviderConfig.PROVIDER_AIMLAPI -> R.drawable.ic_provider_aimlapi;
+            case ProviderConfig.PROVIDER_WAVESPEED -> R.drawable.ic_provider_wavespeed;
             default -> 0;
         };
     }
@@ -80,6 +87,13 @@ public final class ProviderVisuals {
             case ProviderConfig.PROVIDER_KEDANG -> 0xFF2379FB;
             case ProviderConfig.PROVIDER_GITEE_AI -> 0xFFC71D23;
             case ProviderConfig.PROVIDER_302AI -> 0xFF6D4AFF;
+            case ProviderConfig.PROVIDER_KIE -> 0xFF1D8BFF;
+            case ProviderConfig.PROVIDER_SEGMIND -> 0xFFC04CFD;
+            case ProviderConfig.PROVIDER_COMPSHARE -> 0xFF4F5BFF;
+            case ProviderConfig.PROVIDER_RECRAFT -> 0xFF111111;
+            case ProviderConfig.PROVIDER_STABILITY -> 0xFF8B5CF6;
+            case ProviderConfig.PROVIDER_AIMLAPI -> 0xFF111827;
+            case ProviderConfig.PROVIDER_WAVESPEED -> 0xFF2F7DF6;
             default -> 0xFF6B7280;
         };
     }

@@ -50,6 +50,13 @@ public final class ProviderConfig {
     public static final int PROVIDER_KEDANG = 23;
     public static final int PROVIDER_GITEE_AI = 24;
     public static final int PROVIDER_302AI = 25;
+    public static final int PROVIDER_KIE = 26;
+    public static final int PROVIDER_SEGMIND = 27;
+    public static final int PROVIDER_COMPSHARE = 28;
+    public static final int PROVIDER_RECRAFT = 29;
+    public static final int PROVIDER_STABILITY = 30;
+    public static final int PROVIDER_AIMLAPI = 31;
+    public static final int PROVIDER_WAVESPEED = 32;
     /** 自定义服务商 id：5 是历史沿用位，100 起是后加的动态位。 */
     public static boolean isCustomId(int id) {
         return id == PROVIDER_CUSTOM
@@ -57,7 +64,7 @@ public final class ProviderConfig {
     }
 
     /** 当前最大的内置服务商 ID，备份/恢复遍历用这个。 */
-    public static final int PROVIDER_MAX = PROVIDER_302AI;
+    public static final int PROVIDER_MAX = PROVIDER_WAVESPEED;
 
     public static final int AUTH_BEARER = 0;
     public static final int AUTH_X_API_KEY = 1;
@@ -151,6 +158,17 @@ public final class ProviderConfig {
                 p.defaultCurrency, p.type, p.balancePath, p.modeLabel);
     }
 
+    /** 积分类服务商在悬浮窗/无历史记录时的单位文案；默认沿用魔搭的魔粒。 */
+    public static int creditFloatLabelRes(int providerId) {
+        return switch (providerId) {
+            case PROVIDER_KEDANG -> R.string.float_mode_coin;
+            case PROVIDER_KIE, PROVIDER_COMPSHARE -> R.string.float_mode_points;
+            case PROVIDER_SEGMIND, PROVIDER_STABILITY -> R.string.float_mode_credits;
+            case PROVIDER_RECRAFT -> R.string.float_mode_api_units;
+            default -> R.string.float_mode_credit;
+        };
+    }
+
     /** 是否 One-API 两段式；多实例后必须按 id 判断，不能读全局那一份。 */
     public static boolean isOneApiCustom(Context ctx, int providerId) {
         return isCustomId(providerId) && CustomProviderStore.isOneApi(ctx, providerId);
@@ -178,7 +196,10 @@ public final class ProviderConfig {
                 PROVIDER_PPIO, PROVIDER_NOVITA, PROVIDER_MIMO, PROVIDER_ZHIYUN,
                 PROVIDER_WULIANG, PROVIDER_ZAI, PROVIDER_AIHUBMIX,
                 PROVIDER_VERCEL, PROVIDER_OLLAMA,
-                PROVIDER_KEDANG, PROVIDER_GITEE_AI, PROVIDER_302AI};
+                PROVIDER_KEDANG, PROVIDER_GITEE_AI, PROVIDER_302AI,
+                PROVIDER_KIE, PROVIDER_SEGMIND, PROVIDER_COMPSHARE,
+                PROVIDER_RECRAFT, PROVIDER_STABILITY, PROVIDER_AIMLAPI,
+                PROVIDER_WAVESPEED};
     }
 
     public static int count() {
@@ -277,6 +298,8 @@ public final class ProviderConfig {
             else if ("@credit".equals(m)) m = c.getString(R.string.mode_credit);
             else if ("@coin".equals(m)) m = c.getString(R.string.mode_coin);
             else if ("@credits".equals(m)) m = c.getString(R.string.mode_credits);
+            else if ("@points".equals(m)) m = c.getString(R.string.mode_points);
+            else if ("@apiunits".equals(m)) m = c.getString(R.string.mode_api_units);
             else if ("@custom".equals(m)) m = c.getString(R.string.mode_custom);
             else if ("@oneapi".equals(m)) m = c.getString(R.string.mode_oneapi);
             else if ("@unknown".equals(m)) m = c.getString(R.string.mode_unknown);

@@ -10,6 +10,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -65,6 +66,91 @@ public class ProviderParsersTest {
         assertEquals("CNY", r.currency);
         assertEquals(12.34, r.totalBalance, 0.0001);
         assertNull(r.dailyCosts);
+    }
+
+    @Test
+    public void kieCreditReadsSingleDataNumber() throws Exception {
+        ProviderConfig.Provider p = ProviderConfig.get(ProviderConfig.PROVIDER_KIE);
+        ProviderConfig.BalanceResult r = ProviderParsers.parse(p, null,
+                "{\"code\":200,\"msg\":\"success\",\"data\":100.5}");
+        assertTrue(r.isCredit());
+        assertEquals(100.5, r.totalBalance, 0.0001);
+        assertEquals(100.5, r.grantedBalance, 0.0001);
+        assertEquals(0.0, r.toppedUpBalance, 0.0001);
+    }
+
+    @Test
+    public void kieRejectsErrorCodeReturnedWithHttp200() {
+        ProviderConfig.Provider p = ProviderConfig.get(ProviderConfig.PROVIDER_KIE);
+        assertThrows(IllegalStateException.class, () -> ProviderParsers.parse(p, null,
+                "{\"code\":401,\"msg\":\"Unauthorized\"}"));
+    }
+
+    @Test
+    public void segmindUsesSpendableCreditsWithoutAddingFreeCredits() throws Exception {
+        ProviderConfig.Provider p = ProviderConfig.get(ProviderConfig.PROVIDER_SEGMIND);
+        ProviderConfig.BalanceResult r = ProviderParsers.parse(p, null,
+                "{\"credits\":25.0,\"free-credits\":2.0}");
+        assertTrue(r.isCredit());
+        assertEquals(25.0, r.totalBalance, 0.0001);
+        assertEquals(25.0, r.grantedBalance, 0.0001);
+        assertEquals(0.0, r.toppedUpBalance, 0.0001);
+    }
+
+    @Test
+    public void compshareSplitsAvailableTotalAndReservedPoints() throws Exception {
+        ProviderConfig.Provider p = ProviderConfig.get(ProviderConfig.PROVIDER_COMPSHARE);
+        ProviderConfig.BalanceResult r = ProviderParsers.parse(p, null,
+                "{\"total_points\":1000,\"reserved_points\":150,\"available_points\":850}");
+        assertTrue(r.isCredit());
+        assertEquals(850.0, r.totalBalance, 0.0001);
+        assertEquals(1000.0, r.grantedBalance, 0.0001);
+        assertEquals(150.0, r.toppedUpBalance, 0.0001);
+    }
+
+    @Test
+    public void recraftReadsApiUnitsFromUserProfile() throws Exception {
+        ProviderConfig.Provider p = ProviderConfig.get(ProviderConfig.PROVIDER_RECRAFT);
+        ProviderConfig.BalanceResult r = ProviderParsers.parse(p, null,
+                "{\"id\":\"u-1\",\"email\":\"dev@example.com\",\"name\":\"Dev\",\"credits\":1000}");
+        assertTrue(r.isCredit());
+        assertEquals(1000.0, r.totalBalance, 0.0001);
+    }
+
+    @Test
+    public void stabilityReadsSingleCreditsNumber() throws Exception {
+        ProviderConfig.Provider p = ProviderConfig.get(ProviderConfig.PROVIDER_STABILITY);
+        ProviderConfig.BalanceResult r = ProviderParsers.parse(p, null,
+                "{\"credits\":0.6336833840314097}");
+        assertTrue(r.isCredit());
+        assertEquals(0.6336833840314097, r.totalBalance, 0.0000001);
+    }
+
+    @Test
+    public void aimlApiBudgetReadsUsdBalance() throws Exception {
+        ProviderConfig.Provider p = ProviderConfig.get(ProviderConfig.PROVIDER_AIMLAPI);
+        ProviderConfig.BalanceResult r = ProviderParsers.parse(p, null,
+                "{\"current_balance\":25.5,\"currency\":\"USD\"}");
+        assertEquals("USD", r.currency);
+        assertEquals(25.5, r.totalBalance, 0.0001);
+        assertEquals(0.0, r.grantedBalance, 0.0001);
+        assertEquals(0.0, r.toppedUpBalance, 0.0001);
+    }
+
+    @Test
+    public void waveSpeedReadsNestedUsdBalance() throws Exception {
+        ProviderConfig.Provider p = ProviderConfig.get(ProviderConfig.PROVIDER_WAVESPEED);
+        ProviderConfig.BalanceResult r = ProviderParsers.parse(p, null,
+                "{\"code\":200,\"message\":\"success\",\"data\":{\"balance\":50.25}}");
+        assertEquals("USD", r.currency);
+        assertEquals(50.25, r.totalBalance, 0.0001);
+    }
+
+    @Test
+    public void waveSpeedRejectsErrorEnvelope() {
+        ProviderConfig.Provider p = ProviderConfig.get(ProviderConfig.PROVIDER_WAVESPEED);
+        assertThrows(IllegalStateException.class, () -> ProviderParsers.parse(p, null,
+                "{\"code\":401,\"message\":\"Invalid API key\"}"));
     }
 
     @Test

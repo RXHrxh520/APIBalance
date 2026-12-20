@@ -1403,4 +1403,25 @@
     <string name="debug_endpoint_ok">接口可用（%1$d）</string>
     <string name="debug_resp_code">响应 %1$d</string>
     <string name="debug_unreachable">无法连接：%1$s</string>
+    <string name="mode_points">积分余额</string>
+    <string name="mode_api_units">API 额度</string>
+    <string name="float_mode_points">积分</string>
+    <string name="float_mode_credits">Credits</string>
+    <string name="float_mode_api_units">API 额度</string>
+    <string name="points_available">可用积分</string>
+    <string name="points_total">总积分</string>
+    <string name="points_frozen">冻结积分</string>
+    <string name="credits_available">可用 Credits</string>
+    <string name="credits_total">总 Credits</string>
+    <string name="credits_frozen">冻结 Credits</string>
+    <string name="api_units_available">可用 API 额度</string>
+    <string name="api_units_total">总 API 额度</string>
+    <string name="api_units_frozen">冻结 API 额度</string>
+    <string name="key_hint_kie">Kie.ai API Key</string>
+    <string name="key_hint_segmind">Segmind API Key（x-api-key，通常以 SG_ 开头）</string>
+    <string name="key_hint_compshare">优云智算 MiniMax H3 视频工作台专属 Key（sk-ml- 开头）</string>
+    <string name="key_hint_recraft">Recraft API Token（external.api.recraft.ai）</string>
+    <string name="key_hint_stability">Stability AI API Key</string>
+    <string name="key_hint_aimlapi">AI/ML API Key</string>
+    <string name="key_hint_wavespeed">WaveSpeedAI API Key</string>
 </resources>

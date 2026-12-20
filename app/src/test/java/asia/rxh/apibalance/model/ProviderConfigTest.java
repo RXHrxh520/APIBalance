@@ -84,7 +84,7 @@ public class ProviderConfigTest {
     @Test
     public void providerIdsAreAlignedWithList() {
         // 回归：PROVIDER_CUSTOM 不在数组里，直接拿 ID 当下标会让火山方舟取到 Kimi Code 的配置。
-        assertEquals(25, ProviderConfig.list().length);
+        assertEquals(32, ProviderConfig.list().length);
         assertEquals("Codex", ProviderConfig.get(ProviderConfig.PROVIDER_CODEX).name);
         assertEquals("火山方舟", ProviderConfig.get(ProviderConfig.PROVIDER_VOLCENGINE).name);
         assertEquals("魔搭 ModelScope", ProviderConfig.get(ProviderConfig.PROVIDER_MODELSCOPE).name);
@@ -135,6 +135,33 @@ public class ProviderConfigTest {
                 ProviderConfig.get(ProviderConfig.PROVIDER_302AI).balanceUrl);
         assertEquals(ProviderConfig.TYPE_BALANCE,
                 ProviderConfig.get(ProviderConfig.PROVIDER_302AI).type);
-        assertEquals(ProviderConfig.PROVIDER_302AI, ProviderConfig.PROVIDER_MAX);
+        assertEquals("Kie.ai", ProviderConfig.get(ProviderConfig.PROVIDER_KIE).name);
+        assertEquals("https://api.kie.ai/api/v1/chat/credit",
+                ProviderConfig.get(ProviderConfig.PROVIDER_KIE).balanceUrl);
+        assertEquals(ProviderConfig.TYPE_CREDIT,
+                ProviderConfig.get(ProviderConfig.PROVIDER_KIE).type);
+        assertEquals("Segmind", ProviderConfig.get(ProviderConfig.PROVIDER_SEGMIND).name);
+        assertEquals("https://api.segmind.com/v1/get-user-credits",
+                ProviderConfig.get(ProviderConfig.PROVIDER_SEGMIND).balanceUrl);
+        assertEquals(ProviderConfig.AUTH_X_API_KEY,
+                ProviderConfig.get(ProviderConfig.PROVIDER_SEGMIND).authType);
+        assertEquals("优云智算", ProviderConfig.get(ProviderConfig.PROVIDER_COMPSHARE).name);
+        assertEquals("https://cp.compshare.cn/minimax/v2/query/point_usage_summary",
+                ProviderConfig.get(ProviderConfig.PROVIDER_COMPSHARE).balanceUrl);
+        assertEquals("Recraft", ProviderConfig.get(ProviderConfig.PROVIDER_RECRAFT).name);
+        assertEquals("https://external.api.recraft.ai/v1/users/me",
+                ProviderConfig.get(ProviderConfig.PROVIDER_RECRAFT).balanceUrl);
+        assertEquals("Stability AI", ProviderConfig.get(ProviderConfig.PROVIDER_STABILITY).name);
+        assertEquals("https://api.stability.ai/v1/user/balance",
+                ProviderConfig.get(ProviderConfig.PROVIDER_STABILITY).balanceUrl);
+        assertEquals("AI/ML API", ProviderConfig.get(ProviderConfig.PROVIDER_AIMLAPI).name);
+        assertEquals("https://api.aimlapi.com/v2/billing",
+                ProviderConfig.get(ProviderConfig.PROVIDER_AIMLAPI).balanceUrl);
+        assertEquals("WaveSpeedAI", ProviderConfig.get(ProviderConfig.PROVIDER_WAVESPEED).name);
+        assertEquals("https://api.wavespeed.ai/api/v3/balance",
+                ProviderConfig.get(ProviderConfig.PROVIDER_WAVESPEED).balanceUrl);
+        assertEquals(ProviderConfig.TYPE_BALANCE,
+                ProviderConfig.get(ProviderConfig.PROVIDER_WAVESPEED).type);
+        assertEquals(ProviderConfig.PROVIDER_WAVESPEED, ProviderConfig.PROVIDER_MAX);
     }
 }

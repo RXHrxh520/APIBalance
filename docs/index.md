@@ -1,7 +1,7 @@
 ---
 layout: default
 title: APIBalance 文档 · 安卓多服务商 AI API 余额查询
-description: APIBalance 使用文档：支持 25 家 AI 服务商的余额、成本与套餐配额查询，密钥本地加密。
+description: APIBalance 使用文档：支持 32 家 AI 服务商的余额、成本与套餐配额查询，密钥本地加密。
 permalink: /
 ---
 
@@ -34,7 +34,7 @@ permalink: /
 
 # APIBalance 文档
 
-**一个安卓 App，查完 25 家 AI 的余额和套餐配额。** 密钥只存在你自己的手机里，查询时只发给对应服务商，不经过作者服务器。
+**一个安卓 App，查完 32 家 AI 的余额和套餐配额。** 密钥只存在你自己的手机里，查询时只发给对应服务商，不经过作者服务器。
 
 <div class="hero-actions">
   <a class="btn" href="https://github.com/RXHrxh520/APIBalance/releases/latest">下载最新版 APK</a>
@@ -58,9 +58,9 @@ permalink: /
 
 ## 它解决什么问题
 
-你在 DeepSeek 充过钱、在 Kimi 充过钱、在 Claude 也充过钱。想看还剩多少，得一个个登录后台翻——25 家就得翻 25 个控制台。
+你在 DeepSeek 充过钱、在 Kimi 充过钱、在 Claude 也充过钱。想看还剩多少，得一个个登录后台翻——32 家就得翻 32 个控制台。
 
-APIBalance 把这 25 家放进一个界面：打开就看完所有余额、赠金、套餐剩余，还能看趋势、设提醒、放桌面小组件。它只读余额，不转发请求、不做代理、不碰对话内容。
+APIBalance 把这 32 家放进一个界面：打开就看完所有余额、赠金、套餐剩余，还能看趋势、设提醒、放桌面小组件。它只读余额，不转发请求、不做代理、不碰对话内容。
 
 ## 支持的服务商
 
@@ -89,6 +89,13 @@ APIBalance 把这 25 家放进一个界面：打开就看完所有余额、赠�
 | 可当AI | 金币余额（可用 / 总额 / 冻结） |
 | 模力方舟 | 资源包余额（CNY） |
 | 302.AI | 账户余额（PTC，1 PTC = 1 USD） |
+| Kie.ai | 积分余额（单数字 `data`） |
+| Segmind | Credits 余额（`free-credits` 单列不叠加） |
+| 优云智算 | MiniMax H3 积分余额（可用 / 总额 / 冻结） |
+| Recraft | API 额度（1000 额度 = 1 USD） |
+| Stability AI | Credits 余额 |
+| AI/ML API | 账户余额（USD） |
+| WaveSpeedAI | 账户余额（USD） |
 
 金额类显示"还剩多少钱"，成本类显示"已经花了多少"，套餐类显示"这个周期还剩多少"——按接口真实含义展示，不把配额伪装成金额。
 
@@ -102,7 +109,7 @@ APIBalance 把这 25 家放进一个界面：打开就看完所有余额、赠�
 
 ## 功能亮点
 
-- 25 家内置服务商一个界面，另支持自定义服务商，统一查询与展示
+- 32 家内置服务商一个界面，另支持自定义服务商，统一查询与展示
 - 负余额显示真实欠费值；套餐显示周期剩余；多币种自动识别 CNY / USD
 - 密钥用 Android Keystore + AES/GCM 加密，明文不落盘
 - 余额低于阈值就提醒，可设静音时段

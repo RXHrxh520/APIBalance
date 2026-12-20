@@ -1383,4 +1383,25 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="debug_endpoint_ok">Endpoint OK (%1$d)</string>
     <string name="debug_resp_code">Response %1$d</string>
     <string name="debug_unreachable">Unreachable: %1$s</string>
+    <string name="mode_points">Points balance</string>
+    <string name="mode_api_units">API units</string>
+    <string name="float_mode_points">Points</string>
+    <string name="float_mode_credits">Credits</string>
+    <string name="float_mode_api_units">API units</string>
+    <string name="points_available">Points available</string>
+    <string name="points_total">Total points</string>
+    <string name="points_frozen">Frozen points</string>
+    <string name="credits_available">Credits available</string>
+    <string name="credits_total">Total credits</string>
+    <string name="credits_frozen">Frozen credits</string>
+    <string name="api_units_available">API units available</string>
+    <string name="api_units_total">Total API units</string>
+    <string name="api_units_frozen">Frozen API units</string>
+    <string name="key_hint_kie">Kie.ai API key</string>
+    <string name="key_hint_segmind">Segmind API key (x-api-key, usually starts with SG_)</string>
+    <string name="key_hint_compshare">Compshare MiniMax H3 video workspace key (starts with sk-ml-)</string>
+    <string name="key_hint_recraft">Recraft API token (external.api.recraft.ai)</string>
+    <string name="key_hint_stability">Stability AI API key</string>
+    <string name="key_hint_aimlapi">AI/ML API key</string>
+    <string name="key_hint_wavespeed">WaveSpeedAI API key</string>
 </resources>

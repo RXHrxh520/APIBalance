@@ -1370,4 +1370,25 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="debug_endpoint_ok">Finpunkto bone funkcias (%1$d)</string>
     <string name="debug_resp_code">Respondo %1$d</string>
     <string name="debug_unreachable">Neatingebla: %1$s</string>
+    <string name="mode_points">Poenta saldo</string>
+    <string name="mode_api_units">API-kvota saldo</string>
+    <string name="float_mode_points">Poentoj</string>
+    <string name="float_mode_credits">Kreditoj</string>
+    <string name="float_mode_api_units">API-kvotoj</string>
+    <string name="points_available">Disponeblaj poentoj</string>
+    <string name="points_total">Sumaj poentoj</string>
+    <string name="points_frozen">Frostigitaj poentoj</string>
+    <string name="credits_available">Disponeblaj kreditoj</string>
+    <string name="credits_total">Sumaj kreditoj</string>
+    <string name="credits_frozen">Frostigitaj kreditoj</string>
+    <string name="api_units_available">Disponeblaj API-kvotoj</string>
+    <string name="api_units_total">Sumaj API-kvotoj</string>
+    <string name="api_units_frozen">Frostigitaj API-kvotoj</string>
+    <string name="key_hint_kie">API-ŝlosilo de Kie.ai</string>
+    <string name="key_hint_segmind">API-ŝlosilo de Segmind (x-api-key, kutime komenciĝas per SG_)</string>
+    <string name="key_hint_compshare">Dediĉita ŝlosilo de la MiniMax H3 videolaborejo de Compshare (komenciĝas per sk-ml-)</string>
+    <string name="key_hint_recraft">API-tokeno de Recraft (external.api.recraft.ai)</string>
+    <string name="key_hint_stability">API-ŝlosilo de Stability AI</string>
+    <string name="key_hint_aimlapi">API-ŝlosilo de AI/ML API</string>
+    <string name="key_hint_wavespeed">API-ŝlosilo de WaveSpeedAI</string>
 </resources>

@@ -42,6 +42,13 @@ public final class KeyHints {
             case ProviderConfig.PROVIDER_KEDANG -> R.string.key_hint_kedang;
             case ProviderConfig.PROVIDER_GITEE_AI -> R.string.key_hint_gitee_ai;
             case ProviderConfig.PROVIDER_302AI -> R.string.key_hint_302ai;
+            case ProviderConfig.PROVIDER_KIE -> R.string.key_hint_kie;
+            case ProviderConfig.PROVIDER_SEGMIND -> R.string.key_hint_segmind;
+            case ProviderConfig.PROVIDER_COMPSHARE -> R.string.key_hint_compshare;
+            case ProviderConfig.PROVIDER_RECRAFT -> R.string.key_hint_recraft;
+            case ProviderConfig.PROVIDER_STABILITY -> R.string.key_hint_stability;
+            case ProviderConfig.PROVIDER_AIMLAPI -> R.string.key_hint_aimlapi;
+            case ProviderConfig.PROVIDER_WAVESPEED -> R.string.key_hint_wavespeed;
             default -> R.string.key_hint_default;
         };
         return c.getString(res);
