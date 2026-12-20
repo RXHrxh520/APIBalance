@@ -1366,4 +1366,15 @@
     <string name="debug_theme_light">淺色</string>
     <string name="debug_accent_follow">強調色跟隨主題</string>
     <string name="debug_accent_index">強調色 #%1$d</string>
+    <string name="debug_testing_network">正在測試網路…</string>
+    <string name="debug_probing_endpoints">正在探測介面…</string>
+    <string name="debug_no_api_key">沒有可測試的 API Key</string>
+    <string name="debug_testing_key">正在測試 %1$s 的金鑰…</string>
+    <string name="debug_key_ok">金鑰可用！%1$s 餘額：%2$s %3$s</string>
+    <string name="debug_key_failed">金鑰測試失敗：%1$s</string>
+    <string name="debug_net_ok">正常（%1$d，%2$d ms）</string>
+    <string name="debug_net_fail">失敗：%1$s</string>
+    <string name="debug_endpoint_ok">介面可用（%1$d）</string>
+    <string name="debug_resp_code">回應 %1$d</string>
+    <string name="debug_unreachable">無法連線：%1$s</string>
 </resources>

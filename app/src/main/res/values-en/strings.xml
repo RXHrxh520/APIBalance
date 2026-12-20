@@ -1381,4 +1381,15 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="debug_theme_light">Light</string>
     <string name="debug_accent_follow">Accent follows theme</string>
     <string name="debug_accent_index">Accent #%1$d</string>
+    <string name="debug_testing_network">Testing network...</string>
+    <string name="debug_probing_endpoints">Probing endpoints...</string>
+    <string name="debug_no_api_key">No API key to test</string>
+    <string name="debug_testing_key">Testing key for %1$s...</string>
+    <string name="debug_key_ok">Key OK! %1$s balance: %2$s %3$s</string>
+    <string name="debug_key_failed">Key test failed: %1$s</string>
+    <string name="debug_net_ok">OK (%1$d, %2$d ms)</string>
+    <string name="debug_net_fail">Failed: %1$s</string>
+    <string name="debug_endpoint_ok">Endpoint OK (%1$d)</string>
+    <string name="debug_resp_code">Response %1$d</string>
+    <string name="debug_unreachable">Unreachable: %1$s</string>
 </resources>

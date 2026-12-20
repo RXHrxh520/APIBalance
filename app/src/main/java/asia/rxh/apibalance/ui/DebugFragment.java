@@ -365,7 +365,7 @@ public class DebugFragment extends Fragment {
     }
 
     private void runNetworkTest() {
-        showProgress("testing network...");
+        showProgress(getString(R.string.debug_testing_network));
         final String[] hosts = providerBaseUrls();
         AppExecutors.io().execute(() -> {
             StringBuilder sb = new StringBuilder();
@@ -378,10 +378,10 @@ public class DebugFragment extends Fragment {
                     conn.setReadTimeout(8000);
                     int code = conn.getResponseCode();
                     long ms = System.currentTimeMillis() - start;
-                    status = "ok (" + code + ", " + ms + "ms)";
+                    status = getString(R.string.debug_net_ok, code, ms);
                     conn.disconnect();
                 } catch (Exception e) {
-                    status = "fail: " + e.getClass().getSimpleName();
+                    status = getString(R.string.debug_net_fail, e.getClass().getSimpleName());
                 }
                 sb.append(host.replace("https://", "")).append("  ").append(status).append("\n");
             }
@@ -393,7 +393,7 @@ public class DebugFragment extends Fragment {
     }
 
     private void runApiProbe() {
-        showProgress("probing endpoints...");
+        showProgress(getString(R.string.debug_probing_endpoints));
         AppExecutors.io().execute(() -> {
             StringBuilder sb = new StringBuilder();
             for (ProviderConfig.Provider p : ProviderConfig.list()) {
@@ -406,10 +406,12 @@ public class DebugFragment extends Fragment {
                     conn.setConnectTimeout(8000);
                     conn.setReadTimeout(8000);
                     int code = conn.getResponseCode();
-                    status = (code == 401 || code == 403) ? "endpoint ok (" + code + ")" : "resp " + code;
+                    status = (code == 401 || code == 403)
+                            ? getString(R.string.debug_endpoint_ok, code)
+                            : getString(R.string.debug_resp_code, code);
                     conn.disconnect();
                 } catch (Exception e) {
-                    status = "unreachable: " + e.getClass().getSimpleName();
+                    status = getString(R.string.debug_unreachable, e.getClass().getSimpleName());
                 }
                 sb.append(p.name).append("  ").append(status).append("\n");
             }
@@ -426,20 +428,20 @@ public class DebugFragment extends Fragment {
         final int pid = act.getCurrentProviderId();
         final String key = act.getCurrentApiKey();
         if (key == null || key.isEmpty()) {
-            showProgress("no API key to test");
+            showProgress(getString(R.string.debug_no_api_key));
             return;
         }
-        showProgress("testing key for " + ProviderConfig.get(act, pid).name + "...");
+        showProgress(getString(R.string.debug_testing_key, ProviderConfig.get(act, pid).name));
         act.fetchBalance(key, pid, new MainActivity.OnBalanceFetchListener() {
             @Override
             public void onSuccess(int pid2, ProviderConfig.BalanceResult result) {
-                showResult("key OK! " + ProviderConfig.get(act, pid2).name + " balance: "
-                        + MoneyFmt.format(result.totalBalance) + " " + result.currency);
+                showResult(getString(R.string.debug_key_ok, ProviderConfig.get(act, pid2).name,
+                        MoneyFmt.format(result.totalBalance), result.currency));
             }
 
             @Override
             public void onError(String errorMessage) {
-                showResult("key test failed: " + errorMessage);
+                showResult(getString(R.string.debug_key_failed, errorMessage));
             }
         });
     }

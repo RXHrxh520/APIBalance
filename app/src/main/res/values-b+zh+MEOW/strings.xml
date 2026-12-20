@@ -879,7 +879,7 @@
     <string name="key_hint_kimi_code">Kimi Coding 套餐 Key</string>
     <string name="key_hint_glm_code">GLM Coding Key（sk-、数字、字母均可）</string>
     <string name="key_hint_anthropic">Anthropic Admin Key（sk-ant-admin…）</string>
-    <string name="err_provider_response">%1$s 给的数据缺了一块，接口大概改过了</string>
+    <string name="err_provider_response">对方给的数据缺了一块，接口大概改过了喵</string>
     <string name="cost_total_label">花掉多少</string>
     <string name="cost_note_label">说明</string>
     <string name="cost_since_month">这个月到现在</string>
@@ -1357,4 +1357,15 @@
     <string name="debug_theme_light">亮亮的</string>
     <string name="debug_accent_follow">强调色跟着主题走</string>
     <string name="debug_accent_index">强调色 #%1$d</string>
+    <string name="debug_testing_network">正在测试网络喵…</string>
+    <string name="debug_probing_endpoints">正在探测接口喵…</string>
+    <string name="debug_no_api_key">没有能测的 API Key 喵</string>
+    <string name="debug_testing_key">正在测试 %1$s 的钥匙喵…</string>
+    <string name="debug_key_ok">钥匙能用喵！%1$s 余额：%2$s %3$s</string>
+    <string name="debug_key_failed">钥匙测试翻车了喵：%1$s</string>
+    <string name="debug_net_ok">通啦（%1$d，%2$d ms）</string>
+    <string name="debug_net_fail">寄了喵：%1$s</string>
+    <string name="debug_endpoint_ok">接口能用喵（%1$d）</string>
+    <string name="debug_resp_code">回应 %1$d</string>
+    <string name="debug_unreachable">连不上喵：%1$s</string>
 </resources>

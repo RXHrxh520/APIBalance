@@ -13,6 +13,7 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /*
  * Copyright (c) 2026, 软小寒
@@ -54,7 +55,7 @@ public final class CustomProviderStore {
 
         public boolean isValid() {
             return name != null && !name.trim().isEmpty()
-                    && url != null && url.trim().toLowerCase().startsWith("http");
+                    && url != null && url.trim().toLowerCase(Locale.ROOT).startsWith("http");
         }
 
         public boolean isOneApi() {
@@ -157,7 +158,7 @@ public final class CustomProviderStore {
         Item it = get(c, id);
         if (it == null) return null;
         String currency = it.currency == null || it.currency.trim().isEmpty()
-                ? "CNY" : it.currency.trim().toUpperCase();
+                ? "CNY" : it.currency.trim().toUpperCase(Locale.ROOT);
         return new ProviderConfig.Provider(it.id, it.name.trim(), new String[]{},
                 it.url.trim(), it.auth, currency, ProviderConfig.TYPE_BALANCE,
                 it.path == null ? "" : it.path.trim(),

@@ -1401,4 +1401,15 @@
     <string name="debug_theme_light">浅色</string>
     <string name="debug_accent_follow">强调色跟随主题</string>
     <string name="debug_accent_index">强调色 #%1$d</string>
+    <string name="debug_testing_network">正在测试网络…</string>
+    <string name="debug_probing_endpoints">正在探测接口…</string>
+    <string name="debug_no_api_key">没有可测试的 API Key</string>
+    <string name="debug_testing_key">正在测试 %1$s 的密钥…</string>
+    <string name="debug_key_ok">密钥可用！%1$s 余额：%2$s %3$s</string>
+    <string name="debug_key_failed">密钥测试失败：%1$s</string>
+    <string name="debug_net_ok">正常（%1$d，%2$d ms）</string>
+    <string name="debug_net_fail">失败：%1$s</string>
+    <string name="debug_endpoint_ok">接口可用（%1$d）</string>
+    <string name="debug_resp_code">响应 %1$d</string>
+    <string name="debug_unreachable">无法连接：%1$s</string>
 </resources>

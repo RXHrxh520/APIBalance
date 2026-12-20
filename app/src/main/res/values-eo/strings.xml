@@ -1368,4 +1368,15 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="debug_theme_light">Hela</string>
     <string name="debug_accent_follow">Akcenta koloro sekvas la etoson</string>
     <string name="debug_accent_index">Akcento #%1$d</string>
+    <string name="debug_testing_network">Testas reton…</string>
+    <string name="debug_probing_endpoints">Sondas finpunktojn…</string>
+    <string name="debug_no_api_key">Neniu API-ŝlosilo por testi</string>
+    <string name="debug_testing_key">Testas la ŝlosilon por %1$s…</string>
+    <string name="debug_key_ok">La ŝlosilo validas! %1$s saldo: %2$s %3$s</string>
+    <string name="debug_key_failed">La ŝlosiltesto malsukcesis: %1$s</string>
+    <string name="debug_net_ok">Bone (%1$d, %2$d ms)</string>
+    <string name="debug_net_fail">Fiaskis: %1$s</string>
+    <string name="debug_endpoint_ok">Finpunkto bone funkcias (%1$d)</string>
+    <string name="debug_resp_code">Respondo %1$d</string>
+    <string name="debug_unreachable">Neatingebla: %1$s</string>
 </resources>
