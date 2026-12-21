@@ -120,13 +120,24 @@ public final class QuotaFormat {
         }
     }
 
-    /** 不依赖 java.time（API 26+）：解析 ISO-8601 带时区时间，兼容 6/7/8 及更新系统。 */
+    /**
+     * 不依赖 java.time（API 26+）也不依赖 SimpleDateFormat 的 X 模式（老系统 ICU 不认）：
+     * 把时区统一成 RFC822 的 Z（+0800 / +0000）再解析，兼容 Android 6/7/8 及更新系统。
+     */
     private static long parseIsoMillis(String raw) throws java.text.ParseException {
-        String s = raw.trim();
-        if (s.endsWith("Z") || s.endsWith("z")) s = s.substring(0, s.length() - 1) + "+00:00";
+        String s = raw.trim().replace('t', 'T');
+        if (s.endsWith("Z") || s.endsWith("z")) {
+            s = s.substring(0, s.length() - 1) + "+0000";
+        } else {
+            java.util.regex.Matcher tz = java.util.regex.Pattern
+                    .compile("([+-]\\d{2}):(\\d{2})$").matcher(s);
+            if (tz.find()) {
+                s = s.substring(0, tz.start()) + tz.group(1) + tz.group(2);
+            }
+        }
         // 超过 3 位的小数秒 SimpleDateFormat 不认，统一截到 3 位
         java.util.regex.Matcher m = java.util.regex.Pattern
-                .compile("^(\\d{4}-\\d{2}-\\d{2}[Tt]\\d{2}:\\d{2}:\\d{2})(?:\\.(\\d+))?(.*)$")
+                .compile("^(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2})(?:\\.(\\d+))?(.*)$")
                 .matcher(s);
         if (m.matches()) {
             String frac = m.group(2);
@@ -137,9 +148,10 @@ public final class QuotaFormat {
                 s = m.group(1) + (m.group(3) == null ? "" : m.group(3));
             }
         }
+        // 只使用 API 1 就支持的 Z（RFC822），绝不在低版本上触发 Unknown pattern character 'X'
         String[] patterns = {
-                "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
-                "yyyy-MM-dd'T'HH:mm:ssXXX",
+                "yyyy-MM-dd'T'HH:mm:ss.SSSZ",
+                "yyyy-MM-dd'T'HH:mm:ssZ",
                 "yyyy-MM-dd'T'HH:mm:ss.SSS",
                 "yyyy-MM-dd'T'HH:mm:ss"
         };
@@ -147,6 +159,7 @@ public final class QuotaFormat {
             try {
                 SimpleDateFormat f = new SimpleDateFormat(p, Locale.US);
                 f.setLenient(false);
+                f.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
                 return f.parse(s).getTime();
             } catch (java.text.ParseException ignored) {
             }

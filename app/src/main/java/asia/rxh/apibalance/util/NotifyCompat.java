@@ -29,7 +29,7 @@ public final class NotifyCompat {
             AppOpsManager ops = (AppOpsManager) c.getSystemService(Context.APP_OPS_SERVICE);
             if (ops == null) return true;
             int mode = ops.checkOpNoThrow(OP_POST_NOTIFICATION, Process.myUid(), c.getPackageName());
-            return mode == AppOpsManager.MODE_ALLOWED;
+            return mode == AppOpsManager.MODE_ALLOWED || mode == AppOpsManager.MODE_DEFAULT;
         } catch (Throwable t) {
             return true;
         }

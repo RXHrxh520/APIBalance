@@ -1,12 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 安全中心状态：异常（实心圆 + 镂空感叹号）。 -->
+<!-- 安全中心状态：异常。粗描边感叹号，不依赖 API 24 的 fillType。 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#FFFFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="M12,2 A10,10 0 1,1 12,22 A10,10 0 0,1 12,2 Z M10.8,6.8 L13.2,6.8 L13.2,13.6 L10.8,13.6 Z M10.8,15.6 L13.2,15.6 L13.2,17.8 L10.8,17.8 Z" />
+        android:fillColor="#00000000"
+        android:pathData="M12,6.6 L12,13.6"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.6" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M12,16.8 L12,16.9"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="3" />
 </vector>

@@ -1,15 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 专业模式：盾牌 + 对勾，表示「更谨慎地管 Key」，比原来的滑块图标更贴这个开关的真实含义 -->
+<!-- 专业模式：盾牌 + 对勾。描边绘制，不依赖 API 24 的 evenOdd。 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="@color/icon_default"
-        android:fillType="evenOdd"
-        android:pathData="M12,2 L20,5.5 V11 C20,16 16.5,20.2 12,22.2 C7.5,20.2 4,16 4,11 V5.5 Z M12,4.4 L18,6.9 V11 C18,14.9 15.2,18.3 12,19.8 C8.8,18.3 6,14.9 6,11 V6.9 Z" />
+        android:fillColor="#00000000"
+        android:pathData="M12,2.6 L19.4,5.8 V11 c0,4.7 -3.1,8.7 -7.4,10.1 c-4.3,-1.4 -7.4,-5.4 -7.4,-10.1 V5.8 Z"
+        android:strokeColor="@color/icon_default"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.9" />
     <path
-        android:fillColor="@color/icon_default"
-        android:pathData="M10.9,15.4 L8.5,13 L7.3,14.2 L10.9,17.8 L17.1,11.6 L15.9,10.4 Z" />
+        android:fillColor="#00000000"
+        android:pathData="M8.2,12.2 L10.8,14.8 L15.9,9.6"
+        android:strokeColor="@color/icon_default"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.1" />
 </vector>
