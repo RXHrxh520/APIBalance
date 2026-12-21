@@ -6,11 +6,11 @@ on:
   workflow_dispatch:
     inputs:
       api_level:
-        description: 'Android API 级别'
+        description: 'Android API 级别（37 = Android 17）'
         required: false
-        default: '35'
+        default: '37'
         type: choice
-        options: ['31', '34', '35']
+        options: ['31', '34', '35', '37']
 
 permissions:
   contents: read
