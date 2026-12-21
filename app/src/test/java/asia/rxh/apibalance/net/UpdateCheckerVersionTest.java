@@ -17,8 +17,8 @@ public class UpdateCheckerVersionTest {
 
     @Test
     public void newerPatchWins() {
-        assertTrue(UpdateChecker.compareVersions("v1.5.8", "v1.5.5") > 0);
-        assertTrue(UpdateChecker.compareVersions("v1.5.5", "v1.5.8") < 0);
+        assertTrue(UpdateChecker.compareVersions("v1.5.9", "v1.5.5") > 0);
+        assertTrue(UpdateChecker.compareVersions("v1.5.5", "v1.5.9") < 0);
     }
 
     @Test

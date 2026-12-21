@@ -5,7 +5,7 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
-## [未发布]
+## [1.5.9] - 2026-12-21
 
 ### 新增
 
@@ -71,7 +71,8 @@
 - 支持 DeepSeek API 余额查询
 - 支持算术验证码防滥用
 
-[未发布]: https://github.com/RXHrxh520/APIBalance/compare/v1.5.8...HEAD
+[未发布]: https://github.com/RXHrxh520/APIBalance/compare/v1.5.9...HEAD
+[1.5.9]: https://github.com/RXHrxh520/APIBalance/compare/v1.5.8...v1.5.9
 [1.5.8]: https://github.com/RXHrxh520/APIBalance/compare/v1.5.7...v1.5.8
 [1.5.7]: https://github.com/RXHrxh520/APIBalance/compare/v1.5.6...v1.5.7
 [1.0.0]: https://github.com/RXHrxh520/APIBalance/releases/tag/v1.0

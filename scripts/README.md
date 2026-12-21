@@ -39,9 +39,9 @@
 示例：
 
 ```bash
-./scripts/bump-version.sh patch     # 1.5.8 -> 1.5.9，versionCode +1
-./scripts/bump-version.sh minor     # 1.5.8 -> 1.6.0
-./scripts/bump-version.sh major     # 1.5.8 -> 2.0.0
+./scripts/bump-version.sh patch     # 1.5.9 -> 1.5.10，versionCode +1
+./scripts/bump-version.sh minor     # 1.5.9 -> 1.6.0
+./scripts/bump-version.sh major     # 1.5.9 -> 2.0.0
 ```
 
 > 执行前请确认当前分支与工作区干净，`bump-version` 会直接修改 `app/build.gradle`。
