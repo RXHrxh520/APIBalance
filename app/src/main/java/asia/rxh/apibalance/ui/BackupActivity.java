@@ -69,6 +69,7 @@ public class BackupActivity extends Activity {
         setTheme(ThemeManager.themeRes(this));
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_backup);
+        Adaptive.applyRootContentWidth(this, 840);
         ((android.widget.ImageView) findViewById(R.id.iv_backup))
                 .setColorFilter(ThemeUtils.accent(this));
         ((android.widget.ImageView) findViewById(R.id.iv_restore))

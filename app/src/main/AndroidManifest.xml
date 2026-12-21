@@ -82,6 +82,8 @@
     <application
         android:name="asia.rxh.apibalance.App"
         android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
         android:label="@string/app_name"
         android:theme="@style/RxHTheme"
         android:icon="@mipmap/ic_launcher"
@@ -102,6 +104,7 @@
         <activity
             android:name="asia.rxh.apibalance.ui.MainActivity"
             android:exported="true"
+            android:windowSoftInputMode="adjustResize"
             android:banner="@drawable/tv_banner"
             android:theme="@style/RxHTheme.FollowSystem">
             <!-- 唯一对外导出的组件：桌面启动入口 -->
@@ -127,6 +130,7 @@
         <activity
             android:name="asia.rxh.apibalance.ui.OnboardingActivity"
             android:exported="false"
+            android:windowSoftInputMode="adjustResize"
             android:theme="@style/RxHTheme.FollowSystem" />
 
         <!-- ================= 备份与恢复 ================= -->
@@ -155,7 +159,8 @@
             android:exported="false" />
         <activity
             android:name="asia.rxh.apibalance.ui.CustomProviderActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
         <!-- ================= 隐藏 Dev 工具 ================= -->
         <activity

@@ -45,6 +45,7 @@ public class SecurityCenterActivity extends Activity {
         setTheme(ThemeManager.themeRes(this));
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_security_center);
+        Adaptive.applyRootContentWidth(this, 840);
         ThemeUtils.apply(findViewById(android.R.id.content));
 
         View top = findViewById(R.id.sc_top);

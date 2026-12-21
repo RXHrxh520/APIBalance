@@ -49,6 +49,7 @@ public class CustomProviderActivity extends Activity {
         setTheme(ThemeManager.themeRes(this));
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_custom_provider);
+        Adaptive.applyRootContentWidth(this, 840);
 
         View root = findViewById(R.id.cp_root);
         if (root != null) root.setBackgroundColor(spec.bg);

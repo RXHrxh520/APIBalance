@@ -312,7 +312,10 @@ public final class ThemeUtils {
         content.setOnApplyWindowInsetsListener((v, insets) -> {
             android.graphics.Insets bars = insets.getInsets(
                     WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            // edge-to-edge 下窗口不会被系统自动顶起；把 IME 高度并进底部内边距，
+            // 否则输入框 / 底部按钮会被键盘盖住。
+            int imeBottom = insets.getInsets(WindowInsets.Type.ime()).bottom;
+            v.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, imeBottom));
             return WindowInsets.CONSUMED;
         });
         content.requestApplyInsets();

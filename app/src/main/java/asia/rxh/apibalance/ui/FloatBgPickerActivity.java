@@ -50,6 +50,7 @@ public class FloatBgPickerActivity extends Activity {
         super.onCreate(savedInstanceState);
         LinearLayout root = buildView();
         setContentView(root);
+        Adaptive.applyRootContentWidth(this, 840);
         ThemeUtils.apply(root);
         loadPreview();
     }

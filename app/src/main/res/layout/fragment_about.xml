@@ -228,7 +228,7 @@
             <TextView
                 android:id="@+id/tv_agreement"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
+                android:layout_height="48dp"
                 android:gravity="center"
                 android:paddingLeft="12dp"
                 android:paddingRight="12dp"
@@ -241,7 +241,7 @@
             <TextView
                 android:id="@+id/tv_privacy"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
+                android:layout_height="48dp"
                 android:layout_marginLeft="12dp"
                 android:gravity="center"
                 android:paddingLeft="12dp"

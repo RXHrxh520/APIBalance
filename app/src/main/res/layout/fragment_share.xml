@@ -109,7 +109,7 @@
                 <TextView
                     android:id="@+id/btn_style"
                     android:layout_width="0dp"
-                    android:layout_height="46dp"
+                    android:layout_height="48dp"
                     android:layout_weight="1"
                     android:layout_marginRight="6dp"
                     android:gravity="center"
@@ -124,7 +124,7 @@
                 <TextView
                     android:id="@+id/btn_template"
                     android:layout_width="0dp"
-                    android:layout_height="46dp"
+                    android:layout_height="48dp"
                     android:layout_weight="1"
                     android:layout_marginLeft="6dp"
                     android:gravity="center"

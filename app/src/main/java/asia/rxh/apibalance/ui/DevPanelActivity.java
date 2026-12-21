@@ -110,6 +110,7 @@ public class DevPanelActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         setContentView(root);
+        Adaptive.applyRootContentWidth(this, 840);
         ThemeUtils.applySystemBars(this);
         build();
     }

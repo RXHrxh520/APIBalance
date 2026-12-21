@@ -60,7 +60,7 @@
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pro_mode_title" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" />
             <TextView android:id="@+id/tv_pro_mode_desc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/pro_mode_desc" android:textColor="@color/text_hint" android:textSize="12sp" />
         </LinearLayout>
-        <TextView android:id="@+id/btn_pro_help" android:layout_width="28dp" android:layout_height="28dp" android:gravity="center" android:text="?" android:textColor="@color/primary" android:textSize="16sp" android:textStyle="bold" android:clickable="true" android:focusable="false" />
+        <TextView android:id="@+id/btn_pro_help" android:layout_width="48dp" android:layout_height="48dp" android:gravity="center" android:text="?" android:textColor="@color/primary" android:textSize="16sp" android:textStyle="bold" android:clickable="true" android:focusable="false" />
         <Switch android:id="@+id/sw_pro_mode" android:layout_width="wrap_content" android:layout_height="wrap_content" />
     </LinearLayout>
     <LinearLayout android:id="@+id/btn_legacy_toggle" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp" android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24" android:clickable="true" android:focusable="false">

@@ -87,7 +87,7 @@
                 <TextView
                     android:id="@+id/btn_filter_provider"
                     android:layout_width="0dp"
-                    android:layout_height="40dp"
+                    android:layout_height="48dp"
                     android:layout_weight="1"
                     android:layout_marginRight="6dp"
                     android:gravity="center"
@@ -103,7 +103,7 @@
                 <TextView
                     android:id="@+id/btn_filter_time"
                     android:layout_width="0dp"
-                    android:layout_height="40dp"
+                    android:layout_height="48dp"
                     android:layout_weight="1"
                     android:layout_marginLeft="6dp"
                     android:gravity="center"

@@ -11,6 +11,7 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.view.View;
+import android.view.ViewGroup;
 
 /**
  * 屏幕形态判断与内容限宽。
@@ -45,12 +46,24 @@ public final class Adaptive {
     public static void applyContentWidth(Activity activity, final View container, final int maxDp) {
         if (activity == null || container == null) return;
         final float density = activity.getResources().getDisplayMetrics().density;
+        final int baseLeft = container.getPaddingLeft();
+        final int baseRight = container.getPaddingRight();
         container.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
             int width = right - left;
             int maxPx = Math.round(maxDp * density);
             int side = width > maxPx ? (width - maxPx) / 2 : 0;
-            if (v.getPaddingLeft() == side && v.getPaddingRight() == side) return;
-            v.setPadding(side, v.getPaddingTop(), side, v.getPaddingBottom());
+            int wantLeft = baseLeft + side;
+            int wantRight = baseRight + side;
+            if (v.getPaddingLeft() == wantLeft && v.getPaddingRight() == wantRight) return;
+            v.setPadding(wantLeft, v.getPaddingTop(), wantRight, v.getPaddingBottom());
         });
+    }
+
+    /** 给独立 Activity 的根布局套统一的居中限宽，避免只在主界面生效。 */
+    public static void applyRootContentWidth(Activity activity, int maxDp) {
+        if (activity == null) return;
+        ViewGroup content = activity.findViewById(android.R.id.content);
+        if (content == null || content.getChildCount() == 0) return;
+        applyContentWidth(activity, content.getChildAt(0), maxDp);
     }
 }
