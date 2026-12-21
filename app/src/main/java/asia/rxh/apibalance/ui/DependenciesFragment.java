@@ -77,7 +77,6 @@ public class DependenciesFragment extends Fragment {
         // ===== 许可与合规 =====
         sb.append(getString(R.string.dep_section_license)).append("\n");
         sb.append(getString(R.string.dep_license_bsd));
-        sb.append(getString(R.string.dep_license_avatar));
         sb.append("• ").append(getString(R.string.dep_note_no_tracking)).append("\n");
         sb.append(getString(R.string.dep_license_fx));
         TextView tv = view.findViewById(R.id.tv_deps);

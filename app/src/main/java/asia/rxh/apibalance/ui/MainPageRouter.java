@@ -62,11 +62,6 @@ final class MainPageRouter {
         replaceWithSlide(frag);
     }
 
-    void showDevelopersFragment() {
-        if (!requireUnlocked()) return;
-        replaceWithSlide(new DevelopersFragment());
-    }
-
     void showDependenciesFragment() {
         if (!requireUnlocked()) return;
         replaceWithSlide(new DependenciesFragment());

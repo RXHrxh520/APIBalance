@@ -530,7 +530,6 @@
     <string name="mine_account_hint">點選設定暱稱</string>
     <string name="mine_settings">設定</string>
     <string name="mine_contributors">貢獻者</string>
-    <string name="mine_developers">開發人員</string>
     <string name="mine_check_update">檢查更新</string>
     <string name="mine_build_time">構建時間</string>
     <string name="mine_build_version">構建版本號</string>
@@ -601,9 +600,6 @@
     <string name="uninstall_3">如果是我哪裡做得不好，可以說出來的</string>
     <string name="uninstall_4">不管去哪，都祝你天天開心 🌸</string>
     <string name="uninstall_5">解除安裝後資料就找不回來了哦</string>
-    <string name="dev_name">Ruan Xiaohan</string>
-    <string name="dev_role">Developer / maintainer</string>
-    <string name="mine_developer_qq">QQ: 406992556</string>
     <string name="mine_account_edit">點選修改暱稱</string>
     <string name="quiz_q1">API Key 不小心洩露了，第一步應該做什麼？</string>
     <string name="quiz_1_a">先繼續用，等出問題再說</string>
@@ -788,10 +784,6 @@
     <string name="exp_risk_ok">我已知曉，繼續開啟</string>
     <string name="exp_risk_short">開啟後如果介面出現明顯異常，回到本頁關閉開關即可恢復。</string>
     <string name="dev_github">GitHub 主頁</string>
-    <string name="dev_repo">專案倉庫</string>
-    <string name="dev_links">相關連結</string>
-    <string name="dev_avatar_from">頭像來源：github.com/RXHrxh520.png</string>
-    <string name="dev_intro_title">關於作者</string>
     <string name="dep_section_build">構建工具鏈</string>
     <string name="dep_section_runtime">執行時依賴</string>
     <string name="dep_section_platform">平臺能力</string>
@@ -902,7 +894,6 @@
     <string name="dep_svc_openai">• OpenAI        GET https://api.openai.com/v1/organization/costs（Admin Key，近 30 天成本）\n</string>
     <string name="dep_svc_custom">• 自訂服務商：由使用者自行填寫位址、認證方式與餘額欄位路徑\n</string>
     <string name="dep_license_bsd">• 本專案以 BSD 3-Clause 釋出，原始碼公開可查\n</string>
-    <string name="dep_license_avatar">• 開發者頭像取自 GitHub 公開頭像介面 github.com/RXHrxh520.png，僅作展示\n</string>
     <string name="dep_license_fx">• 匯率換算預設為離線近似值，若使用自訂匯率位址則由使用者自行提供\n</string>
     <string name="quota_5h_left">5小時剩餘</string>
     <string name="quota_weekly_left">每週剩餘</string>

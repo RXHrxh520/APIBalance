@@ -587,7 +587,6 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="mine_account_hint">Tap to set a nickname</string>
     <string name="mine_settings">Settings</string>
     <string name="mine_contributors">Contributors</string>
-    <string name="mine_developers">Developers</string>
     <string name="mine_check_update">Check for updates</string>
     <string name="mine_build_time">Build time</string>
     <string name="mine_build_version">Build version</string>
@@ -790,9 +789,6 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="g_052">Cheap now, run a few more rounds</string>
     <string name="g_053">Off-peak - the balance lasts longer</string>
     <string name="g_054">If not now, when</string>
-    <string name="dev_name">Ruan Xiaohan</string>
-    <string name="dev_role">Developer / maintainer</string>
-    <string name="mine_developer_qq">QQ: 406992556</string>
     <string name="tc_color">Accent color</string>
     <string name="tc_color_desc">Change it and buttons, selections and icons follow</string>
     <string name="export_saved">Exported to: </string>
@@ -898,10 +894,6 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="exp_risk_ok">I understand, turn it on</string>
     <string name="exp_risk_short">If the interface looks obviously broken, come back to this page and turn the switch off to restore it.</string>
     <string name="dev_github">GitHub profile</string>
-    <string name="dev_repo">Project repository</string>
-    <string name="dev_links">Links</string>
-    <string name="dev_avatar_from">Avatar source: github.com/RXHrxh520.png</string>
-    <string name="dev_intro_title">About the author</string>
     <string name="dep_section_build">Build toolchain</string>
     <string name="dep_section_runtime">Runtime dependencies</string>
     <string name="dep_section_platform">Platform capabilities</string>
@@ -944,7 +936,6 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="dep_svc_openai">• OpenAI        GET https://api.openai.com/v1/organization/costs (Admin Key, 30-day cost)\n</string>
     <string name="dep_svc_custom">• Custom provider: you supply the URL, auth method and balance field path\n</string>
     <string name="dep_license_bsd">• Distributed under BSD 3-Clause; source is public\n</string>
-    <string name="dep_license_avatar">• Developer avatar comes from GitHub public avatar API github.com/RXHrxh520.png, display only\n</string>
     <string name="dep_license_fx">• FX conversion is an offline approximation by default; a custom rate URL is optional\n</string>
     <string name="quota_5h_left">5h left</string>
     <string name="quota_weekly_left">Weekly left</string>

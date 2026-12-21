@@ -594,7 +594,6 @@
     <string name="mine_account_hint">点击设置昵称</string>
     <string name="mine_settings">设置</string>
     <string name="mine_contributors">贡献者</string>
-    <string name="mine_developers">开发人员</string>
     <string name="mine_check_update">检查更新</string>
     <string name="mine_build_time">构建时间</string>
     <string name="mine_build_version">构建版本号</string>
@@ -669,9 +668,6 @@
     <string name="uninstall_3">如果是我哪里做得不好，可以说出来的</string>
     <string name="uninstall_4">不管去哪，都祝你天天开心 🌸</string>
     <string name="uninstall_5">卸载后数据就找不回来了哦</string>
-    <string name="dev_name">Ruan Xiaohan</string>
-    <string name="dev_role">Developer / maintainer</string>
-    <string name="mine_developer_qq">QQ: 406992556</string>
     <string name="mine_account_edit">点击修改昵称</string>
     <string name="quiz_q1">API Key 不小心泄露了，第一步应该做什么？</string>
     <string name="quiz_1_a">先继续用，等出问题再说</string>
@@ -839,11 +835,7 @@
     <string name="exp_risk_short">开启后如果界面出现明显异常，回到本页关闭开关即可恢复。</string>
 
     <string name="dev_github">GitHub 主页</string>
-    <string name="dev_repo">项目仓库</string>
-    <string name="dev_links">相关链接</string>
-    <string name="dev_avatar_from">头像来源：github.com/RXHrxh520.png</string>
 
-    <string name="dev_intro_title">关于作者</string>
     <string name="dep_section_build">构建工具链</string>
     <string name="dep_section_runtime">运行时依赖</string>
     <string name="dep_section_platform">平台能力</string>
@@ -964,7 +956,6 @@
     <string name="dep_svc_openai">• OpenAI        GET https://api.openai.com/v1/organization/costs（Admin Key，近 30 天成本）\n</string>
     <string name="dep_svc_custom">• 自定义服务商：由用户自行填写地址、认证方式与余额字段路径\n</string>
     <string name="dep_license_bsd">• 本项目以 BSD 3-Clause 分发，源码公开可查\n</string>
-    <string name="dep_license_avatar">• 开发者头像取自 GitHub 公开头像接口 github.com/RXHrxh520.png，仅做展示\n</string>
     <string name="dep_license_fx">• 汇率换算默认离线近似，若使用自定义汇率地址则由用户自行提供\n</string>
     <string name="quota_5h_left">5小时剩余</string>
     <string name="quota_weekly_left">每周剩余</string>

@@ -547,7 +547,6 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="mine_account_hint">Frapu por agordi kromnomon</string>
     <string name="mine_settings">Agordoj</string>
     <string name="mine_contributors">Kontribuantoj</string>
-    <string name="mine_developers">Evoluiganto</string>
     <string name="mine_check_update">Kontroli ĝisdatigojn</string>
     <string name="mine_build_time">Konstrua tempo</string>
     <string name="mine_build_version">Konstrua versio</string>
@@ -622,9 +621,6 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="uninstall_3">Se mi ion faris malbone, vi povas diri al mi</string>
     <string name="uninstall_4">Kien ajn vi iros, mi deziras al vi ĉiutagan ĝojon 🌸</string>
     <string name="uninstall_5">Post malinstalo la datumoj ne plu reakireblas</string>
-    <string name="dev_name">Ruan Xiaohan</string>
-    <string name="dev_role">Evoluiganto / prizorganto</string>
-    <string name="mine_developer_qq">QQ: 406992556</string>
     <string name="mine_account_edit">Frapu por ŝanĝi la kromnomon</string>
     <string name="quiz_q1">Via API-ŝlosilo likis; kion oni faru unue?</string>
     <string name="quiz_1_a">Daŭrigi uzi ĝin kaj trakti problemon nur kiam ĝi aperos</string>
@@ -788,10 +784,6 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="exp_risk_ok">Mi konscias, daŭrigi kaj ŝalti</string>
     <string name="exp_risk_short">Se la interfaco montras evidentajn misfunkciojn post ŝalto, reiru al ĉi tiu paĝo kaj malŝaltu la ŝaltilon por restarigi.</string>
     <string name="dev_github">GitHub-profilo</string>
-    <string name="dev_repo">Projekta deponejo</string>
-    <string name="dev_links">Rilataj ligoj</string>
-    <string name="dev_avatar_from">Avatara fonto: github.com/RXHrxh520.png</string>
-    <string name="dev_intro_title">Pri la aŭtoro</string>
     <string name="dep_section_build">Konstrua ilaro</string>
     <string name="dep_section_runtime">Rultempaj dependecoj</string>
     <string name="dep_section_platform">Platformaj kapabloj</string>
@@ -902,7 +894,6 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="dep_svc_openai">• OpenAI        GET https://api.openai.com/v1/organization/costs (Admin Key, 30-taga kosto)\n</string>
     <string name="dep_svc_custom">• Propra provizanto: la uzanto mem plenumas la adreson, aŭtentikan metodon kaj la padon al la salda kampo\n</string>
     <string name="dep_license_bsd">• Ĉi tiu projekto estas distribuata sub BSD 3-Clause; la fontkodo estas publike rigardebla\n</string>
-    <string name="dep_license_avatar">• La avataro de la evoluiganto venas el la publika GitHub-avatara interfaco github.com/RXHrxh520.png, nur por montri\n</string>
     <string name="dep_license_fx">• La valuta konverto estas defaŭlte senreta aproksimado; se oni uzas propran kurzadreson, la uzanto mem ĝin provizas\n</string>
     <string name="quota_5h_left">Restas 5 h</string>
     <string name="quota_weekly_left">Semajna resto</string>

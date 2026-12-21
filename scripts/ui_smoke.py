@@ -518,7 +518,6 @@ FIXTURES = [
     ("fixture-settings-legacy", "settings", []),
     ("fixture-settings-pink", "settings", ["--ei", "theme_id", "6"]),
     ("fixture-about", "about", []),
-    ("fixture-developers", "developers", []),
     ("fixture-security", "security", []),
     ("fixture-dev", "dev", ["--es", "dev_key", "rxh-dev-2026"]),
     ("fixture-theme-pink", "theme", ["--ei", "theme_id", "6"]),

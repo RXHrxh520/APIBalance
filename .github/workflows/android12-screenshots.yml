@@ -157,10 +157,6 @@ jobs:
             sleep 2
             adb exec-out screencap -p > about-light.png
             adb shell am force-stop asia.rxh.apibalance
-            adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen developers --ei theme_id 0 --ei night_mode 1
-            sleep 2
-            adb exec-out screencap -p > developers-light.png
-            adb shell am force-stop asia.rxh.apibalance
             adb shell am start -W -n asia.rxh.apibalance/.ScreenshotActivity --es screen settings --es dev_key rxh-dev-2026
             sleep 2
             adb exec-out screencap -p > settings-dev.png
@@ -283,6 +279,5 @@ jobs:
             about-accent.png
             about-dark.png
             about-light.png
-            developers-light.png
           if-no-files-found: warn
           retention-days: 15

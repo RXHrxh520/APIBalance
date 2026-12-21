@@ -172,7 +172,6 @@ app/src/main/java/asia/rxh/apibalance/
 ├── util/                             # 通用工具
 │   ├── CryptoManager.java            # API Key 加密（Keystore + AES/GCM）
 │   ├── EnvChecker.java               # 环境与完整性检测、证书指纹
-│   ├── BuildSignature.java           # 正式签名判断
 │   ├── ErrorText.java                # 异常转人话
 │   ├── MoneyFmt.java                 # 金额显示（避免 -0.00）
 │   ├── TokenEstimator.java           # Token 估算

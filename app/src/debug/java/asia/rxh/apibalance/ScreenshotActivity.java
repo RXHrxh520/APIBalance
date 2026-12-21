@@ -11,7 +11,6 @@ import asia.rxh.apibalance.ui.AboutFragment;
 import asia.rxh.apibalance.ui.CostBarsView;
 import asia.rxh.apibalance.ui.CustomProviderActivity;
 import asia.rxh.apibalance.ui.DevPanelActivity;
-import asia.rxh.apibalance.ui.DevelopersFragment;
 import asia.rxh.apibalance.ui.MainActivity;
 import asia.rxh.apibalance.ui.MineFragment;
 import asia.rxh.apibalance.ui.OnboardingActivity;
@@ -72,7 +71,6 @@ public class ScreenshotActivity extends Activity {
     private static final String SCREEN_PROVIDER = "provider";
     private static final String SCREEN_CUSTOM = "custom";
     private static final String SCREEN_ABOUT = "about";
-    private static final String SCREEN_DEVELOPERS = "developers";
     private static final String EXTRA_THEME_ID = "theme_id";
     private static final String EXTRA_COLOR_INDEX = "color_index";
     private static final String EXTRA_CUSTOM_MODE = "custom_mode";
@@ -177,8 +175,6 @@ public class ScreenshotActivity extends Activity {
             showSettings();
         } else if (SCREEN_ABOUT.equals(screen)) {
             showAbout();
-        } else if (SCREEN_DEVELOPERS.equals(screen)) {
-            showDevelopers();
         } else if (SCREEN_TIME_DIALOG.equals(screen)) {
             showBalance();
             showTimeDialog();
@@ -220,13 +216,6 @@ public class ScreenshotActivity extends Activity {
                 .replace(R.id.container, about)
                 .commitNow();
         // taps 参数由关于页自己在视图建好后处理。
-    }
-
-    /** 开发者页：同一处 GitHub 标志在联系行里的表现。 */
-    private void showDevelopers() {
-        getFragmentManager().beginTransaction()
-                .replace(R.id.container, new DevelopersFragment())
-                .commitNow();
     }
 
     /** 24 小时选择器：选中 20:00，验证四列网格和自动滚动。 */

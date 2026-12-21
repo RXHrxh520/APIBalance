@@ -5,7 +5,6 @@ import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.net.UpdateChecker;
-import asia.rxh.apibalance.util.BuildSignature;
 import asia.rxh.apibalance.util.ThemeUtils;
 
 /*
@@ -20,7 +19,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
-/** 「我的」页面：顶部个人信息，下方捐赠 / 设置 / 贡献者 / 开发人员 / 检查更新 / 构建信息。 */
+/** 「我的」页面：顶部个人信息，下方设置 / 贡献者 / 检查更新 / 构建信息。 */
 public class MineFragment extends Fragment {
 
     private int avatarId = R.id.iv_mine_avatar;
@@ -92,15 +91,6 @@ public class MineFragment extends Fragment {
                 if (act != null) act.showContributorsFragment();
             });
         }
-        View rowDev = view.findViewById(R.id.row_developers);
-        if (rowDev != null) {
-            rowDev.setOnClickListener(v -> {
-                MainActivity act = (MainActivity) getActivity();
-                if (act != null) act.showDevelopersFragment();
-            });
-            // 正式签名的发布包里不出现「开发人员」入口，避免把内部页面发给普通用户
-            if (BuildSignature.isReleaseSigned(getActivity())) rowDev.setVisibility(View.GONE);
-        }
         View rowUpdate = view.findViewById(R.id.row_update);
         if (rowUpdate != null) {
             rowUpdate.setOnClickListener(v -> {
@@ -123,7 +113,7 @@ public class MineFragment extends Fragment {
         final int[] PALETTE = {0xFF6750A4, 0xFF0EA5E9, 0xFF10B981, 0xFFF59E0B,
                 0xFFEF4444, 0xFF8B5CF6, 0xFFEC4899};
         final int[] ROWS = {R.id.row_settings, R.id.row_contributors,
-                R.id.row_developers, R.id.row_update, R.id.row_build_time, R.id.row_build_version};
+                R.id.row_update, R.id.row_build_time, R.id.row_build_version};
         for (int i = 0; i < ROWS.length; i++) {
             View r = view.findViewById(ROWS[i]);
             if (!(r instanceof android.view.ViewGroup)) continue;

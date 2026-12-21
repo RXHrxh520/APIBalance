@@ -616,10 +616,6 @@ public class MainActivity extends Activity {
         pages().showSettingsGroup(group, row);
     }
 
-    public void showDevelopersFragment() {
-        pages().showDevelopersFragment();
-    }
-
     public void showDependenciesFragment() {
         pages().showDependenciesFragment();
     }

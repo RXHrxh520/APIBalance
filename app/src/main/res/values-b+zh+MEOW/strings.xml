@@ -530,7 +530,6 @@
     <string name="mine_account_hint">点一下设昵称</string>
     <string name="mine_settings">设置</string>
     <string name="mine_contributors">出过力的人</string>
-    <string name="mine_developers">写码人</string>
     <string name="mine_check_update">查查有没有新版</string>
     <string name="mine_build_time">构建时间</string>
     <string name="mine_build_version">构建版本号</string>
@@ -601,9 +600,6 @@
     <string name="uninstall_3">如果我哪里做得不好，可以说出来</string>
     <string name="uninstall_4">不管去哪，都祝你开心 🌸</string>
     <string name="uninstall_5">卸载了数据就回不来了哦</string>
-    <string name="dev_name">Ruan Xiaohan</string>
-    <string name="dev_role">Developer / maintainer</string>
-    <string name="mine_developer_qq">QQ: 406992556</string>
     <string name="mine_account_edit">点一下改昵称</string>
     <string name="quiz_q1">API Key 不小心漏了，第一步该干啥？</string>
     <string name="quiz_1_a">先接着用，等出问题再说</string>
@@ -782,10 +778,6 @@
     <string name="exp_risk_ok">我知道啦，开就是</string>
     <string name="exp_risk_short">开了以后界面要是明显不对劲，回这页把开关关掉就恢复啦～</string>
     <string name="dev_github">GitHub 主页</string>
-    <string name="dev_repo">项目仓库</string>
-    <string name="dev_links">相关链接</string>
-    <string name="dev_avatar_from">头像来源：github.com/RXHrxh520.png</string>
-    <string name="dev_intro_title">关于作者</string>
     <string name="dep_section_build">构建工具链</string>
     <string name="dep_section_runtime">运行时依赖</string>
     <string name="dep_section_platform">平台能力</string>
@@ -896,7 +888,6 @@
     <string name="dep_svc_openai">• OpenAI 喵     GET https://api.openai.com/v1/organization/costs（Admin Key，近 30 天成本）\n</string>
     <string name="dep_svc_custom">• 自定义服务商：地址、认证方式和余额字段由你自己填\n</string>
     <string name="dep_license_bsd">• 本项目按 BSD 3-Clause 发布，源码公开可查\n</string>
-    <string name="dep_license_avatar">• 开发者头像来自 GitHub 公开头像接口 github.com/RXHrxh520.png，只作展示\n</string>
     <string name="dep_license_fx">• 汇率默认按离线近似算，想用自定义汇率地址也可以自己填\n</string>
     <string name="quota_5h_left">5小时窗还剩</string>
     <string name="quota_weekly_left">本周份还剩</string>
