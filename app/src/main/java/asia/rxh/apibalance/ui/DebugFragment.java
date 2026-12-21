@@ -432,7 +432,7 @@ public class DebugFragment extends Fragment {
             return;
         }
         showProgress(getString(R.string.debug_testing_key, ProviderConfig.get(act, pid).name));
-        act.fetchBalance(key, pid, new MainActivity.OnBalanceFetchListener() {
+        act.fetchBalance(key, pid, new BalanceFetchListener() {
             @Override
             public void onSuccess(int pid2, ProviderConfig.BalanceResult result) {
                 showResult(getString(R.string.debug_key_ok, ProviderConfig.get(act, pid2).name,

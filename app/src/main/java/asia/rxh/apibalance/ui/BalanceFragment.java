@@ -256,7 +256,7 @@ public class BalanceFragment extends Fragment {
         MainActivity activity = (MainActivity) getActivity();
         if (activity == null) return;
 
-        activity.fetchBalance(apiKey, providerId, new MainActivity.OnBalanceFetchListener() {
+        activity.fetchBalance(apiKey, providerId, new BalanceFetchListener() {
             @Override
             public void onSuccess(int pid, ProviderConfig.BalanceResult result) {
                 if (getActivity() == null) return;

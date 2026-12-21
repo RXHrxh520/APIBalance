@@ -163,7 +163,7 @@ public class LoginFragment extends Fragment {
         if (activity == null) return;
 
         final MainActivity act = activity; // 捕获引用：登录成功后本 Fragment 会被替换，getActivity() 会变 null
-        activity.fetchBalance(apiKey, providerId, new MainActivity.OnBalanceFetchListener() {
+        activity.fetchBalance(apiKey, providerId, new BalanceFetchListener() {
             @Override
             public void onSuccess(int pid, ProviderConfig.BalanceResult result) {
                 if (act == null) return;

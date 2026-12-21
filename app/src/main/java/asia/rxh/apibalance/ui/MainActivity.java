@@ -5,30 +5,18 @@ import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.data.PrivacyPrefs;
-import asia.rxh.apibalance.data.ThemePrefs;
-import asia.rxh.apibalance.debug.CrashHandler;
 import asia.rxh.apibalance.debug.DebugFixtures;
 import asia.rxh.apibalance.debug.DebugScreenshot;
-import asia.rxh.apibalance.debug.ProQuiz;
-import asia.rxh.apibalance.debug.UpdateNotice;
 import asia.rxh.apibalance.model.ProviderConfig;
-import asia.rxh.apibalance.model.RemoteConfig;
-import asia.rxh.apibalance.net.NetworkClient;
-import asia.rxh.apibalance.net.RequestCancel;
 import asia.rxh.apibalance.net.NetworkDns;
-import asia.rxh.apibalance.net.UpdateChecker;
 import asia.rxh.apibalance.service.FloatingWindowService;
-import asia.rxh.apibalance.util.AppExecutors;
 import asia.rxh.apibalance.util.CryptoManager;
 import asia.rxh.apibalance.util.DevGate;
-import asia.rxh.apibalance.util.EnvChecker;
-import asia.rxh.apibalance.util.ErrorText;
 import asia.rxh.apibalance.util.NavAnim;
 import asia.rxh.apibalance.util.Notifier;
 import asia.rxh.apibalance.util.Shortcuts;
 import asia.rxh.apibalance.util.StorageReadiness;
 import asia.rxh.apibalance.util.ThemeManager;
-import asia.rxh.apibalance.util.ThemeUtils;
 
 /*
  * Copyright (c) 2026, 软小寒
@@ -37,21 +25,14 @@ import asia.rxh.apibalance.util.ThemeUtils;
 
 import android.animation.ValueAnimator;
 import android.app.Activity;
-import android.content.BroadcastReceiver;
-import android.content.IntentFilter;
 import android.os.Build;
 import android.app.Fragment;
 import android.app.FragmentTransaction;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.res.Configuration;
 import android.content.Context;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
-import android.view.Gravity;
 import android.view.View;
-import android.view.Window;
 import android.view.WindowManager;
 import android.widget.TextView;
 
@@ -72,7 +53,6 @@ public class MainActivity extends Activity {
 
     private int currentProviderId = ProviderConfig.PROVIDER_DEEPSEEK;
     private String currentApiKey;
-    private Handler mainHandler;
     private long pausedAt = 0;
     private long lastBackAt = 0;
     /** 底部导航页签的返回历史：切到别的页签时记下来源，返回先回上一个页签。 */
@@ -81,37 +61,17 @@ public class MainActivity extends Activity {
     /** Android 13+ 预测式返回回调；低版本走 onBackPressed。 */
     private android.window.OnBackInvokedCallback backCallback;
 
-    /** 记录当前已生效的语言，用于检测设置变化后自动重建。 */
-    private int appliedLang = -1;
-    /** 记录当前已生效的主题签名，用于切换主题/深浅色后自动重建。 */
-    private String appliedThemeSig;
-
-    private boolean waitingForStorage;
-    private BroadcastReceiver unlockReceiver;
-    private final Handler storageWaitHandler = new Handler(Looper.getMainLooper());
-    private final Runnable storageWaitRetry = new Runnable() {
-        @Override
-        public void run() {
-            if (!waitingForStorage) return;
-            if (StorageReadiness.isReady(MainActivity.this)) {
-                stopStorageWaiting();
-                recreate();
-            } else {
-                storageWaitHandler.postDelayed(this, 250);
-            }
-        }
-    };
+    /** 监测语言、主题与自定义背景变化，按需触发重建。 */
+    private final AppearanceWatcher appearance = new AppearanceWatcher();
+    private StorageWaitController storageWait;
+    private BalanceRequestController balanceRequests;
 
     @Override
     protected void attachBaseContext(Context base) {
         // 应用用户选择的语言；开机存储尚未就绪时 wrapLocale 会自动回退系统语言。
         Context wrapped = AppPrefs.wrapLocale(base);
         super.attachBaseContext(wrapped);
-        try {
-            appliedLang = AppPrefs.getLanguage(wrapped);
-        } catch (Throwable diagErr) {
-            appliedLang = -1;
-        }
+        appearance.captureLanguage(wrapped);
     }
 
     @Override
@@ -119,7 +79,7 @@ public class MainActivity extends Activity {
         // 开机瞬间用户加密存储可能还没就绪，先显示等待页，绝不提前读偏好。
         if (!StorageReadiness.isReady(this)) {
             super.onCreate(savedInstanceState);
-            showStorageWaiting();
+            storageWait().show();
             return;
         }
         // 只有带 dev_key 启动才打开隐藏的 Dev 入口，平时完全不可见
@@ -131,7 +91,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         // 配置变更/主题重建不算“离开应用”，不能因此重新锁屏。
         if (savedInstanceState != null) pausedAt = 0;
-        appliedThemeSig = themeSignature();
+        appearance.captureTheme(this);
         unlocked = sessionUnlocked || !PrivacyPrefs.isLockEnabled(this);
 
         applyFontScale();
@@ -142,7 +102,6 @@ public class MainActivity extends Activity {
         applyNavBarPosition();
         applyThemeBars();
         applyRootSurface();
-        mainHandler = new Handler(Looper.getMainLooper());
         bindBottomNav();
 
         if (handleDebugLaunch()) return;
@@ -159,7 +118,7 @@ public class MainActivity extends Activity {
         MainStartup.checkIntegrityQuietly(this);
         MainStartup.maybeNightGreeting(this);
         MainStartup.handleUninstallAction(this);
-        if (handleQuickQuery()) {
+        if (handleQuickQuery(false)) {
             DevicePreflight.showTvReportOnce(this);
             DevicePreflight.showKeyboardTipOnce(this);
             return;
@@ -323,7 +282,7 @@ public class MainActivity extends Activity {
     /** 长按桌面图标「卸载」进入的引导页，处理完必须清掉 action。 */
 
     /** 快捷方式「余额查询」直达。@return true 表示已处理并已跳转 */
-    private boolean handleQuickQuery() {
+    private boolean handleQuickQuery(boolean animate) {
         if (!ACTION_QUICK_QUERY.equals(getIntent() != null ? getIntent().getAction() : null)) return false;
         int quickPid = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
                 .getInt(KEY_PROVIDER, ProviderConfig.PROVIDER_DEEPSEEK);
@@ -339,7 +298,7 @@ public class MainActivity extends Activity {
         if (PrivacyPrefs.isLockEnabled(this) && !sessionUnlocked) {
             showLockFragment();
         } else {
-            showBalanceFragment(qk, currentProviderId, false);
+            showBalanceFragment(qk, currentProviderId, animate);
         }
         return true;
     }
@@ -417,8 +376,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
-        if (waitingForStorage) {
-            storageWaitHandler.removeCallbacks(storageWaitRetry);
+        if (storageWait != null && storageWait.isWaiting()) {
+            storageWait.onPause();
             return;
         }
         if (!isChangingConfigurations()) {
@@ -432,73 +391,27 @@ public class MainActivity extends Activity {
         MainNavLayout.apply(this);
     }
 
-    /** 存储未就绪时的轻量等待页，不依赖主题/偏好，解锁后自动重建进入正常首页。 */
-    private void showStorageWaiting() {
-        waitingForStorage = true;
-        TextView tv = new TextView(this);
-        tv.setText(R.string.boot_storage_waiting);
-        tv.setTextColor(0xFF49454F);
-        tv.setTextSize(15);
-        tv.setGravity(Gravity.CENTER);
-        tv.setBackgroundColor(0xFFF6F3FA);
-        int pad = Math.round(24 * getResources().getDisplayMetrics().density);
-        tv.setPadding(pad, pad, pad, pad);
-        setContentView(tv);
-        if (unlockReceiver == null) {
-            unlockReceiver = new BroadcastReceiver() {
-                @Override
-                public void onReceive(Context context, Intent intent) {
-                    if (!waitingForStorage) return;
-                    if (StorageReadiness.isReady(MainActivity.this)) {
-                        stopStorageWaiting();
-                        recreate();
-                    }
-                }
-            };
-            try {
-                IntentFilter filter = new IntentFilter(Intent.ACTION_USER_UNLOCKED);
-                if (Build.VERSION.SDK_INT >= 33) {
-                    registerReceiver(unlockReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
-                } else {
-                    registerReceiver(unlockReceiver, filter);
-                }
-            } catch (Throwable diagErr) {
-                Diag.w("MainActivity.unlockReceiver", diagErr);
-            }
-        }
-        storageWaitHandler.removeCallbacks(storageWaitRetry);
-        storageWaitHandler.postDelayed(storageWaitRetry, 250);
+    /** 存储未就绪时的轻量等待页由 {@link StorageWaitController} 托管。 */
+    private StorageWaitController storageWait() {
+        if (storageWait == null) storageWait = new StorageWaitController(this);
+        return storageWait;
     }
 
-    private void stopStorageWaiting() {
-        waitingForStorage = false;
-        storageWaitHandler.removeCallbacks(storageWaitRetry);
-        if (unlockReceiver != null) {
-            try {
-                unregisterReceiver(unlockReceiver);
-            } catch (Throwable ignored) {
-            }
-            unlockReceiver = null;
-        }
+    private BalanceRequestController balanceRequests() {
+        if (balanceRequests == null) balanceRequests = new BalanceRequestController(this);
+        return balanceRequests;
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        if (waitingForStorage) {
-            storageWaitHandler.removeCallbacks(storageWaitRetry);
-            storageWaitHandler.postDelayed(storageWaitRetry, 250);
+        if (storageWait != null && storageWait.isWaiting()) {
+            storageWait.onResume();
             return;
         }
         if (isChangingConfigurations()) return;
-        // 语言在别处（引导页/设置页）被改过：重建自身让新语言立刻生效
-        if (appliedLang >= 0 && AppPrefs.getLanguage(this) != appliedLang) {
-            recreate();
-            return;
-        }
-        String themeSig = themeSignature();
-        if (appliedThemeSig != null && !appliedThemeSig.equals(themeSig)) {
-            appliedThemeSig = themeSig;
+        // 语言、主题或自定义背景变化：重建自身让新样式立刻生效
+        if (appearance.consumeRecreateRequest(this)) {
             recreate();
             return;
         }
@@ -536,24 +449,7 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        if (intent != null && ACTION_QUICK_QUERY.equals(intent.getAction())) {
-            int quickPid = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-                    .getInt(KEY_PROVIDER, ProviderConfig.PROVIDER_DEEPSEEK);
-            String qk = CryptoManager.read(this, getProviderKeyName(quickPid));
-            if (qk == null || qk.isEmpty()) {
-                quickPid = ProviderConfig.PROVIDER_DEEPSEEK;
-                qk = CryptoManager.read(this, getProviderKeyName(quickPid));
-            }
-            if (qk != null && !qk.isEmpty()) {
-                currentProviderId = quickPid;
-                currentApiKey = qk;
-                if (PrivacyPrefs.isLockEnabled(this) && !sessionUnlocked) {
-                    showLockFragment();
-                } else {
-                    showBalanceFragment(qk, currentProviderId, true);
-                }
-            }
-        }
+        handleQuickQuery(true);
     }
 
     public void showLockFragment() {
@@ -962,80 +858,16 @@ public class MainActivity extends Activity {
 
     /**
      * 按服务商请求余额并解析为统一模型。
-     * 网络细节统一走 {@link NetworkClient}（代理/超时/重试/TLS 恒校验）。
-     * 成功回调 {@link OnBalanceFetchListener#onSuccess(int, ProviderConfig.BalanceResult)}。
+     * 网络细节、请求序号和旧请求取消交给 {@link BalanceRequestController}。
      */
-    /** 每次查询递增；回调前比对，避免快速切服务商时旧结果覆盖新页面。 */
-    private final java.util.concurrent.atomic.AtomicInteger fetchSeq =
-            new java.util.concurrent.atomic.AtomicInteger();
-    private final Object fetchLock = new Object();
-    private RequestCancel activeBalanceFetch;
-
     /** 放弃当前余额请求：切换服务商、切页、退出登录或销毁页面时调用。 */
     public void cancelActiveBalanceFetch() {
-        fetchSeq.incrementAndGet();
-        final RequestCancel old;
-        synchronized (fetchLock) {
-            old = activeBalanceFetch;
-            activeBalanceFetch = null;
-        }
-        if (old != null) old.cancel();
+        if (balanceRequests != null) balanceRequests.cancel();
     }
 
-    public void fetchBalance(final String apiKey, final int providerId, final OnBalanceFetchListener listener) {
-        final int seq = fetchSeq.incrementAndGet();
-        final RequestCancel cancel = new RequestCancel();
-        final RequestCancel previous;
-        synchronized (fetchLock) {
-            previous = activeBalanceFetch;
-            activeBalanceFetch = cancel;
-        }
-        if (previous != null) previous.cancel();
-        AppExecutors.io().execute(() -> {
-            if (cancel.isCancelled()) return;
-            try {
-                ProviderConfig.BalanceResult result = NetworkClient.fetch(MainActivity.this, providerId, apiKey, cancel);
-                if (cancel.isCancelled()) return;
-                mainHandler.post(() -> {
-                    if (seq != fetchSeq.get() || cancel.isCancelled()) return;
-                    listener.onSuccess(providerId, result);
-                });
-            } catch (Exception e) {
-                if (RequestCancel.isCanceled(e) || cancel.isCancelled()) return;
-                final String friendly = ErrorText.message(MainActivity.this, providerId, e);
-                if (e instanceof NetworkClient.HttpException
-                        && ((NetworkClient.HttpException) e).code == 401) {
-                    final ProviderConfig.Provider provider = ProviderConfig.get(MainActivity.this, providerId);
-                    mainHandler.post(() -> {
-                        if (seq != fetchSeq.get() || cancel.isCancelled()) return;
-                        listener.onError(friendly);
-                        Notifier.notifyBalance(MainActivity.this, getString(R.string.j_140),
-                                provider.name + getString(R.string.j_141));
-                    });
-                } else if (e instanceof NetworkClient.ParseException) {
-                    final ProviderConfig.Provider provider = ProviderConfig.get(MainActivity.this, providerId);
-                    mainHandler.post(() -> {
-                        if (seq != fetchSeq.get() || cancel.isCancelled()) return;
-                        listener.onError(friendly);
-                        Notifier.notifyBalance(MainActivity.this, getString(R.string.j_142),
-                                provider.name + getString(R.string.j_143));
-                    });
-                } else {
-                    if (AppPrefs.isReqLog(MainActivity.this)) {
-                        android.util.Log.d("APIBalance", "request failed: " + e.getClass().getSimpleName());
-                    }
-                    mainHandler.post(() -> {
-                        if (seq != fetchSeq.get() || cancel.isCancelled()) return;
-                        listener.onError(friendly);
-                    });
-                }
-            }
-        });
-    }
-
-    public interface OnBalanceFetchListener {
-        void onSuccess(int providerId, ProviderConfig.BalanceResult result);
-        void onError(String errorMessage);
+    public void fetchBalance(final String apiKey, final int providerId,
+                             final BalanceFetchListener listener) {
+        balanceRequests().fetch(apiKey, providerId, listener);
     }
 
     private void handleOpenGroup() {
@@ -1049,25 +881,6 @@ public class MainActivity extends Activity {
         } catch (Throwable diagErr) {
             Diag.w("MainActivity", diagErr);
         }
-    }
-
-    /** 主题相关设置签名：任何一项变化都重建，避免“切了主题只有部分页面变色”。 */
-    private String themeSignature() {
-        return getSharedPreferences(PREFS_NAME, MODE_PRIVATE).getInt(KEY_THEME, 0) + "|"
-                + ThemeManager.themeId(this) + "|"
-                + ThemePrefs.getColorIndex(this) + "|"
-                + AppPrefs.isExperimentalMd3(this) + "|"
-                + AppPrefs.getCustomQuip(this) + "|"
-                + fileStamp("custom_app_icon.png") + "|"
-                + fileStamp("custom_bg.png") + "|"
-                + (getResources().getConfiguration().uiMode
-                    & android.content.res.Configuration.UI_MODE_NIGHT_MASK);
-    }
-
-    /** 自定义图标/背景文件的指纹，换图后能让主界面感知并重建。 */
-    private String fileStamp(String name) {
-        java.io.File f = new java.io.File(getFilesDir(), name);
-        return f.exists() ? f.length() + "-" + f.lastModified() : "0";
     }
 
     /** Android 13+ 预测式返回（侧滑/手势/按键都走这里）。 */
@@ -1087,7 +900,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         cancelActiveBalanceFetch();
-        stopStorageWaiting();
+        if (storageWait != null) storageWait.stop();
         if (android.os.Build.VERSION.SDK_INT >= 33 && backCallback != null) {
             try {
                 getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backCallback);
