@@ -9,8 +9,6 @@ import android.app.Activity;
 import android.view.View;
 import android.widget.Switch;
 
-import java.util.Arrays;
-import java.util.function.Consumer;
 
 import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.data.AppPrefs;
@@ -43,26 +41,11 @@ public final class SettingsProMode {
                 view.findViewById(R.id.row_no_screenshot), view.findViewById(R.id.row_no_notify),
                 view.findViewById(R.id.row_auto_dark), view.findViewById(R.id.row_auto_lock)};
 
-        final Consumer<Boolean> applyPro = on -> {
-            for (View pv : proViews) {
-                if (pv == null) continue;
-                if (on) {
-                    pv.setVisibility(View.VISIBLE);
-                    pv.setAlpha(0f);
-                    pv.animate().alpha(1f)
-                            .setStartDelay(40L * Arrays.asList(proViews).indexOf(pv))
-                            .setDuration(240).start();
-                } else {
-                    pv.animate().alpha(0f).setDuration(150)
-                            .withEndAction(() -> pv.setVisibility(View.GONE)).start();
-                }
-            }
-            fragment.applyGroupFilter(view);
-        };
+        final ProVisibility applyPro = (on, targets) -> applyProVisibility(fragment, view, targets, on);
 
         boolean proOn = AppPrefs.isProMode(act);
         swProMode.setChecked(proOn);
-        applyPro.accept(proOn);
+        applyPro.apply(proOn, proViews);
         rowProMode.setOnClickListener(v -> swProMode.setChecked(!swProMode.isChecked()));
         swProMode.setOnCheckedChangeListener((b, isChecked) -> {
             if (isChecked && !AppPrefs.isProMode(act)) {
@@ -71,17 +54,38 @@ public final class SettingsProMode {
                 ProQuiz.start(act, () -> {
                     AppPrefs.setProMode(act, true);
                     swProMode.setChecked(true);
-                    applyPro.accept(true);
+                    applyPro.apply(true, proViews);
                 });
                 return;
             }
             AppPrefs.setProMode(act, isChecked);
-            applyPro.accept(isChecked);
+            applyPro.apply(isChecked, proViews);
         });
         if (btnProHelp != null) {
             btnProHelp.setOnClickListener(v -> UiDialog.showConfirm(act,
                     act.getString(R.string.pro_mode_title), act.getString(R.string.pro_mode_help),
                     act.getString(R.string.j_016), null, null, null));
         }
+    }
+
+    private interface ProVisibility {
+        void apply(boolean on, View[] targets);
+    }
+
+    private static void applyProVisibility(SettingsFragment fragment, View root,
+                                           View[] proViews, boolean on) {
+        for (int i = 0; i < proViews.length; i++) {
+            final View pv = proViews[i];
+            if (pv == null) continue;
+            if (on) {
+                pv.setVisibility(View.VISIBLE);
+                pv.setAlpha(0f);
+                pv.animate().alpha(1f).setStartDelay(40L * i).setDuration(240).start();
+            } else {
+                pv.animate().alpha(0f).setDuration(150)
+                        .withEndAction(() -> pv.setVisibility(View.GONE)).start();
+            }
+        }
+        fragment.applyGroupFilter(root);
     }
 }

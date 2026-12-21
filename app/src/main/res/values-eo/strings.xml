@@ -1382,4 +1382,5 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="key_hint_stability">API-ŝlosilo de Stability AI</string>
     <string name="key_hint_aimlapi">API-ŝlosilo de AI/ML API</string>
     <string name="key_hint_wavespeed">API-ŝlosilo de WaveSpeedAI</string>
+    <string name="debug_title">Sencimigiloj</string>
 </resources>

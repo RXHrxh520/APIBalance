@@ -1,20 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 安全中心状态：正常（圆环 + 勾）。颜色由代码按主题 tint，不写在资源里。 -->
+<!-- 安全中心状态：正常（实心圆 + 镂空对勾）。颜色由 EnvChecker.colorOf 统一 tint。 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:pathData="M12,2 a10,10 0 1,0 0,20 a10,10 0 1,0 0,-20"
-        android:fillColor="#00000000"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="1.7" />
-    <path
-        android:pathData="M7.4,12.2 L10.5,15.3 L16.6,8.8"
-        android:fillColor="#00000000"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="2"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12,2 A10,10 0 1,1 12,22 A10,10 0 0,1 12,2 Z M10,16.2 L6.2,12.4 L7.6,11 L10,13.4 L16.4,7 L17.8,8.4 Z" />
 </vector>

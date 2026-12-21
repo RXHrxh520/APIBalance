@@ -192,18 +192,8 @@ final class ThemeDrawablePainter {
     private static Painted paintGradient(GradientDrawable gd, ThemeSpec s, View host) {
         Context c = host.getContext();
         float density = c.getResources().getDisplayMetrics().density;
-        int[] grad = null;
-        try {
-            grad = gd.getColors();
-        } catch (Throwable diagErr) {
-            Diag.w("ThemeUtils", diagErr);
-        }
-        ColorStateList csl = null;
-        try {
-            csl = gd.getColor();
-        } catch (Throwable diagErr) {
-            Diag.w("ThemeUtils", diagErr);
-        }
+        int[] grad = GradientCompat.colors(gd);
+        ColorStateList csl = GradientCompat.color(gd);
         int color = csl == null ? 0 : csl.getDefaultColor();
 
         if (grad != null && grad.length >= 2) {
@@ -252,7 +242,7 @@ final class ThemeDrawablePainter {
             gd.setColor(ThemeColorMap.colorFor(s, role));
             if (role == ThemeColorMap.CARD || role == ThemeColorMap.SURFACE
                     || role == ThemeColorMap.SECTION) {
-                if (specCorner(s) >= 0 && gd.getShape() == GradientDrawable.RECTANGLE) {
+                if (specCorner(s) >= 0 && GradientCompat.shape(gd) == GradientDrawable.RECTANGLE) {
                     gd.setCornerRadius(specCorner(s) * density);
                 }
                 if (s.borderWidthDp > 0) {

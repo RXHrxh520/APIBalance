@@ -173,7 +173,7 @@ public final class ThemeUtils {
             Drawable bg = v.getBackground();
             if (bg instanceof GradientDrawable) {
                 GradientDrawable g = (GradientDrawable) bg;
-                int[] colors = g.getColors();
+                int[] colors = GradientCompat.colors(g);
                 if (colors != null && colors.length >= 2) {
                     // 不再只认 #6750A4/#4F378B：粉色、蓝色等主题的默认渐变也要能被替换，
                     // 否则在主题中心选过强调色后，主按钮会停在主题自带的旧颜色上。
@@ -183,7 +183,7 @@ public final class ThemeUtils {
                             && (r1 == ThemeColorMap.PRIMARY || r1 == ThemeColorMap.ACCENT)) {
                         GradientDrawable ng = new GradientDrawable(
                                 GradientDrawable.Orientation.TL_BR, new int[]{accent, accentEnd});
-                        ng.setCornerRadius(g.getCornerRadius());
+                        ng.setCornerRadius(GradientCompat.cornerRadius(g));
                         v.setBackground(ng);
                         ((TextView) v).setTextColor(ThemeSpec.bestOn(accent));
                     }

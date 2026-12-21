@@ -110,7 +110,7 @@ public class DevPanelActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         setContentView(root);
-        Adaptive.applyRootContentWidth(this, 840);
+        Adaptive.applyRootPageWidth(this);
         ThemeUtils.applySystemBars(this);
         build();
     }
@@ -352,7 +352,9 @@ public class DevPanelActivity extends Activity {
     private void showLocaleInfo() {
         android.content.res.Configuration cfg = getResources().getConfiguration();
         StringBuilder b = new StringBuilder();
-        b.append("locale = ").append(cfg.getLocales().get(0)).append("\n");
+        java.util.Locale locale = Build.VERSION.SDK_INT >= 24
+                ? cfg.getLocales().get(0) : cfg.locale;
+        b.append("locale = ").append(locale).append("\n");
         b.append("app language = ").append(AppPrefs.getLanguage(this)).append("\n");
         b.append("font size = ").append(AppPrefs.getFontSize(this)).append("\n");
         b.append("night mode = ").append(ThemeManager.getNightMode(this));
@@ -405,8 +407,7 @@ public class DevPanelActivity extends Activity {
     private void showPermissions() {
         StringBuilder b = new StringBuilder();
         try {
-            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-            b.append("通知: ").append(nm != null && nm.areNotificationsEnabled() ? "开" : "关").append("\n");
+            b.append("通知: ").append(asia.rxh.apibalance.util.NotifyCompat.areNotificationsEnabled(this) ? "开" : "关").append("\n");
         } catch (Throwable t) {
             b.append("通知: ?\n");
         }
@@ -419,8 +420,10 @@ public class DevPanelActivity extends Activity {
         b.append("忽略电池优化: ")
                 .append(pm != null && pm.isIgnoringBatteryOptimizations(getPackageName()) ? "是" : "否")
                 .append("\n");
-        b.append("POST_NOTIFICATIONS: ").append(checkSelfPermission("android.permission.POST_NOTIFICATIONS")
-                == android.content.pm.PackageManager.PERMISSION_GRANTED ? "授予" : "未授予");
+        b.append("通知权限: ").append(Build.VERSION.SDK_INT >= 33
+                ? (checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                == android.content.pm.PackageManager.PERMISSION_GRANTED ? "已授予" : "未授予")
+                : "Android 13 以下无需运行时授权");
         showText("权限", b.toString());
     }
 

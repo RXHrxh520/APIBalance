@@ -1,25 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 安全中心状态：提示（圆环 + i）。开发者开关这类环境项用它，不算异常。 -->
+<!-- 安全中心状态：提示（实心圆 + 镂空 i）。 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:pathData="M12,2 a10,10 0 1,0 0,20 a10,10 0 1,0 0,-20"
-        android:fillColor="#00000000"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="1.7" />
-    <path
-        android:pathData="M12,10.7 L12,17"
-        android:fillColor="#00000000"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="2"
-        android:strokeLineCap="round" />
-    <path
-        android:pathData="M12,7.1 L12,7.15"
-        android:fillColor="#00000000"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="2.4"
-        android:strokeLineCap="round" />
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12,2 A10,10 0 1,1 12,22 A10,10 0 0,1 12,2 Z M10.8,10.4 L13.2,10.4 L13.2,17 L10.8,17 Z M10.8,7 L13.2,7 L13.2,9.2 L10.8,9.2 Z" />
 </vector>

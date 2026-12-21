@@ -94,18 +94,14 @@ public class SettingsHomeFragment extends Fragment {
             LinearLayout card = new LinearLayout(getActivity());
             card.setOrientation(LinearLayout.HORIZONTAL);
             card.setGravity(android.view.Gravity.CENTER_VERTICAL);
-            int pad = dp(16);
-            card.setPadding(pad, dp(12), pad, dp(12));
+            int pad = dp(14);
+            card.setPadding(pad, dp(14), pad, dp(14));
             card.setBackgroundResource(R.drawable.bg_card_balance);
-            card.setForeground(getResources().getDrawable(R.drawable.bg_ripple_24, null));
-            card.setClickable(true);
-            card.setFocusable(true);
 
-            android.widget.ImageView icon = new android.widget.ImageView(getActivity());
-            icon.setImageResource(SettingsCatalog.GROUP_ICONS[i]);
-            icon.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
-            ThemeUtils.tintIconFixed(icon, palette[i % palette.length]);
-            card.addView(icon, new LinearLayout.LayoutParams(dp(24), dp(24)));
+            // 与试验功能/备份/安全中心共用同一套 36dp 彩色图标底座
+            android.view.View badge = UiKit.iconBadge(getActivity(),
+                    SettingsCatalog.GROUP_ICONS[i], palette[i % palette.length]);
+            card.addView(badge, new LinearLayout.LayoutParams(dp(36), dp(36)));
 
             LinearLayout texts = new LinearLayout(getActivity());
             texts.setOrientation(LinearLayout.VERTICAL);
@@ -130,7 +126,7 @@ public class SettingsHomeFragment extends Fragment {
             textLp.leftMargin = dp(14);
             card.addView(texts, textLp);
 
-            card.setOnClickListener(v -> {
+            UiKit.clickable(card, v -> {
                 MainActivity act = (MainActivity) getActivity();
                 if (act != null) act.showSettingsGroup(group);
             });

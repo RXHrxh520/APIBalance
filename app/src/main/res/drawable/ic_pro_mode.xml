@@ -6,10 +6,10 @@
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="?android:attr/colorControlNormal"
+        android:fillColor="@color/icon_default"
         android:fillType="evenOdd"
         android:pathData="M12,2 L20,5.5 V11 C20,16 16.5,20.2 12,22.2 C7.5,20.2 4,16 4,11 V5.5 Z M12,4.4 L18,6.9 V11 C18,14.9 15.2,18.3 12,19.8 C8.8,18.3 6,14.9 6,11 V6.9 Z" />
     <path
-        android:fillColor="?android:attr/colorControlNormal"
+        android:fillColor="@color/icon_default"
         android:pathData="M10.9,15.4 L8.5,13 L7.3,14.2 L10.9,17.8 L17.1,11.6 L15.9,10.4 Z" />
 </vector>

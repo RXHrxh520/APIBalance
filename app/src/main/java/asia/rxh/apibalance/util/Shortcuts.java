@@ -2,6 +2,7 @@ package asia.rxh.apibalance.util;
 
 import android.app.Activity;
 import android.content.Context;
+import android.os.Build;
 import android.content.Intent;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
@@ -30,6 +31,7 @@ public final class Shortcuts {
     }
 
     public static void register(Activity a) {
+        if (Build.VERSION.SDK_INT < 25) return; // 桌面快捷方式 API 25 才有
         try {
             ShortcutManager sm = a.getSystemService(ShortcutManager.class);
             if (sm == null) return;
@@ -61,6 +63,7 @@ public final class Shortcuts {
 
     /** 恢复初始状态时要连动态快捷方式一起清掉，否则旧图标还挂在桌面上。 */
     public static void removeAll(Context c) {
+        if (Build.VERSION.SDK_INT < 25) return;
         try {
             ShortcutManager sm = c.getSystemService(ShortcutManager.class);
             if (sm != null) sm.removeAllDynamicShortcuts();

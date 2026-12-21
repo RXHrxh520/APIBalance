@@ -31,31 +31,41 @@ public final class PressFeedback {
     private PressFeedback() {
     }
 
-    /** 遍历视图树，把纯波纹 drawable 换成按压缩放反馈；可重复调用。 */
+    /**
+     * 遍历视图树，把所有可点击控件统一挂上按压缩放反馈；可重复调用。
+     * 以前只有「带 RippleDrawable 且被替换掉」的控件才有动画，导致有的地方点下去会动、有的地方完全没反应；
+     * 现在无论控件来自 XML 还是代码动态创建，只要可点击就统一挂上。
+     */
     public static void install(View root) {
         if (root == null) return;
-        if (root.getTag(R.id.tag_press_feedback) == null && root.isClickable()) {
-            boolean changed = false;
+        if (root.getTag(R.id.tag_press_feedback) == null && root.isClickable()
+                && isEligible(root)) {
             try {
                 if (root.getForeground() instanceof RippleDrawable) {
                     root.setForeground(null);
-                    changed = true;
                 }
                 Drawable bg = root.getBackground();
                 if (bg instanceof RippleDrawable && ((RippleDrawable) bg).getNumberOfLayers() <= 1) {
                     // bg_ripple_* 只有一层 mask，本身不画任何内容，删掉不会丢背景。
                     root.setBackground(null);
-                    changed = true;
                 }
             } catch (Throwable diagErr) {
                 Diag.w("PressFeedback", diagErr);
             }
-            if (changed) attach(root);
+            attach(root);
         }
         if (root instanceof android.view.ViewGroup) {
             android.view.ViewGroup vg = (android.view.ViewGroup) root;
             for (int i = 0; i < vg.getChildCount(); i++) install(vg.getChildAt(i));
         }
+    }
+
+    /** 开关、输入框、进度条有系统自己的交互手势，不能抢触摸事件；其余可点击控件统一处理。 */
+    private static boolean isEligible(View v) {
+        return !(v instanceof android.widget.CompoundButton)
+                && !(v instanceof android.widget.EditText)
+                && !(v instanceof android.widget.AbsSeekBar)
+                && !(v instanceof android.widget.AbsListView);
     }
 
     /** 给单个控件挂上按压反馈（幂等）。 */

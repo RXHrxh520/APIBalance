@@ -32,7 +32,7 @@ public class UninstallActivity extends Activity {
         super.onCreate(savedInstanceState);
         try {
             setContentView(R.layout.activity_uninstall);
-            Adaptive.applyRootContentWidth(this, 840);
+            Adaptive.applyRootPageWidth(this);
         } catch (Throwable t) {
             finish();
             return;

@@ -58,7 +58,7 @@ public class ProviderCenterActivity extends Activity {
         setTheme(ThemeManager.themeRes(this));
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_provider_center);
-        Adaptive.applyRootContentWidth(this, 840);
+        Adaptive.applyRootPageWidth(this);
 
         currentProviderId = getIntent() == null ? ProviderConfig.PROVIDER_DEEPSEEK
                 : getIntent().getIntExtra(EXTRA_CURRENT, ProviderConfig.PROVIDER_DEEPSEEK);

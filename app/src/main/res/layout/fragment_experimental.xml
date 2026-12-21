@@ -1,99 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:background="@color/md_surface">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="56dp"
-        android:gravity="center_vertical" android:orientation="horizontal"
-        android:paddingLeft="8dp" android:paddingRight="16dp">
-        <ImageView android:id="@+id/btn_back" android:layout_width="48dp"
-            android:layout_height="48dp" android:padding="12dp"
-            android:src="@drawable/ic_arrow_back" android:clickable="true"
-            android:focusable="false" android:contentDescription="@string/h_004"
-            android:background="?android:attr/selectableItemBackgroundBorderless" />
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_weight="1" android:text="@string/exp_title"
-            android:textColor="@color/text_primary" android:textSize="20sp"
-            android:textStyle="bold" />
-    </LinearLayout>
-    <ScrollView android:layout_width="match_parent" android:layout_height="match_parent">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="vertical" android:paddingLeft="16dp"
-            android:paddingRight="16dp" android:paddingBottom="32dp">
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="4dp" android:text="@string/exp_desc"
-                android:textColor="@color/text_secondary" android:textSize="13sp"
-                android:lineSpacingExtra="4dp" />
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="16dp" android:background="@drawable/bg_card_balance"
-                android:gravity="center_vertical" android:orientation="horizontal"
-                android:paddingLeft="16dp" android:paddingRight="12dp"
-                android:paddingTop="12dp" android:paddingBottom="12dp">
-                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-                    android:layout_weight="1" android:orientation="vertical">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="@string/exp_md3_title" android:textColor="@color/text_primary"
-                        android:textSize="15sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp" android:text="@string/exp_md3_desc"
-                        android:textColor="@color/text_secondary" android:textSize="12sp" />
-                </LinearLayout>
-                <Switch android:id="@+id/sw_md3" android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
-            </LinearLayout>
+    android:id="@+id/exp_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
 
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="16dp" android:background="@drawable/bg_card_balance"
-                android:gravity="center_vertical" android:orientation="horizontal"
-                android:paddingLeft="16dp" android:paddingRight="12dp"
-                android:paddingTop="12dp" android:paddingBottom="12dp">
-                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-                    android:layout_weight="1" android:orientation="vertical">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="@string/exp_emergency_title" android:textColor="@color/text_primary"
-                        android:textSize="15sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp" android:text="@string/exp_emergency_desc"
-                        android:textColor="@color/text_secondary" android:textSize="12sp" />
-                </LinearLayout>
-                <Switch android:id="@+id/sw_emergency" android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
-            </LinearLayout>
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true">
 
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="16dp" android:background="@drawable/bg_card_balance"
-                android:gravity="center_vertical" android:orientation="horizontal"
-                android:paddingLeft="16dp" android:paddingRight="12dp"
-                android:paddingTop="12dp" android:paddingBottom="12dp">
-                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-                    android:layout_weight="1" android:orientation="vertical">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="@string/exp_responsive_title" android:textColor="@color/text_primary"
-                        android:textSize="15sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp" android:text="@string/exp_responsive_desc"
-                        android:textColor="@color/text_secondary" android:textSize="12sp" />
-                </LinearLayout>
-                <Switch android:id="@+id/sw_responsive" android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
-            </LinearLayout>
+        <LinearLayout
+            android:id="@+id/exp_content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingLeft="16dp"
+            android:paddingRight="16dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="28dp">
 
-            <LinearLayout android:id="@+id/row_nav_position" android:layout_width="match_parent"
-                android:layout_height="56dp" android:layout_marginTop="8dp"
-                android:background="@drawable/bg_card_balance" android:gravity="center_vertical"
-                android:orientation="horizontal" android:paddingLeft="16dp" android:paddingRight="16dp"
-                android:clickable="true" android:focusable="false">
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                    android:layout_weight="1" android:text="@string/exp_nav_position_title"
-                    android:textColor="@color/text_primary" android:textSize="14sp" />
-                <TextView android:id="@+id/tv_nav_position" android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" android:textColor="@color/primary"
-                    android:textSize="14sp" />
-            </LinearLayout>
+            <TextView
+                android:id="@+id/exp_desc"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:lineSpacingExtra="4dp"
+                android:text="@string/exp_desc"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp" />
 
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="18dp" android:text="@string/exp_risk_short"
-                android:textColor="@color/text_secondary" android:textSize="12sp"
-                android:lineSpacingExtra="4dp" />
+            <LinearLayout
+                android:id="@+id/exp_rows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/exp_risk"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:lineSpacingExtra="4dp"
+                android:text="@string/exp_risk_short"
+                android:textColor="@color/text_secondary"
+                android:textSize="12.5sp" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

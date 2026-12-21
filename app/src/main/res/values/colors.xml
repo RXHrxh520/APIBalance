@@ -24,4 +24,5 @@
     <!-- Legacy accent -->
     <color name="background">#F6F3FA</color>
     <color name="launcher_icon_background">#FFFFFF</color>
+    <color name="icon_default">?android:attr/colorControlNormal</color>
 </resources>

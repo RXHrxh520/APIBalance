@@ -15,7 +15,6 @@ import android.view.View;
 
 import java.io.File;
 import java.io.FileOutputStream;
-import java.nio.file.Path;
 
 /** Debug 构建专用：把当前 Activity 的 View 树画成 PNG，便于无窗口模拟器核对 UI。 */
 public final class DebugScreenshot {
@@ -43,15 +42,13 @@ public final class DebugScreenshot {
             String safe = name == null || name.trim().isEmpty()
                     ? "screen" : name.replaceAll("[^A-Za-z0-9._-]", "_");
             if (safe.length() > 80) safe = safe.substring(0, 80);
-            // 用 Path 归一化后确认仍落在 debug_screenshots 目录内，
-            // 避免 Intent 传入的字符串被当成可控路径。
-            Path base = dir.toPath().toRealPath();
-            Path outPath = base.resolve(safe + ".png").normalize();
-            if (!outPath.startsWith(base)) {
+            // 用 canonical path 确认仍落在 debug_screenshots 目录内（API 23 没有 java.nio.file.Path）。
+            File base = dir.getCanonicalFile();
+            File out = new File(base, safe + ".png").getCanonicalFile();
+            if (!out.getPath().startsWith(base.getPath() + File.separator)) {
                 Log.w("APIBalance", "debug screenshot: invalid name");
                 return;
             }
-            File out = outPath.toFile();
             try (FileOutputStream fos = new FileOutputStream(out)) {
                 bitmap.compress(Bitmap.CompressFormat.PNG, 100, fos);
             }

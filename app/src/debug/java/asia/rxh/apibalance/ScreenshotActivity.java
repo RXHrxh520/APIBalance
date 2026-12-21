@@ -200,7 +200,8 @@ public class ScreenshotActivity extends Activity {
         DevGate.tryEnable(this, getIntent());
         getFragmentManager().beginTransaction()
                 .replace(R.id.container, new SettingsHomeFragment())
-                .commitNow();
+                .commit();
+        getFragmentManager().executePendingTransactions();
         highlight(2);
     }
 
@@ -214,7 +215,8 @@ public class ScreenshotActivity extends Activity {
         AboutFragment about = new AboutFragment();
         getFragmentManager().beginTransaction()
                 .replace(R.id.container, about)
-                .commitNow();
+                .commit();
+        getFragmentManager().executePendingTransactions();
         // taps 参数由关于页自己在视图建好后处理。
     }
 
@@ -256,7 +258,8 @@ public class ScreenshotActivity extends Activity {
         AppPrefs.setNickname(this, "示例账户");
         getFragmentManager().beginTransaction()
                 .replace(R.id.container, new MineFragment())
-                .commitNow();
+                .commit();
+        getFragmentManager().executePendingTransactions();
         fillDemoAvatar();
         highlight(2);
     }

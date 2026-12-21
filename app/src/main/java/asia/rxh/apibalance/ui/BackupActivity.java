@@ -23,6 +23,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.io.ByteArrayInputStream;
@@ -69,24 +70,34 @@ public class BackupActivity extends Activity {
         setTheme(ThemeManager.themeRes(this));
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_backup);
-        Adaptive.applyRootContentWidth(this, 840);
-        ((android.widget.ImageView) findViewById(R.id.iv_backup))
-                .setColorFilter(ThemeUtils.accent(this));
-        ((android.widget.ImageView) findViewById(R.id.iv_restore))
-                .setColorFilter(ThemeUtils.accent(this));
-        ThemeUtils.apply(findViewById(android.R.id.content));
+        ThemeUtils.applySystemBars(this);
+        View root = findViewById(R.id.bk_root);
+        PageScaffold.install(this, root, getString(R.string.backup_row_title), v -> finish());
+        buildRows();
+        ThemeUtils.apply(root);
+    }
 
-        View back = findViewById(R.id.bk_back);
-        WindowInsetsUtil.applyTopInset(back);
-        if (back != null) back.setOnClickListener(v -> finish());
-        View doBackup = findViewById(R.id.bk_do_backup);
-        if (doBackup != null) doBackup.setOnClickListener(v -> pickFormat());
-        View doRestore = findViewById(R.id.bk_do_restore);
-        if (doRestore != null) doRestore.setOnClickListener(v -> pickBackupFile());
-        TextView backupDesc = findViewById(R.id.bk_backup_desc);
-        if (backupDesc != null) {
-            backupDesc.setText(format == 0 ? R.string.backup_export_bin : R.string.backup_export_zip);
-        }
+    /** 两张操作卡走统一列表行组件：彩色图标底座、可换行文字、按压缩放反馈。 */
+    private void buildRows() {
+        LinearLayout box = findViewById(R.id.bk_rows);
+        if (box == null) return;
+        box.removeAllViews();
+
+        UiKit.Row backup = UiKit.row(this, R.drawable.ic_repo, UiKit.PALETTE[0],
+                getString(R.string.backup_do),
+                getString(format == 0 ? R.string.backup_export_bin : R.string.backup_export_zip),
+                null, true);
+        backup.view.setId(R.id.bk_do_backup);
+        backup.desc.setId(R.id.bk_backup_desc);
+        UiKit.clickable(backup.view, v -> pickFormat());
+        box.addView(backup.view, UiKit.cardLp(this, 10));
+
+        UiKit.Row restore = UiKit.row(this, R.drawable.ic_autorenew, UiKit.PALETTE[2],
+                getString(R.string.backup_restore),
+                getString(R.string.backup_restore_desc), null, true);
+        restore.view.setId(R.id.bk_do_restore);
+        UiKit.clickable(restore.view, v -> pickBackupFile());
+        box.addView(restore.view, UiKit.cardLp(this, 10));
     }
 
     private void pickFormat() {
@@ -187,8 +198,10 @@ public class BackupActivity extends Activity {
     private byte[] collectIntoZip() throws Throwable {
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
         ZipOutputStream zos = new ZipOutputStream(bos);
-        // 只导出 keys.txt：导入侧只恢复密钥与账户，设置类偏好不再进备份包，免得导出体积大、也免得别人拿备份包当“改设置”的工具。
+        // keys.txt 保持旧格式（C/P/A 凭据），旧版本 App 也能照常恢复；
+        // extra.txt 携带新版数据（历史、用量与白名单展示偏好），旧版本会忽略该条目。
         addKeys(zos);
+        addExtras(zos);
         zos.finish();
         zos.close();
         return bos.toByteArray();
@@ -219,6 +232,17 @@ public class BackupActivity extends Activity {
         if (sb.length() == 0) return;
         zos.putNextEntry(new ZipEntry("keys.txt"));
         zos.write(sb.toString().getBytes("UTF-8"));
+        zos.closeEntry();
+    }
+
+    /** 新版数据扩展：写入单独条目，不改 keys.txt 的字段顺序，旧备份/旧版客户端都兼容。 */
+    private void addExtras(ZipOutputStream zos) throws Throwable {
+        String extra = asia.rxh.apibalance.data.BackupExtras.collect(this);
+        if (extra == null || extra.isEmpty()) return;
+        byte[] data = extra.getBytes("UTF-8");
+        if (data.length > asia.rxh.apibalance.data.BackupExtras.MAX_SIZE_BYTES) return;
+        zos.putNextEntry(new ZipEntry(asia.rxh.apibalance.data.BackupExtras.ENTRY));
+        zos.write(data);
         zos.closeEntry();
     }
 
@@ -371,9 +395,15 @@ public class BackupActivity extends Activity {
             ZipEntry e;
             while ((e = zis.getNextEntry()) != null) {
                 String name = e.getName().replace('\\', '/');
-                // 恢复白名单：只认 keys.txt。shared_prefs / databases 一律不写，否则伪造备份可以塞 lock_enabled、hide_balance 这类行为开关。
+                // 恢复白名单：keys.txt 与新版 extra.txt。其余 shared_prefs / databases 一律不写，
+                // 否则伪造备份可以塞 lock_enabled、hide_balance 这类行为开关；
+                // extra.txt 内部也只按固定白名单校验键名和类型。
                 if ("keys.txt".equals(name)) {
                     failed += readKeysInto(zis);
+                } else if (asia.rxh.apibalance.data.BackupExtras.ENTRY.equals(name)) {
+                    byte[] raw = readEntry(zis, asia.rxh.apibalance.data.BackupExtras.MAX_SIZE_BYTES);
+                    String txt = new String(raw, "UTF-8");
+                    failed += asia.rxh.apibalance.data.BackupExtras.restore(this, txt);
                 }
                 // 其余条目直接跳过，不落盘
             }
@@ -437,8 +467,17 @@ public class BackupActivity extends Activity {
     private static byte[] collectZipStatic(android.content.Context ctx) throws Throwable {
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
         ZipOutputStream zos = new ZipOutputStream(bos);
-        // 同上：只带密钥与账户
+        // 同上：keys.txt（旧格式凭据）+ extra.txt（新版数据，旧版忽略）
         addKeysStatic(ctx, zos);
+        String extra = asia.rxh.apibalance.data.BackupExtras.collect(ctx);
+        if (extra != null && !extra.isEmpty()) {
+            byte[] data = extra.getBytes("UTF-8");
+            if (data.length <= asia.rxh.apibalance.data.BackupExtras.MAX_SIZE_BYTES) {
+                zos.putNextEntry(new ZipEntry(asia.rxh.apibalance.data.BackupExtras.ENTRY));
+                zos.write(data);
+                zos.closeEntry();
+            }
+        }
         zos.finish();
         zos.close();
         return bos.toByteArray();

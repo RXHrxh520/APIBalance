@@ -35,6 +35,45 @@ public final class GhCache {
         return Integer.toHexString(url.hashCode());
     }
 
+    /** 取任意日期的缓存响应（离线时用来先展示旧内容，不阻塞网络）。没有返回 null。 */
+    public static String peek(Context ctx, String url) {
+        if (ctx == null || url == null) return null;
+        try {
+            SharedPreferences sp = ctx.getApplicationContext()
+                    .getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            String body = sp.getString(KEY_BODY + hash(url), null);
+            return body != null && body.length() > 1 ? body : null;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    /** 当天是否已有缓存：有就不必每次进页面都联网。 */
+    public static boolean isFresh(Context ctx, String url) {
+        if (ctx == null || url == null) return false;
+        try {
+            SharedPreferences sp = ctx.getApplicationContext()
+                    .getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            String h = hash(url);
+            String body = sp.getString(KEY_BODY + h, null);
+            String date = sp.getString(KEY_DATE + h, null);
+            return body != null && body.length() > 1 && today().equals(date);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    /** 异步请求成功后回写缓存（ContributorsFragment 等改用 OkHttp enqueue 后自己写入）。 */
+    public static void put(Context ctx, String url, String body) {
+        if (ctx == null || url == null || body == null) return;
+        try {
+            ctx.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                    .edit().putString(KEY_BODY + hash(url), body)
+                    .putString(KEY_DATE + hash(url), today()).apply();
+        } catch (Throwable ignored) {
+        }
+    }
+
     /** 取响应体：当天有缓存就用缓存，否则联网拉一次并存入。失败时抛出异常，由调用方兜底。 */
     public static String get(Context ctx, String url) throws Exception {
         if (ctx == null) throw new java.io.IOException("no context");

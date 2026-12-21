@@ -55,7 +55,7 @@ public class ThemeCenterActivity extends Activity {
         setTheme(ThemeManager.themeRes(this));
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_theme_center);
-        Adaptive.applyRootContentWidth(this, 840);
+        Adaptive.applyRootPageWidth(this);
 
         View root = findViewById(R.id.tc_root);
         if (root != null) root.setBackgroundColor(spec.bg);

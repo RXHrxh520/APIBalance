@@ -1371,4 +1371,5 @@
     <string name="key_hint_stability">Stability AI API Key</string>
     <string name="key_hint_aimlapi">AI/ML API Key</string>
     <string name="key_hint_wavespeed">WaveSpeedAI API Key</string>
+    <string name="debug_title">抓虫工具</string>
 </resources>

@@ -1,56 +1,85 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@color/background" android:orientation="vertical">
+    android:id="@+id/sc_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:orientation="vertical">
 
-    <LinearLayout android:id="@+id/sc_top" android:layout_width="match_parent" android:layout_height="56dp"
-        android:gravity="center_vertical" android:orientation="horizontal"
-        android:paddingLeft="8dp" android:paddingRight="16dp">
-        <LinearLayout android:id="@+id/sc_back" android:layout_width="48dp"
-            android:layout_height="match_parent" android:gravity="center"
-            android:clickable="true" android:focusable="false">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp"
-                android:src="@drawable/ic_arrow_back" android:contentDescription="@string/back_desc" />
+    <ScrollView
+        android:id="@+id/sc_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/sc_content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingLeft="16dp"
+            android:paddingRight="16dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="28dp">
+
+            <!-- 摘要卡：状态、分布条、图例只在这里出现一次，不再重复两行 -->
+            <LinearLayout
+                android:id="@+id/sc_summary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_card_balance"
+                android:orientation="vertical"
+                android:paddingLeft="16dp"
+                android:paddingRight="16dp"
+                android:paddingTop="14dp"
+                android:paddingBottom="14dp">
+
+                <TextView
+                    android:id="@+id/sc_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:lineSpacingExtra="3dp"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <ProgressBar
+                    android:id="@+id/sc_bar"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="4dp"
+                    android:layout_marginTop="10dp"
+                    android:max="100"
+                    android:progress="0" />
+
+                <LinearLayout
+                    android:id="@+id/sc_chart"
+                    android:layout_width="match_parent"
+                    android:layout_height="8dp"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_sec_chart"
+                    android:orientation="horizontal"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/sc_legend"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="7dp"
+                    android:lineSpacingExtra="2dp"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12.5sp"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/sc_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="vertical" />
         </LinearLayout>
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_weight="1" android:text="@string/sec_center_title"
-            android:textColor="@color/text_primary" android:textSize="18sp"
-            android:textStyle="bold" />
-        <TextView android:id="@+id/sc_rescan" android:layout_width="wrap_content"
-            android:layout_height="48dp" android:layout_marginRight="12dp"
-            android:background="@drawable/bg_card_balance" android:foreground="@drawable/bg_ripple_24"
-            android:gravity="center" android:paddingLeft="16dp" android:paddingRight="16dp"
-            android:text="@string/sec_rescan" android:textColor="@color/primary"
-            android:textSize="14sp" android:clickable="true" android:focusable="false" />
-    </LinearLayout>
-
-    <ProgressBar android:id="@+id/sc_bar" style="?android:attr/progressBarStyleHorizontal"
-        android:layout_width="match_parent" android:layout_height="4dp"
-        android:max="100" android:progress="0" />
-
-    <TextView android:id="@+id/sc_status" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:paddingLeft="18dp"
-        android:paddingRight="18dp" android:paddingTop="10dp" android:paddingBottom="4dp"
-        android:textColor="@color/text_hint" android:textSize="13sp" />
-
-    <LinearLayout android:id="@+id/sc_chart" android:layout_width="match_parent"
-        android:layout_height="8dp" android:layout_marginLeft="18dp" android:layout_marginRight="18dp"
-        android:layout_marginTop="6dp" android:orientation="horizontal"
-        android:background="@drawable/bg_sec_chart"
-        android:visibility="gone" />
-
-    <TextView android:id="@+id/sc_legend" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:paddingLeft="18dp" android:paddingRight="18dp"
-        android:paddingTop="6dp" android:paddingBottom="2dp"
-        android:textColor="@color/text_hint" android:textSize="12sp"
-        android:visibility="gone" />
-
-    <ScrollView android:layout_width="match_parent" android:layout_height="0dp"
-        android:layout_weight="1" android:fillViewport="true">
-        <LinearLayout android:id="@+id/sc_list" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:orientation="vertical"
-            android:paddingLeft="12dp" android:paddingRight="12dp"
-            android:paddingBottom="24dp" />
     </ScrollView>
 </LinearLayout>
-

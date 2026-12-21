@@ -114,11 +114,44 @@ public final class QuotaFormat {
                 if (ms < 100000000000L) ms *= 1000L;
                 return ms;
             }
-            return java.time.OffsetDateTime.parse(s.replace("Z", "+00:00"))
-                    .toInstant().toEpochMilli();
+            return parseIsoMillis(s);
         } catch (Throwable ignored) {
             return -1;
         }
+    }
+
+    /** 不依赖 java.time（API 26+）：解析 ISO-8601 带时区时间，兼容 6/7/8 及更新系统。 */
+    private static long parseIsoMillis(String raw) throws java.text.ParseException {
+        String s = raw.trim();
+        if (s.endsWith("Z") || s.endsWith("z")) s = s.substring(0, s.length() - 1) + "+00:00";
+        // 超过 3 位的小数秒 SimpleDateFormat 不认，统一截到 3 位
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("^(\\d{4}-\\d{2}-\\d{2}[Tt]\\d{2}:\\d{2}:\\d{2})(?:\\.(\\d+))?(.*)$")
+                .matcher(s);
+        if (m.matches()) {
+            String frac = m.group(2);
+            if (frac != null && !frac.isEmpty()) {
+                frac = (frac + "000").substring(0, 3);
+                s = m.group(1) + "." + frac + (m.group(3) == null ? "" : m.group(3));
+            } else {
+                s = m.group(1) + (m.group(3) == null ? "" : m.group(3));
+            }
+        }
+        String[] patterns = {
+                "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+                "yyyy-MM-dd'T'HH:mm:ssXXX",
+                "yyyy-MM-dd'T'HH:mm:ss.SSS",
+                "yyyy-MM-dd'T'HH:mm:ss"
+        };
+        for (String p : patterns) {
+            try {
+                SimpleDateFormat f = new SimpleDateFormat(p, Locale.US);
+                f.setLenient(false);
+                return f.parse(s).getTime();
+            } catch (java.text.ParseException ignored) {
+            }
+        }
+        throw new java.text.ParseException("bad iso time: " + raw, 0);
     }
 
     public static String resetText(String raw) {
@@ -130,8 +163,7 @@ public final class QuotaFormat {
                 ms = Long.parseLong(s);
                 if (ms < 100000000000L) ms *= 1000;
             } else {
-                String normalized = s.replace("Z", "+00:00");
-                ms = java.time.OffsetDateTime.parse(normalized).toInstant().toEpochMilli();
+                ms = parseIsoMillis(s);
             }
             SimpleDateFormat f = new SimpleDateFormat("MM-dd HH:mm", Locale.getDefault());
             return f.format(new Date(ms));

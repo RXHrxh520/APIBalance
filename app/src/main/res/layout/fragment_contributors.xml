@@ -1,31 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:background="@color/md_surface">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="56dp"
-        android:gravity="center_vertical" android:orientation="horizontal"
-        android:paddingLeft="8dp" android:paddingRight="16dp">
-        <ImageView android:id="@+id/btn_back" android:layout_width="48dp"
-            android:layout_height="48dp" android:padding="12dp"
-            android:src="@drawable/ic_arrow_back" android:clickable="true"
-            android:focusable="false" android:contentDescription="@string/h_004"
-            android:background="?android:attr/selectableItemBackgroundBorderless" />
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_weight="1" android:text="@string/contrib_title"
-            android:textColor="@color/text_primary" android:textSize="20sp"
-            android:textStyle="bold" />
-    </LinearLayout>
-    <ScrollView android:layout_width="match_parent" android:layout_height="match_parent">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="vertical" android:paddingLeft="16dp" android:paddingRight="16dp"
-            android:paddingBottom="32dp">
-            <TextView android:id="@+id/tv_contrib_hint" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="4dp"
-                android:layout_marginBottom="16dp" android:text="@string/contrib_hint"
-                android:textColor="@color/text_secondary" android:textSize="13sp"
-                android:lineSpacingExtra="4dp" />
-            <LinearLayout android:id="@+id/contrib_container" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:orientation="vertical" />
+    android:id="@+id/contrib_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:id="@+id/contrib_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/contrib_content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingLeft="16dp"
+            android:paddingRight="16dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="28dp">
+
+            <TextView
+                android:id="@+id/tv_contrib_hint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                android:lineSpacingExtra="4dp"
+                android:text="@string/contrib_hint"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp" />
+
+            <LinearLayout
+                android:id="@+id/contrib_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

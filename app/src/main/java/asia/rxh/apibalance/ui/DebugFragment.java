@@ -16,6 +16,7 @@ import asia.rxh.apibalance.net.NetworkClient;
 import asia.rxh.apibalance.util.AppExecutors;
 import asia.rxh.apibalance.util.CryptoManager;
 import asia.rxh.apibalance.util.MoneyFmt;
+import asia.rxh.apibalance.util.Navigator;
 import asia.rxh.apibalance.util.ThemeManager;
 import asia.rxh.apibalance.util.ThemeUtils;
 
@@ -52,23 +53,12 @@ public class DebugFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_debug, container, false);
+        // 统一页面骨架：标准顶栏 + 统一限宽；「关掉调试」收进顶栏右侧，不再占一整块巨型按钮
+        PageScaffold.install(getActivity(), view, getString(R.string.debug_title),
+                v -> Navigator.up(this), getString(R.string.debug_close),
+                R.id.btn_debug_close, v -> { });
         scrollView = view.findViewById(R.id.sv_debug);
         resultCard = view.findViewById(R.id.debug_result_card);
-        final View content = view.findViewById(R.id.debug_content);
-        if (content != null) {
-            // 平板/横屏不再把 52dp 的按钮拉成 1900px 的大长条：内容限宽居中，手机保持原样。
-            view.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-                int w = r - l;
-                if (w <= 0) return;
-                float d = getResources().getDisplayMetrics().density;
-                int base = Math.round(16 * d);
-                int target = Math.round(760 * d);
-                int pad = w > target ? Math.max(base, (w - target) / 2) : base;
-                if (content.getPaddingLeft() != pad || content.getPaddingRight() != pad) {
-                    content.setPadding(pad, content.getPaddingTop(), pad, content.getPaddingBottom());
-                }
-            });
-        }
 
         TextView btnCrashTest = view.findViewById(R.id.btn_crash_test);
         btnCrashTest.setOnClickListener(v -> chooseCrashType());

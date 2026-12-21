@@ -44,9 +44,13 @@ public final class WindowInsetsUtil {
     /** 给一个可伸缩的内容容器补顶部 padding（不改变容器高度）。 */
     public static void applyTopPadding(View root) {
         if (root == null) return;
-        final int left = root.getPaddingLeft();
+        // 页面限宽会在左右额外补 side 内边距，这里记录基础值时要先扣掉，
+        // 否则系统栏/刘海变化重新 setPadding 时会把限宽 side 挤掉或越叠越多。
+        Object sideTag = root.getTag(asia.rxh.apibalance.R.id.tag_page_width_side);
+        int side = sideTag instanceof Integer ? (Integer) sideTag : 0;
+        final int left = Math.max(0, root.getPaddingLeft() - side);
         final int top = root.getPaddingTop();
-        final int right = root.getPaddingRight();
+        final int right = Math.max(0, root.getPaddingRight() - side);
         final int bottom = root.getPaddingBottom();
         root.setOnApplyWindowInsetsListener((v, insets) -> {
             int insetTop = 0;
@@ -63,7 +67,9 @@ public final class WindowInsetsUtil {
                 insetLeft = insets.getSystemWindowInsetLeft();
                 insetRight = insets.getSystemWindowInsetRight();
             }
-            v.setPadding(left + insetLeft, top + insetTop, right + insetRight, bottom);
+            Object st = v.getTag(asia.rxh.apibalance.R.id.tag_page_width_side);
+            int s = st instanceof Integer ? (Integer) st : 0;
+            v.setPadding(left + insetLeft + s, top + insetTop, right + insetRight + s, bottom);
             return insets;
         });
         root.requestApplyInsets();

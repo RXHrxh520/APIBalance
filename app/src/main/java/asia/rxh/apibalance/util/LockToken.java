@@ -54,13 +54,13 @@ public final class LockToken {
         Object existing = ks.getKey(ALIAS, null);
         if (existing instanceof SecretKey) return (SecretKey) existing;
         KeyGenerator kg = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
-        kg.init(new KeyGenParameterSpec.Builder(ALIAS,
+        KeyGenParameterSpec.Builder spec = new KeyGenParameterSpec.Builder(ALIAS,
                 KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                 .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                .setKeySize(256)
-                .setInvalidatedByBiometricEnrollment(true)
-                .build());
+                .setKeySize(256);
+        if (Build.VERSION.SDK_INT >= 24) spec.setInvalidatedByBiometricEnrollment(true);
+        kg.init(spec.build());
         return kg.generateKey();
     }
 

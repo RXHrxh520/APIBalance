@@ -14,6 +14,7 @@ import android.content.res.Configuration;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
+import android.os.Build;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
@@ -151,9 +152,7 @@ public final class DevicePreflight {
 
         boolean notifications = false;
         try {
-            android.app.NotificationManager nm = (android.app.NotificationManager)
-                    app.getSystemService(Context.NOTIFICATION_SERVICE);
-            notifications = nm != null && nm.areNotificationsEnabled();
+            notifications = asia.rxh.apibalance.util.NotifyCompat.areNotificationsEnabled(app);
         } catch (Throwable t) {
             Diag.w("DevicePreflight.notify", t);
         }
@@ -174,7 +173,16 @@ public final class DevicePreflight {
 
         boolean canInstall = false;
         try {
-            canInstall = pm != null && pm.canRequestPackageInstalls();
+            // Android 8 才有「安装未知应用」分应用授权；6/7 上直接看全局未知来源开关，没有就放行尝试
+            if (Build.VERSION.SDK_INT >= 26) {
+                canInstall = pm != null && pm.canRequestPackageInstalls();
+            } else {
+                canInstall = pm == null || pm.checkPermission(
+                        android.Manifest.permission.REQUEST_INSTALL_PACKAGES, app.getPackageName())
+                        == android.content.pm.PackageManager.PERMISSION_GRANTED
+                        || android.provider.Settings.Secure.getInt(app.getContentResolver(),
+                        android.provider.Settings.Secure.INSTALL_NON_MARKET_APPS, 1) == 1;
+            }
         } catch (Throwable t) {
             Diag.w("DevicePreflight.install", t);
         }

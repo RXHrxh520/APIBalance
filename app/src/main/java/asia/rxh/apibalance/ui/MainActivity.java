@@ -98,7 +98,7 @@ public class MainActivity extends Activity {
         setContentView(R.layout.activity_main);
         installPredictiveBack();
         // 平板/折叠屏上不要一行字横跨 1200dp：内容限宽居中，底部导航照旧满宽
-        Adaptive.applyContentWidth(this, findViewById(R.id.container), 840);
+        Adaptive.applyPageWidth(this, findViewById(R.id.container));
         applyNavBarPosition();
         applyThemeBars();
         applyRootSurface();

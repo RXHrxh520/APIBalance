@@ -1395,4 +1395,5 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="key_hint_stability">Stability AI API key</string>
     <string name="key_hint_aimlapi">AI/ML API key</string>
     <string name="key_hint_wavespeed">WaveSpeedAI API key</string>
+    <string name="debug_title">Debug tools</string>
 </resources>

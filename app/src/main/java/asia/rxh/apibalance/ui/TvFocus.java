@@ -8,6 +8,7 @@ package asia.rxh.apibalance.ui;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
+import android.os.Build;
 import android.content.ContextWrapper;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
@@ -392,7 +393,7 @@ public final class TvFocus {
                     v.setFocusable(true);
                     v.setFocusableInTouchMode(false);
                 }
-                v.setDefaultFocusHighlightEnabled(false);
+                if (Build.VERSION.SDK_INT >= 26) v.setDefaultFocusHighlightEnabled(false);
                 Drawable current = v.getForeground();
                 if (current != null) v.setTag(R.id.tag_tv_orig_fg, current);
                 applyFocusListener(v);

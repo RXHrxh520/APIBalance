@@ -11,6 +11,10 @@
     <item name="tag_theme_skip" type="id" />
     <item name="tag_theme_icon" type="id" />
     <item name="tag_press_feedback" type="id" />
+    <item name="tag_page_header" type="id" />
+    <item name="tag_page_width_base" type="id" />
+    <item name="tag_page_width_listener" type="id" />
+    <item name="tag_page_width_side" type="id" />
     <!-- 电视遥控焦点适配：已处理标记、已挂接动态子树监听、待补焦点 -->
     <item name="tag_tv_focus" type="id" />
     <item name="tag_tv_hierarchy" type="id" />
@@ -20,4 +24,22 @@
     <item name="tag_tv_orig_fg" type="id" />
     <item name="tag_tv_keyboard_active" type="id" />
     <item name="tag_tv_touch_mode_watch" type="id" />
+
+    <item name="sc_rescan" type="id" />
+    <item name="btn_debug_close" type="id" />
+    <item name="dbg_content_scroll" type="id" />
+
+    <item name="sw_md3" type="id" />
+    <item name="sw_emergency" type="id" />
+    <item name="sw_responsive" type="id" />
+    <item name="row_nav_position" type="id" />
+    <item name="tv_nav_position" type="id" />
+    <item name="btn_back" type="id" />
+    <item name="bk_back" type="id" />
+    <item name="bk_title" type="id" />
+    <item name="bk_do_backup" type="id" />
+    <item name="bk_do_restore" type="id" />
+    <item name="bk_backup_desc" type="id" />
+    <item name="iv_backup" type="id" />
+    <item name="iv_restore" type="id" />
 </resources>
