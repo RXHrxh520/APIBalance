@@ -36,6 +36,30 @@ jobs:
           RXH_MAVEN_OFFICIAL_FIRST: '1'
         run: ./gradlew assembleDebug -Pandroid.aapt2FromMavenOverride="$ANDROID_HOME/build-tools/37.0.0/aapt2" --stacktrace
 
+      - name: 解析模拟器 API 版本
+        id: api
+        run: |
+          api="${{ inputs.api_level }}"
+          # Android 17 的 SDK 平台/系统镜像采用次版本号包名（android-37.0 / 37.1），
+          # android-emulator-runner 会按 api-level 原文拼接 platforms;android-<值>。
+          if [ "$api" = "37" ]; then
+            api="37.0"
+          fi
+          echo "sdk_api=$api" >> "$GITHUB_OUTPUT"
+          echo "system_image=$api" >> "$GITHUB_OUTPUT"
+
+      - name: 更新 Android SDK 命令行工具
+        run: |
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          # 旧版 avdmanager 会把 android-37.x 的 AVD target 写成 android-0，导致 API 37 无法正常启动。
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "cmdline-tools;latest" > /dev/null
+          if [ -d "$SDK/cmdline-tools/latest-2" ]; then
+            rm -rf "$SDK/cmdline-tools/latest"
+            mv "$SDK/cmdline-tools/latest-2" "$SDK/cmdline-tools/latest"
+          fi
+          "$SDK/cmdline-tools/latest/bin/avdmanager" list device > /dev/null
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --version 2>/dev/null | head -1
+
       - name: 开启 KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
@@ -46,10 +70,12 @@ jobs:
       - name: 模拟器全量走查
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
-          api-level: ${{ inputs.api_level }}
+          api-level: ${{ steps.api.outputs.sdk_api }}
+          system-image-api-level: ${{ steps.api.outputs.system_image }}
           target: google_apis
           arch: x86_64
           profile: pixel_5
+          ram-size: 2048M
           disable-animations: true
           emulator-options: >-
             -no-window -gpu swiftshader_indirect -no-snapshot
@@ -67,3 +93,11 @@ jobs:
           path: smoke/
           if-no-files-found: warn
           retention-days: 15
+
+      - name: 核对走查退出码
+        if: always()
+        run: |
+          if [ "${SMOKE_EXIT:-0}" != "0" ]; then
+            echo "::error::ui_smoke.py 退出码为 $SMOKE_EXIT，请查看 smoke/report.md"
+            exit 1
+          fi
