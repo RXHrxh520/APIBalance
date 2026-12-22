@@ -3,12 +3,12 @@
   "_format": 2,
   "notices": [
     {
-      "id": "release-v1.5.7",
+      "id": "release-v1.5.8",
       "enabled": true,
-      "text": "v1.5.7 已发布：补齐 18 家服务商真实图标，修复代理与 DNS 设置、设置图标与主题配色。",
-      "url": "https://gitee.com/RXHrxh520/APIBalance/releases",
-      "start": "2026-12-12",
-      "end": "2026-12-14"
+      "text": "v1.5.8 已发布：服务商扩展到 25 家，新增 Z.ai、AiHubMix、Vercel AI Gateway、Ollama Cloud、可当AI、模力方舟、302.AI，并修复配额提醒、后台刷新与并发写入问题。",
+      "url": "https://github.com/RXHrxh520/APIBalance/releases/latest",
+      "start": "2026-12-22",
+      "end": "2026-12-24"
     }
   ]
 }

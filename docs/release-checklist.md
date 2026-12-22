@@ -50,7 +50,8 @@ python3 scripts/check-i18n.py
 
 | 内容 | 说明 |
 |---|---|
-| 版本徽章 | `img.shields.io/badge/版本-v1.5.x` 这类静态徽章要跟着改 |
+| 源码徽章 | `img.shields.io/badge/源码-v1.5.9-blue` 由 `bump-version` 自动更新 |
+| 版本徽章 | Release 徽章走 shields 动态接口，不需要手改 |
 | 下载链接 | Release 页地址不变，但文案里的版本号要同步 |
 | 功能列表 | 本次新增/删除的功能条目 |
 | 截图 | 界面有大改才换，小改不必重拍 |
@@ -118,10 +119,12 @@ git clone https://github.com/RXHrxh520/APIBalance.wiki.git /tmp/wiki
 2. `CHANGELOG.md` 与 QQ 群资源发布界面各同步一份更新说明。
 3. Release 里必须带 APK，否则 `release-asset-check` 工作流会自动开 Issue。
 4. `release-checksum` 工作流会在发布后（以及每天定时）生成并上传 `SHA256SUMS.txt`，包含 APK 与源码压缩包。
-5. 发布后确认：
+5. 讨论区公告：`release-discussion` 工作流会在发布满 12 小时后检查 Announcements 分类，若没有对应公告则自动把 Release 正文发到讨论区；手动补发可在 Actions 中填写 `tag`。由于 GitHub 尚未开放讨论置顶写接口，工作流会在日志和 Step Summary 中标出需手动置顶的新公告与需取消的旧置顶。
+6. 发布后确认：
    - `Actions` 里「CI · 版本与文案」「CI · Android 构建矩阵」「CI · 文档质量」是绿的；
    - Release 附件能下载；
-   - 文档站首页能打开。
+   - 文档站首页能打开；
+   - 讨论区已出现新版本公告，并已置顶。
 
 ---
 

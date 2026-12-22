@@ -1,0 +1,53 @@
+name: Release · 讨论区公告同步
+
+# 发版后满 12 小时仍没有对应 Announcements 公告时，自动把 Release 正文发到讨论区。
+# 也可以在 Actions 里手动填 tag 立即补发。
+on:
+  release:
+    types: [published]
+  schedule:
+    # 每小时第 23 分扫描一次（UTC），避免整点拥堵。
+    - cron: '23 * * * *'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '只处理指定 tag（例如 v1.5.8）；留空则扫描最近发布'
+        required: false
+        default: ''
+      force:
+        description: '忽略 12 小时等待（已有公告仍不会重复创建）'
+        required: false
+        default: false
+        type: boolean
+      dry_run:
+        description: '只检查并输出计划，不创建公告'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  discussions: write
+
+concurrency:
+  group: release-discussion-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: 同步 Release 到讨论区
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+          FORCE: ${{ inputs.force }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_DISCUSSION_SINCE: '2026-12-22T00:00:00Z'
+          ANNOUNCE_DELAY_HOURS: '12'
+        run: node scripts/sync-release-discussion.mjs

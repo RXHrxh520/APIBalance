@@ -19,9 +19,10 @@
 
 | 脚本 | 用途 | 用法 |
 |---|---|---|
-| `bump-version.sh` | 同步升位 versionCode 与 versionName，macOS/Linux 通用 | `./scripts/bump-version.sh patch`（或 `minor` / `major`） |
+| `bump-version.sh` | 同步升位 versionCode 与 versionName，并同步 README、docs、Issue 模板与 CHANGELOG 链接，macOS/Linux 通用 | `./scripts/bump-version.sh patch`（或 `minor` / `major`） |
 | `bump-version.ps1` / `.bat` | 同上，Windows 版 | `powershell -ExecutionPolicy Bypass -File scripts/bump-version.ps1 -Type patch` |
 | `release-checksum.sh` | 为已发布 Release 生成并上传 `SHA256SUMS.txt`（APK + 源码包） | `GH_TOKEN=... ./scripts/release-checksum.sh [tag]` |
+| `sync-release-discussion.mjs` | 检查并补发 Release 讨论区公告（由 GitHub Actions 调用，也可本地带 `GITHUB_TOKEN` 运行） | `TAG=v1.5.8 node scripts/sync-release-discussion.mjs` |
 
 ## 质量检查
 
@@ -44,5 +45,5 @@
 ./scripts/bump-version.sh major     # 1.5.9 -> 2.0.0
 ```
 
-> 执行前请确认当前分支与工作区干净，`bump-version` 会直接修改 `app/build.gradle`。
+> 执行前请确认当前分支与工作区干净，`bump-version` 会直接修改 `app/build.gradle`，并同步 `README.md`、`docs/release-checklist.md`、`docs/roadmap.md`、`docs/releases.md`、`scripts/README.md`、`.github/ISSUE_TEMPLATE/bug_report.yml` 与 `CHANGELOG.md` 的链接引用。
 > 构建脚本不会自动提交或推送；发布由你手动决定。

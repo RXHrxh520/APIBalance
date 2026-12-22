@@ -29,6 +29,7 @@
   <img src="https://img.shields.io/github/downloads/RXHrxh520/APIBalance/total?style=social" alt="Downloads">
   <br>
   <img src="https://img.shields.io/github/v/release/RXHrxh520/APIBalance?label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC&color=brightgreen" alt="Release">
+  <img src="https://img.shields.io/badge/源码-v1.5.9-blue" alt="Source Version">
   <img src="https://img.shields.io/github/license/RXHrxh520/APIBalance?color=brightgreen" alt="License">
   <img src="https://img.shields.io/badge/Android-6.0%2B-3DDC84?logo=android&logoColor=white" alt="Platform">
   <img src="https://img.shields.io/badge/语言-中文%20%7C%20English%20%7C%20繁體%20%7C%20萌语%20%7C%20Esperanto-blue" alt="Language">
