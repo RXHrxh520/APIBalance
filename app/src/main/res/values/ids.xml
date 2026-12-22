@@ -40,6 +40,7 @@
     <item name="bk_do_backup" type="id" />
     <item name="bk_do_restore" type="id" />
     <item name="bk_backup_desc" type="id" />
+    <item name="bk_row_emergency" type="id" />
     <item name="iv_backup" type="id" />
     <item name="iv_restore" type="id" />
 </resources>

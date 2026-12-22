@@ -229,39 +229,23 @@ public class SettingsHomeFragment extends Fragment {
 
     private java.util.List<SearchItem> buildSearchItems() {
         java.util.List<SearchItem> items = new java.util.ArrayList<>();
-        // 详情页布局只用来读每个功能行的标题；不绑事件、不显示。
-        View detail = LayoutInflater.from(getActivity())
-                .inflate(R.layout.fragment_settings, null, false);
+        // 标题直接来自 SettingsCatalog 的 titleRes，不再为了搜索把整个详情布局 inflate 一遍。
+        boolean proOn = asia.rxh.apibalance.data.AppPrefs.isProMode(getActivity());
         for (int i = 0; i < SettingsCatalog.GROUPS.length; i++) {
             String group = SettingsCatalog.GROUPS[i];
             String groupTitle = getString(SettingsCatalog.GROUP_TITLES[i]);
             items.add(new SearchItem(groupTitle, group, null, groupTitle));
-            for (String rowName : SettingsCatalog.rowsOf(group)) {
-                int id = getResources().getIdentifier(rowName, "id", getActivity().getPackageName());
-                if (id == 0) continue;
-                View row = detail.findViewById(id);
-                if (row == null) continue;
-                String label = firstText(row);
-                if (label == null || label.trim().isEmpty()) continue;
-                items.add(new SearchItem(label, group, rowName, groupTitle));
+            int[] rowIds = SettingsCatalog.rowIdsOf(group);
+            for (int k = 0; k < rowIds.length; k++) {
+                SettingsCatalog.RowDef def = SettingsCatalog.rowById(rowIds[k]);
+                if (def == null) continue;
+                if (def.pro && !proOn) continue; // 专业模式关闭时行本身不显示，搜索也不应导出死入口
+                String label = getString(def.titleRes);
+                if (label.trim().isEmpty()) continue;
+                items.add(new SearchItem(label, group, def.key, groupTitle));
             }
         }
         return items;
-    }
-
-    private String firstText(View view) {
-        if (view instanceof TextView) {
-            CharSequence t = ((TextView) view).getText();
-            if (t != null && t.toString().trim().length() > 0) return t.toString();
-        }
-        if (view instanceof ViewGroup) {
-            ViewGroup g = (ViewGroup) view;
-            for (int i = 0; i < g.getChildCount(); i++) {
-                String t = firstText(g.getChildAt(i));
-                if (t != null) return t;
-            }
-        }
-        return null;
     }
 
     private static final class SearchItem {

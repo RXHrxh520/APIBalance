@@ -8,6 +8,8 @@ package asia.rxh.apibalance.ui;
 import android.app.Fragment;
 
 import asia.rxh.apibalance.R;
+import asia.rxh.apibalance.model.SettingsCatalog;
+import asia.rxh.apibalance.model.SettingsRoute;
 import asia.rxh.apibalance.util.NavAnim;
 
 /**
@@ -56,9 +58,14 @@ final class MainPageRouter {
 
     void showSettingsGroup(String group, String row) {
         if (!requireUnlocked()) return;
+        String canonical = SettingsRoute.parse(group);
+        if (canonical == null || SettingsCatalog.HOME.equals(canonical)) {
+            showSettingsHome(); // 脏路由或 home 一律回设置首页，不能误开整页旧设置
+            return;
+        }
         SettingsFragment frag = row == null
-                ? SettingsFragment.newInstance(group)
-                : SettingsFragment.newInstance(group, row);
+                ? SettingsFragment.newInstance(canonical)
+                : SettingsFragment.newInstance(canonical, row);
         replaceWithSlide(frag);
     }
 

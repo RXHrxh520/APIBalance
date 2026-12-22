@@ -817,8 +817,11 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="emergency_done_title">Backup complete</string>
     <string name="emergency_failed">Emergency backup failed; try again later</string>
 
-    <string name="exp_emergency_title">Allow emergency backup</string>
-    <string name="exp_emergency_desc">Export an encrypted backup with a one-time passphrase when you cannot unlock the app. The file contains keys; anyone with the file and passphrase can restore them.</string>
+    <string name="backup_emergency_title">Allow emergency backup</string>
+    <string name="backup_emergency_desc">Export an encrypted backup with a one-time passphrase when you cannot unlock the app. The file contains keys; anyone with the file and passphrase can restore them.</string>
+    <string name="backup_emergency_confirm_title">Turn on emergency backup?</string>
+    <string name="backup_emergency_confirm_desc">When no app password is set, the crash screen can export an encrypted backup without unlocking and generate a one-time passphrase. Anyone with both the backup file and passphrase can restore the keys, so turn this on only if you need it.</string>
+    <string name="backup_emergency_confirm_ok">Turn on</string>
     <string name="exp_responsive_title">Main navigation position</string>
     <string name="exp_responsive_desc">Move the Balance / Trend / Settings tabs to the bottom, top, left or right. Bottom is recommended on small screens; the side rail now fits narrow widths.</string>
     <string name="exp_nav_bottom">Bottom</string>

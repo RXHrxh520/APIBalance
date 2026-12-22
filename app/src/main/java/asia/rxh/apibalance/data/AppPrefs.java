@@ -834,7 +834,7 @@ public final class AppPrefs {
         writeInt(c, "share_card_style", v);
     }
 
-    /** 崩溃页紧急备份：开启后允许无密码导出，关闭时只能凭密码导出。 */
+    /** 崩溃页紧急备份：在「备份与恢复」页开启后允许无密码导出，关闭时只能凭密码导出。key 保留旧名避免升级丢偏好。 */
     public static boolean isEmergencyBackup(Context c) {
         return readBool(c, "exp_emergency_backup", false);
     }

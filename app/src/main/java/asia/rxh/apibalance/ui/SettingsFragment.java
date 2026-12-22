@@ -9,6 +9,7 @@ import asia.rxh.apibalance.data.TokenUsageStore;
 import asia.rxh.apibalance.debug.ProQuiz;
 import asia.rxh.apibalance.model.ProviderConfig;
 import asia.rxh.apibalance.model.SettingsCatalog;
+import asia.rxh.apibalance.model.SettingsRoute;
 import asia.rxh.apibalance.net.FxRateFetcher;
 import asia.rxh.apibalance.net.UpdateChecker;
 import asia.rxh.apibalance.service.FloatingWindowService;
@@ -42,6 +43,7 @@ public class SettingsFragment extends Fragment {
 
     String groupFilter;
     private String scrollRow;
+    private SettingsVisibility visibility;
     static final int REQ_PICK_PROVIDER = 3201;
     static final int REQ_THEME = 3202;
 
@@ -51,9 +53,13 @@ public class SettingsFragment extends Fragment {
 
     public static SettingsFragment newInstance(String group, String row) {
         SettingsFragment f = new SettingsFragment();
+        String canonicalGroup = SettingsRoute.parse(group);
+        if (SettingsCatalog.HOME.equals(canonicalGroup)) canonicalGroup = null;
+        if (canonicalGroup == null) return f; // 调用方应先经 SettingsRoute 校验，脏路由不会走到这里
         Bundle b = new Bundle();
-        b.putString("group", group);
-        if (row != null) b.putString("row", row);
+        b.putString("group", canonicalGroup);
+        String canonicalRow = SettingsRoute.rowKey(canonicalGroup, row);
+        if (canonicalRow != null) b.putString("row", canonicalRow);
         f.setArguments(b);
         return f;
     }
@@ -63,8 +69,8 @@ public class SettingsFragment extends Fragment {
         super.onCreate(savedInstanceState);
         Bundle args = getArguments();
         if (args != null) {
-            groupFilter = args.getString("group");
-            scrollRow = args.getString("row");
+            groupFilter = SettingsCatalog.normalizeGroup(args.getString("group"));
+            scrollRow = SettingsRoute.rowKey(groupFilter, args.getString("row"));
         }
     }
 
@@ -211,77 +217,59 @@ public class SettingsFragment extends Fragment {
         }
     }
 
-    /** 按大分类过滤：只显示本分类的行，同时尊重专业模式的开关状态。 */
     /** 分类详情页标题显示当前分类名，别再一律写“设置”。 */
     void applyGroupTitle(View root) {
         if (root == null || groupFilter == null) return;
-        int rid = 0;
-        for (int i = 0; i < SettingsCatalog.GROUPS.length; i++) {
-            if (SettingsCatalog.GROUPS[i].equals(groupFilter)) {
-                rid = SettingsCatalog.GROUP_TITLES[i];
-                break;
-            }
-        }
+        int idx = SettingsCatalog.groupIndexOf(groupFilter);
         View title = root.findViewById(R.id.tv_settings_title);
-        if (rid == 0 || !(title instanceof TextView)) return;
-        ((TextView) title).setText(rid);
+        if (idx < 0 || !(title instanceof TextView)) return;
+        ((TextView) title).setText(SettingsCatalog.GROUP_TITLES[idx]);
     }
 
-    void applyGroupFilter(View root) {
-        if (root == null) return;
-        final boolean filtering = groupFilter != null;
-        String[] keep = filtering ? SettingsCatalog.rowsOf(groupFilter) : null;
-        java.util.Set<String> keepSet = keep == null
-                ? java.util.Collections.<String>emptySet()
-                : new java.util.HashSet<String>(java.util.Arrays.asList(keep));
-        String pkg = getActivity() == null ? "asia.rxh.apibalance" : getActivity().getPackageName();
-        java.util.Set<String> always = java.util.Collections.emptySet();
-        for (String name : SettingsCatalog.ALL_ROWS) {
-            int rid = getResources().getIdentifier(name, "id", pkg);
-            if (rid == 0) continue;
-            View v = root.findViewById(rid);
-            if (v == null) continue;
-            boolean visible = !filtering || keepSet.contains(name) || always.contains(name);
-            // 调试/崩溃工具入口恢复常驻：不再依赖永不开启的 debug 开关
-            v.setVisibility(visible ? View.VISIBLE : View.GONE);
-        }
-        if (filtering) {
-            for (int i = 1; i <= 7; i++) {
-                int sid = getResources().getIdentifier("sec_hdr_" + i, "id", pkg);
-                if (sid == 0) continue;
-                View sv = root.findViewById(sid);
-                if (sv != null) sv.setVisibility(View.GONE);
-            }
-            int fid = getResources().getIdentifier("tv_oss_footer", "id", pkg);
-            if (fid != 0) {
-                View fv = root.findViewById(fid);
-                if (fv != null) fv.setVisibility(View.GONE);
-            }
-        }
-        // 分类页图标恢复旧版的固定多色；只表达分类，不跟随主题强调色。
-        final int[] PALETTE_CAT = {0xFF6750A4, 0xFF0EA5E9, 0xFF10B981, 0xFFF59E0B,
+    /** 安装统一显隐控制器：分类、专业模式、搜索三者的状态只在这里合并。 */
+    void installVisibility(View root) {
+        if (root == null || getActivity() == null) return;
+        visibility = SettingsVisibility.create(getActivity(), root, groupFilter);
+        visibility.apply();
+        tintGroupIcons(root);
+    }
+
+    SettingsVisibility visibility() {
+        return visibility;
+    }
+
+    /** 专业模式切换或页面恢复后重新计算显隐，不直接改行 View 的状态。 */
+    void refreshVisibility(View root) {
+        if (visibility != null) visibility.apply();
+    }
+
+    /** 分类页图标使用固定多色阶梯，只表达分类，不跟随主题强调色。 */
+    private void tintGroupIcons(View root) {
+        if (root == null || groupFilter == null || getActivity() == null) return;
+        final int[] palette = {0xFF6750A4, 0xFF0EA5E9, 0xFF10B981, 0xFFF59E0B,
                 0xFFEF4444, 0xFF8B5CF6, 0xFFEC4899, 0xFF14B8A6,
                 0xFFF97316, 0xFF6366F1};
-        String[] tint = SettingsCatalog.rowsOf(groupFilter);
-        if (tint != null) {
-            for (int i = 0; i < tint.length; i++) {
-                int rid2 = getResources().getIdentifier(tint[i], "id", pkg);
-                if (rid2 == 0) continue;
-                View row = root.findViewById(rid2);
-                if (!(row instanceof android.view.ViewGroup)) continue;
-                android.view.ViewGroup g = (android.view.ViewGroup) row;
-                for (int k = 0; k < g.getChildCount(); k++) {
-                    View ch = g.getChildAt(k);
-                    if (ch instanceof android.widget.ImageView) {
-                        ThemeUtils.tintIconFixed((android.widget.ImageView) ch,
-                                PALETTE_CAT[i % PALETTE_CAT.length]);
-                        break;
-                    }
+        int[] rowIds = SettingsCatalog.rowIdsOf(groupFilter);
+        for (int i = 0; i < rowIds.length; i++) {
+            View row = root.findViewById(rowIds[i]);
+            if (!(row instanceof android.view.ViewGroup)) continue;
+            android.view.ViewGroup g = (android.view.ViewGroup) row;
+            for (int k = 0; k < g.getChildCount(); k++) {
+                View ch = g.getChildAt(k);
+                if (ch instanceof android.widget.ImageView) {
+                    ThemeUtils.tintIconFixed((android.widget.ImageView) ch,
+                            palette[i % palette.length]);
+                    break;
                 }
             }
         }
     }
 
+    @Override
+    public void onDestroyView() {
+        visibility = null;
+        super.onDestroyView();
+    }
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -316,10 +304,10 @@ public class SettingsFragment extends Fragment {
 
     void scrollToRequestedRow(View root) {
         if (scrollRow == null || scrollRow.isEmpty() || getActivity() == null) return;
-        final int id = getResources().getIdentifier(scrollRow, "id", getActivity().getPackageName());
+        final int id = SettingsRoute.rowId(groupFilter, scrollRow);
         if (id == 0) return;
         final View target = root.findViewById(id);
-        if (target == null) return;
+        if (target == null || target.getVisibility() != View.VISIBLE) return;
         target.post(() -> target.requestFocus());
         View parent = (View) target.getParent();
         if (parent != null) parent.post(() -> {
@@ -339,8 +327,8 @@ public class SettingsFragment extends Fragment {
         super.onResume();
         View v = getView();
         if (v == null || getActivity() == null) return;
-        // 主题中心返回时不一定会重建 Fragment：整页刷色后，再按分类重刷图标阶梯。
-        applyGroupFilter(v);
+        // 主题中心返回时不一定会重建 Fragment：整页刷色后，再重算一次可见性。
+        refreshVisibility(v);
         ThemeUtils.apply(v);
         android.widget.Switch sw = v.findViewById(R.id.sw_lock);
         // 弹窗被返回键/点外部取消时，开关可能停在“开”但偏好没落盘；以实际状态为准。

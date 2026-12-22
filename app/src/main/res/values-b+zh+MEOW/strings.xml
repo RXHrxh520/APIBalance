@@ -812,8 +812,11 @@
     <string name="emergency_generated_password">一次性口令：%1$s\n请立即抄下，关闭后将无法再次查看。</string>
     <string name="emergency_done_title">备份完成</string>
     <string name="emergency_failed">紧急备份没成，等会儿再试</string>
-    <string name="exp_emergency_title">允许紧急备份</string>
-    <string name="exp_emergency_desc">忘记密码、进不去应用的时候，用一次性口令导出加密备份；文件里有密钥，谁拿到文件和口令都能恢复呀。</string>
+    <string name="backup_emergency_title">允许紧急备份</string>
+    <string name="backup_emergency_desc">忘记密码、进不去应用的时候，用一次性口令导出加密备份；文件里有密钥，谁拿到文件和口令都能恢复呀。</string>
+    <string name="backup_emergency_confirm_title">要开紧急备份喵？</string>
+    <string name="backup_emergency_confirm_desc">开了以后，应用没设密码的话，崩溃页不用验证密码就能直接导出加密备份，还会生成一次性口令喵。谁拿到备份文件和口令都能恢复里面的密钥，真有需要再开哦。</string>
+    <string name="backup_emergency_confirm_ok">确认开启喵</string>
     <string name="exp_responsive_title">主界面导航位置喵</string>
     <string name="exp_responsive_desc">把余额、趋势、设置三个标签放到底部、顶部、左边或右边喵；小屏建议底部喵。</string>
     <string name="exp_nav_bottom">底下</string>

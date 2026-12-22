@@ -74,18 +74,37 @@ public final class SettingsProMode {
 
     private static void applyProVisibility(SettingsFragment fragment, View root,
                                            View[] proViews, boolean on) {
-        for (int i = 0; i < proViews.length; i++) {
-            final View pv = proViews[i];
-            if (pv == null) continue;
-            if (on) {
-                pv.setVisibility(View.VISIBLE);
+        // 显隐控制器还没装好时（首次绑定），直接设初态，避免刚进页面看到一次假动画。
+        if (fragment.visibility() == null) {
+            for (View pv : proViews) {
+                if (pv == null) continue;
+                pv.animate().cancel();
+                pv.setAlpha(1f);
+                pv.setVisibility(on ? View.VISIBLE : View.GONE);
+            }
+            return;
+        }
+        if (on) {
+            // 先让统一控制器按当前分类/搜索算出哪些行该出现，再只对可见项做淡入。
+            fragment.refreshVisibility(root);
+            for (int i = 0; i < proViews.length; i++) {
+                final View pv = proViews[i];
+                if (pv == null || pv.getVisibility() != View.VISIBLE) continue;
+                pv.animate().cancel();
                 pv.setAlpha(0f);
                 pv.animate().alpha(1f).setStartDelay(40L * i).setDuration(240).start();
-            } else {
-                pv.animate().alpha(0f).setDuration(150)
-                        .withEndAction(() -> pv.setVisibility(View.GONE)).start();
+            }
+        } else {
+            // 关闭时先淡出，动画结束再让控制器真正隐藏；提前刷新会把动画直接截断。
+            for (int i = 0; i < proViews.length; i++) {
+                final View pv = proViews[i];
+                if (pv == null || pv.getVisibility() != View.VISIBLE) continue;
+                pv.animate().cancel();
+                pv.animate().alpha(0f).setDuration(150).withEndAction(() -> {
+                    pv.setAlpha(1f);
+                    fragment.refreshVisibility(root);
+                }).start();
             }
         }
-        fragment.applyGroupFilter(root);
     }
 }

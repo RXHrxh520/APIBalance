@@ -8,6 +8,7 @@ import asia.rxh.apibalance.data.PrivacyPrefs;
 import asia.rxh.apibalance.debug.DebugFixtures;
 import asia.rxh.apibalance.debug.DebugScreenshot;
 import asia.rxh.apibalance.model.ProviderConfig;
+import asia.rxh.apibalance.model.SettingsRoute;
 import asia.rxh.apibalance.net.NetworkDns;
 import asia.rxh.apibalance.service.FloatingWindowService;
 import asia.rxh.apibalance.util.CryptoManager;
@@ -344,9 +345,9 @@ public class MainActivity extends Activity {
         boolean hasDeepGroup = getIntent() != null && getIntent().hasExtra("open_group");
         handleOpenGroup();
         if (!hasDeepGroup && savedInstanceState != null) {
-            String route = savedInstanceState.getString(STATE_SETTINGS_ROUTE);
-            if (route != null && !route.isEmpty()) {
-                if ("home".equals(route)) showSettingsHome();
+            String route = SettingsRoute.parse(savedInstanceState.getString(STATE_SETTINGS_ROUTE));
+            if (route != null) {
+                if (SettingsRoute.isHome(route)) showSettingsHome();
                 else showSettingsGroup(route);
             }
         }
@@ -868,12 +869,13 @@ public class MainActivity extends Activity {
 
     private void handleOpenGroup() {
         try {
-            String g = getIntent() == null ? null : getIntent().getStringExtra("open_group");
-            if (g != null && !g.isEmpty()) {
-                getIntent().removeExtra("open_group");
-                if ("home".equals(g)) showSettingsHome();
-                else showSettingsGroup(g);
-            }
+            String raw = getIntent() == null ? null : getIntent().getStringExtra("open_group");
+            if (raw == null || raw.isEmpty()) return;
+            getIntent().removeExtra("open_group");
+            String route = SettingsRoute.parse(raw);
+            if (route == null) return; // 未知路由直接忽略，不能把脏值当成分类 key 传给设置页
+            if (SettingsRoute.isHome(route)) showSettingsHome();
+            else showSettingsGroup(route);
         } catch (Throwable diagErr) {
             Diag.w("MainActivity", diagErr);
         }

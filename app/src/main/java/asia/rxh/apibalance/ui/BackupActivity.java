@@ -7,6 +7,7 @@ import asia.rxh.apibalance.util.AppExecutors;
 import asia.rxh.apibalance.util.CryptoManager;
 import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.util.EnvChecker;
+import asia.rxh.apibalance.util.PressFeedback;
 import asia.rxh.apibalance.util.ThemeManager;
 import asia.rxh.apibalance.util.ThemeUtils;
 import asia.rxh.apibalance.util.WindowInsetsUtil;
@@ -22,6 +23,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.Switch;
 import android.widget.TextView;
 
 import java.io.ByteArrayInputStream;
@@ -95,6 +97,47 @@ public class BackupActivity extends Activity {
         restore.view.setId(R.id.bk_do_restore);
         UiKit.clickable(restore.view, v -> pickBackupFile());
         box.addView(restore.view, UiKit.cardLp(this, 10));
+
+        addEmergencyBackupRow(box);
+    }
+
+    /** 崩溃页紧急备份开关：从实验性功能搬进备份页，开启前仍保留独立风险确认。 */
+    private void addEmergencyBackupRow(LinearLayout box) {
+        final Switch sw = new Switch(this);
+        sw.setId(R.id.sw_emergency);
+        sw.setChecked(AppPrefs.isEmergencyBackup(this));
+        UiKit.Row row = UiKit.row(this, R.drawable.ic_shield, UiKit.PALETTE[3],
+                getString(R.string.backup_emergency_title),
+                getString(R.string.backup_emergency_desc), sw, false);
+        row.view.setId(R.id.bk_row_emergency);
+        row.view.setClickable(true);
+        row.view.setFocusable(true);
+        row.view.setOnClickListener(v -> sw.performClick());
+        PressFeedback.attach(row.view);
+        final boolean[] suppress = new boolean[]{false};
+        sw.setOnCheckedChangeListener((button, checked) -> {
+            if (suppress[0]) return;
+            if (!checked) {
+                AppPrefs.setEmergencyBackup(this, false);
+                return;
+            }
+            // 开启前先回弹，确认风险后再写入；直接关闭无需确认。
+            suppress[0] = true;
+            button.setChecked(false);
+            suppress[0] = false;
+            UiDialog.showConfirm(this,
+                    getString(R.string.backup_emergency_confirm_title),
+                    getString(R.string.backup_emergency_confirm_desc),
+                    getString(R.string.backup_emergency_confirm_ok),
+                    getString(R.string.dlg_cancel),
+                    () -> {
+                        AppPrefs.setEmergencyBackup(this, true);
+                        suppress[0] = true;
+                        sw.setChecked(true);
+                        suppress[0] = false;
+                    }, null);
+        });
+        box.addView(row.view, UiKit.cardLp(this, 10));
     }
 
     private void pickFormat() {

@@ -581,11 +581,11 @@ final class SettingsBinder {
         host.bindExtraRows(view);
         host.bindStaggerRow(view);
         host.bindBackGuardRow(view);
-        host.applyGroupFilter(view);
+        // 新版分类页和旧版整页共用一次扫描出的显隐控制器，搜索/专业模式不再各改各的
+        host.installVisibility(view);
         host.applyGroupTitle(view);
         host.scrollToRequestedRow(view);
-        // 老版设置是一整页长列表，找得到才算能用：给个就地筛选的搜索框
-        SettingsSearchBar.attach(host.getActivity(), view, view.findViewById(R.id.settings_body));
+        SettingsSearchBar.attach(host, view, host.visibility());
 
         SettingsMotion.enter(view, host.groupFilter);
         ThemeUtils.apply(view);

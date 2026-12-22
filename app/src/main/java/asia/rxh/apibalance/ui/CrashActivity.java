@@ -190,7 +190,7 @@ public class CrashActivity extends Activity {
         });
         root.addView(btnRestart);
 
-        // 紧急备份：按钮始终显示；能否无密码导出由身份和实验开关决定。
+        // 紧急备份：按钮始终显示；能否无密码导出由身份和设置里的紧急备份开关决定。
         addSpace(root, dp(12));
         TextView btnEmergency = new TextView(this);
         btnEmergency.setText(getString(R.string.emergency_backup_button));

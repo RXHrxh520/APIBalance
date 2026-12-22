@@ -43,11 +43,6 @@ public class ExperimentalFragment extends Fragment {
                     AppPrefs.isExperimentalMd3(getActivity()),
                     v -> AppPrefs.setExperimentalMd3(getActivity(), v));
 
-            addSwitchRow(rows, R.id.sw_emergency, R.drawable.ic_shield, UiKit.PALETTE[3],
-                    getString(R.string.exp_emergency_title), getString(R.string.exp_emergency_desc),
-                    AppPrefs.isEmergencyBackup(getActivity()),
-                    v -> AppPrefs.setEmergencyBackup(getActivity(), v));
-
             addSwitchRow(rows, R.id.sw_responsive, R.drawable.ic_n_tune, UiKit.PALETTE[1],
                     getString(R.string.exp_responsive_title), getString(R.string.exp_responsive_desc),
                     AppPrefs.isResponsiveSettings(getActivity()),
