@@ -15,7 +15,7 @@ permalink: /security.html
 
 - **密钥存储**：Android Keystore 生成 AES-256 密钥，AES/GCM 加密后存 SharedPreferences，明文不落盘（自动登录 Key 与多账户 Key 均加密）
 - **网络**：余额查询仅请求各家官方余额 API（api.deepseek.com / api.moonshot.cn / open.bigmodel.cn / api.anthropic.com）与 GitHub 版本检查；更新包下载可能经 gh-proxy.com 镜像加速（只传 APK，不携带任何密钥）；TLS 证书校验恒开启
-- **备份包**：采用新版 v4 单一数据格式：口令经 PBKDF2-HMAC-SHA256 60 万次派生得到 256 位密钥，再用 AES-256-GCM（随机 salt/nonce、128 位 tag，AAD 绑定版本/KDF/迭代次数/salt）加密，密文尾部附加 HMAC-SHA256 签名，导入时先验签再恢复。加密 zip 内只允许一个 `data.txt`，导出/恢复 API Key、账户、自定义服务商、余额历史、Token 用量与白名单展示偏好；锁屏、隐藏余额、防截屏、代理、提醒阈值、实验/调试开关和 Pro 标记等行为/安全设置一律不恢复。恢复前完整校验文件头、记录类型与白名单，遇到旧版 `keys.txt`/`extra.txt`、旧加密格式、重复条目或任何非法行整份拒绝，不读取、不降级、不兼容旧备份。
+- **备份包**：采用新版 v4 单一数据格式：口令经 PBKDF2-HMAC-SHA256 60 万次派生得到 256 位密钥，再用 AES-256-GCM（随机 salt/nonce、128 位 tag，AAD 绑定版本/KDF/迭代次数/salt）加密，密文尾部附加 HMAC-SHA256 签名，导入时先验签再恢复。加密 zip 内只允许一个 `data.txt`，导出/恢复 API Key、账户、自定义服务商、余额历史、Token 用量与白名单展示偏好；锁屏、隐藏余额、防截屏、代理、提醒阈值、实验/调试开关和 Pro 标记等行为/安全设置一律不恢复。恢复前完整校验文件头、记录类型与白名单，遇到旧版 `keys.txt`/`extra.txt`、旧加密格式、重复条目或任何非法行整份拒绝，App 内不读取、不降级、不内置旧解密兼容。旧版（v1/v2/v3）备份确需迁移时，可使用[备份升级工具](backup-convert.html)在浏览器本地转成 v4（纯前端、文件不上传）后再导入，或直接用当前版本重新导出。
 - **无任何私人服务器**，无广告 SDK，无第三方统计
 
 ## 安全中心（App 内 20 项体检）

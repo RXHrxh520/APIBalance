@@ -918,7 +918,9 @@
     <string name="lock_too_many_fmt">嘗試次數過多，請 %1$d 秒後再試</string>
     <string name="update_notice_title_fmt">%1$s 更新內容</string>
     <string name="backup_sig_bad">備份校驗失敗：檔案被修改過或不是本應用程式匯出的</string>
-    <string name="backup_legacy_unsupported">舊版備份格式已不再支援，請用目前版本重新匯出備份</string>
+    <string name="backup_legacy_title">舊版備份需要先轉換</string>
+    <string name="backup_legacy_msg">這個備份是舊版格式，目前 App 只接受 v4。可以先用網頁工具在瀏覽器本機轉成 v4（檔案不會上傳到任何伺服器）：\n%1$s\n\n轉換完成後回到「備份與復原」匯入，也可以用目前版本重新匯出備份。</string>
+    <string name="backup_legacy_open">開啟轉換頁</string>
     <string name="update_need_install_perm">需要先允許「安裝未知應用程式」，已為你開啟設定</string>
     <string name="float_bg_processing">正在把圖片存進應用程式內，避免系統回收授權</string>
     <string name="float_bg_failed">儲存失敗，請換一張圖片再試</string>

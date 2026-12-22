@@ -49,6 +49,8 @@ public class BackupActivity extends Activity {
     /** 新版唯一格式头（v4）；旧版 v1/v2/v3 与旧 keys.txt 布局均不再读取。 */
     private static final byte[] MAGIC = {'R', 'X', 'H', 'B', 'K', '4'};
     private static final int PBKDF2_ITERATIONS = 600000; // 每次备份 60 万次 PBKDF2-SHA256，不降低强度
+    private static final String CONVERTER_URL =
+            "https://rxhrxh520.github.io/APIBalance/backup-convert.html";
     private static final int MAX_ENTRY_BYTES = 64 * 1024 * 1024;
     private static final int MAX_TOTAL_BYTES = 256 * 1024 * 1024;
 
@@ -254,7 +256,7 @@ public class BackupActivity extends Activity {
                         }, null));
             } catch (Throwable t) {
                 if (t instanceof UnsupportedBackupException) {
-                    runOnUiThread(() -> toast(getString(R.string.backup_legacy_unsupported)));
+                    runOnUiThread(this::showLegacyConverter);
                     return;
                 }
                 final boolean sigBad = t instanceof SecurityException;
@@ -262,6 +264,20 @@ public class BackupActivity extends Activity {
                         ? R.string.backup_sig_bad : R.string.backup_restore_failed)));
             }
         });
+    }
+
+    /** 旧格式不在 App 内解密，只引导到文档站的本地转换工具（转成 v4 后再恢复）。 */
+    private void showLegacyConverter() {
+        UiDialog.showConfirm(this, getString(R.string.backup_legacy_title),
+                getString(R.string.backup_legacy_msg, CONVERTER_URL),
+                getString(R.string.backup_legacy_open), getString(R.string.dlg_cancel),
+                () -> {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(CONVERTER_URL)));
+                    } catch (Throwable t) {
+                        toast(CONVERTER_URL);
+                    }
+                }, null);
     }
 
     /** 导出的 ZIP 只允许包一层 backup.enc，多余/伪造条目一律拒绝。 */

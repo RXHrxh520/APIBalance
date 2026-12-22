@@ -1,7 +1,7 @@
 ---
 layout: default
 title: 备份升级工具 · APIBalance
-description: 把旧版加密的 APIBalance 备份包在浏览器本地转换成新版格式，文件不上传任何服务器。
+description: 把旧版 v1/v2/v3 加密的 APIBalance 备份包在浏览器本地转换成当前 v4 格式，文件不上传任何服务器。
 permalink: /backup-convert.html
 ---
 
@@ -68,10 +68,10 @@ permalink: /backup-convert.html
   }
 </style>
 
-<h1>备份升级工具</h1>
+<h1>备份升级工具（旧版 → v4）</h1>
 
 <p class="cv-intro">
-把旧版本导出的备份包换成新版格式。<strong>整个转换在你的浏览器里完成，文件不会上传到任何服务器</strong>。页面没有任何上传接口，断网也能用，转换结束后刷新页面即可清空。
+把旧版本（v1 / v2 / v3）导出的备份包转换成当前 App 使用的 v4 格式：旧 <code>keys.txt</code> / <code>extra.txt</code> 会重排为唯一的 <code>data.txt</code>，并重新签名加密。<strong>整个转换在你的浏览器里完成，文件不会上传到任何服务器</strong>。页面没有任何上传接口，断网也能用，转换结束后刷新页面即可清空。
 </p>
 
 <div class="cv-card">
@@ -119,6 +119,8 @@ permalink: /backup-convert.html
 <dl class="cv-faq">
   <dt>提示「口令错误或文件损坏」？</dt>
   <dd>先确认口令和导出时完全一致。口令不对时不会输出任何文件，错误会统一提示成这一句。</dd>
+  <dt>已经是 v4 备份还需要转吗？</dt>
+  <dd>不需要。页面会直接提示这是新版格式，回到 App 的「备份与恢复」导入即可。</dd>
   <dt>转换要联网吗？</dt>
   <dd>不需要。读取、加密、下载全部留在本机。</dd>
   <dt>用手机能转吗？</dt>
@@ -206,19 +208,20 @@ permalink: /backup-convert.html
     };
     reader.onload = function () {
       var bytes = new Uint8Array(reader.result);
+      if (window.BackupConvert.sniff(bytes) === 'v4') {
+        busy = false; runEl.disabled = false;
+        say('这个文件已经是新版 v4 格式，不需要转换，直接在 App 里恢复即可。', 'ok');
+        return;
+      }
       window.BackupConvert.convert(bytes, pwd).then(function (res) {
         busy = false; runEl.disabled = false;
-        if (res.from === 'v3') {
-          say('这个文件已经是新版格式，不需要转换，直接在 App 里恢复即可。', 'ok');
-          return;
-        }
         var blob = new Blob([res.bytes], { type: 'application/octet-stream' });
-        var name = 'APIBalance_backup_v3_' + Date.now() + '.bin';
+        var name = 'APIBalance_backup_v4_' + Date.now() + '.bin';
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
         a.href = url; a.download = name; a.textContent = '下载新版备份 · ' + fmtSize(res.bytes.length);
         dlEl.appendChild(a);
-        say('转换完成，可以下载了。回到 App 的「备份与恢复」选择刚才这个文件。', 'ok');
+        say('已转换为 v4 格式，可以下载了。回到 App 的「备份与恢复」选择刚才这个文件。', 'ok');
       }).catch(function (e) {
         busy = false; runEl.disabled = false;
         var text = (e && e.message) ? e.message : '未知错误';
