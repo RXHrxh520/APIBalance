@@ -3,12 +3,12 @@
   "_format": 2,
   "notices": [
     {
-      "id": "release-v1.5.8",
+      "id": "release-v1.5.9",
       "enabled": true,
-      "text": "v1.5.8 已发布：服务商扩展到 25 家，新增 Z.ai、AiHubMix、Vercel AI Gateway、Ollama Cloud、可当AI、模力方舟、302.AI，并修复配额提醒、后台刷新与并发写入问题。",
+      "text": "v1.5.9 已发布：服务商扩展到 32 家，新增 Kie.ai、Segmind、优云智算、Recraft、Stability AI、AI/ML API、WaveSpeedAI，补齐电视/遥控器与实体键盘焦点适配及启动环境预检。",
       "url": "https://github.com/RXHrxh520/APIBalance/releases/latest",
-      "start": "2026-12-22",
-      "end": "2026-12-24"
+      "start": "2026-12-25",
+      "end": "2026-12-26"
     }
   ]
 }
