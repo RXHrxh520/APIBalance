@@ -104,8 +104,10 @@ public final class PermissionCenter {
                     try {
                         switch (kinds.get(pos)) {
                             case 0:
-                                act.requestPermissions(
-                                        new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 6100);
+                                if (Build.VERSION.SDK_INT >= 33) {
+                                    act.requestPermissions(
+                                            new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 6100);
+                                }
                                 break;
                             case 1:
                                 act.startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,

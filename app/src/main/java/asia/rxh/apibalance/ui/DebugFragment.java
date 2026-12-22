@@ -490,10 +490,16 @@ public class DebugFragment extends Fragment {
         boolean auto = AppPrefs.isAutoRefresh(ctx);
         int interval = AppPrefs.getRefreshIntervalSec(ctx);
         boolean quiet = AppPrefs.inQuietHours(ctx);
-        showResult(getString(R.string.h_023) + (auto ? getString(R.string.h_024) + interval + getString(R.string.h_025) : getString(R.string.h_026)) + "\n"
-                + getString(R.string.h_027) + (quiet ? getString(R.string.h_028) : getString(R.string.h_029)) + "\n"
-                + getString(R.string.h_030) + (ctx.checkSelfPermission(android.Manifest.permission.SCHEDULE_EXACT_ALARM)
-                == android.content.pm.PackageManager.PERMISSION_GRANTED ? getString(R.string.h_031) : getString(R.string.h_032)));
+        String text = getString(R.string.h_023) + (auto ? getString(R.string.h_024) + interval + getString(R.string.h_025) : getString(R.string.h_026)) + "\n"
+                + getString(R.string.h_027) + (quiet ? getString(R.string.h_028) : getString(R.string.h_029));
+        // SCHEDULE_EXACT_ALARM 是 Android 12（API 31）才引入的权限；低版本不要误报成“未授权”
+        if (Build.VERSION.SDK_INT >= 31) {
+            text += "\n" + getString(R.string.h_030)
+                    + (ctx.checkSelfPermission(android.Manifest.permission.SCHEDULE_EXACT_ALARM)
+                    == android.content.pm.PackageManager.PERMISSION_GRANTED
+                    ? getString(R.string.h_031) : getString(R.string.h_032));
+        }
+        showResult(text);
     }
 
     private void checkOverlayPermission() {

@@ -833,8 +833,11 @@ public class OnboardingActivity extends Activity {
         btn.setText(getString(R.string.onb_perm_open));
         btn.setOnClickListener(v -> {
             try {
-                android.content.Intent i = new android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS);
-                i.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName());
+                // ACTION_APP_NOTIFICATION_SETTINGS 是 API 26+；Android 6/7 直接进系统设置
+                android.content.Intent i = android.os.Build.VERSION.SDK_INT >= 26
+                        ? new android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName())
+                        : new android.content.Intent(android.provider.Settings.ACTION_SETTINGS);
                 startActivity(i);
             } catch (Exception ex) {
                 try { startActivity(new android.content.Intent(android.provider.Settings.ACTION_SETTINGS)); } catch (Exception diagErr) { Diag.w("OnboardingActivity", diagErr); }

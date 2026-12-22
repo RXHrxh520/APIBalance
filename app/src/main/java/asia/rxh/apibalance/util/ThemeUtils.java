@@ -294,10 +294,13 @@ public final class ThemeUtils {
                 w.setNavigationBarColor(s.bg);
             }
             int flags = w.getDecorView().getSystemUiVisibility();
-            flags &= ~(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
-                    | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+            flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
             if (ThemeSpec.isLight(s.section)) flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-            if (ThemeSpec.isLight(s.bg)) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            // LIGHT_NAVIGATION_BAR 是 Android 8（API 26）才有的标志位，低版本不要碰
+            if (Build.VERSION.SDK_INT >= 26) {
+                flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                if (ThemeSpec.isLight(s.bg)) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            }
             w.getDecorView().setSystemUiVisibility(flags);
         } catch (Throwable diagErr) {
             Diag.w("ThemeUtils", diagErr);

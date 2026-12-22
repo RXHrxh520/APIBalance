@@ -2,9 +2,7 @@ package asia.rxh.apibalance.ui;
 
 import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.data.AppPrefs;
-import asia.rxh.apibalance.model.AccountManager;
-import asia.rxh.apibalance.model.CustomProviderStore;
-import asia.rxh.apibalance.model.ProviderConfig;
+import asia.rxh.apibalance.data.BackupData;
 import asia.rxh.apibalance.util.AppExecutors;
 import asia.rxh.apibalance.util.CryptoManager;
 import asia.rxh.apibalance.util.Diag;
@@ -48,12 +46,9 @@ import javax.crypto.spec.SecretKeySpec;
 public class BackupActivity extends Activity {
 
     private static final int REQ_RESTORE = 8101;
-    /** v3 格式头；v1/v2 已不再产出，也不再在 App 内解密，统一引导到网页转换工具。 */
-    private static final byte[] MAGIC = {'R', 'X', 'H', 'B', 'K', '3'};
-    private static final byte[] MAGIC_V2 = {'R', 'X', 'H', 'B', 'K', '2'};
-    private static final int PBKDF2_ITERATIONS = 600000; // 每次备份 60 万次 PBKDF2-SHA256
-    private static final String CONVERTER_URL =
-            "https://rxhrxh520.github.io/APIBalance/backup-convert.html";
+    /** 新版唯一格式头（v4）；旧版 v1/v2/v3 与旧 keys.txt 布局均不再读取。 */
+    private static final byte[] MAGIC = {'R', 'X', 'H', 'B', 'K', '4'};
+    private static final int PBKDF2_ITERATIONS = 600000; // 每次备份 60 万次 PBKDF2-SHA256，不降低强度
     private static final int MAX_ENTRY_BYTES = 64 * 1024 * 1024;
     private static final int MAX_TOTAL_BYTES = 256 * 1024 * 1024;
 
@@ -198,85 +193,13 @@ public class BackupActivity extends Activity {
     private byte[] collectIntoZip() throws Throwable {
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
         ZipOutputStream zos = new ZipOutputStream(bos);
-        // keys.txt 保持旧格式（C/P/A 凭据），旧版本 App 也能照常恢复；
-        // extra.txt 携带新版数据（历史、用量与白名单展示偏好），旧版本会忽略该条目。
-        addKeys(zos);
-        addExtras(zos);
+        byte[] data = BackupData.collect(this).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        zos.putNextEntry(new ZipEntry(BackupData.ENTRY));
+        zos.write(data);
+        zos.closeEntry();
         zos.finish();
         zos.close();
         return bos.toByteArray();
-    }
-
-    /** 主 Key 和多账户 Key 都写入 keys.txt；账户名用 Base64，避免分隔符冲突。 */
-    private void addKeys(ZipOutputStream zos) throws Throwable {
-        StringBuilder sb = new StringBuilder();
-        // 自定义配置也带上，否则恢复后 Key 找不到对应条目。
-        for (CustomProviderStore.Item it : CustomProviderStore.list(this)) {
-            sb.append("C\t").append(it.id).append('\t')
-                    .append(b64(CustomProviderStore.encode(it))).append('\n');
-        }
-        for (int pid = 0; pid <= ProviderConfig.PROVIDER_MAX; pid++) {
-            String v = safeRead("provider_" + pid + "_api_key");
-            if (v == null || v.isEmpty()) continue;
-            sb.append("P\t").append(pid).append('\t').append(b64(v)).append('\n');
-        }
-        for (int pid = 0; pid <= ProviderConfig.PROVIDER_MAX; pid++) {
-            List<AccountManager.Account> accounts = AccountManager.getAccounts(this, pid);
-            for (AccountManager.Account a : accounts) {
-                if (a == null || a.key == null || a.key.isEmpty()) continue;
-                sb.append("A\t").append(pid).append('\t')
-                        .append(b64(a.name == null ? "" : a.name)).append('\t')
-                        .append(b64(a.key)).append('\n');
-            }
-        }
-        if (sb.length() == 0) return;
-        zos.putNextEntry(new ZipEntry("keys.txt"));
-        zos.write(sb.toString().getBytes("UTF-8"));
-        zos.closeEntry();
-    }
-
-    /** 新版数据扩展：写入单独条目，不改 keys.txt 的字段顺序，旧备份/旧版客户端都兼容。 */
-    private void addExtras(ZipOutputStream zos) throws Throwable {
-        String extra = asia.rxh.apibalance.data.BackupExtras.collect(this);
-        if (extra == null || extra.isEmpty()) return;
-        byte[] data = extra.getBytes("UTF-8");
-        if (data.length > asia.rxh.apibalance.data.BackupExtras.MAX_SIZE_BYTES) return;
-        zos.putNextEntry(new ZipEntry(asia.rxh.apibalance.data.BackupExtras.ENTRY));
-        zos.write(data);
-        zos.closeEntry();
-    }
-
-    private String safeRead(String key) {
-        try {
-            return CryptoManager.read(this, key);
-        } catch (Throwable t) {
-            return null;
-        }
-    }
-
-    private void addDir(ZipOutputStream zos, File dir, String prefix) throws Throwable {
-        File[] files = dir == null ? null : dir.listFiles();
-        if (files == null) return;
-        for (File f : files) {
-            if (f == null || !f.isFile()) continue;
-            String n = f.getName();
-            if (n.endsWith("-journal") || n.endsWith("-wal")) continue;
-            // 旧备份口令和本机 Keystore 密文没有恢复价值，不带走
-            if ("backup_prefs.xml".equals(n) || "secure_prefs.xml".equals(n)
-                    || "ds_backup_prefs.xml".equals(n) || "ds_secure_prefs.xml".equals(n)) continue;
-            ByteArrayOutputStream b = new ByteArrayOutputStream();
-            try (InputStream in = new java.io.FileInputStream(f)) {
-                byte[] buf = new byte[8192];
-                int c;
-                while ((c = in.read(buf)) > 0) {
-                    b.write(buf, 0, c);
-                    if (b.size() > MAX_ENTRY_BYTES) throw new java.io.IOException("entry too large");
-                }
-            }
-            zos.putNextEntry(new ZipEntry(prefix + n));
-            zos.write(b.toByteArray());
-            zos.closeEntry();
-        }
     }
 
     private void pickBackupFile() {
@@ -311,10 +234,7 @@ public class BackupActivity extends Activity {
             try {
                 byte[] raw = readAll(uri);
                 if (raw.length > 4 && raw[0] == 0x50 && raw[1] == 0x4B) {
-                    ZipInputStream z0 = new ZipInputStream(new ByteArrayInputStream(raw));
-                    ZipEntry e0 = z0.getNextEntry();
-                    if (e0 != null) raw = readEntry(z0, MAX_ENTRY_BYTES);
-                    z0.close();
+                    raw = unwrapOuterZip(raw);
                 }
                 byte[] zip = decrypt(raw, pwd);
                 // 先验签再落盘：签名不对或没有签名，直接拒绝，避免恶意备份注入偏好
@@ -333,8 +253,8 @@ public class BackupActivity extends Activity {
                             android.os.Process.killProcess(android.os.Process.myPid());
                         }, null));
             } catch (Throwable t) {
-                if (t instanceof LegacyBackupException) {
-                    runOnUiThread(this::showLegacyConverter);
+                if (t instanceof UnsupportedBackupException) {
+                    runOnUiThread(() -> toast(getString(R.string.backup_legacy_unsupported)));
                     return;
                 }
                 final boolean sigBad = t instanceof SecurityException;
@@ -344,18 +264,20 @@ public class BackupActivity extends Activity {
         });
     }
 
-    /** 旧格式备份：不猜、不勉强解，直接说清楚去哪里转换（转换在浏览器里完成，文件不出本机）。 */
-    private void showLegacyConverter() {
-        UiDialog.showConfirm(this, getString(R.string.backup_legacy_title),
-                getString(R.string.backup_legacy_msg, CONVERTER_URL),
-                getString(R.string.backup_legacy_open), getString(R.string.dlg_cancel),
-                () -> {
-                    try {
-                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(CONVERTER_URL)));
-                    } catch (Throwable t) {
-                        toast(CONVERTER_URL);
-                    }
-                }, null);
+    /** 导出的 ZIP 只允许包一层 backup.enc，多余/伪造条目一律拒绝。 */
+    private static byte[] unwrapOuterZip(byte[] raw) throws Throwable {
+        ZipInputStream zis = new ZipInputStream(new ByteArrayInputStream(raw));
+        try {
+            ZipEntry e = zis.getNextEntry();
+            if (e == null || !"backup.enc".equals(e.getName())) {
+                throw new java.io.IOException("unexpected outer zip");
+            }
+            byte[] inner = readEntry(zis, MAX_ENTRY_BYTES);
+            if (zis.getNextEntry() != null) throw new java.io.IOException("extra outer entry");
+            return inner;
+        } finally {
+            zis.close();
+        }
     }
 
     private byte[] readAll(Uri uri) throws Throwable {
@@ -385,73 +307,26 @@ public class BackupActivity extends Activity {
     }
 
     /**
-     * 解包恢复。返回未能写入的记录条数：恢复是“尽力而为”，但失败条数必须回传给用户，
-     * 不能恢复完一半还提示“已恢复”。
+     * 解包恢复：新版加密 zip 必须且只能包含一个 data.txt。
+     * 旧 keys.txt/extra.txt、重复条目或夹带其他文件都直接拒绝，不写任何数据。
      */
     private int unpackZip(byte[] zip) throws Throwable {
-        int failed = 0;
         ZipInputStream zis = new ZipInputStream(new ByteArrayInputStream(zip));
+        byte[] raw = null;
         try {
             ZipEntry e;
             while ((e = zis.getNextEntry()) != null) {
                 String name = e.getName().replace('\\', '/');
-                // 恢复白名单：keys.txt 与新版 extra.txt。其余 shared_prefs / databases 一律不写，
-                // 否则伪造备份可以塞 lock_enabled、hide_balance 这类行为开关；
-                // extra.txt 内部也只按固定白名单校验键名和类型。
-                if ("keys.txt".equals(name)) {
-                    failed += readKeysInto(zis);
-                } else if (asia.rxh.apibalance.data.BackupExtras.ENTRY.equals(name)) {
-                    byte[] raw = readEntry(zis, asia.rxh.apibalance.data.BackupExtras.MAX_SIZE_BYTES);
-                    String txt = new String(raw, "UTF-8");
-                    failed += asia.rxh.apibalance.data.BackupExtras.restore(this, txt);
+                if (!BackupData.ENTRY.equals(name) || raw != null) {
+                    throw new java.io.IOException("unexpected backup entry");
                 }
-                // 其余条目直接跳过，不落盘
+                raw = readEntry(zis, BackupData.MAX_SIZE_BYTES);
             }
         } finally {
             zis.close();
         }
-        return failed;
-    }
-
-    /** 内置服务商或已恢复的自定义服务商，其它 id 一律丢弃。 */
-    private static boolean isKnownProvider(int pid) {
-        return pid >= 0 && (pid <= ProviderConfig.PROVIDER_MAX || ProviderConfig.isCustomId(pid));
-    }
-
-    /** keys.txt：P=主 Key，A=多账户；同时兼容旧版“pid\tBase64”格式。返回写失败的条数。 */
-    private int readKeysInto(ZipInputStream zis) throws Throwable {
-        int failed = 0;
-        String txt = new String(readEntry(zis, 4 * 1024 * 1024), "UTF-8");
-        for (String line : txt.split("\n")) {
-            if (line.trim().isEmpty()) continue;
-            String[] parts = line.split("\t");
-            try {
-                boolean ok;
-                if ("C".equals(parts[0]) && parts.length >= 3) {
-                    CustomProviderStore.Item it = CustomProviderStore.decode(unb64(parts[2]));
-                    ok = it != null && CustomProviderStore.restore(this, it);
-                } else if ("P".equals(parts[0]) && parts.length >= 3) {
-                    int pid = Integer.parseInt(parts[1]);
-                    if (!isKnownProvider(pid)) continue;
-                    ok = CryptoManager.save(this, "provider_" + pid + "_api_key", unb64(parts[2]));
-                } else if ("A".equals(parts[0]) && parts.length >= 4) {
-                    int pid = Integer.parseInt(parts[1]);
-                    if (!isKnownProvider(pid)) continue;
-                    ok = AccountManager.saveAccount(this, pid, unb64(parts[2]), unb64(parts[3]));
-                } else if (parts.length >= 2) {
-                    int pid = Integer.parseInt(parts[0]);
-                    if (!isKnownProvider(pid)) continue;
-                    ok = CryptoManager.save(this, "provider_" + pid + "_api_key", unb64(parts[1]));
-                } else {
-                    ok = false;
-                }
-                if (!ok) failed++;
-            } catch (Throwable t) {
-                failed++;
-                Diag.w("BackupActivity.readKeys", t);
-            }
-        }
-        return failed;
+        if (raw == null) throw new java.io.IOException("missing backup data");
+        return BackupData.restore(this, new String(raw, "UTF-8"));
     }
 
     // ---------- 崩溃页紧急导出 ----------
@@ -467,78 +342,13 @@ public class BackupActivity extends Activity {
     private static byte[] collectZipStatic(android.content.Context ctx) throws Throwable {
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
         ZipOutputStream zos = new ZipOutputStream(bos);
-        // 同上：keys.txt（旧格式凭据）+ extra.txt（新版数据，旧版忽略）
-        addKeysStatic(ctx, zos);
-        String extra = asia.rxh.apibalance.data.BackupExtras.collect(ctx);
-        if (extra != null && !extra.isEmpty()) {
-            byte[] data = extra.getBytes("UTF-8");
-            if (data.length <= asia.rxh.apibalance.data.BackupExtras.MAX_SIZE_BYTES) {
-                zos.putNextEntry(new ZipEntry(asia.rxh.apibalance.data.BackupExtras.ENTRY));
-                zos.write(data);
-                zos.closeEntry();
-            }
-        }
+        byte[] data = BackupData.collect(ctx).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        zos.putNextEntry(new ZipEntry(BackupData.ENTRY));
+        zos.write(data);
+        zos.closeEntry();
         zos.finish();
         zos.close();
         return bos.toByteArray();
-    }
-
-    private static void addKeysStatic(android.content.Context ctx, ZipOutputStream zos) throws Throwable {
-        StringBuilder sb = new StringBuilder();
-        for (CustomProviderStore.Item it : CustomProviderStore.list(ctx)) {
-            sb.append("C\t").append(it.id).append('\t')
-                    .append(b64(CustomProviderStore.encode(it))).append('\n');
-        }
-        for (int pid = 0; pid <= ProviderConfig.PROVIDER_MAX; pid++) {
-            String v = safeReadStatic(ctx, "provider_" + pid + "_api_key");
-            if (v == null || v.isEmpty()) continue;
-            sb.append("P\t").append(pid).append('\t').append(b64(v)).append('\n');
-        }
-        for (int pid = 0; pid <= ProviderConfig.PROVIDER_MAX; pid++) {
-            List<AccountManager.Account> accounts = AccountManager.getAccounts(ctx, pid);
-            for (AccountManager.Account a : accounts) {
-                if (a == null || a.key == null || a.key.isEmpty()) continue;
-                sb.append("A\t").append(pid).append('\t')
-                        .append(b64(a.name == null ? "" : a.name)).append('\t')
-                        .append(b64(a.key)).append('\n');
-            }
-        }
-        if (sb.length() == 0) return;
-        zos.putNextEntry(new ZipEntry("keys.txt"));
-        zos.write(sb.toString().getBytes("UTF-8"));
-        zos.closeEntry();
-    }
-
-    private static String safeReadStatic(android.content.Context ctx, String key) {
-        try {
-            return CryptoManager.read(ctx, key);
-        } catch (Throwable t) {
-            return null;
-        }
-    }
-
-    private static void addDirStatic(ZipOutputStream zos, File dir, String prefix) throws Throwable {
-        File[] files = dir == null ? null : dir.listFiles();
-        if (files == null) return;
-        for (File f : files) {
-            if (f == null || !f.isFile()) continue;
-            String n = f.getName();
-            if (n.endsWith("-journal") || n.endsWith("-wal")) continue;
-            if ("backup_prefs.xml".equals(n) || "secure_prefs.xml".equals(n)
-                    || "ds_backup_prefs.xml".equals(n) || "ds_secure_prefs.xml".equals(n)) continue;
-            ByteArrayOutputStream b = new ByteArrayOutputStream();
-            try (InputStream in = new java.io.FileInputStream(f)) {
-                byte[] buf = new byte[8192];
-                int c;
-                while ((c = in.read(buf)) > 0) {
-                    b.write(buf, 0, c);
-                    if (b.size() > MAX_ENTRY_BYTES) throw new java.io.IOException("entry too large");
-                }
-            }
-            zos.putNextEntry(new ZipEntry(prefix + n));
-            zos.write(b.toByteArray());
-            zos.closeEntry();
-        }
     }
 
     private static String saveToDownloadsStatic(android.content.Context ctx, byte[] data, String name)
@@ -582,15 +392,15 @@ public class BackupActivity extends Activity {
 
     // ---------- 加密 ----------
 
-    /** 备份尾部 40 字节：32 字节 HMAC + 8 字节标记；标记用于区分老备份。 */
-    private static final byte[] SIG_MAGIC = "APIBAL01".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    /** 备份尾部 40 字节：32 字节 HMAC + 8 字节标记；v4 使用新的独立签名标记。 */
+    private static final byte[] SIG_MAGIC = "APIBAL02".getBytes(java.nio.charset.StandardCharsets.UTF_8);
 
     /** 签名密钥 = PBKDF2(口令) 再混入应用内置常量。 */
     static byte[] signKey(String pwd) throws Throwable {
         javax.crypto.SecretKeyFactory f = javax.crypto.SecretKeyFactory
                 .getInstance("PBKDF2WithHmacSHA256");
         javax.crypto.spec.PBEKeySpec spec = new javax.crypto.spec.PBEKeySpec(
-                pwd.toCharArray(), "APIBalance-backup-sign-v2".getBytes("UTF-8"), 10000, 256);
+                pwd.toCharArray(), "APIBalance-backup-sign-v3".getBytes("UTF-8"), 10000, 256);
         byte[] pwdKey = f.generateSecret(spec).getEncoded();
         javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
         mac.init(new javax.crypto.spec.SecretKeySpec(pwdKey, "HmacSHA256"));
@@ -633,12 +443,11 @@ public class BackupActivity extends Activity {
     /**
      * AAD 绑定格式元数据：magic || version || kdfId || 迭代次数(大端) || salt。
      * 换版本、换 KDF、换迭代次数或换 salt 都会让 GCM 直接校验失败，防降级与替换。
-     * 网页转换工具 docs/assets/js/backup-convert.js 里的 aadFor() 必须与此处逐字节一致，改这里要同步改那边。
      */
     private static byte[] aad(byte[] salt) {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         out.write(MAGIC, 0, MAGIC.length);
-        out.write(3);
+        out.write(4);
         out.write(1); // 1 = PBKDF2-HMAC-SHA256
         int it = PBKDF2_ITERATIONS;
         out.write(new byte[]{(byte) (it >>> 24), (byte) (it >>> 16), (byte) (it >>> 8), (byte) it}, 0, 4);
@@ -663,10 +472,10 @@ public class BackupActivity extends Activity {
         return out.toByteArray();
     }
 
-    /** 只认 v3。 */
+    /** 只认新版 v4；旧版格式直接拒绝，不再兼容或引导转换。 */
     private static byte[] decrypt(byte[] blob, String pwd) throws Throwable {
         if (blob == null || !startsWith(blob, MAGIC)) {
-            throw new LegacyBackupException(startsWith(blob, MAGIC_V2) ? 2 : 1);
+            throw new UnsupportedBackupException();
         }
         int off = MAGIC.length;
         if (blob.length < off + 16 + 12 + 16) throw new java.io.IOException("bad");
@@ -679,13 +488,10 @@ public class BackupActivity extends Activity {
         return c.doFinal(enc);
     }
 
-    /** 旧格式备份：不再尝试解密，直接提示去网页转换（转换在浏览器本地完成，不上传）。 */
-    static final class LegacyBackupException extends Exception {
-        final int version;
-
-        LegacyBackupException(int version) {
-            super("legacy backup v" + version);
-            this.version = version;
+    /** 非当前 v4 格式：统一拒绝，不猜测、不降级、不兼容旧备份。 */
+    static final class UnsupportedBackupException extends Exception {
+        UnsupportedBackupException() {
+            super("unsupported backup format");
         }
     }
 
@@ -706,16 +512,6 @@ public class BackupActivity extends Activity {
         byte[] out = new byte[len];
         System.arraycopy(data, off, out, 0, len);
         return out;
-    }
-
-    private static String b64(String s) {
-        return android.util.Base64.encodeToString(s.getBytes(java.nio.charset.StandardCharsets.UTF_8),
-                android.util.Base64.NO_WRAP);
-    }
-
-    private static String unb64(String s) {
-        return new String(android.util.Base64.decode(s, android.util.Base64.NO_WRAP),
-                java.nio.charset.StandardCharsets.UTF_8);
     }
 
     private void toast(String msg) {

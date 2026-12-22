@@ -75,12 +75,15 @@ final class StorageWaitController {
                 }
             };
             try {
-                IntentFilter filter = new IntentFilter(Intent.ACTION_USER_UNLOCKED);
-                if (Build.VERSION.SDK_INT >= 33) {
-                    activity.registerReceiver(unlockReceiver, filter,
-                            Context.RECEIVER_NOT_EXPORTED);
-                } else {
-                    activity.registerReceiver(unlockReceiver, filter);
+                // ACTION_USER_UNLOCKED 是 Android 7（API 24）才加入的；Android 6 由下面的轮询兜底
+                if (Build.VERSION.SDK_INT >= 24) {
+                    IntentFilter filter = new IntentFilter(Intent.ACTION_USER_UNLOCKED);
+                    if (Build.VERSION.SDK_INT >= 33) {
+                        activity.registerReceiver(unlockReceiver, filter,
+                                Context.RECEIVER_NOT_EXPORTED);
+                    } else {
+                        activity.registerReceiver(unlockReceiver, filter);
+                    }
                 }
             } catch (Throwable diagErr) {
                 Diag.w("MainActivity.unlockReceiver", diagErr);
