@@ -8,7 +8,6 @@ package asia.rxh.apibalance.ui;
 import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.data.AppPrefs;
-import asia.rxh.apibalance.debug.ProQuiz;
 import asia.rxh.apibalance.model.CustomProviderStore;
 import asia.rxh.apibalance.model.ProviderConfig;
 import asia.rxh.apibalance.net.NetworkClient;
@@ -204,9 +203,8 @@ public class OnboardingActivity extends Activity {
         // 跳过也要把当前这一屏选好的东西存下来，否则用户会觉得跳过根本没用
         try {
             readPersonalize();
-            // 跳过时专业模式已经在开关那一步答过题，别再丢「待答题」给主界面
+            // 跳过时专业模式已在开关那一步通过免责声明确认，这里只保存状态。
             AppPrefs.setProMode(this, proMode);
-            AppPrefs.setPendingProQuiz(this, false);
             AppPrefs.setLegacyUi(this, legacyUi);
         } catch (Throwable diagErr) {
             Diag.w("OnboardingActivity", diagErr);
@@ -908,16 +906,14 @@ public class OnboardingActivity extends Activity {
 
         swPro = new Switch(this);
         swPro.setChecked(proMode);
-        // 专业模式开关处立即答题，答对后才开启。
+        // 专业模式开关处先弹免责声明，明确同意后才开启。
         swPro.setOnCheckedChangeListener((b, checked) -> {
             if (checked && !proMode) {
-                // 先退回关闭，答对了再打开
                 swPro.setChecked(false);
-                ProQuiz.start(OnboardingActivity.this,
-                        () -> {
-                            proMode = true;
-                            swPro.setChecked(true);
-                        }, null);
+                ProModeDisclaimer.showForEnable(OnboardingActivity.this, () -> {
+                    proMode = true;
+                    if (swPro != null) swPro.setChecked(true);
+                });
                 return;
             }
             proMode = checked;
@@ -988,9 +984,8 @@ public class OnboardingActivity extends Activity {
         // 保存个性化
         AppPrefs.setLanguage(this, langChoice);
         AndroidThemeManager.set(this, themeChoice);
-        // 开关阶段已答题，这里只保存状态。
+        // 开关阶段已弹出免责声明确认，这里只保存状态。
         AppPrefs.setProMode(this, proMode);
-        AppPrefs.setPendingProQuiz(this, false);
         AppPrefs.setLegacyUi(this, legacyUi);
 
         AppPrefs.setOnboardingDone(this, true);

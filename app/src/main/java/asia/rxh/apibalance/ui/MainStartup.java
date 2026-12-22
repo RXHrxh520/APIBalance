@@ -15,7 +15,6 @@ import android.view.WindowManager;
 import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.debug.CrashHandler;
-import asia.rxh.apibalance.debug.ProQuiz;
 import asia.rxh.apibalance.debug.UpdateNotice;
 import asia.rxh.apibalance.model.RemoteConfig;
 import asia.rxh.apibalance.net.UpdateChecker;
@@ -31,17 +30,6 @@ final class MainStartup {
     private static final String PREFS_NAME = "balance_prefs";
 
     private MainStartup() {
-    }
-
-    /** 待办的专业模式答题：等布局完成再弹，onCreate 里直接弹会被吞掉。 */
-    static void handlePendingQuiz(MainActivity activity) {
-        if (!AppPrefs.isPendingProQuiz(activity)) return;
-        AppPrefs.setPendingProQuiz(activity, false);
-        final View quizRoot = activity.findViewById(android.R.id.content);
-        if (quizRoot != null) {
-            quizRoot.post(() -> ProQuiz.start(activity,
-                    () -> AppPrefs.setProMode(activity, true)));
-        }
     }
 
     /** 崩溃捕获、仓库公告与版本更新说明。@return true 表示检测到上次崩溃并已跳转 */

@@ -395,7 +395,7 @@
                 <ImageView
                     android:layout_width="24dp"
                     android:layout_height="24dp"
-                    android:src="@drawable/ic_search"
+                    android:src="@drawable/ic_n_shield"
                     android:contentDescription="@string/sec_center_title" />
                 <LinearLayout
                     android:layout_width="0dp"

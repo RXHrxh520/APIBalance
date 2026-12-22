@@ -430,15 +430,6 @@ public final class AppPrefs {
         return System.currentTimeMillis() < getMuteNoticeUntil(c);
     }
 
-    /** 引导页选了专业模式，进主界面后补答 5 道安全题。 */
-    public static boolean isPendingProQuiz(Context c) {
-        return readBool(c, "pending_pro_quiz", false);
-    }
-
-    public static void setPendingProQuiz(Context c, boolean pending) {
-        writeBool(c, "pending_pro_quiz", pending);
-    }
-
     /** 是否已经提示过「长按可自定义峰谷文案」。 */
     public static boolean isQuipHintShown(Context c) {
         return readBool(c, "quip_hint_shown", false);
@@ -685,7 +676,7 @@ public final class AppPrefs {
     }
 
     /** 用户协议与隐私政策版本。 */
-    public static final String LEGAL_VERSION = "1.0";
+    public static final String LEGAL_VERSION = "2.0";
 
     /** 当前版本协议是否已被用户接受。 */
     public static boolean isLegalAccepted(Context c) {
@@ -698,7 +689,8 @@ public final class AppPrefs {
     }
 
     public static boolean isProMode(Context c) {
-        return readBool(c, KEY_PRO_MODE, true); // 默认专业模式开（保持现状）
+        // 专业模式默认关闭；必须阅读并同意免责声明后才开启。
+        return readBool(c, KEY_PRO_MODE, false);
     }
 
     public static void setProMode(Context c, boolean b) {

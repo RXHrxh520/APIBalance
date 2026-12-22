@@ -24,6 +24,6 @@ permalink: /i18n-audit.html
 ## 仍属有意保留的硬编码中文
 
 - `DevPanelActivity`（隐藏开发者面板）。
-- `ProQuiz` 已改为直接读取 `quiz_q1..5` / `quiz_N_a|b|c` 资源，五语言生效，不再维护代码内题库。
+- 专业模式改为五语言 `pro_mode_disclaimer*` 免责声明，需用户明确同意才可开启。
 - `ProviderCatalog` 服务商中文品牌名（品牌专名）。
 - 内部日志、诊断字段与异常文本（不面向界面）；调试页操作状态已五语言化，`key: value` 形式的设备/配置诊断字段仍保留英文键名。

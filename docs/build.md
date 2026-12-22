@@ -111,7 +111,7 @@ app/src/main/java/asia/rxh/apibalance/
 │   ├── Adaptive.java                 # 屏幕形态判断与内容限宽
 │   ├── TvFocus.java                  # 电视/键盘焦点与按键适配（保留触摸手势）
 │   ├── DevicePreflight.java          # 启动环境预检与电视端能力提示
-│   ├── OnboardingActivity.java       # 首次引导（分步 + 专业模式答题）
+│   ├── OnboardingActivity.java       # 首次引导（分步 + 专业模式免责声明确认）
 │   ├── OnboardingPageScaffold.java   # 引导页通用骨架与步骤排版
 │   ├── ProviderCenterActivity.java   # 查余额中心：服务商选择/密钥状态/自定义入口
 │   ├── CustomProviderActivity.java   # 自定义服务商表单
@@ -206,7 +206,7 @@ app/src/main/java/asia/rxh/apibalance/
     ├── CrashHandler.java             # 崩溃捕获
     ├── DebugFixtures.java            # Debug 专用接口夹具
     ├── DebugScreenshot.java          # View 树导出 PNG
-    ├── ProQuiz.java                  # 专业模式安全小测验
+    ├── ProModeDisclaimer.java        # 专业模式免责声明（设置/引导共用）
     └── UpdateNotice.java             # 更新说明（每版本展示一次）
 ```
 

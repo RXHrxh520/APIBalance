@@ -6,7 +6,6 @@ import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.data.PrivacyPrefs;
 import asia.rxh.apibalance.data.ThemePrefs;
 import asia.rxh.apibalance.data.TokenUsageStore;
-import asia.rxh.apibalance.debug.ProQuiz;
 import asia.rxh.apibalance.model.ProviderConfig;
 import asia.rxh.apibalance.model.SettingsCatalog;
 import asia.rxh.apibalance.model.SettingsRoute;

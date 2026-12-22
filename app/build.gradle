@@ -40,18 +40,42 @@ if (rxhSourceEpoch != null && rxhSourceEpoch ==~ /[0-9]+/) {
     rxhBuildTimeFmt.timeZone = java.util.TimeZone.getTimeZone('UTC')
 }
 
+// 构建信息统一从这一处注入 BuildConfig，依赖声明页不再手写版本号。
+def rxhCompileSdk = 37
+def rxhMinSdk = 23
+def rxhTargetSdk = 37
+def rxhBuildTools = '37.0.0'
+def rxhOkHttpVersion = '4.12.1'
+def rxhGsonVersion = '2.14.0'
+def rxhAgpVersion = rootProject.ext.rxhAgpVersion ?: 'unknown'
+def rxhGradleVersion = gradle.gradleVersion
+def rxhJavaVersion = System.getProperty('java.version') ?: 'unknown'
+def rxhJavaVendor = System.getProperty('java.vendor') ?: 'unknown'
+def rxhJavaArch = System.getProperty('os.arch') ?: 'unknown'
+
 android {
     namespace 'asia.rxh.apibalance'
-    compileSdk 37
-    buildToolsVersion '37.0.0'
+    compileSdk rxhCompileSdk
+    buildToolsVersion rxhBuildTools
 
     defaultConfig {
         applicationId 'asia.rxh.apibalance'
-        minSdk 23
-        targetSdk 37
+        minSdk rxhMinSdk
+        targetSdk rxhTargetSdk
         versionCode 16
         versionName '1.5.9'
         buildConfigField "String", "BUILD_TIME", "\"" + rxhBuildTimeFmt.format(rxhBuildDate) + "\""
+        buildConfigField "String", "BUILD_JDK", "\"" + rxhJavaVersion + "\""
+        buildConfigField "String", "BUILD_JDK_VENDOR", "\"" + rxhJavaVendor + "\""
+        buildConfigField "String", "BUILD_JDK_ARCH", "\"" + rxhJavaArch + "\""
+        buildConfigField "String", "BUILD_GRADLE", "\"" + rxhGradleVersion + "\""
+        buildConfigField "String", "BUILD_AGP", "\"" + rxhAgpVersion + "\""
+        buildConfigField "String", "BUILD_TOOLS", "\"" + rxhBuildTools + "\""
+        buildConfigField "int", "MIN_SDK", "${rxhMinSdk}"
+        buildConfigField "int", "TARGET_SDK", "${rxhTargetSdk}"
+        buildConfigField "int", "COMPILE_SDK", "${rxhCompileSdk}"
+        buildConfigField "String", "OKHTTP_VERSION", "\"" + rxhOkHttpVersion + "\""
+        buildConfigField "String", "GSON_VERSION", "\"" + rxhGsonVersion + "\""
     }
 
     buildFeatures {
@@ -133,10 +157,10 @@ dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar', '*.aar'])
     addGeneratedAppDependencies(project)
     // 现代网络 / JSON 依赖
-    implementation 'com.squareup.okhttp3:okhttp:4.12.1'
+    implementation "com.squareup.okhttp3:okhttp:${rxhOkHttpVersion}"
     // 自定义 DoH：复用 OkHttp 的 DNS over HTTPS 实现，不手写 DNS 报文
-    implementation 'com.squareup.okhttp3:okhttp-dnsoverhttps:4.12.1'
-    implementation 'com.google.code.gson:gson:2.14.0'
+    implementation "com.squareup.okhttp3:okhttp-dnsoverhttps:${rxhOkHttpVersion}"
+    implementation "com.google.code.gson:gson:${rxhGsonVersion}"
 
     // 本地单元测试；CI 的 testDebugUnitTest 会跑这里的用例。
     testImplementation 'junit:junit:4.13.2'

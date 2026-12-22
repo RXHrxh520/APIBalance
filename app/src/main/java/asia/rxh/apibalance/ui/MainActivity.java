@@ -109,7 +109,6 @@ public class MainActivity extends Activity {
         DebugFixtures.clear();
 
         registerQuickShortcut();
-        MainStartup.handlePendingQuiz(this);
         if (MainStartup.handleStartupTasks(this)) return;
 
         MainStartup.applyWindowFlags(this);

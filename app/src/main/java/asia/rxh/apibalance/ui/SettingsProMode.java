@@ -12,12 +12,11 @@ import android.widget.Switch;
 
 import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.data.AppPrefs;
-import asia.rxh.apibalance.debug.ProQuiz;
 
 /**
  * 专业模式开关（从 SettingsFragment 里拆出来的）。
  * 关闭时把高级项（代理、网络、调试、依赖、Token 估算等）淡出并隐藏，
- * 开启前要先过 5 道 API 安全小测验。
+ * 开启前必须完整阅读并同意专业模式免责声明，取消则保持关闭。
  */
 public final class SettingsProMode {
 
@@ -49,12 +48,12 @@ public final class SettingsProMode {
         rowProMode.setOnClickListener(v -> swProMode.setChecked(!swProMode.isChecked()));
         swProMode.setOnCheckedChangeListener((b, isChecked) -> {
             if (isChecked && !AppPrefs.isProMode(act)) {
-                // 开启前先答题，答完才真正写入偏好
+                // 先退回关闭，用户阅读并同意免责声明后才真正写入偏好。
                 swProMode.setChecked(false);
-                ProQuiz.start(act, () -> {
+                ProModeDisclaimer.showForEnable(act, () -> {
                     AppPrefs.setProMode(act, true);
+                    // checked 变化会触发监听器写入并调用 applyPro，这里不重复播放动画。
                     swProMode.setChecked(true);
-                    applyPro.apply(true, proViews);
                 });
                 return;
             }
@@ -62,9 +61,7 @@ public final class SettingsProMode {
             applyPro.apply(isChecked, proViews);
         });
         if (btnProHelp != null) {
-            btnProHelp.setOnClickListener(v -> UiDialog.showConfirm(act,
-                    act.getString(R.string.pro_mode_title), act.getString(R.string.pro_mode_help),
-                    act.getString(R.string.j_016), null, null, null));
+            btnProHelp.setOnClickListener(v -> ProModeDisclaimer.showInfo(act));
         }
     }
 
