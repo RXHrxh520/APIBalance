@@ -836,6 +836,7 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="err_http_code">Request failed (HTTP %1$d)</string>
     <string name="err_parse_simple">%1$s returned data the app cannot parse; the API may have changed</string>
     <string name="err_cert_expired">%1$s\'s server certificate is invalid (most likely expired), so Android blocks the connection. This isn\'t an app issue — it recovers once the site fixes its certificate</string>
+    <string name="err_tls_handshake">TLS handshake with %1$s failed (common on older Android versions, proxies or network middleboxes). Check network, proxy and system time, then retry</string>
     <string name="err_unsupported">%1$s does not support automatic queries yet</string>
     <string name="err_network_short">Network request failed; check the connection or proxy</string>
     <string name="err_volc_credential">Volcengine Ark requires AccessKey|SecretKey</string>
@@ -1052,7 +1053,7 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="lock_enter_system">Unlock with your screen lock</string>
     <string name="lock_system_unavailable">Screen lock unavailable. Set one in system settings.</string>
     <string name="onb_welcome_f1_title">All balances in one place</string>
-    <string name="onb_welcome_f1_desc">22 providers, with balance, cost and quota kept apart</string>
+    <string name="onb_welcome_f1_desc">%1$d providers, with balance, cost and quota kept apart</string>
     <string name="onb_welcome_f2_title">Keys stay on device</string>
     <string name="onb_welcome_f2_desc">Encrypted with the system keystore; never uploaded</string>
     <string name="onb_welcome_f3_title">Make it yours</string>

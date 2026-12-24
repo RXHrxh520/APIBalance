@@ -832,6 +832,7 @@
     <string name="err_http_code">請求失敗（HTTP %1$d）</string>
     <string name="err_parse_simple">%1$s 返回了無法識別的資料，介面可能已變更</string>
     <string name="err_cert_expired">%1$s 的伺服器憑證已失效（多半是過期了），安卓拒絕連線。這不是本程式的問題，等對方更新憑證後會自動恢復</string>
+    <string name="err_tls_handshake">%1$s 的 TLS 握手失敗（常見於舊版系統、代理或網路中間設備），請檢查網路、代理與系統時間後重試</string>
     <string name="err_unsupported">%1$s 暫不支援自動查詢</string>
     <string name="err_network_short">網路請求失敗，請檢查網路或代理</string>
     <string name="err_volc_credential">火山方舟請填寫 AccessKey|SecretKey</string>
@@ -1000,7 +1001,7 @@
     <string name="lock_enter_system">請用系統鎖屏密碼解鎖</string>
     <string name="lock_system_unavailable">系統鎖屏不可用，請先在系統設定裡設定密碼</string>
     <string name="onb_welcome_f1_title">一處看盡餘額</string>
-    <string name="onb_welcome_f1_desc">22 服務商，餘額、成本、配額分開看</string>
+    <string name="onb_welcome_f1_desc">%1$d 服務商，餘額、成本、配額分開看</string>
     <string name="onb_welcome_f2_title">Key 只留本機</string>
     <string name="onb_welcome_f2_desc">系統 Keystore 加密，不上傳伺服器</string>
     <string name="onb_welcome_f3_title">照你的習慣來</string>

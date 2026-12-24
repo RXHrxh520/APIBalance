@@ -893,6 +893,7 @@
     <string name="err_http_code">请求失败（HTTP %1$d）</string>
     <string name="err_parse_simple">%1$s 返回了无法识别的数据，接口可能已变更</string>
     <string name="err_cert_expired">%1$s 的服务器证书已失效（多半是过期了），安卓拒绝连接。这不是本程序的问题，等对方更新证书后会自动恢复</string>
+    <string name="err_tls_handshake">%1$s 的 TLS 握手失败（常见于旧版系统、代理或网络中间设备），请检查网络、代理和系统时间后重试</string>
     <string name="err_unsupported">%1$s 暂不支持自动查询</string>
     <string name="err_network_short">网络请求失败，请检查网络或代理</string>
     <string name="err_volc_credential">火山方舟请填写 AccessKey|SecretKey</string>
@@ -1072,7 +1073,7 @@
     <string name="lock_enter_system">请用系统锁屏密码解锁</string>
     <string name="lock_system_unavailable">系统锁屏不可用，请先在系统设置里设置密码</string>
     <string name="onb_welcome_f1_title">一处看尽余额</string>
-    <string name="onb_welcome_f1_desc">22 服务商，余额、成本、配额分开看</string>
+    <string name="onb_welcome_f1_desc">%1$d 服务商，余额、成本、配额分开看</string>
     <string name="onb_welcome_f2_title">Key 只留本机</string>
     <string name="onb_welcome_f2_desc">系统 Keystore 加密，不上传服务器</string>
     <string name="onb_welcome_f3_title">按你的习惯来</string>

@@ -412,7 +412,7 @@ final class SettingsBinder {
 
         if (btnOnboarding != null) {
             btnOnboarding.setOnClickListener(v -> {
-                AppPrefs.setOnboardingDone(host.getActivity(), false);
+                // 只传 from_start 标记，不改 onboardingDone；用户返回/跳过时不会掉进重新引导死循环。
                 android.content.Intent oi = new android.content.Intent(host.getActivity(), OnboardingActivity.class);
                 oi.putExtra("from_start", true);
                 oi.addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP

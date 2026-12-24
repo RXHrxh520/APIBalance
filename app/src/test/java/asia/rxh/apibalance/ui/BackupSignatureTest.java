@@ -1,5 +1,10 @@
 package asia.rxh.apibalance.ui;
 
+/*
+ * Copyright (c) 2026, 软小寒
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+
 import org.junit.Test;
 
 import java.nio.charset.StandardCharsets;

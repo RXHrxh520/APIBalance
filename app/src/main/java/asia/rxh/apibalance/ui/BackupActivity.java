@@ -7,6 +7,7 @@ import asia.rxh.apibalance.util.AppExecutors;
 import asia.rxh.apibalance.util.CryptoManager;
 import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.util.EnvChecker;
+import asia.rxh.apibalance.util.Pbkdf2;
 import asia.rxh.apibalance.util.PressFeedback;
 import asia.rxh.apibalance.util.ThemeManager;
 import asia.rxh.apibalance.util.ThemeUtils;
@@ -38,10 +39,7 @@ import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
 import javax.crypto.Cipher;
-import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.GCMParameterSpec;
-import javax.crypto.spec.IvParameterSpec;
-import javax.crypto.spec.PBEKeySpec;
 import javax.crypto.spec.SecretKeySpec;
 
 /** 备份与恢复：把 shared_prefs、databases 和 API Key 打包后用口令加密。 */
@@ -456,11 +454,8 @@ public class BackupActivity extends Activity {
 
     /** 签名密钥 = PBKDF2(口令) 再混入应用内置常量。 */
     static byte[] signKey(String pwd) throws Throwable {
-        javax.crypto.SecretKeyFactory f = javax.crypto.SecretKeyFactory
-                .getInstance("PBKDF2WithHmacSHA256");
-        javax.crypto.spec.PBEKeySpec spec = new javax.crypto.spec.PBEKeySpec(
-                pwd.toCharArray(), "APIBalance-backup-sign-v3".getBytes("UTF-8"), 10000, 256);
-        byte[] pwdKey = f.generateSecret(spec).getEncoded();
+        byte[] pwdKey = Pbkdf2.deriveSha256(pwd.toCharArray(),
+                "APIBalance-backup-sign-v3".getBytes("UTF-8"), 10000, 256);
         javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
         mac.init(new javax.crypto.spec.SecretKeySpec(pwdKey, "HmacSHA256"));
         return mac.doFinal(("APIBalance/" + EnvChecker.OFFICIAL_CERT_SHA256)
@@ -555,9 +550,7 @@ public class BackupActivity extends Activity {
     }
 
     private static SecretKeySpec key(String pwd, byte[] salt) throws Throwable {
-        SecretKeyFactory f = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
-        byte[] k = f.generateSecret(new PBEKeySpec(pwd.toCharArray(), salt,
-                PBKDF2_ITERATIONS, 256)).getEncoded();
+        byte[] k = Pbkdf2.deriveSha256(pwd.toCharArray(), salt, PBKDF2_ITERATIONS, 256);
         return new SecretKeySpec(k, "AES");
     }
 

@@ -832,6 +832,7 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="err_http_code">Peto malsukcesis (HTTP %1$d)</string>
     <string name="err_parse_simple">%1$s liveris neidentigeblajn datumojn; la interfaco eble ŝanĝiĝis</string>
     <string name="err_cert_expired">La servila atestilo de %1$s estas nevalida (plej verŝajne eksvalidiĝinta), do Android rifuzas la konekton. Ĉi tio ne estas problemo de la programo; ĝi mem resaniĝos post kiam la retejo riparos sian atestilon</string>
+    <string name="err_tls_handshake">TLS-intertraktado kun %1$s malsukcesis (ofte pro malnova Android, prokseo aŭ reta mezaperilo). Kontrolu reton, prokseon kaj sisteman horon, poste reprovu</string>
     <string name="err_unsupported">%1$s ankoraŭ ne subtenas aŭtomatan kontrolon</string>
     <string name="err_network_short">Reta peto malsukcesis; bonvolu kontroli la reton aŭ la prokseon</string>
     <string name="err_volc_credential">Por Volcengine Ark bonvolu enigi AccessKey|SecretKey</string>
@@ -1000,7 +1001,7 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="lock_enter_system">Malŝlosu per la sistema ŝlosilo</string>
     <string name="lock_system_unavailable">Sistema ŝlosilo ne disponeblas. Agordu ĝin en sistemaj agordoj.</string>
     <string name="onb_welcome_f1_title">Ĉiuj bilancoj unuloke</string>
-    <string name="onb_welcome_f1_desc">22 provizantoj, kun apartaj bilanco, kosto kaj kvoto</string>
+    <string name="onb_welcome_f1_desc">%1$d provizantoj, kun apartaj bilanco, kosto kaj kvoto</string>
     <string name="onb_welcome_f2_title">Ŝlosiloj restas sur la aparato</string>
     <string name="onb_welcome_f2_desc">Ĉifritaj per sistema keystore; neniam alŝutitaj</string>
     <string name="onb_welcome_f3_title">Laŭ via kutimo</string>

@@ -101,8 +101,10 @@ public class ExperimentalFragment extends Fragment {
                 setter.set(false);
                 if (button.getId() == R.id.sw_responsive) {
                     updateNavRow();
-                    // 关闭后重建界面，立即退回原来的单列设置页
-                    if (getActivity() != null) getActivity().recreate();
+                    // 直接通知 Activity 重新摆放导航，不再 recreate 丢失当前设置页。
+                    if (getActivity() instanceof MainActivity) {
+                        ((MainActivity) getActivity()).applyNavBarPosition();
+                    }
                 }
                 return;
             }
@@ -125,8 +127,10 @@ public class ExperimentalFragment extends Fragment {
                         }
                         if (button.getId() == R.id.sw_responsive) {
                             updateNavRow();
-                            // 打开后重建界面，平板/折叠屏立刻切到侧边或顶部导航
-                            if (getActivity() != null) getActivity().recreate();
+                            // 立即按新的导航位置重排，不重建 Activity，避免丢失设置页状态。
+                            if (getActivity() instanceof MainActivity) {
+                                ((MainActivity) getActivity()).applyNavBarPosition();
+                            }
                         }
                     },
                     null);

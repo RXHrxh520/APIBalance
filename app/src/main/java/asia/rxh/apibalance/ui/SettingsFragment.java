@@ -160,12 +160,10 @@ public class SettingsFragment extends Fragment {
                 android.widget.Toast.makeText(getActivity(),
                         getString(toNew ? R.string.legacy_switched_new : R.string.legacy_switched_old),
                         android.widget.Toast.LENGTH_SHORT).show();
-                // 整套界面（含底栏文案图标）要重建才生效
+                // 整套界面（含底栏文案图标）重建后生效；用 recreate 保留当前设置页
+                // 和导航栈，不再清空任务栈把用户丢回登录页。
                 try {
-                    Intent it = new Intent(getActivity(), MainActivity.class);
-                    it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                    startActivity(it);
-                    getActivity().finish();
+                    if (getActivity() != null) getActivity().recreate();
                 } catch (Throwable diagErr) {
                     Diag.w("SettingsFragment", diagErr);
                 }

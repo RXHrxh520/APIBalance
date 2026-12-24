@@ -8,6 +8,8 @@ package asia.rxh.apibalance.data;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import asia.rxh.apibalance.util.Pbkdf2;
+
 /** 锁屏密码、恢复代码与隐私开关。密码和恢复代码只保存加盐慢哈希。 */
 public final class PrivacyPrefs {
 
@@ -171,12 +173,7 @@ public final class PrivacyPrefs {
 
     static String pbkdf2(byte[] salt, String pw, int iterations) {
         try {
-            javax.crypto.SecretKeyFactory f =
-                    javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
-            javax.crypto.spec.PBEKeySpec spec =
-                    new javax.crypto.spec.PBEKeySpec(pw.toCharArray(), salt, iterations, 256);
-            byte[] dk = f.generateSecret(spec).getEncoded();
-            spec.clearPassword();
+            byte[] dk = Pbkdf2.deriveSha256(pw.toCharArray(), salt, iterations, 256);
             return toHex(dk);
         } catch (Exception e) {
             return null;

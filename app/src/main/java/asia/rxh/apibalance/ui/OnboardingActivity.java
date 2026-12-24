@@ -97,8 +97,14 @@ public class OnboardingActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         applyThemeBeforeSuper();
         super.onCreate(savedInstanceState);
+        // 从设置里重新运行引导时保留用户已有的专业模式/旧版界面选择，
+        // 不能因为点了一次跳过或返回就把已有设置重置成默认关闭。
+        proMode = AppPrefs.isProMode(this);
+        legacyUi = AppPrefs.isLegacyUi(this);
 
-        if (AppPrefs.isOnboardingDone(this)) {
+        boolean rerunFromSettings = getIntent() != null
+                && getIntent().getBooleanExtra("from_start", false);
+        if (AppPrefs.isOnboardingDone(this) && !rerunFromSettings) {
             gotoMain();
             return;
         }
@@ -586,7 +592,7 @@ public class OnboardingActivity extends Activity {
         animatePop(hero, 60);
 
         addFeature(root, featureRow(R.drawable.ic_n_tune, getString(R.string.onb_welcome_f1_title),
-                getString(R.string.onb_welcome_f1_desc)));
+                getString(R.string.onb_welcome_f1_desc, ProviderConfig.list().length)));
         addFeature(root, featureRow(R.drawable.ic_n_shield, getString(R.string.onb_welcome_f2_title),
                 getString(R.string.onb_welcome_f2_desc)));
         addFeature(root, featureRow(R.drawable.ic_n_palette, getString(R.string.onb_welcome_f3_title),

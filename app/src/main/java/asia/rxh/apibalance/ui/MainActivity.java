@@ -364,6 +364,10 @@ public class MainActivity extends Activity {
                 String group = args == null ? null : args.getString("group");
                 if (group != null && !group.isEmpty()) {
                     outState.putString(STATE_SETTINGS_ROUTE, group);
+                } else {
+                    // 旧版整页设置没有 group 参数；切换回新版时回到设置首页，
+                    // 不要因为缺少路由而掉到余额/登录页。
+                    outState.putString(STATE_SETTINGS_ROUTE, "home");
                 }
             }
         } catch (Throwable diagErr) {

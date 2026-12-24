@@ -51,6 +51,9 @@ public class ErrorTextCertTest {
     @Test
     public void unrelatedHandshakeFailureIsNotReportedAsCertificate() {
         assertFalse(ErrorText.isCertificateFailure(new SSLHandshakeException("protocol version")));
+        assertFalse(ErrorText.isCertificateFailure(new SSLHandshakeException(
+                "SSL handshake aborted: ssl=0x1234: Failure in SSL library")));
+        assertTrue(ErrorText.isTlsHandshakeFailure(new SSLHandshakeException("protocol version")));
     }
 
     @Test

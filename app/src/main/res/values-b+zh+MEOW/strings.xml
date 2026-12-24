@@ -826,6 +826,7 @@
     <string name="err_http_code">没成功，HTTP %1$d</string>
     <string name="err_parse_simple">%1$s 回的话我听不懂，接口大概改过了</string>
     <string name="err_cert_expired">%1$s 的服务器证书失效啦（多半是过期了），安卓不给连…不是我们的锅，等对方换上新证书就好</string>
+    <string name="err_tls_handshake">%1$s 的 TLS 握手失敗啦（旧系统、代理或网络中间设备很容易这样喵），检查一下网络、代理和系统时间再试试</string>
     <string name="err_unsupported">%1$s 还不能自动查</string>
     <string name="err_network_short">网不通，看看网络或代理？</string>
     <string name="err_volc_credential">火山方舟请填写 AccessKey|SecretKey</string>
@@ -994,7 +995,7 @@
     <string name="lock_enter_system">用系统锁屏密码进来喵</string>
     <string name="lock_system_unavailable">系统锁屏用不了喵，先去系统设置里设个密码</string>
     <string name="onb_welcome_f1_title">一处看完全部余额喵</string>
-    <string name="onb_welcome_f1_desc">22 服务商，余额、花费、配额分开看喵</string>
+    <string name="onb_welcome_f1_desc">%1$d 服务商，余额、花费、配额分开看喵</string>
     <string name="onb_welcome_f2_title">钥匙只留在这台手机喵</string>
     <string name="onb_welcome_f2_desc">系统 Keystore 加密，才不上传服务器喵</string>
     <string name="onb_welcome_f3_title">按你的习惯来喵</string>

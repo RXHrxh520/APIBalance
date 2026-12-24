@@ -64,6 +64,10 @@ public final class ErrorText {
         if (isCertificateFailure(error) && provider != null) {
             return ctx.getString(R.string.err_cert_expired, provider.name);
         }
+        if (isTlsHandshakeFailure(error)) {
+            return ctx.getString(R.string.err_tls_handshake,
+                    provider != null ? provider.name : "");
+        }
         if (error instanceof java.net.SocketTimeoutException) {
             return ctx.getString(R.string.err_timeout);
         }
@@ -100,8 +104,24 @@ public final class ErrorText {
             if (t instanceof java.security.cert.CertPathValidatorException) return true;
             if (t instanceof javax.net.ssl.SSLHandshakeException) {
                 String m = String.valueOf(t.getMessage()).toLowerCase(java.util.Locale.US);
-                if (m.contains("cert") || m.contains("trust") || m.contains("ssl")) return true;
+                // 只把明确指向证书/信任链/主机名的握手失败当成证书问题；
+                // “SSL handshake aborted / protocol version”这类低版本协议或套件失败
+                // 不能误报成证书过期，具体由 err_tls_handshake 提示。
+                if (m.contains("cert") || m.contains("trust") || m.contains("hostname")
+                        || m.contains("unknown ca") || m.contains("bad certificate")) return true;
             }
+            Throwable cause = t.getCause();
+            if (cause == t) break;
+            t = cause;
+        }
+        return false;
+    }
+
+    /** TLS 握手阶段失败（证书问题已被上面单独识别，这里只剩协议/套件/中间设备等）。 */
+    static boolean isTlsHandshakeFailure(Throwable error) {
+        Throwable t = error;
+        for (int depth = 0; t != null && depth < 8; depth++) {
+            if (t instanceof javax.net.ssl.SSLHandshakeException) return true;
             Throwable cause = t.getCause();
             if (cause == t) break;
             t = cause;
