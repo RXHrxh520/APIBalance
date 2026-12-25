@@ -914,21 +914,35 @@ public class MainActivity extends Activity {
     }
 
     public void animateNumberCount(TextView tv, double from, double to, String prefix, String suffix) {
-        // 动画过程用 float（视觉平滑），结束帧写回 double 精确值，避免大余额精度失真
-        ValueAnimator anim = ValueAnimator.ofFloat((float) from, (float) to);
+        if (tv == null) return;
+        // 余额/配额来自外部接口，不能把不受控的 double 直接窄化成 float：
+        // 先拦截非有限值，动画只插值 0..1 的进度，再用 double 还原数值，避免溢出成 Infinity/NaN。
+        if (Double.isNaN(from) || Double.isInfinite(from)
+                || Double.isNaN(to) || Double.isInfinite(to)) {
+            tv.setText(formatCount(prefix, to, suffix));
+            return;
+        }
+        ValueAnimator anim = ValueAnimator.ofFloat(0f, 1f);
         anim.setDuration(1000);
         anim.setInterpolator(android.view.animation.AnimationUtils.loadInterpolator(this, R.interpolator.fast_out_slow_in));
         anim.addUpdateListener(animation -> {
-            float val = (float) animation.getAnimatedValue();
-            tv.setText(String.format(java.util.Locale.US, "%s%.2f%s", prefix, val, suffix));
+            float fraction = (Float) animation.getAnimatedValue();
+            double t = Math.max(0d, Math.min(1d, (double) fraction));
+            double val = from * (1d - t) + to * t;
+            tv.setText(formatCount(prefix, val, suffix));
         });
         anim.addListener(new android.animation.AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(android.animation.Animator animation) {
-                tv.setText(String.format(java.util.Locale.US, "%s%.2f%s", prefix, to, suffix));
+                tv.setText(formatCount(prefix, to, suffix));
             }
         });
         anim.start();
+    }
+
+    private static String formatCount(String prefix, double value, String suffix) {
+        return String.format(java.util.Locale.US, "%s%.2f%s",
+                prefix == null ? "" : prefix, value, suffix == null ? "" : suffix);
     }
 
     /**

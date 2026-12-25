@@ -109,7 +109,7 @@ public final class QuotaFormat {
         if (raw == null || raw.trim().isEmpty()) return -1;
         String s = raw.trim();
         try {
-            if (s.matches("\\d+")) {
+            if (isAllDigits(s)) {
                 long ms = Long.parseLong(s);
                 if (ms < 100000000000L) ms *= 1000L;
                 return ms;
@@ -120,32 +120,49 @@ public final class QuotaFormat {
         }
     }
 
+    private static boolean isAllDigits(String s) {
+        if (s == null || s.isEmpty()) return false;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c < '0' || c > '9') return false;
+        }
+        return true;
+    }
+
     /**
      * 不依赖 java.time（API 26+）也不依赖 SimpleDateFormat 的 X 模式（老系统 ICU 不认）：
      * 把时区统一成 RFC822 的 Z（+0800 / +0000）再解析，兼容 Android 6/7/8 及更新系统。
      */
     private static long parseIsoMillis(String raw) throws java.text.ParseException {
+        // 外部接口传来的时间串长度有上限，先限长再手工解析，避免正则回溯（ReDoS）。
+        if (raw == null || raw.length() > 64) {
+            throw new java.text.ParseException("bad iso time", 0);
+        }
         String s = raw.trim().replace('t', 'T');
+        // 1) 时区后缀统一成 RFC822 的 +hhmm / -hhmm
         if (s.endsWith("Z") || s.endsWith("z")) {
             s = s.substring(0, s.length() - 1) + "+0000";
         } else {
-            java.util.regex.Matcher tz = java.util.regex.Pattern
-                    .compile("([+-]\\d{2}):(\\d{2})$").matcher(s);
-            if (tz.find()) {
-                s = s.substring(0, tz.start()) + tz.group(1) + tz.group(2);
+            int sign = findTimezoneSign(s);
+            if (sign > 0) {
+                String tail = s.substring(sign);
+                // +08:00 -> +0800；其他长度不合法，交给 SimpleDateFormat 报错
+                if (tail.length() == 6 && tail.charAt(3) == ':') {
+                    s = s.substring(0, sign) + tail.charAt(0) + tail.substring(1, 3) + tail.substring(4);
+                }
             }
         }
-        // 超过 3 位的小数秒 SimpleDateFormat 不认，统一截到 3 位
-        java.util.regex.Matcher m = java.util.regex.Pattern
-                .compile("^(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2})(?:\\.(\\d+))?(.*)$")
-                .matcher(s);
-        if (m.matches()) {
-            String frac = m.group(2);
-            if (frac != null && !frac.isEmpty()) {
-                frac = (frac + "000").substring(0, 3);
-                s = m.group(1) + "." + frac + (m.group(3) == null ? "" : m.group(3));
-            } else {
-                s = m.group(1) + (m.group(3) == null ? "" : m.group(3));
+        // 2) 小数秒超过 3 位时截到 3 位（秒与小数点的位置按手工扫描，不用正则）
+        int tPos = s.indexOf('T');
+        int dot = tPos >= 0 ? s.indexOf('.', tPos + 1) : -1;
+        int tzSign = findTimezoneSign(s);
+        if (dot > 0 && (tzSign < 0 || dot < tzSign)) {
+            int fracEnd = dot + 1;
+            while (fracEnd < s.length() && isDigit(s.charAt(fracEnd))) fracEnd++;
+            if (fracEnd > dot + 1) {
+                String frac = s.substring(dot + 1, fracEnd);
+                frac = frac.length() >= 3 ? frac.substring(0, 3) : (frac + "000").substring(0, 3);
+                s = s.substring(0, dot + 1) + frac + s.substring(fracEnd);
             }
         }
         // 只使用 API 1 就支持的 Z（RFC822），绝不在低版本上触发 Unknown pattern character 'X'
@@ -160,11 +177,34 @@ public final class QuotaFormat {
                 SimpleDateFormat f = new SimpleDateFormat(p, Locale.US);
                 f.setLenient(false);
                 f.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
-                return f.parse(s).getTime();
-            } catch (java.text.ParseException ignored) {
+                java.text.ParsePosition pos = new java.text.ParsePosition(0);
+                Date parsed = f.parse(s, pos);
+                // 必须整串消耗完，不能吞掉半截时区/垃圾后缀当成合法时间。
+                if (parsed != null && pos.getIndex() == s.length()) return parsed.getTime();
+            } catch (Throwable ignored) {
             }
         }
         throw new java.text.ParseException("bad iso time: " + raw, 0);
+    }
+
+    /** 从时间部分末尾往前找时区 +/- 号，不把日期里的 - 误认为时区。 */
+    private static int findTimezoneSign(String s) {
+        if (s == null) return -1;
+        for (int i = s.length() - 1; i >= 0; i--) {
+            char c = s.charAt(i);
+            if (c == '+' || c == '-') {
+                // 只有出现在 T 之后、且后面至少还有 4 位数字的才可能是时区
+                int tPos = s.indexOf('T');
+                if (tPos >= 0 && i > tPos && s.length() - i >= 5) return i;
+                return -1;
+            }
+            if (c == 'T') return -1;
+        }
+        return -1;
+    }
+
+    private static boolean isDigit(char c) {
+        return c >= '0' && c <= '9';
     }
 
     public static String resetText(String raw) {
@@ -172,7 +212,7 @@ public final class QuotaFormat {
         String s = raw.trim();
         try {
             long ms;
-            if (s.matches("\\d+")) {
+            if (isAllDigits(s)) {
                 ms = Long.parseLong(s);
                 if (ms < 100000000000L) ms *= 1000;
             } else {
