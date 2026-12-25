@@ -52,9 +52,8 @@ public class FloatingWindowService extends Service {
     private View floatPanel;
     private WindowManager.LayoutParams ballParams;
     private WindowManager.LayoutParams panelParams;
-    private int touchStartX, touchStartY;
-    private int startX, startY;
     private boolean isDragging = false;
+    private boolean dragFramePosted = false;
     private ProviderConfig.BalanceResult lastPanelResult;
     private int lastPanelPid = -1;
 
@@ -249,51 +248,101 @@ public class FloatingWindowService extends Service {
             return;
         }
         applyForegroundVisibility();
-        // 点击/拖动统一走 onTouch：未拖动且 <300ms 视为点击，触发刷新并展开面板；拖动只移动位置。（原 onClick 会被 onTouch 消费事件导致永不触发，已移除。）
+        // 点击/拖动统一走 onTouch：未拖动且 <300ms 视为点击，触发刷新并展开面板；拖动只移动位置。
+        // 拖动按「系统触摸阈值 + 过阈值后才 1:1 跟手 + 每帧最多一次 relayout」处理：
+        // 旧实现用 10px 作为阈值且在 MOVE 里逐事件双窗口 relayout，高密度屏上手指轻微抖动就会
+        // 反复触发窗口重排，看起来像弹簧一样黏手、抖动。
+        final int touchSlop = android.view.ViewConfiguration.get(this).getScaledTouchSlop();
         floatBall.setOnTouchListener(new View.OnTouchListener() {
-            private int downX, downY;
+            private final FloatDragTracker drag = new FloatDragTracker();
             private long downTime;
-
-            @Override
-            public boolean onTouch(View v, MotionEvent e) {
-                switch (e.getAction()) {
-                    case MotionEvent.ACTION_DOWN:
-                        downX = (int) e.getRawX();
-                        downY = (int) e.getRawY();
-                        startX = ballParams.x;
-                        startY = ballParams.y;
-                        downTime = System.currentTimeMillis();
-                        isDragging = false;
-                        return true;
-                    case MotionEvent.ACTION_MOVE:
-                        if (Math.abs(e.getRawX() - downX) > 10 || Math.abs(e.getRawY() - downY) > 10) {
-                            isDragging = true;
-                            ballParams.x = startX + (int) (e.getRawX() - downX);
-                            ballParams.y = startY + (int) (e.getRawY() - downY);
-                            wm.updateViewLayout(floatBall, ballParams);
-                            // 展开的面板跟随小球一起移动
-                            if (floatPanel != null && panelParams != null) {
-                                panelParams.x = clampPanelX(ballParams.x);
-                                panelParams.y = ballParams.y + dp(56);
+            private final Runnable applyDrag = new Runnable() {
+                @Override
+                public void run() {
+                    dragFramePosted = false;
+                    if (wm == null || floatBall == null || ballParams == null) return;
+                    int w = ballParams.width > 0 ? ballParams.width : dp(56);
+                    int h = ballParams.height > 0 ? ballParams.height : dp(56);
+                    int nx = FloatDragTracker.clamp(drag.targetX(), 0, Math.max(0, screenWidth() - w));
+                    int ny = FloatDragTracker.clamp(drag.targetY(), 0, Math.max(0, screenHeight() - h));
+                    if (nx == ballParams.x && ny == ballParams.y) return;
+                    ballParams.x = nx;
+                    ballParams.y = ny;
+                    try {
+                        wm.updateViewLayout(floatBall, ballParams);
+                        // 展开的面板跟随小球一起移动；只在本帧位置真的变化时更新。
+                        if (floatPanel != null && panelParams != null) {
+                            int px = clampPanelX(ballParams.x);
+                            int py = ballParams.y + dp(56);
+                            if (panelParams.x != px || panelParams.y != py) {
+                                panelParams.x = px;
+                                panelParams.y = py;
                                 wm.updateViewLayout(floatPanel, panelParams);
                             }
                         }
+                    } catch (Throwable diagErr) {
+                        Diag.w("FloatingWindowService.drag", diagErr);
+                    }
+                }
+            };
+
+            @Override
+            public boolean onTouch(View v, MotionEvent e) {
+                switch (e.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        drag.begin(e.getRawX(), e.getRawY(), ballParams.x, ballParams.y);
+                        downTime = android.os.SystemClock.uptimeMillis();
+                        isDragging = false;
+                        dragFramePosted = false;
+                        if (floatBall != null) floatBall.removeCallbacks(applyDrag);
+                        return true;
+                    case MotionEvent.ACTION_MOVE:
+                        if (!drag.move(e.getRawX(), e.getRawY(), touchSlop)) return true;
+                        isDragging = true;
+                        if (!dragFramePosted) {
+                            dragFramePosted = true;
+                            if (floatBall != null) floatBall.postOnAnimation(applyDrag);
+                        }
                         return true;
                     case MotionEvent.ACTION_UP:
-                        long held = System.currentTimeMillis() - downTime;
-                        if (!isDragging && held >= 700) {
+                        boolean wasDragging = drag.isDragging();
+                        if (dragFramePosted && floatBall != null) {
+                            floatBall.removeCallbacks(applyDrag);
+                            dragFramePosted = false;
+                            applyDrag.run();
+                        }
+                        isDragging = false;
+                        long held = android.os.SystemClock.uptimeMillis() - downTime;
+                        if (!wasDragging && held >= 700) {
                             openFloatBgPicker();
                             return true;
                         }
-                        if (!isDragging && held < 300) {
+                        if (!wasDragging && held < 300) {
                             refreshAndUpdate();
                             togglePanel();
                         }
+                        return true;
+                    case MotionEvent.ACTION_POINTER_DOWN:
+                    case MotionEvent.ACTION_POINTER_UP:
+                        // 多指触摸时只认第一根手指的拖动，其余手指不打断跟手。
+                        return true;
+                    case MotionEvent.ACTION_CANCEL:
+                        if (floatBall != null) floatBall.removeCallbacks(applyDrag);
+                        dragFramePosted = false;
+                        isDragging = false;
                         return true;
                 }
                 return false;
             }
         });
+    }
+
+    private int screenWidth() {
+        return getResources().getDisplayMetrics().widthPixels;
+    }
+
+    private int screenHeight() {
+        return getResources().getDisplayMetrics().heightPixels;
     }
 
     /** 悬浮球按用户自定义样式渲染：形状 / 大小 / 配色 / 透明度，切主题或改设置后都会刷新。 */
