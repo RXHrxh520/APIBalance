@@ -95,6 +95,12 @@ public class MainActivity extends Activity {
         if (savedInstanceState != null) {
             pausedAt = 0;
             pendingUiModeSwitch = savedInstanceState.getBoolean(STATE_UI_MODE_SWITCH, false);
+            // 只有配置变更/主动重建才沿用进程内会话；全新启动仍遵守用户的自动登录设置。
+            if (currentApiKey == null && sessionApiKey != null && !sessionApiKey.isEmpty()) {
+                currentApiKey = sessionApiKey;
+            }
+        } else {
+            sessionApiKey = null;
         }
         appearance.captureTheme(this);
         unlocked = sessionUnlocked || !PrivacyPrefs.isLockEnabled(this);
@@ -341,9 +347,20 @@ public class MainActivity extends Activity {
             openSettingsAfterUiModeSwitch();
             return;
         }
-        if (autoLogin && savedKey != null && !savedKey.isEmpty()) {
-            currentApiKey = savedKey;
-            showBalanceFragment(savedKey, currentProviderId, false);
+        // 新旧设置切换重建：不先铺余额/登录页再覆盖，清空旧栈后直接落到目标设置页。
+        if (pendingUiModeSwitch) {
+            if ((currentApiKey == null || currentApiKey.isEmpty())
+                    && autoLogin && savedKey != null && !savedKey.isEmpty()) {
+                currentApiKey = savedKey;
+            }
+            pendingUiModeSwitch = false;
+            openSettingsAfterUiModeSwitch();
+            return;
+        }
+        boolean hasSessionKey = currentApiKey != null && !currentApiKey.isEmpty();
+        if ((autoLogin && savedKey != null && !savedKey.isEmpty()) || hasSessionKey) {
+            if (!hasSessionKey) currentApiKey = savedKey;
+            showBalanceFragment(currentApiKey, currentProviderId, false);
         } else {
             showLoginFragment(false);
             if (keyUnreadable) {
@@ -481,6 +498,7 @@ public class MainActivity extends Activity {
     /** 设置页原地更新当前服务商 Key，不跳登录页。 */
     public void updateCurrentKey(String key) {
         currentApiKey = key;
+        sessionApiKey = key;
     }
 
     /** 服务商中心返回：有存档 Key 就直接查余额，没有 Key 再回登录页补录。 */
@@ -494,6 +512,7 @@ public class MainActivity extends Activity {
             showBalanceFragment(key, providerId, true);
         } else {
             currentApiKey = null;
+            sessionApiKey = null;
             showLoginFragment(true);
         }
     }
@@ -537,6 +556,7 @@ public class MainActivity extends Activity {
     public void showBalanceFragment(String apiKey, int providerId, boolean animate) {
         cancelActiveBalanceFetch();
         currentApiKey = apiKey;
+        sessionApiKey = apiKey;
         currentProviderId = providerId;
         switchTab(0);
     }
@@ -609,6 +629,8 @@ public class MainActivity extends Activity {
     private SurfaceStyler surfaceStyler;
     /** 密码锁是否已通过；未通过时任何跳转都必须先回锁屏。 */
     private static boolean sessionUnlocked = false;
+    /** 仅进程内保留的当前会话 Key：主题/新旧界面重建时不能把已登录状态弄丢。 */
+    private static String sessionApiKey;
     private boolean unlocked = true;
 
     /** 新旧设置切换：重建后清掉旧返回栈，直接落到目标模式的设置页，不再叠一层残留页面。 */
@@ -625,17 +647,25 @@ public class MainActivity extends Activity {
             Diag.w("MainActivity", diagErr);
         }
         final boolean legacy = AppPrefs.isLegacyUi(this);
-        android.app.Fragment root = legacy ? new SettingsFragment() : new MineFragment();
-        getFragmentManager().beginTransaction().replace(R.id.container, root).commitAllowingStateLoss();
-        currentTab = 2;
-        updateBottomNavVisibility();
-        try {
-            highlightTab((LinearLayout) findViewById(R.id.bottom_nav), 2);
-        } catch (Throwable diagErr) {
-            Diag.w("MainActivity", diagErr);
+        final boolean loggedIn = currentApiKey != null && !currentApiKey.isEmpty();
+        if (loggedIn) {
+            // 走正常切标签流程：恢复底栏/侧边导航、点亮「我的/设置」、写入 tab 返回栈。
+            switchTab(2);
+        } else {
+            // 理论上不会走到这里；兜底也把旧栈清干净，避免残留页面。
+            android.app.Fragment root = legacy ? new SettingsFragment() : new MineFragment();
+            getFragmentManager().beginTransaction().replace(R.id.container, root).commitAllowingStateLoss();
+            currentTab = 2;
+            updateBottomNavVisibility();
+            try {
+                highlightTab((LinearLayout) findViewById(R.id.bottom_nav), 2);
+            } catch (Throwable diagErr) {
+                Diag.w("MainActivity", diagErr);
+            }
         }
         if (!legacy) {
-            // 新版设置：MineFragment 作为「设置」标签根页，设置首页再压一层，返回行为与手动进入一致。
+            // 新版设置：MineFragment 作为「我的」标签根页，设置首页压一层；
+            // 设置首页和「我的」页都在同一返回栈里，返回箭头与底栏都能正常工作。
             showSettingsHome();
         }
     }
@@ -702,6 +732,8 @@ public class MainActivity extends Activity {
                 .edit().putInt(KEY_PROVIDER, newProviderId).apply();
             showBalanceFragment(savedKey, newProviderId, true);
         } else {
+            currentApiKey = null;
+            sessionApiKey = null;
             currentProviderId = newProviderId;
             getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
                 .edit().putInt(KEY_PROVIDER, newProviderId).apply();
@@ -811,6 +843,7 @@ public class MainActivity extends Activity {
         prefs.edit().remove(KEY_AUTO_LOGIN).apply();
         CryptoManager.remove(this, getProviderKeyName(currentProviderId));
         currentApiKey = null;
+        sessionApiKey = null;
         // 退出登录：停止悬浮球、隐藏底部导航
         try {
             stopService(new Intent(this, FloatingWindowService.class));

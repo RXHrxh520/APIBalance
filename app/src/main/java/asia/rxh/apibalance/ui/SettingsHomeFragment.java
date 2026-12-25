@@ -53,9 +53,31 @@ public class SettingsHomeFragment extends Fragment {
     public void onResume() {
         super.onResume();
         // 主题中心返回后 Fragment 不一定重建；分类页会重刷，首页也必须一起刷。
-        if (content != null) applyTheme(content);
+        if (content != null) {
+            applyTheme(content);
+            // 返回箭头依赖返回栈状态，而返回栈在 Fragment 提交完成后才更新；
+            // 在 onResume 再算一次，保证从「我的」推进来的设置首页一定显示返回键。
+            updateBackButton(content);
+        }
         // 在关于页连点版本号开启调试后，回到这里要立刻出现入口，不能等重建。
         if (content != null) bindDevEntry(content);
+    }
+
+    private void updateBackButton(View view) {
+        if (view == null) return;
+        View back = view.findViewById(R.id.settings_home_back);
+        if (back == null) return;
+        boolean canGoBack = getFragmentManager() != null
+                && getFragmentManager().getBackStackEntryCount() > 0;
+        // 首页是根页面时没有可返回的栈，不能留一个点了没反应的箭头；从其他页面推进来时仍然显示返回。
+        back.setVisibility(canGoBack ? View.VISIBLE : View.GONE);
+        if (canGoBack) {
+            back.setOnClickListener(x -> {
+                if (getFragmentManager() != null) getFragmentManager().popBackStack();
+            });
+        } else {
+            back.setOnClickListener(null);
+        }
     }
 
     /** 隐藏的调试入口：只有 Dev 模式开启时才存在，平时是一个 GONE 的占位。 */
@@ -139,16 +161,7 @@ public class SettingsHomeFragment extends Fragment {
     }
 
     private void bindContent(View view) {
-        View back = view.findViewById(R.id.settings_home_back);
-        if (back != null) {
-            // 首页是根页面时没有可返回的栈，不能留一个点了没反应的箭头；从其他页面推进来时仍然显示返回。
-            boolean canGoBack = getFragmentManager() != null
-                    && getFragmentManager().getBackStackEntryCount() > 0;
-            back.setVisibility(canGoBack ? View.VISIBLE : View.GONE);
-            if (canGoBack) {
-                back.setOnClickListener(x -> getFragmentManager().popBackStack());
-            }
-        }
+        updateBackButton(view);
         bindDevEntry(view);
 
         buildGroups(view);
