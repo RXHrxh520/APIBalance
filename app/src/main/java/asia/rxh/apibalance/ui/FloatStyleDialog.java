@@ -309,9 +309,7 @@ public final class FloatStyleDialog {
         refreshPreview();
         try {
             if (!AppPrefs.isFloatWin(act)) return;
-            Intent i = new Intent(act, FloatingWindowService.class);
-            i.setAction("float_style");
-            act.startService(i);
+            FloatingWindowService.startSafely(act, "float_style");
         } catch (Throwable diagErr) {
             Diag.w("FloatStyleDialog", diagErr);
         }

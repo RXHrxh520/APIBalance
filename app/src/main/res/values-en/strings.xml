@@ -1359,4 +1359,8 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="key_hint_aimlapi">AI/ML API key</string>
     <string name="key_hint_wavespeed">WaveSpeedAI API key</string>
     <string name="debug_title">Debug tools</string>
+    <string name="float_bg_empty">No custom background yet</string>
+    <string name="float_bg_pending_hint">The floating ball is off or overlay permission has not been granted. The image can be saved now and will appear after the ball is enabled and permitted.</string>
+    <string name="float_bg_saved_pending">Background saved. It will take effect after the floating ball is enabled and overlay permission is granted.</string>
+    <string name="float_bg_reset_done">Default background restored</string>
 </resources>

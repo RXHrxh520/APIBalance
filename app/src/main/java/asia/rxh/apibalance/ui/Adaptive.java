@@ -67,6 +67,7 @@ public final class Adaptive {
         if (old instanceof View.OnLayoutChangeListener) {
             container.removeOnLayoutChangeListener((View.OnLayoutChangeListener) old);
         }
+        final int[] pendingSide = {Integer.MIN_VALUE};
         View.OnLayoutChangeListener listener = (v, left, top, right, bottom,
                                                  oldLeft, oldTop, oldRight, oldBottom) -> {
             int width = right - left;
@@ -81,8 +82,27 @@ public final class Adaptive {
             int wantLeft = Math.max(0, currentL - oldSide) + side;
             int wantRight = Math.max(0, currentR - oldSide) + side;
             if (oldSide == side && currentL == wantLeft && currentR == wantRight) return;
-            v.setTag(R.id.tag_page_width_side, side);
-            v.setPadding(wantLeft, v.getPaddingTop(), wantRight, v.getPaddingBottom());
+            if (pendingSide[0] == side) return;
+            pendingSide[0] = side;
+            // 不能在 onLayoutChange 里直接 setPadding：首帧子 View 已按旧宽度排好，
+            // 大屏上会出现标题被左侧 padding 裁掉、内容只露右边一截；post 到下一帧再改，
+            // 让 Android 有机会带着新 padding 重新测量和布局所有子 View。
+            v.post(() -> {
+                pendingSide[0] = Integer.MIN_VALUE;
+                int widthNow = v.getWidth();
+                if (widthNow <= 0) return;
+                int capPx = maxDp <= 0 ? 0 : Math.round(maxDp * density);
+                int sideNow = capPx > 0 && widthNow > capPx ? (widthNow - capPx) / 2 : 0;
+                Object applied = v.getTag(R.id.tag_page_width_side);
+                int appliedSide = applied instanceof Integer ? (Integer) applied : 0;
+                int curL = v.getPaddingLeft();
+                int curR = v.getPaddingRight();
+                int newL = Math.max(0, curL - appliedSide) + sideNow;
+                int newR = Math.max(0, curR - appliedSide) + sideNow;
+                if (appliedSide == sideNow && curL == newL && curR == newR) return;
+                v.setTag(R.id.tag_page_width_side, sideNow);
+                v.setPadding(newL, v.getPaddingTop(), newR, v.getPaddingBottom());
+            });
         };
         container.setTag(R.id.tag_page_width_listener, listener);
         container.addOnLayoutChangeListener(listener);

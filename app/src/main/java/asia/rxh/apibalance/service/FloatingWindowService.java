@@ -68,6 +68,35 @@ public class FloatingWindowService extends Service {
         if (service != null) service.applyForegroundVisibility();
     }
 
+    /** 统一判断悬浮窗权限，兼容 Android 6 以下与个别 ROM 的异常实现。 */
+    public static boolean hasOverlayPermission(Context c) {
+        if (c == null) return false;
+        if (Build.VERSION.SDK_INT < 23) return true;
+        try {
+            return android.provider.Settings.canDrawOverlays(c);
+        } catch (Throwable t) {
+            Diag.w("FloatingWindowService.overlay", t);
+            return false;
+        }
+    }
+
+    /** 从设置页/前台服务入口启动悬浮球；Android 8+ 走 startForegroundService，避免后台限制。 */
+    public static void startSafely(Context c) {
+        startSafely(c, null);
+    }
+
+    public static void startSafely(Context c, String action) {
+        if (c == null || !hasOverlayPermission(c)) return;
+        try {
+            Intent i = new Intent(c, FloatingWindowService.class);
+            if (action != null) i.setAction(action);
+            if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i);
+            else c.startService(i);
+        } catch (Throwable t) {
+            Diag.w("FloatingWindowService.startSafely", t);
+        }
+    }
+
     @Override
     public IBinder onBind(Intent intent) {
         return null;
@@ -94,14 +123,7 @@ public class FloatingWindowService extends Service {
                 stopSelf();
                 return START_NOT_STICKY;
             }
-            boolean canOverlay;
-            try {
-                canOverlay = Build.VERSION.SDK_INT < 23
-                        || android.provider.Settings.canDrawOverlays(this);
-            } catch (Throwable t) {
-                Diag.w("FloatingWindowService.overlay", t);
-                canOverlay = false;
-            }
+            boolean canOverlay = hasOverlayPermission(this);
             if (!canOverlay) {
                 // 拿不到悬浮窗权限：明确告知用户，而不是静默退出
                 try {
@@ -109,6 +131,13 @@ public class FloatingWindowService extends Service {
                             android.widget.Toast.LENGTH_LONG).show();
                 } catch (Throwable ignored) {
                 }
+                stopSelf();
+                return START_NOT_STICKY;
+            }
+            String action = intent == null ? null : intent.getAction();
+            // 样式/背景/主题刷新只在用户已经开启悬浮球时运行，不能因为改样式偷偷把球拉起来。
+            if (("theme".equals(action) || "float_bg".equals(action) || "float_style".equals(action))
+                    && !AppPrefs.isFloatWin(this)) {
                 stopSelf();
                 return START_NOT_STICKY;
             }

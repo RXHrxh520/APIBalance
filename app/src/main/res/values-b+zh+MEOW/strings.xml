@@ -888,8 +888,8 @@
     <string name="backup_legacy_msg">这份是旧版喵格式，当前 App 只接受 v4 喵。可以先用网页喵工具在浏览器本地转成 v4（文件不上传任何服务器喵）：\n%1$s\n\n转完再回「备份与恢复」导入喵，或者用当前版本重新导出喵。</string>
     <string name="backup_legacy_open">打开转换喵页</string>
     <string name="update_need_install_perm">得先允许「装未知应用」，设置已经帮你打开了</string>
-    <string name="float_bg_processing">Kopi ĝin en la aplikaĵo por eviti perdon de permeso</string>
-    <string name="float_bg_failed">Ne eblis konservi. Provu alian bildon.</string>
+    <string name="float_bg_processing">正在把图片存进应用里喵，免得系统把挑图授权收回去喵</string>
+    <string name="float_bg_failed">没存上喵，换一张图再试试喵</string>
     <string name="nav_tab_balance">余额</string>
     <string name="nav_tab_trend">趋势</string>
     <string name="history_export_btn">导出</string>
@@ -1335,4 +1335,8 @@
     <string name="key_hint_aimlapi">AI/ML API Key</string>
     <string name="key_hint_wavespeed">WaveSpeedAI API Key</string>
     <string name="debug_title">抓虫工具</string>
+    <string name="float_bg_empty">还没挑背景图喵</string>
+    <string name="float_bg_pending_hint">悬浮球还没开，或者还没给悬浮窗权限喵。图可以先存着，开了球、给了权限才会显示喵。</string>
+    <string name="float_bg_saved_pending">背景存好啦，开了悬浮球并给了悬浮窗权限才会出来喵</string>
+    <string name="float_bg_reset_done">换回默认背景啦喵</string>
 </resources>

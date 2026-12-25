@@ -43,4 +43,6 @@
     <item name="bk_row_emergency" type="id" />
     <item name="iv_backup" type="id" />
     <item name="iv_restore" type="id" />
+    <item name="fbg_pick" type="id" />
+    <item name="fbg_reset" type="id" />
 </resources>

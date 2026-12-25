@@ -15,6 +15,7 @@ import asia.rxh.apibalance.net.FxRateFetcher;
 import asia.rxh.apibalance.net.UpdateChecker;
 import asia.rxh.apibalance.service.FloatingWindowService;
 import asia.rxh.apibalance.util.AppExecutors;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.util.CryptoManager;
 import asia.rxh.apibalance.util.Notifier;
 import asia.rxh.apibalance.util.SettingsMotion;
@@ -280,24 +281,41 @@ final class SettingsBinder {
         Switch swFloat = view.findViewById(R.id.sw_float);
         View rowFloat = view.findViewById(R.id.row_float);
         if (swFloat != null) {
-            swFloat.setChecked(AppPrefs.isFloatWin(host.getActivity()));
+            MainActivity initialAct = (MainActivity) host.getActivity();
+            boolean canOverlay = FloatingWindowService.hasOverlayPermission(host.getActivity());
+            if (AppPrefs.isFloatWin(host.getActivity()) && !canOverlay && initialAct != null) {
+                // 权限被系统收回后不能继续把开关留在“开”，否则看着开了却永远不会显示。
+                AppPrefs.setFloatWin(initialAct, false);
+                try { initialAct.stopService(new Intent(initialAct, FloatingWindowService.class)); }
+                catch (Throwable diagErr) { Diag.w("SettingsBinder", diagErr); }
+            }
+            swFloat.setChecked(AppPrefs.isFloatWin(host.getActivity()) && canOverlay);
             if (rowFloat != null) rowFloat.setOnClickListener(v -> swFloat.setChecked(!swFloat.isChecked()));
+            final boolean[] syncing = {false};
             swFloat.setOnCheckedChangeListener((b, isChecked) -> {
+                if (syncing[0]) return;
                 MainActivity act = (MainActivity) host.getActivity();
                 if (act == null) return;
                 if (isChecked) {
-                    if (android.os.Build.VERSION.SDK_INT >= 23 && !android.provider.Settings.canDrawOverlays(act)) {
+                    if (!FloatingWindowService.hasOverlayPermission(act)) {
+                        // 未授权时开关立即回弹，且不写入偏好；只有去系统设置授权并返回后才自动开启。
+                        syncing[0] = true;
+                        swFloat.setChecked(false);
+                        syncing[0] = false;
+                        AppPrefs.setFloatWin(act, false);
                         UiDialog.showConfirm(act, host.getString(R.string.j_013),
                                 host.getString(R.string.j_014),
                                 host.getString(R.string.j_015), host.getString(R.string.j_016),
-                                () -> host.openOverlaySettings(act), () -> swFloat.setChecked(false));
-                    } else {
-                        act.startService(new Intent(act, FloatingWindowService.class));
+                                () -> host.openOverlaySettings(act), null);
+                        return;
                     }
+                    AppPrefs.setFloatWin(act, true);
+                    FloatingWindowService.startSafely(act);
                 } else {
-                    act.stopService(new Intent(act, FloatingWindowService.class));
+                    AppPrefs.setFloatWin(act, false);
+                    try { act.stopService(new Intent(act, FloatingWindowService.class)); }
+                    catch (Throwable diagErr) { Diag.w("SettingsBinder", diagErr); }
                 }
-                AppPrefs.setFloatWin(act, isChecked);
             });
         }
 

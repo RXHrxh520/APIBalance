@@ -42,6 +42,7 @@ public class SettingsFragment extends Fragment {
 
     String groupFilter;
     private String scrollRow;
+    private boolean pendingFloatGrant;
     private SettingsVisibility visibility;
     static final int REQ_PICK_PROVIDER = 3201;
     static final int REQ_THEME = 3202;
@@ -160,10 +161,14 @@ public class SettingsFragment extends Fragment {
                 android.widget.Toast.makeText(getActivity(),
                         getString(toNew ? R.string.legacy_switched_new : R.string.legacy_switched_old),
                         android.widget.Toast.LENGTH_SHORT).show();
-                // 整套界面（含底栏文案图标）重建后生效；用 recreate 保留当前设置页
-                // 和导航栈，不再清空任务栈把用户丢回登录页。
+                // 整套界面（含底栏文案图标）重建后生效；由 MainActivity 清理旧返回栈并
+                // 直接落到目标模式的设置页，避免旧页面残留需要手动返回一次。
                 try {
-                    if (getActivity() != null) getActivity().recreate();
+                    if (getActivity() instanceof MainActivity) {
+                        ((MainActivity) getActivity()).switchUiModeAndRecreate();
+                    } else if (getActivity() != null) {
+                        getActivity().recreate();
+                    }
                 } catch (Throwable diagErr) {
                     Diag.w("SettingsFragment", diagErr);
                 }
@@ -332,6 +337,20 @@ public class SettingsFragment extends Fragment {
         if (sw != null && sw.isChecked() && !PrivacyPrefs.isLockEnabled(getActivity())) {
             sw.setChecked(false);
         }
+        android.widget.Switch swFloat = v.findViewById(R.id.sw_float);
+        if (swFloat != null) {
+            boolean canOverlay = FloatingWindowService.hasOverlayPermission(getActivity());
+            boolean saved = AppPrefs.isFloatWin(getActivity());
+            boolean want = (pendingFloatGrant && canOverlay) || (saved && canOverlay);
+            if (pendingFloatGrant) pendingFloatGrant = false;
+            if (saved && !canOverlay) {
+                AppPrefs.setFloatWin(getActivity(), false);
+                try { getActivity().stopService(new Intent(getActivity(), FloatingWindowService.class)); }
+                catch (Throwable diagErr) { Diag.w("SettingsFragment", diagErr); }
+                want = false;
+            }
+            if (swFloat.isChecked() != want) swFloat.setChecked(want);
+        }
     }
 
     @Override
@@ -355,6 +374,7 @@ public class SettingsFragment extends Fragment {
 
     /** 强制重启应用，使新图标/头像立即生效。 */
     void openOverlaySettings(MainActivity act) {
+        pendingFloatGrant = true;
         android.net.Uri pkg = android.net.Uri.parse("package:" + act.getPackageName());
         try {
             act.startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkg));

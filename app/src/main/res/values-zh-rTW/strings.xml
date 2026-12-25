@@ -1344,4 +1344,8 @@
     <string name="key_hint_aimlapi">AI/ML API Key</string>
     <string name="key_hint_wavespeed">WaveSpeedAI API Key</string>
     <string name="debug_title">除錯工具</string>
+    <string name="float_bg_empty">還沒有自訂背景</string>
+    <string name="float_bg_pending_hint">懸浮球目前未開啟，或尚未授予懸浮窗權限。圖片可以先儲存，開啟懸浮球並授權後才會顯示。</string>
+    <string name="float_bg_saved_pending">背景已儲存，開啟懸浮球並授予懸浮窗權限後生效</string>
+    <string name="float_bg_reset_done">已恢復預設背景</string>
 </resources>

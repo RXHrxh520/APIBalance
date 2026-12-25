@@ -35,6 +35,7 @@ import android.content.Context;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 
@@ -91,7 +92,10 @@ public class MainActivity extends Activity {
 
         super.onCreate(savedInstanceState);
         // 配置变更/主题重建不算“离开应用”，不能因此重新锁屏。
-        if (savedInstanceState != null) pausedAt = 0;
+        if (savedInstanceState != null) {
+            pausedAt = 0;
+            pendingUiModeSwitch = savedInstanceState.getBoolean(STATE_UI_MODE_SWITCH, false);
+        }
         appearance.captureTheme(this);
         unlocked = sessionUnlocked || !PrivacyPrefs.isLockEnabled(this);
 
@@ -331,6 +335,12 @@ public class MainActivity extends Activity {
             return;
         }
 
+        // 新旧设置切换重建：不先铺余额/登录页再覆盖，直接清空旧栈落到目标设置页。
+        if (pendingUiModeSwitch) {
+            pendingUiModeSwitch = false;
+            openSettingsAfterUiModeSwitch();
+            return;
+        }
         if (autoLogin && savedKey != null && !savedKey.isEmpty()) {
             currentApiKey = savedKey;
             showBalanceFragment(savedKey, currentProviderId, false);
@@ -356,6 +366,7 @@ public class MainActivity extends Activity {
     protected void onSaveInstanceState(android.os.Bundle outState) {
         super.onSaveInstanceState(outState);
         try {
+            outState.putBoolean(STATE_UI_MODE_SWITCH, pendingUiModeSwitch);
             android.app.Fragment f = getFragmentManager().findFragmentById(R.id.container);
             if (f instanceof SettingsHomeFragment) {
                 outState.putString(STATE_SETTINGS_ROUTE, "home");
@@ -588,7 +599,9 @@ public class MainActivity extends Activity {
     }
 
     private int currentTab = 0;
+    private boolean pendingUiModeSwitch;
     private static final String STATE_SETTINGS_ROUTE = "settings_route";
+    private static final String STATE_UI_MODE_SWITCH = "ui_mode_switch";
     /** 已解码的自定义背景：只在路径变化或首次进入时解码一次，避免每次 onResume 都在主线程重解码。 */
     /** 背景图解码与缓存，见 {@link BgSurface}。 */
     private BgSurface bgSurface;
@@ -597,6 +610,35 @@ public class MainActivity extends Activity {
     /** 密码锁是否已通过；未通过时任何跳转都必须先回锁屏。 */
     private static boolean sessionUnlocked = false;
     private boolean unlocked = true;
+
+    /** 新旧设置切换：重建后清掉旧返回栈，直接落到目标模式的设置页，不再叠一层残留页面。 */
+    public void switchUiModeAndRecreate() {
+        pendingUiModeSwitch = true;
+        recreate();
+    }
+
+    private void openSettingsAfterUiModeSwitch() {
+        try {
+            getFragmentManager().popBackStackImmediate(null,
+                    android.app.FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        } catch (Throwable diagErr) {
+            Diag.w("MainActivity", diagErr);
+        }
+        final boolean legacy = AppPrefs.isLegacyUi(this);
+        android.app.Fragment root = legacy ? new SettingsFragment() : new MineFragment();
+        getFragmentManager().beginTransaction().replace(R.id.container, root).commitAllowingStateLoss();
+        currentTab = 2;
+        updateBottomNavVisibility();
+        try {
+            highlightTab((LinearLayout) findViewById(R.id.bottom_nav), 2);
+        } catch (Throwable diagErr) {
+            Diag.w("MainActivity", diagErr);
+        }
+        if (!legacy) {
+            // 新版设置：MineFragment 作为「设置」标签根页，设置首页再压一层，返回行为与手动进入一致。
+            showSettingsHome();
+        }
+    }
 
     public void showSettingsFragment() {
 

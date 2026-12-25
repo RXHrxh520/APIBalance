@@ -1,15 +1,14 @@
 package asia.rxh.apibalance.ui;
 
 import asia.rxh.apibalance.R;
-import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.data.ImageStore;
 import asia.rxh.apibalance.model.ThemeSpec;
 import asia.rxh.apibalance.service.FloatingWindowService;
 import asia.rxh.apibalance.util.AppExecutors;
+import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.util.ThemeManager;
 import asia.rxh.apibalance.util.ThemeUtils;
-import asia.rxh.apibalance.util.WindowInsetsUtil;
 
 /*
  * Copyright (c) 2026, 软小寒
@@ -19,6 +18,7 @@ import asia.rxh.apibalance.util.WindowInsetsUtil;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
@@ -26,23 +26,28 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+/** 悬浮窗背景选择：统一页面骨架 + 预览卡片 + 列表行操作，保存失败/未授权时明确告知。 */
 public class FloatBgPickerActivity extends Activity {
+
+    private static final int REQ_PICK = 41;
+    private ProgressBar progress;
+    private ImageView preview;
+    private TextView empty;
+    private View pickRow;
+    private View resetRow;
 
     @Override
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(AppPrefs.wrapLocale(base));
     }
-
-    private static final int REQ_PICK = 41;
-    private ProgressBar progress;
-    private TextView pickButton, resetButton;
-    private ImageView preview;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -50,107 +55,106 @@ public class FloatBgPickerActivity extends Activity {
         super.onCreate(savedInstanceState);
         LinearLayout root = buildView();
         setContentView(root);
-        Adaptive.applyRootPageWidth(this);
+        ThemeUtils.applySystemBars(this);
+        PageScaffold.install(this, root, getString(R.string.float_bg_title), v -> finish());
         ThemeUtils.apply(root);
         loadPreview();
     }
 
     private LinearLayout buildView() {
         ThemeSpec spec = ThemeUtils.spec(this);
-        int pad = dp(20);
+        final int pad = dp(16);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(pad, 0, pad, pad);
         root.setBackgroundColor(spec.bg);
 
-        LinearLayout top = new LinearLayout(this);
-        top.setOrientation(LinearLayout.HORIZONTAL);
-        top.setGravity(Gravity.CENTER_VERTICAL);
-        top.setPadding(0, dp(8), 0, dp(12));
-        WindowInsetsUtil.applyTopInset(top);
-
-        TextView back = new TextView(this);
-        back.setText("←");
-        back.setTextSize(26);
-        back.setGravity(Gravity.CENTER);
-        back.setTextColor(spec.accent);
-        back.setPadding(dp(4), 0, dp(12), 0);
-        back.setOnClickListener(v -> finish());
-        top.addView(back, new LinearLayout.LayoutParams(dp(40), dp(44)));
-
-        TextView title = new TextView(this);
-        title.setText(getString(R.string.float_bg_title));
-        title.setTextSize(20);
-        title.setTypeface(null, android.graphics.Typeface.BOLD);
-        title.setTextColor(spec.textPrimary);
-        top.addView(title, new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        root.addView(top);
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(pad, pad, pad, dp(28));
+        scroll.addView(content, new ScrollView.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        root.addView(scroll, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         TextView desc = new TextView(this);
-        desc.setText(getString(R.string.float_bg_desc));
-        desc.setTextSize(13);
+        desc.setText(R.string.float_bg_desc);
+        desc.setTextSize(13f);
         desc.setTextColor(spec.textSecondary);
-        desc.setLineSpacing(dp(2), 1f);
-        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        dlp.bottomMargin = dp(14);
-        root.addView(desc, dlp);
+        desc.setLineSpacing(dp(2), 1.12f);
+        content.addView(desc);
+
+        // 预览卡片：当前背景或空态，统一用卡片圆角，避免整页只有两个大色块按钮。
+        FrameLayout previewCard = new FrameLayout(this);
+        previewCard.setBackgroundResource(R.drawable.bg_card_balance);
+        previewCard.setPadding(dp(10), dp(10), dp(10), dp(10));
+        LinearLayout.LayoutParams pclp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(190));
+        pclp.topMargin = dp(14);
+        pclp.bottomMargin = dp(12);
+        content.addView(previewCard, pclp);
 
         preview = new ImageView(this);
         preview.setScaleType(ImageView.ScaleType.CENTER_CROP);
         preview.setClipToOutline(true);
-        preview.setBackground(round(spec.input, 16));
+        preview.setBackground(round(ThemeUtils.inputBg(this), 14));
         preview.setVisibility(View.GONE);
-        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(150));
-        plp.bottomMargin = dp(10);
-        root.addView(preview, plp);
+        previewCard.addView(preview, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        empty = new TextView(this);
+        empty.setText(R.string.float_bg_empty);
+        empty.setTextSize(13f);
+        empty.setTextColor(ThemeUtils.textSecondary(this));
+        empty.setGravity(Gravity.CENTER);
+        previewCard.addView(empty, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         progress = new ProgressBar(this);
         progress.setIndeterminate(true);
         progress.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(spec.accent));
         progress.setVisibility(View.GONE);
-        LinearLayout.LayoutParams prlp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        prlp.gravity = Gravity.CENTER_HORIZONTAL;
-        prlp.bottomMargin = dp(8);
-        root.addView(progress, prlp);
+        previewCard.addView(progress, new FrameLayout.LayoutParams(
+                dp(36), dp(36), Gravity.CENTER));
 
-        pickButton = action(getString(R.string.float_bg_pick), true);
-        pickButton.setOnClickListener(v -> pickImage());
-        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(48));
-        blp.topMargin = dp(4);
-        root.addView(pickButton, blp);
+        TextView hint = new TextView(this);
+        hint.setText(R.string.float_bg_pending_hint);
+        hint.setTextSize(12f);
+        hint.setTextColor(ThemeUtils.textSecondary(this));
+        hint.setLineSpacing(dp(2), 1.12f);
+        hint.setPadding(dp(12), dp(10), dp(12), dp(10));
+        GradientDrawable hintBg = new GradientDrawable();
+        hintBg.setColor(ThemeUtils.inputBg(this));
+        hintBg.setCornerRadius(dp(12));
+        hint.setBackground(hintBg);
+        boolean ready = AppPrefs.isFloatWin(this) && FloatingWindowService.hasOverlayPermission(this);
+        hint.setVisibility(ready ? View.GONE : View.VISIBLE);
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        hlp.bottomMargin = dp(12);
+        content.addView(hint, hlp);
 
-        resetButton = action(getString(R.string.float_bg_reset), false);
-        resetButton.setOnClickListener(v -> {
+        UiKit.Row pick = UiKit.row(this, R.drawable.ic_image, UiKit.PALETTE[0],
+                getString(R.string.float_bg_pick), null, null, true);
+        pick.view.setId(R.id.fbg_pick);
+        pickRow = pick.view;
+        UiKit.clickable(pick.view, v -> pickImage());
+        content.addView(pick.view, UiKit.cardLp(this, 10));
+
+        UiKit.Row reset = UiKit.row(this, R.drawable.ic_autorenew, UiKit.PALETTE[3],
+                getString(R.string.float_bg_reset), null, null, true);
+        reset.view.setId(R.id.fbg_reset);
+        resetRow = reset.view;
+        UiKit.clickable(reset.view, v -> {
             AppPrefs.setFloatBgUri(this, "");
             notifyService();
+            Toast.makeText(this, getString(R.string.float_bg_reset_done), Toast.LENGTH_SHORT).show();
             finish();
         });
-        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(48));
-        rlp.topMargin = dp(10);
-        root.addView(resetButton, rlp);
-        return root;
-    }
+        content.addView(reset.view, UiKit.cardLp(this, 0));
 
-    private TextView action(String label, boolean primary) {
-        ThemeSpec spec = ThemeUtils.spec(this);
-        TextView tv = new TextView(this);
-        tv.setText(label);
-        tv.setTextSize(15);
-        tv.setGravity(Gravity.CENTER);
-        tv.setTypeface(null, android.graphics.Typeface.BOLD);
-        tv.setTextColor(primary ? spec.onAccent : spec.textPrimary);
-        tv.setBackground(round(primary ? spec.accent : spec.input, 14));
-        // 这两个按钮的颜色已经是最终值；再交给 ThemeUtils 按背景猜前景会把 深色主按钮上的白字刷成黑色，必须跳过二次刷色。
-        tv.setTag(R.id.tag_theme_skip, Boolean.TRUE);
-        tv.setClickable(true);
-        tv.setFocusable(true);
-        return tv;
+        return root;
     }
 
     /** 解码当前背景做预览；只在本地读文件，不上传。 */
@@ -158,17 +162,35 @@ public class FloatBgPickerActivity extends Activity {
         final String path = ImageStore.localPathOf(AppPrefs.getFloatBgUri(this));
         if (path == null || path.trim().isEmpty()) return;
         AppExecutors.io().execute(() -> {
-            final android.graphics.Bitmap bmp = BitmapFactory.decodeFile(path);
+            final Bitmap bmp = decodePreview(path);
             if (bmp == null) return;
             runOnUiThread(() -> {
-                if (isFinishing()) {
+                if (isFinishing() || isDestroyed()) {
                     bmp.recycle();
                     return;
                 }
                 preview.setImageBitmap(bmp);
                 preview.setVisibility(View.VISIBLE);
+                if (empty != null) empty.setVisibility(View.GONE);
             });
         });
+    }
+
+    private Bitmap decodePreview(String path) {
+        try {
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(path, bounds);
+            int sample = 1;
+            int longSide = Math.max(bounds.outWidth, bounds.outHeight);
+            while (longSide / (sample * 2) > 1080) sample *= 2;
+            BitmapFactory.Options opts = new BitmapFactory.Options();
+            opts.inSampleSize = sample;
+            return BitmapFactory.decodeFile(path, opts);
+        } catch (Throwable t) {
+            Diag.w("FloatBgPickerActivity.preview", t);
+            return null;
+        }
     }
 
     private void pickImage() {
@@ -185,7 +207,6 @@ public class FloatBgPickerActivity extends Activity {
                 startActivityForResult(fallback, REQ_PICK);
             } catch (Throwable t2) {
                 Toast.makeText(this, getString(R.string.float_bg_failed), Toast.LENGTH_LONG).show();
-                finish();
             }
         }
     }
@@ -195,37 +216,45 @@ public class FloatBgPickerActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode != REQ_PICK) return;
         if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
-        Uri uri = data.getData();
+        final Uri uri = data.getData();
         Toast.makeText(this, getString(R.string.float_bg_processing), Toast.LENGTH_SHORT).show();
         if (progress != null) progress.setVisibility(View.VISIBLE);
-        if (pickButton != null) pickButton.setEnabled(false);
-        if (resetButton != null) resetButton.setEnabled(false);
+        if (pickRow != null) pickRow.setEnabled(false);
+        if (resetRow != null) resetRow.setEnabled(false);
         AppExecutors.io().execute(() -> {
             try {
-                String path = ImageStore.importImage(this, uri, "float_bg", 1600);
+                final String path = ImageStore.importImage(this, uri, "float_bg", 1600);
                 runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
                     AppPrefs.setFloatBgUri(this, path);
-                    Toast.makeText(this, getString(R.string.float_bg_saved), Toast.LENGTH_SHORT).show();
-                    notifyService();
+                    boolean active = AppPrefs.isFloatWin(this)
+                            && FloatingWindowService.hasOverlayPermission(this);
+                    if (active) {
+                        notifyService();
+                        Toast.makeText(this, getString(R.string.float_bg_saved), Toast.LENGTH_SHORT).show();
+                    } else {
+                        // 未开启悬浮球或没授权时绝不假装“已更新”，明确告诉用户背景已保存但尚未生效。
+                        Toast.makeText(this, getString(R.string.float_bg_saved_pending), Toast.LENGTH_LONG).show();
+                    }
                     finish();
                 });
             } catch (Throwable t) {
+                Diag.w("FloatBgPickerActivity.import", t);
                 runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
                     Toast.makeText(this, getString(R.string.float_bg_failed), Toast.LENGTH_LONG).show();
                     if (progress != null) progress.setVisibility(View.GONE);
-                    if (pickButton != null) pickButton.setEnabled(true);
-                    if (resetButton != null) resetButton.setEnabled(true);
+                    if (pickRow != null) pickRow.setEnabled(true);
+                    if (resetRow != null) resetRow.setEnabled(true);
                 });
             }
         });
     }
 
     private void notifyService() {
-        try {
-            Intent i = new Intent(this, FloatingWindowService.class);
-            i.setAction("float_bg");
-            startService(i);
-        } catch (Throwable diagErr) { Diag.w("FloatBgPickerActivity", diagErr); }
+        if (!AppPrefs.isFloatWin(this)) return;
+        if (!FloatingWindowService.hasOverlayPermission(this)) return;
+        FloatingWindowService.startSafely(this, "float_bg");
     }
 
     private GradientDrawable round(int color, int radiusDp) {
