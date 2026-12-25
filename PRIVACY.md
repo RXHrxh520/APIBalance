@@ -18,28 +18,26 @@ APIBalance 是一个只查询余额的本地工具。这份声明说明它**拿�
 
 ## 2. 数据发往哪里
 
-只发往以下域名，且只为完成查询与更新检查：
+只发往以下地址，且只为完成查询、更新检查或你主动配置的功能：
 
-- `api.deepseek.com`（DeepSeek 余额）
-- `api.moonshot.ai` / Moonshot 官方域名（Kimi 余额）
-- `open.bigmodel.cn`（智谱 GLM 余额）
-- `api.anthropic.com`（Anthropic 组织成本）
-- 火山方舟官方接口（账户余额）
-- `api.github.com` / `raw.githubusercontent.com`（检查更新、读取公告）
+- 你当前配置的服务商官方接口（余额 / 成本 / 套餐配额查询；内置 32 家的完整端点以源码 `app/src/main/java/asia/rxh/apibalance/model/ProviderCatalog.java` 为准）
+- `api.github.com` / `raw.githubusercontent.com`（检查更新、读取公告、加载贡献者信息）
+- `gitee.com/api/v5`（GitHub 无法访问时，检查更新回退到 Gitee）
 - `gh-proxy.com`（GitHub 更新包下载镜像；只传 APK，不携带任何 Key）
-- 如你自行填写了「自定义汇率 JSON 地址」，则额外请求该地址
+- 如你自行填写了「自定义汇率 JSON 地址」、添加了自定义服务商，或启用了自定义代理 / DoH，则额外请求或经过你填写的地址
 
 **不存在**任何私人中转服务器，没有自建后端，没有云端同步。
 
 ## 3. 权限
 
-每项权限的用途与影响见 [权限说明](docs/apibalance/permissions.md)。核心只有「网络」一项是必需的，其余都是可选增强。
+每项权限的用途与影响见 [权限说明](docs/permissions.md)。核心只有「网络」一项是必需的，其余都是可选增强。
 
 ## 4. 备份与导出
 
-- 备份包（`.bin` / `.zip`）在导出前用你设定的密码加密，恢复需同一密码；
-- 修改恢复代码前需先通过锁屏密码验证；
-- 导出的 CSV / JSON 只写到本机「下载」目录，不上传。
+- 当前备份统一为 v4 格式，导出为 `.bin`，或在外层再包一层 `.zip`（内部是同一份加密数据）；导出前用你设定的密码加密，恢复需同一密码
+- 口令经 PBKDF2-HMAC-SHA256 60 万次派生，正文使用 AES-256-GCM 加密，并附带 HMAC-SHA256 验签；旧版 v1/v2/v3 备份需先用文档站工具在本地转换
+- 修改恢复代码前需先通过锁屏密码验证
+- 导出的 CSV / JSON 只写到本机「下载」目录，不上传
 
 ## 5. 第三方组件
 
@@ -58,4 +56,4 @@ APIBalance 是一个只查询余额的本地工具。这份声明说明它**拿�
 
 本声明如有修改，会随提交更新在本文件体现，不另行通知。
 
-> 最后更新：2026-11
+> 最后更新：2026-12

@@ -4,9 +4,9 @@
 
 ## 1. 先看文档
 
-- [常见问题](https://rxhrxh520.github.io/APIBalance/apibalance/faq.html)：装不上、报 401/429、后台不提醒、换手机迁移
-- [错误码速查](https://rxhrxh520.github.io/APIBalance/apibalance/errors.html)：状态码对应的处理办法
-- [权限说明](https://rxhrxh520.github.io/APIBalance/apibalance/permissions.html)：为什么索要某项权限
+- [常见问题](https://rxhrxh520.github.io/APIBalance/faq.html)：装不上、报 401/429、后台不提醒、换手机迁移
+- [错误码速查](https://rxhrxh520.github.io/APIBalance/errors.html)：状态码对应的处理办法
+- [权限说明](https://rxhrxh520.github.io/APIBalance/permissions.html)：为什么索要某项权限
 
 ## 2. 再搜已有讨论
 

@@ -21,7 +21,7 @@
   <text x="410" y="188" fill="#5b6478" font-family="system-ui,'PingFang SC',sans-serif" font-size="12" text-anchor="middle">HTTPS 直连</text>
 
   <rect x="480" y="70" width="580" height="330" rx="16" fill="#ffffff" stroke="#e6e9f0"/>
-  <text x="506" y="104" fill="#0f1b33" font-family="system-ui,'PingFang SC',sans-serif" font-size="15" font-weight="700">各家官方接口（请求只发往这里）</text>
+  <text x="506" y="104" fill="#0f1b33" font-family="system-ui,'PingFang SC',sans-serif" font-size="15" font-weight="700">各家官方接口（32 家内置 + 自定义；请求只发往这里）</text>
   <rect x="506" y="124" width="256" height="48" rx="10" fill="#f2f6ff" stroke="#d8e3f6"/>
   <text x="522" y="153" fill="#1b64c9" font-family="system-ui,sans-serif" font-size="14">DeepSeek · api.deepseek.com</text>
   <rect x="778" y="124" width="256" height="48" rx="10" fill="#f2f6ff" stroke="#d8e3f6"/>

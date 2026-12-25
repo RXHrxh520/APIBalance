@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        提交前请先看 [常见问题](https://rxhrxh520.github.io/APIBalance/apibalance/faq.html) 与 [错误码速查](https://rxhrxh520.github.io/APIBalance/apibalance/errors.html)。
+        提交前请先看 [常见问题](https://rxhrxh520.github.io/APIBalance/faq.html) 与 [错误码速查](https://rxhrxh520.github.io/APIBalance/errors.html)。
         **任何截图或日志都不要包含 API Key。**
   - type: input
     id: version

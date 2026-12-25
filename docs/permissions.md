@@ -25,7 +25,7 @@ permalink: /permissions.html
 
 - **不上传**你的 API Key。密钥经 Android Keystore 加密后只存在本机 SharedPreferences。
 - **不读**通讯录、短信、通话记录、相册（除你主动选图当背景）。
-- **不做**后台静默联网上报。请求只发往各家官方 API 与 GitHub 版本检查。
+- **不做**后台静默联网上报。请求只发往各家官方 API、GitHub（检查更新失败时回退 Gitee）、gh-proxy.com 更新下载镜像，以及你自行配置的代理/DoH、自定义汇率地址或自定义服务商。
 - **不含**广告 SDK，不含第三方统计/埋点 SDK。
 
 ## 只想最小授权怎么办
