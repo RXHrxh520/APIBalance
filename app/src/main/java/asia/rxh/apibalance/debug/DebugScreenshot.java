@@ -42,7 +42,7 @@ public final class DebugScreenshot {
             String safe = name == null || name.trim().isEmpty()
                     ? "screen" : name.replaceAll("[^A-Za-z0-9._-]", "_");
             if (safe.length() > 80) safe = safe.substring(0, 80);
-            // 用 canonical path 确认仍落在 debug_screenshots 目录内（API 23 没有 java.nio.file.Path）。
+            // 用 canonical path 确认仍落在 debug_screenshots 目录内（API 24/25 没有 java.nio.file.Path）。
             File base = dir.getCanonicalFile();
             File out = new File(base, safe + ".png").getCanonicalFile();
             if (!out.getPath().startsWith(base.getPath() + File.separator)) {

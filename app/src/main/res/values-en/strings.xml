@@ -442,7 +442,6 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="h_032">not requested / not granted</string>
     <string name="h_033">[OK] Overlay permission granted</string>
     <string name="h_034">[Info] Overlay permission not granted; the floating ball cannot show</string>
-    <string name="h_035">[OK] Overlay permission not needed</string>
     <string name="h_036">Model: </string>
     <string name="h_037">OS: Android </string>
     <string name="h_038">App: v</string>

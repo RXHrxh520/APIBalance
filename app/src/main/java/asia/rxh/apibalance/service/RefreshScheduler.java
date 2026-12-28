@@ -78,7 +78,7 @@ public final class RefreshScheduler {
         }
         long at = System.currentTimeMillis() + Math.max(delayMs, 60 * 1000L);
         try {
-            // minSdk 23，setAndAllowWhileIdle 从 Android 6 起可用；它在浅睡配额内也能唤醒一次
+            // minSdk 24，setAndAllowWhileIdle 可用；它在浅睡配额内也能唤醒一次
             am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(ctx));
         } catch (Throwable t) {
             Diag.w("RefreshScheduler", t);

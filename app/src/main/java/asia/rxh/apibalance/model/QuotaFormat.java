@@ -131,7 +131,7 @@ public final class QuotaFormat {
 
     /**
      * 不依赖 java.time（API 26+）也不依赖 SimpleDateFormat 的 X 模式（老系统 ICU 不认）：
-     * 把时区统一成 RFC822 的 Z（+0800 / +0000）再解析，兼容 Android 6/7/8 及更新系统。
+     * 把时区统一成 RFC822 的 Z（+0800 / +0000）再解析，兼容 Android 7/8 及更新系统。
      */
     private static long parseIsoMillis(String raw) throws java.text.ParseException {
         // 外部接口传来的时间串长度有上限，先限长再手工解析，避免正则回溯（ReDoS）。

@@ -5,6 +5,12 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [未发布]
+
+### 变更
+
+- 最低系统要求提升至 Android 7.0（API 24）：网络安全配置自 API 24 起生效，同时移除 Android 6 专用的兼容分支（GradientCompat、通知 AppOps 回退等）
+
 ## [1.5.9] - 2026-12-25
 
 ### 新增

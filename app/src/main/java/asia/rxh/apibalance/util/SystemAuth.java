@@ -20,7 +20,7 @@ public final class SystemAuth {
         if (c == null) return false;
         try {
             KeyguardManager km = (KeyguardManager) c.getSystemService(Context.KEYGUARD_SERVICE);
-            return km != null && (Build.VERSION.SDK_INT < 23 || km.isDeviceSecure());
+            return km != null && km.isDeviceSecure();
         } catch (Throwable ignored) {
             return false;
         }

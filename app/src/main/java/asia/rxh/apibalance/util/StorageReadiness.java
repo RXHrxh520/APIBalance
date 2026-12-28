@@ -6,7 +6,6 @@ package asia.rxh.apibalance.util;
  */
 
 import android.content.Context;
-import android.os.Build;
 import android.os.UserManager;
 
 /**
@@ -24,7 +23,6 @@ public final class StorageReadiness {
 
     public static boolean isUserUnlocked(Context c) {
         if (c == null) return false;
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return true;
         try {
             UserManager um = (UserManager) c.getSystemService(Context.USER_SERVICE);
             return um == null || um.isUserUnlocked();

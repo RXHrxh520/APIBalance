@@ -67,10 +67,9 @@ public class FloatingWindowService extends Service {
         if (service != null) service.applyForegroundVisibility();
     }
 
-    /** 统一判断悬浮窗权限，兼容 Android 6 以下与个别 ROM 的异常实现。 */
+    /** 统一判断悬浮窗权限，兼容个别 ROM 的异常实现。 */
     public static boolean hasOverlayPermission(Context c) {
         if (c == null) return false;
-        if (Build.VERSION.SDK_INT < 23) return true;
         try {
             return android.provider.Settings.canDrawOverlays(c);
         } catch (Throwable t) {

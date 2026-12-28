@@ -5,17 +5,13 @@ package asia.rxh.apibalance.util;
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
-import android.app.AppOpsManager;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.os.Build;
-import android.os.Process;
 
-/** 通知权限/开关查询的低版本兼容：API 24 才有 areNotificationsEnabled，API 23 退回 AppOps。 */
+/** 通知权限/开关查询。 */
 public final class NotifyCompat {
-
-    private static final String OP_POST_NOTIFICATION = "android:post_notification";
 
     private NotifyCompat() {
     }
@@ -24,12 +20,7 @@ public final class NotifyCompat {
         if (c == null) return false;
         try {
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-            if (nm == null) return false;
-            if (Build.VERSION.SDK_INT >= 24) return nm.areNotificationsEnabled();
-            AppOpsManager ops = (AppOpsManager) c.getSystemService(Context.APP_OPS_SERVICE);
-            if (ops == null) return true;
-            int mode = ops.checkOpNoThrow(OP_POST_NOTIFICATION, Process.myUid(), c.getPackageName());
-            return mode == AppOpsManager.MODE_ALLOWED || mode == AppOpsManager.MODE_DEFAULT;
+            return nm != null && nm.areNotificationsEnabled();
         } catch (Throwable t) {
             return true;
         }

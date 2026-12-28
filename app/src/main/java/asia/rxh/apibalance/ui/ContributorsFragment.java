@@ -406,7 +406,7 @@ public class ContributorsFragment extends Fragment {
             public void onResponse(Call c, Response response) {
                 try (Response r = response) {
                     if (!r.isSuccessful() || r.body() == null) return;
-                    // GitHub 头像原图可能 460px+，在 Android 6 低内存设备上按 54dp 显示尺寸降采样，避免解码峰值 OOM
+                    // GitHub 头像原图可能 460px+，在低内存设备上按 54dp 显示尺寸降采样，避免解码峰值 OOM
                     byte[] bytes = r.body().bytes();
                     Bitmap bm = decodeAvatar(bytes);
                     if (bm == null) return;

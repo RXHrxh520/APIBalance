@@ -505,12 +505,8 @@ public class DebugFragment extends Fragment {
     private void checkOverlayPermission() {
         Context ctx = getActivity();
         if (ctx == null) return;
-        if (Build.VERSION.SDK_INT >= 23) {
-            boolean can = android.provider.Settings.canDrawOverlays(ctx);
-            showResult(can ? getString(R.string.h_033) : getString(R.string.h_034));
-        } else {
-            showResult(getString(R.string.h_035));
-        }
+        boolean can = android.provider.Settings.canDrawOverlays(ctx);
+        showResult(can ? getString(R.string.h_033) : getString(R.string.h_034));
     }
 
     private void showEnvInfo() {

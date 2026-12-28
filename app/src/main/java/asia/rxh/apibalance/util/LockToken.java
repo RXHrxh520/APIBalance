@@ -59,7 +59,7 @@ public final class LockToken {
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                 .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
                 .setKeySize(256);
-        if (Build.VERSION.SDK_INT >= 24) spec.setInvalidatedByBiometricEnrollment(true);
+        spec.setInvalidatedByBiometricEnrollment(true);
         kg.init(spec.build());
         return kg.generateKey();
     }

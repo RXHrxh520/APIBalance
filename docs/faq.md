@@ -21,7 +21,7 @@ permalink: /faq.html
 在。覆盖安装保留账户、Key 和设置。
 
 ### 支持哪些安卓版本
-Android 6.0（API 23）及以上。包名 `asia.rxh.apibalance`。
+Android 7.0（API 24）及以上。包名 `asia.rxh.apibalance`。
 
 ---
 

@@ -352,8 +352,7 @@ public class DevPanelActivity extends Activity {
     private void showLocaleInfo() {
         android.content.res.Configuration cfg = getResources().getConfiguration();
         StringBuilder b = new StringBuilder();
-        java.util.Locale locale = Build.VERSION.SDK_INT >= 24
-                ? cfg.getLocales().get(0) : cfg.locale;
+        java.util.Locale locale = cfg.getLocales().get(0);
         b.append("locale = ").append(locale).append("\n");
         b.append("app language = ").append(AppPrefs.getLanguage(this)).append("\n");
         b.append("font size = ").append(AppPrefs.getFontSize(this)).append("\n");

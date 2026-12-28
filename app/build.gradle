@@ -42,7 +42,7 @@ if (rxhSourceEpoch != null && rxhSourceEpoch ==~ /[0-9]+/) {
 
 // 构建信息统一从这一处注入 BuildConfig，依赖声明页不再手写版本号。
 def rxhCompileSdk = 37
-def rxhMinSdk = 23
+def rxhMinSdk = 24
 def rxhTargetSdk = 37
 def rxhBuildTools = '37.0.0'
 def rxhOkHttpVersion = '4.12.1'
