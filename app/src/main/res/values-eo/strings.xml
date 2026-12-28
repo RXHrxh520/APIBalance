@@ -201,7 +201,7 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="j_099">Konservi kiel konton</string>
     <string name="j_100">Nomo de la konto (ekz. labora konto)</string>
     <string name="j_101">Bonvolu enigi la nomon de la konto</string>
-    <string name="j_102">Konto konservita:</string>
+    <string name="j_102">Konto konservita: </string>
     <string name="j_103">Konservado de la konto malsukcesis, bonvolu reprovi</string>
     <string name="j_104"> konta saldo</string>
     <string name="j_106">Reŝargi</string>
@@ -218,8 +218,8 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="j_117"> restas nur </string>
     <string name="j_118">, sub la limito </string>
     <string name="j_120">Nova versio trovita</string>
-    <string name="j_121">Plej nova versio:</string>
-    <string name="j_122">\nNuna versio:</string>
+    <string name="j_121">Plej nova versio: </string>
+    <string name="j_122">\nNuna versio: </string>
     <string name="j_124">Poste</string>
     <string name="j_125">Kontroli ĝisdatigojn</string>
     <string name="j_126">Jam estas la plej nova versio (</string>
@@ -348,7 +348,7 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="quota_alert_reset">Nova kvota fenestro por %1$s komenciĝis</string>
     <string name="custom_currency">Valuto</string>
     <string name="custom_path_hint">Vojo al la salda kampo, ekz. balance_infos[0].total_balance</string>
-    <string name="custom_saved">Propra provizanto konservita:</string>
+    <string name="custom_saved">Propra provizanto konservita: </string>
     <string name="lang_meow">Meow-lingvo</string>
     <string name="lang_eo">Esperanto</string>
     <string name="lang_trad">Tradicia ĉina</string>
@@ -425,8 +425,8 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="h_061">Meow-lingvo</string>
     <string name="h_062">Stilo de interfaca temo</string>
     <string name="h_063">Ne donita</string>
-    <string name="h_065">Sciigoj:</string>
-    <string name="h_066">Flosanta fenestro:</string>
+    <string name="h_065">Sciigoj: </string>
+    <string name="h_066">Flosanta fenestro: </string>
     <string name="h_067">Kaŝi la saldon kaj kaŝi la aplikaĵon el lastaj taskoj estas en-aplikaj ŝaltiloj; vidu la privatecajn agordojn sube.</string>
     <string name="h_068">Alŝuti bildon</string>
     <string name="h_069">Forigi kaj revenigi la defaŭlton</string>
@@ -703,14 +703,14 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="sec_scanning">Kontrolante…</string>
     <string name="sec_scan_failed">Kontrolo malsukcesis; bonvolu reprovi poste</string>
     <string name="sec_done">Kontrolo kompleta</string>
-    <string name="sec_found">Pruvo:</string>
-    <string name="sec_why">Klarigo:</string>
+    <string name="sec_found">Pruvo: </string>
+    <string name="sec_why">Klarigo: </string>
     <string name="theme_center_title">Tema centro</string>
     <string name="tc_personal">Personigo</string>
     <string name="tc_personal_desc">Fona bildo, ikonoj</string>
     <string name="tc_applied">Aplikita</string>
     <string name="hist_dedupe">Forigi duplikatojn</string>
-    <string name="hist_dedupe_done">Forigitaj duplikataj rekordoj:</string>
+    <string name="hist_dedupe_done">Forigitaj duplikataj rekordoj: </string>
     <string name="un_manual">Bonvolu malinstali per la sistema administrado de aplikoj</string>
     <string name="tc_text">Teksto</string>
     <string name="tc_text_desc">La frazo sur la karto kaj la kunhaviga vortigo estas ĉi tie redakteblaj</string>
@@ -730,7 +730,7 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="g_054">Se ne nun, do kiam?</string>
     <string name="tc_color">Akcenta koloro</string>
     <string name="tc_color_desc">Ŝanĝu la koloron, kaj la butonoj, elektitaj statoj kaj ikonoj sekvos</string>
-    <string name="export_saved">Eksportita al:</string>
+    <string name="export_saved">Eksportita al: </string>
     <string name="export_failed">Eksporto malsukcesis; bonvolu kontroli la stokan permeson</string>
     <string name="verify_pwd_title">Bonvolu unue kontroli vian identecon</string>
     <string name="verify_pwd_desc">La restariga kodo estas kiel rezerva ŝlosilo; antaŭ la ŝanĝo necesas enigi la ŝlosilan pasvorton</string>
@@ -1349,4 +1349,5 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="float_bg_pending_hint">La flosanta globo estas malŝaltita aŭ la permeso por surmetaj fenestroj ne estas donita. La bildo estos konservita kaj montriĝos post ebligo kaj permeso.</string>
     <string name="float_bg_saved_pending">Fono konservita. Ĝi efikos post ŝalto de la flosanta globo kaj dono de la permeso.</string>
     <string name="float_bg_reset_done">Defaŭta fono restarigita</string>
+    <string name="label_value_fmt">%1$s: %2$s</string>
 </resources>

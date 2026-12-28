@@ -228,9 +228,10 @@ public class LoginFragment extends Fragment {
         tvKimiRegion.setVisibility(kimi ? View.VISIBLE : View.GONE);
         if (!kimi) return;
         int region = AppPrefs.getKimiRegion(getActivity());
-        tvKimiRegion.setText(getString(R.string.provider_center_kimi_region) + "："
-                + getString(region == 1
-                ? R.string.provider_center_kimi_intl : R.string.provider_center_kimi_cn));
+        tvKimiRegion.setText(getString(R.string.label_value_fmt,
+                getString(R.string.provider_center_kimi_region),
+                getString(region == 1
+                        ? R.string.provider_center_kimi_intl : R.string.provider_center_kimi_cn)));
     }
 
     private String keyHint() {

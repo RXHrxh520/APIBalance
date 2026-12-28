@@ -796,7 +796,8 @@ public class OnboardingActivity extends Activity {
         tvN.setTextSize(15);
         tvN.setTextColor(ThemeUtils.textPrimary(this));
         tvN.setPadding(0, dp(10), 0, dp(10));
-        tvN.setText(getString(R.string.onb_perm_notif) + "：" + (notif ? getString(R.string.onb_perm_granted) : getString(R.string.onb_perm_denied)));
+        tvN.setText(getString(R.string.label_value_fmt, getString(R.string.onb_perm_notif),
+                getString(notif ? R.string.onb_perm_granted : R.string.onb_perm_denied)));
         if (!notif) {
             tvN.setClickable(true);
             tvN.setOnClickListener(v -> {
@@ -810,7 +811,8 @@ public class OnboardingActivity extends Activity {
         tvO.setTextSize(15);
         tvO.setTextColor(ThemeUtils.textPrimary(this));
         tvO.setPadding(0, dp(10), 0, dp(10));
-        tvO.setText(getString(R.string.onb_perm_overlay) + "：" + (overlay ? getString(R.string.onb_perm_granted) : getString(R.string.onb_perm_denied)));
+        tvO.setText(getString(R.string.label_value_fmt, getString(R.string.onb_perm_overlay),
+                getString(overlay ? R.string.onb_perm_granted : R.string.onb_perm_denied)));
         if (!overlay) {
             tvO.setClickable(true);
             tvO.setOnClickListener(v -> {

@@ -248,7 +248,7 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="j_108">Peak hour</string>
     <string name="j_109">Off-peak hour</string>
     <string name="j_110">Peak hours (weekdays 09:00-12:00 / 14:00-18:00): compute is busy and token prices are higher.\nConsider cutting non-essential calls in this window.</string>
-    <string name="j_111">Off-peak (all other times plus weekends): compute is idle and tokens are about 50% off.\nGreat for batch jobs and model experiments.</string>
+    <string name="j_111">Off-peak (all other times plus weekends): compute is idle and tokens are about 50 percent off.\nGreat for batch jobs and model experiments.</string>
     <string name="j_112">Got it</string>
     <string name="j_113">Total balance = granted + topped-up (spendable)</string>
     <string name="j_114">Granted: platform-given credits, usually time-limited</string>
@@ -1362,4 +1362,5 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="float_bg_pending_hint">The floating ball is off or overlay permission has not been granted. The image can be saved now and will appear after the ball is enabled and permitted.</string>
     <string name="float_bg_saved_pending">Background saved. It will take effect after the floating ball is enabled and overlay permission is granted.</string>
     <string name="float_bg_reset_done">Default background restored</string>
+    <string name="label_value_fmt">%1$s: %2$s</string>
 </resources>
