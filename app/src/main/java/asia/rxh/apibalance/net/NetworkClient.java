@@ -112,32 +112,7 @@ public final class NetworkClient {
     static ProviderConfig.BalanceResult fetchProvider(Context ctx,
             ProviderConfig.Provider provider, String apiKey, RequestCancel cancel) throws Exception {
         RequestCancel.throwIfCancelled(cancel);
-        try {
-            return fetchProviderOnce(ctx, provider, apiKey, cancel);
-        } catch (Exception first) {
-            if (RequestCancel.isCanceled(first) || RequestCancel.isCancelled(cancel)) throw first;
-            // 硅基流动有国内站和国际站两套域名，key 归属决定哪套能通；
-            // 国内站失败时换国际站再试一次，仍失败就报原始错误。
-            ProviderConfig.Provider alt = alternateProvider(provider);
-            if (alt == null) throw first;
-            try {
-                return fetchProviderOnce(ctx, alt, apiKey, cancel);
-            } catch (Exception ignored) {
-                if (RequestCancel.isCanceled(ignored) || RequestCancel.isCancelled(cancel)) throw ignored;
-                throw first;
-            }
-        }
-    }
-
-    /** 备用站点；只为已知双域名服务商返回，其余返回 null。 */
-    private static ProviderConfig.Provider alternateProvider(ProviderConfig.Provider p) {
-        if (p.id == ProviderConfig.PROVIDER_SILICONFLOW
-                && p.balanceUrl.contains("api.siliconflow.cn")) {
-            return new ProviderConfig.Provider(p.id, p.name, p.keyPrefixes,
-                    p.balanceUrl.replace("api.siliconflow.cn", "api.siliconflow.com"),
-                    p.authType, "USD", p.type, p.balancePath, p.modeLabel);
-        }
-        return null;
+        return fetchProviderOnce(ctx, provider, apiKey, cancel);
     }
 
     private static ProviderConfig.BalanceResult fetchProviderOnce(Context ctx,

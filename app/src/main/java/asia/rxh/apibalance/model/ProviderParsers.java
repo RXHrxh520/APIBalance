@@ -240,7 +240,7 @@ final class ProviderParsers {
         if (total == 0 && gift == 0 && cash == 0 && !data.has("totalBalance")) {
             throw new IllegalStateException(ctx.getString(R.string.err_provider_response));
         }
-        // 国际站（api.siliconflow.com）按美元计价，币种跟着 provider 走。
+        // 国际站（api.siliconflow.com）的旧端点已返回 410，这里只按国内站配置解析。
         return BalanceResult.balance(p.defaultCurrency, total, gift, cash);
     }
 
@@ -355,19 +355,22 @@ final class ProviderParsers {
     }
 
     /**
-     * AiHubMix：total_usage 名字是「已用」，实际是**这个 Key 上还剩的美元**，不能当消耗。
-     * 该 Key 没有单独额度时接口回 -1，此时它只报 Key 的剩余，不报账户余额。
+     * AiHubMix：官方账户接口 GET /api/user/self，需控制台生成的系统访问令牌（Manage Key），
+     * 原样放 Authorization（不加 Bearer）。data.quota 是账户余额，单位 1/500000 美元。
      */
     static BalanceResult parseAiHubMix(Provider p, Context ctx, JsonObject root) throws Exception {
-        JsonObject data = JsonRead.object(root, "data");
-        JsonObject scope = data != null && data.has("total_usage") ? data : root;
-        if (!scope.has("total_usage")) {
+        if (root.has("success") && root.get("success").isJsonPrimitive()
+                && root.get("success").getAsJsonPrimitive().isBoolean()
+                && !root.get("success").getAsBoolean()) {
             throw new IllegalStateException(JsonRead.str(root, "message",
                     ctx.getString(R.string.err_provider_response)));
         }
-        double remain = JsonRead.num(scope, "total_usage");
-        if (remain < 0) throw new IllegalStateException(ctx.getString(R.string.aihubmix_no_key_limit));
-        return BalanceResult.balance(p.defaultCurrency, remain, 0, 0);
+        JsonObject data = JsonRead.object(root, "data");
+        if (data == null || !data.has("quota") || data.get("quota").isJsonNull()) {
+            throw new IllegalStateException(ctx.getString(R.string.err_provider_response));
+        }
+        double balance = JsonRead.num(data, "quota") / 500000.0;
+        return BalanceResult.balance(p.defaultCurrency, balance, 0, balance);
     }
 
     /** Vercel AI Gateway：balance 是团队剩余美元，total_used 是累计消耗，两个都是十进制字符串。 */
@@ -674,10 +677,12 @@ final class ProviderParsers {
             }
         }
         JsonObject weekly = JsonRead.object(root, "usage");
-        if (five == null && weekly == null) {
+        String monthlyPct = monthlyQuotaPercent(root);
+        if (five == null && weekly == null && monthlyPct.isEmpty()) {
             throw new IllegalStateException(ctx.getString(R.string.err_provider_response));
         }
         String main = QuotaFormat.quotaText(five, true);
+        String subLabel = ctx.getString(R.string.quota_weekly_left);
         String sub = QuotaFormat.quotaText(weekly, true);
         int mainPct = QuotaFormat.quotaPercent(five, true);
         String reset = QuotaFormat.resetCountdown(ctx, five != null ? JsonRead.rawText(five, "resetTime") : "");
@@ -687,19 +692,24 @@ final class ProviderParsers {
         JsonObject membershipObj = user == null ? null : JsonRead.object(user, "membership");
         if (membershipObj != null) membership = JsonRead.str(membershipObj, "level", "");
         String footer = QuotaFormat.joinFooter(ctx, reset, weeklyReset, membership);
-        String monthly = monthlyQuotaText(p, ctx, root);
-        if (!monthly.isEmpty()) {
+        // 个人套餐已取消每周额度，新版接口只在 usages.limit_month_total 里报月度共享池；
+        // 没有 weekly 时把第二行让给月度额度，避免显示一条空的「每周剩余」。
+        if (weekly == null && !monthlyPct.isEmpty()) {
+            subLabel = ctx.getString(R.string.quota_30d_left);
+            sub = monthlyPct;
+        } else if (!monthlyPct.isEmpty()) {
+            String monthly = ctx.getString(R.string.quota_30d_left) + " " + monthlyPct;
             footer = footer.isEmpty() ? monthly : footer + " · " + monthly;
         }
         return BalanceResult.quota(ctx.getString(R.string.quota_5h_left), main, mainPct,
-                ctx.getString(R.string.quota_weekly_left), sub, footer);
+                subLabel, sub, footer);
     }
 
     /**
      * 月额度：新计划在 usages.limit_month_total 里按 used_ratio 上报，
      * 老计划没有这个字段，读不到就当没有，不影响 5 小时和周两条。
      */
-    static String monthlyQuotaText(Provider p, Context ctx, JsonObject root) {
+    static String monthlyQuotaPercent(JsonObject root) {
         JsonObject usages = JsonRead.object(root, "usages");
         JsonObject window = null;
         for (JsonObject src : new JsonObject[]{usages, root}) {
@@ -718,7 +728,7 @@ final class ProviderParsers {
         double ratio = JsonRead.dbl(window, "used_ratio", JsonRead.dbl(window, "usedRatio", -1));
         if (ratio < 0 || ratio > 1) return "";
         int left = (int) Math.round((1 - ratio) * 100);
-        return ctx.getString(R.string.quota_30d_left) + " " + left + "%";
+        return left + "%";
     }
 
     /** GLM Coding：data.limits[] 的 type 可能是 TOKENS_LIMIT，也可能已经变成 CREDIT_LIMIT；unit=3 表示 5 小时，unit=6 表示每周。 */

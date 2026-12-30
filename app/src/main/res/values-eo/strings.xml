@@ -1162,10 +1162,9 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="cost_daily_caption">Ĉiutaga elspezo</string>
     <string name="cost_daily_summary">%1$d tagoj · meze %2$s · pinto %3$s</string>
     <string name="key_hint_zai">Z.ai API-ŝlosilo (rekte en Authorization, sen Bearer)</string>
-    <string name="key_hint_aihubmix">AiHubMix API-ŝlosilo (Bearer)</string>
+    <string name="key_hint_aihubmix">AiHubMix sistema alirtokeno (Manage Key, rekte en Authorization, sen Bearer)</string>
     <string name="key_hint_vercel">Vercel AI Gateway API-ŝlosilo (Bearer)</string>
     <string name="key_hint_ollama">Ollama Cloud API-ŝlosilo (Bearer)</string>
-    <string name="aihubmix_no_key_limit">Ĉi tiu ŝlosilo havas neniun propran limon; AiHubMix raportas nur la restaĵon de la ŝlosilo. Uzu kontan ĵetonon aŭ starigu limon por la ŝlosilo.</string>
     <string name="vercel_used_fmt">Entute uzita %1$s</string>
     <string name="ollama_window_only">Ĉi tiu plano raportas nur fenestrajn procentojn, do ne estas dolaro-saldo por montri</string>
     <string name="ollama_plan_left">Resto de la plano</string>

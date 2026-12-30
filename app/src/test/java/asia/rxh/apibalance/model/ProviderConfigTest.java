@@ -107,8 +107,10 @@ public class ProviderConfigTest {
                 ProviderConfig.get(ProviderConfig.PROVIDER_ZAI).balanceUrl);
         assertEquals("USD", ProviderConfig.get(ProviderConfig.PROVIDER_ZAI).defaultCurrency);
         assertEquals("AiHubMix", ProviderConfig.get(ProviderConfig.PROVIDER_AIHUBMIX).name);
-        assertEquals("https://aihubmix.com/dashboard/billing/remain",
+        assertEquals("https://aihubmix.com/api/user/self",
                 ProviderConfig.get(ProviderConfig.PROVIDER_AIHUBMIX).balanceUrl);
+        assertEquals(ProviderConfig.AUTH_RAW,
+                ProviderConfig.get(ProviderConfig.PROVIDER_AIHUBMIX).authType);
         assertEquals("Vercel AI Gateway", ProviderConfig.get(ProviderConfig.PROVIDER_VERCEL).name);
         assertEquals("https://ai-gateway.vercel.sh/v1/credits",
                 ProviderConfig.get(ProviderConfig.PROVIDER_VERCEL).balanceUrl);

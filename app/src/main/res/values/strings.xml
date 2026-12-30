@@ -1195,10 +1195,9 @@
     <string name="cost_daily_caption">每日消耗</string>
     <string name="cost_daily_summary">共 %1$d 天 · 日均 %2$s · 峰值 %3$s</string>
     <string name="key_hint_zai">Z.ai API Key（直接放 Authorization，不加 Bearer）</string>
-    <string name="key_hint_aihubmix">AiHubMix API Key（Bearer）</string>
+    <string name="key_hint_aihubmix">AiHubMix 系统访问令牌（Manage Key，直接放 Authorization，不加 Bearer）</string>
     <string name="key_hint_vercel">Vercel AI Gateway API Key（Bearer）</string>
     <string name="key_hint_ollama">Ollama Cloud API Key（Bearer）</string>
-    <string name="aihubmix_no_key_limit">这个 Key 没有单独额度上限，AiHubMix 只给 Key 报剩余额度；请换成账号级 Token，或先给 Key 设置额度</string>
     <string name="vercel_used_fmt">累计已用 %1$s</string>
     <string name="ollama_window_only">这个套餐只上报窗口剩余百分比，没有美元余额可算</string>
     <string name="ollama_plan_left">套餐剩余</string>

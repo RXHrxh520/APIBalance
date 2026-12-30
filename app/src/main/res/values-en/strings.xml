@@ -1175,10 +1175,9 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="cost_daily_caption">Daily spend</string>
     <string name="cost_daily_summary">%1$d days · avg %2$s · peak %3$s</string>
     <string name="key_hint_zai">Z.ai API key (sent as Authorization, no Bearer)</string>
-    <string name="key_hint_aihubmix">AiHubMix API key (Bearer)</string>
+    <string name="key_hint_aihubmix">AiHubMix system access token (Manage Key, sent as Authorization without Bearer)</string>
     <string name="key_hint_vercel">Vercel AI Gateway API key (Bearer)</string>
     <string name="key_hint_ollama">Ollama Cloud API key (Bearer)</string>
-    <string name="aihubmix_no_key_limit">This key has no limit of its own; AiHubMix reports only what is left on the key. Use an account token, or give the key a limit first.</string>
     <string name="vercel_used_fmt">%1$s used in total</string>
     <string name="ollama_window_only">This plan reports only window percentages, so there is no dollar balance to show</string>
     <string name="ollama_plan_left">Plan left</string>

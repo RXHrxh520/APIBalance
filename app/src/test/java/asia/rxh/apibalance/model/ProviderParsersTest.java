@@ -12,6 +12,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
+import com.google.gson.JsonParser;
 import org.junit.Test;
 
 /** 服务商响应解析边界：只覆盖不依赖 Android 资源的解析路径，锁住金额换算与历史日桶。 */
@@ -151,6 +152,25 @@ public class ProviderParsersTest {
         ProviderConfig.Provider p = ProviderConfig.get(ProviderConfig.PROVIDER_WAVESPEED);
         assertThrows(IllegalStateException.class, () -> ProviderParsers.parse(p, null,
                 "{\"code\":401,\"message\":\"Invalid API key\"}"));
+    }
+
+    @Test
+    public void aiHubMixManageKeyQuotaConvertsToUsd() throws Exception {
+        ProviderConfig.Provider p = ProviderConfig.get(ProviderConfig.PROVIDER_AIHUBMIX);
+        ProviderConfig.BalanceResult r = ProviderParsers.parse(p, null,
+                "{\"success\":true,\"data\":{\"quota\":2500000,\"used_quota\":500000}}");
+        assertEquals("USD", r.currency);
+        assertEquals(5.0, r.totalBalance, 0.0001);
+        assertEquals(5.0, r.toppedUpBalance, 0.0001);
+    }
+
+    @Test
+    public void kimiCodeMonthlyQuotaUsesRemainingRatio() {
+        assertEquals("62%", ProviderParsers.monthlyQuotaPercent(
+                JsonParser.parseString("{\"usages\":{\"limit_month_total\":{\"used_ratio\":0.38}}}")
+                        .getAsJsonObject()));
+        assertEquals("", ProviderParsers.monthlyQuotaPercent(
+                JsonParser.parseString("{\"usages\":{}}").getAsJsonObject()));
     }
 
     @Test

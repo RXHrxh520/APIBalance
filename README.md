@@ -65,7 +65,7 @@
 | **OpenAI** | 近 30 天组织成本（不是余额） | Admin Key |
 | **Anthropic（Claude）** | 组织累计成本 | Admin Key |
 | **火山方舟** | 账户余额 | AccessKey / SecretKey |
-| **Kimi Code** | 5 小时 / 每周剩余配额 | 订阅套餐 |
+| **Kimi Code** | 5 小时 / 月度剩余配额（旧版或企业版套餐仍含每周） | 订阅套餐 |
 | **GLM Coding** | 5 小时 / 每周剩余配额 | 订阅套餐 |
 | **Codex** | 套餐配额 | 订阅套餐 |
 | **魔搭 ModelScope** | 魔粒余额（可用 / 总额 / 冻结） | 访问令牌（ms-） |
@@ -78,7 +78,7 @@
 | **智云河南** | 账户余额 / 冻结余额（CNY） | API Key（Bearer sk-xxx） |
 | **无量AI** | 可用余额（CNY） | API Key（Bearer） |
 | **Z.ai** | 账户余额（USD） | API Key |
-| **AiHubMix** | 账户余额（USD） | API Key（sk-） |
+| **AiHubMix** | 账户余额（USD） | 系统访问令牌（Manage Key，fd...） |
 | **Vercel AI Gateway** | Credits 余额（USD，附累计消耗） | API Key |
 | **Ollama Cloud** | 套餐额度 + 充值余额（USD） | API Key |
 | **可当AI** | 金币余额（可用 / 总额 / 冻结） | API Key（sk-） |
