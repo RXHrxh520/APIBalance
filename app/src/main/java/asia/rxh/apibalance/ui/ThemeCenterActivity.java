@@ -596,12 +596,13 @@ public class ThemeCenterActivity extends Activity {
         if (res != RESULT_OK || data == null || data.getData() == null) return;
         try {
             if (req == REQ_ICON) {
-                java.io.InputStream in = getContentResolver().openInputStream(data.getData());
-                if (in != null && AppIconManager.save(this, in)) {
-                    restart();
-                } else {
-                    android.widget.Toast.makeText(this, getString(R.string.j_097),
-                            android.widget.Toast.LENGTH_SHORT).show();
+                try (java.io.InputStream in = getContentResolver().openInputStream(data.getData())) {
+                    if (in != null && AppIconManager.save(this, in)) {
+                        restart();
+                    } else {
+                        android.widget.Toast.makeText(this, getString(R.string.j_097),
+                                android.widget.Toast.LENGTH_SHORT).show();
+                    }
                 }
                 return;
             }

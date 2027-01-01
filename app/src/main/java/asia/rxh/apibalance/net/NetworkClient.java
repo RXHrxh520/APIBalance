@@ -513,12 +513,20 @@ public final class NetworkClient {
         }
     }
 
-    private static String cleanKey(String key) {
+    static String cleanKey(String key) {
         if (key == null) return "";
         String k = key.trim();
-        if (k.regionMatches(true, 0, "Bearer ", 0, 7)) k = k.substring(7).trim();
-        if (k.regionMatches(true, 0, "Authorization:", 0, 14)) {
-            k = k.substring(14).trim();
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            if (k.regionMatches(true, 0, "Authorization:", 0, 14)) {
+                k = k.substring(14).trim();
+                changed = true;
+            }
+            if (k.regionMatches(true, 0, "Bearer ", 0, 7)) {
+                k = k.substring(7).trim();
+                changed = true;
+            }
         }
         return k;
     }
@@ -651,7 +659,7 @@ public final class NetworkClient {
     static final class VolcSigner {
         private static final String HOST = ProviderConfig.VOLC_BILLING_HOST;
         private static final String QUERY = "Action=QueryBalanceAcct&Version=2022-01-01";
-        private static final String REGION = "cn-north-1";
+        private static final String REGION = "cn-beijing";
         private static final String SERVICE = "billing";
 
         static Map<String, String> headers(String ak, String sk) {
