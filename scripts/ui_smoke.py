@@ -53,6 +53,23 @@ def shell(cmd, timeout=90):
     return adb("shell", cmd, timeout=timeout)
 
 
+def screen_bounds():
+    """当前逻辑屏幕宽高：优先 wm size 的 Override，适配小屏/大屏矩阵。"""
+    out = shell("wm size")
+    m = (re.search(r"Override size:\s*(\d+)x(\d+)", out)
+         or re.search(r"Physical size:\s*(\d+)x(\d+)", out))
+    if not m:
+        return 1080, 2340
+    return int(m.group(1)), int(m.group(2))
+
+
+def swipe_up(top_frac=0.77, bottom_frac=0.30, ms=220):
+    w, h = screen_bounds()
+    x = w // 2
+    shell("input swipe %d %d %d %d %d" % (
+        x, int(h * top_frac), x, int(h * bottom_frac), ms))
+
+
 def shot(name):
     path = os.path.join(SHOTS, name + ".png")
     data = adb("exec-out", "screencap", "-p", timeout=60, binary=True)
@@ -221,7 +238,7 @@ def step_agreement():
         if tap(text=AGREE, timeout=1.2) or tap(rid="dialog_positive", timeout=1.2):
             time.sleep(1.8)
             continue
-        shell("input swipe 540 1800 540 700 220")
+        swipe_up(0.77, 0.30, 220)
         time.sleep(0.9)
     gone = find(text=("Terms of Service", "用户协议", "服務協議"), timeout=1.0) is None
     return gone, "已同意协议" if gone else "协议弹窗仍在", shot("03-agreement")
@@ -372,14 +389,26 @@ def step_auto_dark_dialog():
     time.sleep(1.3)
     img = shot("09-before-auto-dark")
     if not tap(text=AUTO_DARK, timeout=4):
+        # 专业模式默认关闭，定时自动深色行按设计隐藏；改用 debug 夹具验证同一个时间选择器。
+        shell("am force-stop " + PKG)
+        time.sleep(0.8)
+        shell("am start -W -n %s/.ScreenshotActivity --es screen time_dialog" % PKG, timeout=55)
+        time.sleep(2.0)
+        shot("09-auto-dark-dialog")
+        dialog_ok = (find(text=("取消", "Cancel"), timeout=3) is not None
+                     or "20:00" in visible_texts(30))
         shell("input keyevent 4")
-        return False, "找不到定时自动深色", img
+        time.sleep(0.8)
+        shell("input keyevent 4")
+        time.sleep(1.0)
+        return dialog_ok, ("专业模式关闭时用夹具验证时间选择器" if dialog_ok
+                           else "时间选择器夹具未弹出"), img
     time.sleep(1.5)
     shot("09-auto-dark-dialog")
     shell("input keyevent 4")
     time.sleep(1.0)
     shell("input keyevent 4")
-    time.sleep(1.0)
+    time.sleep(1.5)
     shell("input keyevent 4")
     time.sleep(1.2)
     ok = PKG in current_package()
@@ -411,7 +440,7 @@ def step_float_style():
     # 样式入口可能需要滚动
     row = find(text=("悬浮球样式", "Floating ball style"), timeout=4)
     if row is None:
-        shell("input swipe 540 1700 540 700 260")
+        swipe_up(0.73, 0.30, 260)
         time.sleep(1.0)
         row = find(text=("悬浮球样式", "Floating ball style"), timeout=4)
     if row is None:
@@ -448,7 +477,7 @@ def step_debug_result():
     row = find(text=("Version & contact", "版本信息与联系方式", "版本資訊與聯絡方式"), timeout=5)
     if row is None:
         for _ in range(4):
-            shell("input swipe 540 1700 540 700 240")
+            swipe_up(0.73, 0.30, 240)
             time.sleep(0.8)
             row = find(text=("Version & contact", "版本信息与联系方式", "版本資訊與聯絡方式"), timeout=2)
             if row is not None:
@@ -473,7 +502,7 @@ def step_debug_result():
         target = find(rid="btn_provider_info", timeout=1.5)
         if target is not None:
             break
-        shell("input swipe 540 1800 540 600 220")
+        swipe_up(0.77, 0.256, 220)
         time.sleep(0.7)
     if target is None:
         return False, "找不到供应商配置按钮", shot("12-debug-no-btn")
@@ -491,7 +520,8 @@ def step_debug_result():
         return False, "结果卡片没有出现在可见区域", img
     has_text = ("Provider configuration" in tv["text"] or "供应商配置" in tv["text"]
                 or "Agordo" in tv["text"])
-    on_screen = tv["box"][3] <= 2400 and tv["box"][1] >= 0
+    _sw, sh = screen_bounds()
+    on_screen = tv["box"][3] <= sh and tv["box"][1] >= 0
     below = exp is None or tv["box"][1] >= exp["box"][3] - 8
     ok = has_text and on_screen and below
     return ok, "结果可见=%s 在最后一个按钮下方=%s 自动滚到底=%s" % (has_text, below, on_screen), img
@@ -508,6 +538,27 @@ def step_monkey():
     shell("am force-stop " + PKG)
     time.sleep(1)
     return (not aborted), "事件 %s 次%s" % (injected, "，输出含 CRASH/ANR" if aborted else ""), img
+
+
+def step_device_matrix():
+    """多屏/旋转/大字体/主题组合专项走查，产物写入 smoke/matrix/report.md。"""
+    if os.environ.get("SMOKE_SKIP_MATRIX") == "1":
+        return True, "已跳过设备矩阵", ""
+    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "device_matrix_check.py")
+    if not os.path.exists(script):
+        return False, "缺少 device_matrix_check.py", ""
+    env = dict(os.environ)
+    env["MATRIX_OUT"] = os.path.join(OUT, "matrix")
+    try:
+        p = subprocess.run([sys.executable, script], env=env,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=600)
+        tail = p.stdout.decode("utf-8", "replace")[-1500:]
+        with open(os.path.join(OUT, "matrix-console.log"), "w") as f:
+            f.write(p.stdout.decode("utf-8", "replace"))
+        ok = p.returncode == 0
+        return ok, ("多屏矩阵通过" if ok else "多屏矩阵有失败项") + "（smoke/matrix/report.md）\n" + tail, ""
+    except Exception as e:
+        return False, "多屏矩阵执行异常：%r" % (e,), ""
 
 
 FIXTURES = [
@@ -548,10 +599,12 @@ def scan_logs():
     full = adb("logcat", "-d", "-v", "brief", timeout=60)
     hits = []
     if crash.strip():
-        hits.append("crash buffer：\n" + crash.strip()[:4000])
+        # 只统计本应用的崩溃；系统 Launcher/SystemUI 的崩溃不能算到应用头上。
+        for section in crash.split("--------- beginning of crash"):
+            if PKG in section:
+                hits.append("crash buffer（本应用）：\n" + section.strip()[:3000])
     for line in full.splitlines():
-        if ("FATAL EXCEPTION" in line or "ANR in " + PKG in line
-                or ("Process: " + PKG) in line):
+        if "ANR in " + PKG in line or ("Process: " + PKG) in line:
             hits.append(line.strip())
     seen, uniq = set(), []
     for h in hits:
@@ -578,6 +631,7 @@ def main():
     step("调试页结果卡片", step_debug_result)
     step("monkey %d 次" % MONKEY_EVENTS, step_monkey)
     step("截图夹具", step_fixtures)
+    step("多屏/旋转/字体/主题矩阵", step_device_matrix)
     hits = scan_logs()
     record("logcat 崩溃/ANR 扫描", not hits, "命中 %d 条" % len(hits), "")
 
