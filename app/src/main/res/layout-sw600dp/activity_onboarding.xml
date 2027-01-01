@@ -46,7 +46,8 @@
         android:visibility="gone" />
 
     <LinearLayout
-        android:layout_width="560dp"
+        android:id="@+id/onboard_bottom"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
         android:orientation="vertical"

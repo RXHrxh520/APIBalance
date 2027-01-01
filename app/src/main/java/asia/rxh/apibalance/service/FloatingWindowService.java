@@ -224,9 +224,9 @@ public class FloatingWindowService extends Service {
             ballParams.flags |= WindowManager.LayoutParams.FLAG_SECURE;
         }
         ballParams.gravity = Gravity.TOP | Gravity.START;
-        int screenW = getResources().getDisplayMetrics().widthPixels;
-        ballParams.x = Math.max(dp(8), screenW - size - dp(12));
-        ballParams.y = dp(160);
+        int[] bounds = safeScreenBounds();
+        ballParams.x = Math.max(bounds[0] + dp(8), bounds[2] - size - dp(12));
+        ballParams.y = bounds[1] + dp(160);
 
         TextView ball = new TextView(this);
         // 悬浮球直接显示余额数字（紧凑），点击即刷新
@@ -260,22 +260,24 @@ public class FloatingWindowService extends Service {
                 public void run() {
                     dragFramePosted = false;
                     if (wm == null || floatBall == null || ballParams == null) return;
+                    int[] sb = safeScreenBounds();
                     int w = ballParams.width > 0 ? ballParams.width : dp(56);
                     int h = ballParams.height > 0 ? ballParams.height : dp(56);
-                    int nx = FloatDragTracker.clamp(drag.targetX(), 0, Math.max(0, screenWidth() - w));
-                    int ny = FloatDragTracker.clamp(drag.targetY(), 0, Math.max(0, screenHeight() - h));
+                    int nx = FloatDragTracker.clamp(drag.targetX(), sb[0],
+                            Math.max(sb[0], sb[2] - w));
+                    int ny = FloatDragTracker.clamp(drag.targetY(), sb[1],
+                            Math.max(sb[1], sb[3] - h));
                     if (nx == ballParams.x && ny == ballParams.y) return;
                     ballParams.x = nx;
                     ballParams.y = ny;
                     try {
                         wm.updateViewLayout(floatBall, ballParams);
-                        // 展开的面板跟随小球一起移动；只在本帧位置真的变化时更新。
+                        // 展开的面板跟随小球一起移动，并按真实屏幕安全区夹紧，不能被拖出屏幕。
                         if (floatPanel != null && panelParams != null) {
-                            int px = clampPanelX(ballParams.x);
-                            int py = ballParams.y + dp(56);
-                            if (panelParams.x != px || panelParams.y != py) {
-                                panelParams.x = px;
-                                panelParams.y = py;
+                            int oldX = panelParams.x;
+                            int oldY = panelParams.y;
+                            placePanelNearBall();
+                            if (panelParams.x != oldX || panelParams.y != oldY) {
                                 wm.updateViewLayout(floatPanel, panelParams);
                             }
                         }
@@ -344,6 +346,105 @@ public class FloatingWindowService extends Service {
         return getResources().getDisplayMetrics().heightPixels;
     }
 
+    /** 当前屏幕可用安全区 [left, top, right, bottom]：API 30+ 跟随旋转/折叠/分屏，并避开系统栏与刘海。 */
+    private int[] safeScreenBounds() {
+        int left = 0, top = 0, right = screenWidth(), bottom = screenHeight();
+        if (Build.VERSION.SDK_INT >= 30) {
+            try {
+                WindowManager w = (WindowManager) getSystemService(WINDOW_SERVICE);
+                if (w != null) {
+                    android.view.WindowMetrics metrics = w.getCurrentWindowMetrics();
+                    android.graphics.Rect rect = metrics.getBounds();
+                    android.graphics.Insets ins = metrics.getWindowInsets().getInsetsIgnoringVisibility(
+                            android.view.WindowInsets.Type.systemBars()
+                                    | android.view.WindowInsets.Type.displayCutout());
+                    left = rect.left + ins.left;
+                    top = rect.top + ins.top;
+                    right = rect.right - ins.right;
+                    bottom = rect.bottom - ins.bottom;
+                }
+            } catch (Throwable diagErr) {
+                Diag.w("FloatingWindowService.bounds", diagErr);
+            }
+        }
+        if (right - left <= 0 || bottom - top <= 0) {
+            left = 0;
+            top = 0;
+            right = screenWidth();
+            bottom = screenHeight();
+        }
+        return new int[]{left, top, right, bottom};
+    }
+
+    private void clampBallToScreen() {
+        if (ballParams == null || floatBall == null) return;
+        int[] sb = safeScreenBounds();
+        int w = ballParams.width > 0 ? ballParams.width
+                : (floatBall.getWidth() > 0 ? floatBall.getWidth() : dp(56));
+        int h = ballParams.height > 0 ? ballParams.height
+                : (floatBall.getHeight() > 0 ? floatBall.getHeight() : dp(56));
+        ballParams.x = FloatDragTracker.clamp(ballParams.x, sb[0],
+                Math.max(sb[0], sb[2] - w));
+        ballParams.y = FloatDragTracker.clamp(ballParams.y, sb[1],
+                Math.max(sb[1], sb[3] - h));
+    }
+
+    /** 面板贴着悬浮球展开；下方放不下就翻到球上方，左右/上下都按真实面板宽高夹紧。 */
+    private void placePanelNearBall() {
+        if (panelParams == null || ballParams == null) return;
+        int[] sb = safeScreenBounds();
+        int margin = dp(8);
+        int panelW = panelParams.width > 0 ? panelParams.width
+                : (floatPanel != null && floatPanel.getWidth() > 0 ? floatPanel.getWidth() : dp(220));
+        int minX = sb[0] + margin;
+        int maxX = Math.max(minX, sb[2] - panelW - margin);
+        int prefX = ballParams.x - dp(30);
+        panelParams.x = FloatDragTracker.clamp(prefX, minX, maxX);
+
+        int panelH = floatPanel != null && floatPanel.getHeight() > 0 ? floatPanel.getHeight() : dp(132);
+        int ballH = ballParams.height > 0 ? ballParams.height : dp(56);
+        int minY = sb[1] + margin;
+        int maxY = Math.max(minY, sb[3] - panelH - margin);
+        int below = ballParams.y + ballH + dp(8);
+        int above = ballParams.y - panelH - dp(8);
+        int prefY = below <= maxY ? below : above;
+        panelParams.y = FloatDragTracker.clamp(prefY, minY, maxY);
+    }
+
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (wm == null) return;
+        try {
+            if (floatBall != null && ballParams != null) {
+                int oldX = ballParams.x;
+                int oldY = ballParams.y;
+                clampBallToScreen();
+                if (ballParams.x != oldX || ballParams.y != oldY) {
+                    wm.updateViewLayout(floatBall, ballParams);
+                }
+            }
+            if (floatPanel != null && panelParams != null) {
+                final View panel = floatPanel;
+                panel.post(() -> {
+                    if (panel != floatPanel || panelParams == null || wm == null) return;
+                    int oldX = panelParams.x;
+                    int oldY = panelParams.y;
+                    placePanelNearBall();
+                    if (panelParams.x != oldX || panelParams.y != oldY) {
+                        try {
+                            wm.updateViewLayout(panel, panelParams);
+                        } catch (Throwable diagErr) {
+                            Diag.w("FloatingWindowService.config", diagErr);
+                        }
+                    }
+                });
+            }
+        } catch (Throwable diagErr) {
+            Diag.w("FloatingWindowService.config", diagErr);
+        }
+    }
+
     /** 悬浮球按用户自定义样式渲染：形状 / 大小 / 配色 / 透明度，切主题或改设置后都会刷新。 */
     private void applyBallTheme() {
         if (!(floatBall instanceof TextView)) return;
@@ -358,6 +459,7 @@ public class FloatingWindowService extends Service {
             if (floatParamsUpdatable(w, h)) {
                 ballParams.width = dp(w);
                 ballParams.height = dp(h);
+                clampBallToScreen();
                 wm.updateViewLayout(floatBall, ballParams);
             }
         } catch (Throwable ignored) {
@@ -377,7 +479,7 @@ public class FloatingWindowService extends Service {
                 textColor = FloatingBallStyle.textColor(style, colorPref, accent, spec.accent);
             } else {
                 bg.setOrientation(android.graphics.drawable.GradientDrawable.Orientation.TL_BR);
-                bg.setColors(new int[]{accent, ThemeSpec.darker(accent)});
+                bg.setColors(new int[]{accent, ThemeSpec.gradientEnd(accent)});
                 bg.setCornerRadius(dp(FloatingBallStyle.cornerRadiusDp(style, base, h)));
                 textColor = FloatingBallStyle.textColor(style, colorPref, accent, spec.accent);
             }
@@ -626,18 +728,23 @@ public class FloatingWindowService extends Service {
     }
 
     private void showPanel() {
+        int[] sb = safeScreenBounds();
+        int margin = dp(8);
+        int availW = Math.max(dp(80), sb[2] - sb[0] - margin * 2);
+        int panelWidth = Math.min(dp(220), availW);
         panelParams = new WindowManager.LayoutParams(
-                WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
+                panelWidth, WindowManager.LayoutParams.WRAP_CONTENT,
                 Build.VERSION.SDK_INT >= 26
                         ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                         : WindowManager.LayoutParams.TYPE_PHONE,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
                 PixelFormat.TRANSLUCENT);
         panelParams.gravity = Gravity.TOP | Gravity.START;
-        panelParams.x = clampPanelX(ballParams.x);
-        panelParams.y = ballParams.y + dp(56);
 
         floatPanel = LayoutInflater.from(this).inflate(R.layout.float_panel, null);
+        // 布局 XML 里有 minWidth=200dp，窄屏/手表/窄分屏上会撑出窗口；宽度由窗口参数统一控制。
+        floatPanel.setMinimumWidth(0);
+        placePanelNearBall();
         fillPanel();
 
         View btnRefresh = floatPanel.findViewById(R.id.btn_float_refresh);
@@ -667,6 +774,20 @@ public class FloatingWindowService extends Service {
 
         try {
             wm.addView(floatPanel, panelParams);
+            // 布局完成才知道真实高度：再按真实高度夹一次上下边界。
+            floatPanel.post(() -> {
+                if (floatPanel == null || panelParams == null || wm == null) return;
+                int oldX = panelParams.x;
+                int oldY = panelParams.y;
+                placePanelNearBall();
+                if (panelParams.x != oldX || panelParams.y != oldY) {
+                    try {
+                        wm.updateViewLayout(floatPanel, panelParams);
+                    } catch (Throwable diagErr) {
+                        Diag.w("FloatingWindowService.panel", diagErr);
+                    }
+                }
+            });
         } catch (Exception diagErr) {
             Diag.w("FloatingWindowService", diagErr);
         }
@@ -729,14 +850,6 @@ public class FloatingWindowService extends Service {
         }
     }
 
-    /** 面板宽约 220dp；靠近右边缘时向左展开，避免被屏幕裁掉。 */
-    private int clampPanelX(int ballX) {
-        int screenW = getResources().getDisplayMetrics().widthPixels;
-        int maxX = Math.max(dp(8), screenW - dp(220) - dp(8));
-        int preferred = ballX - dp(30);
-        return Math.max(dp(8), Math.min(preferred, maxX));
-    }
-
     private void hidePanel() {
         if (floatPanel != null) {
             try {
@@ -746,6 +859,7 @@ public class FloatingWindowService extends Service {
             }
             floatPanel = null;
         }
+        panelParams = null;
     }
 
     @Override

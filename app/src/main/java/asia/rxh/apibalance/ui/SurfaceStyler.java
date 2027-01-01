@@ -52,10 +52,11 @@ public final class SurfaceStyler {
         host.getResources().updateConfiguration(cfg, host.getResources().getDisplayMetrics());
     }
 
-    /** 字号缩放：非 1.0 才重建配置，避免每次启动都触发一次资源刷新。 */
+    /** 字号缩放：与 attachBaseContext 使用同一套“应用字号 × 系统字号”算法，避免双重覆盖。 */
     public void fontScale() {
-        float scale = AppPrefs.getFontScale(host);
-        if (scale != 1.0f) {
+        float scale = AppPrefs.getEffectiveFontScale(host);
+        float current = host.getResources().getConfiguration().fontScale;
+        if (Math.abs(current - scale) > 0.01f) {
             Configuration cfg = new Configuration(host.getResources().getConfiguration());
             cfg.fontScale = scale;
             host.getResources().updateConfiguration(cfg, host.getResources().getDisplayMetrics());

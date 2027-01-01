@@ -15,6 +15,7 @@
 
     <!-- 左栏：品牌区 + 步骤轨。平板上一眼就能看出「这是什么、走到哪了」 -->
     <LinearLayout
+        android:id="@+id/onboarding_rail_col"
         android:layout_width="320dp"
         android:layout_height="match_parent"
         android:orientation="vertical"
@@ -75,6 +76,7 @@
     </LinearLayout>
 
     <View
+        android:id="@+id/onboarding_divider"
         android:layout_width="1dp"
         android:layout_height="match_parent"
         android:layout_marginEnd="28dp"
@@ -114,6 +116,7 @@
             android:visibility="gone" />
 
         <LinearLayout
+            android:id="@+id/onboard_bottom"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"

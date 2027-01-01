@@ -118,8 +118,14 @@ public final class ThemeSpec {
     public ThemeSpec withMd3() {
         int tonalCard = blend(surface, accent, dark ? 0.16f : 0.10f);
         int tonalInput = blend(input, accent, dark ? 0.12f : 0.07f);
-        return toBuilder().card(tonalCard).input(tonalInput)
+        ThemeSpec m3 = toBuilder().card(tonalCard).input(tonalInput)
                 .border(0, borderColor).corner(32f).build();
+        // 卡片变成带强调色的色调表面后，accentContainer 也要基于新卡片重算，
+        // 否则旧卡片上的浅色容器会和新的深/浅卡片脱节。
+        int container = blend(m3.card, m3.accent, dark ? 0.26f : 0.14f);
+        int onContainer = contrast(m3.textPrimary, container) >= 4.5f
+                ? m3.textPrimary : bestOn(container);
+        return m3.toBuilder().accentContainer(container).onAccentContainer(onContainer).build();
     }
 
     /** 白/黑里选一个和背景对比更高的前景色。 */
@@ -166,6 +172,42 @@ public final class ThemeSpec {
         int g = (int) (((color >> 8) & 0xFF) * 0.78f);
         int b = (int) ((color & 0xFF) * 0.78f);
         return 0xFF000000 | (r << 16) | (g << 8) | b;
+    }
+
+    /**
+     * 悬浮球/渐变按钮的收尾色：默认比主色暗 22%，但必须保证 onAccent 在收尾色上仍然可读。
+     * 浅色主色（黑字）如果继续压暗会掉到 4.5 以下，此时改为轻微提亮；极端情况退回纯主色。
+     */
+    public static int gradientEnd(int accent) {
+        int on = bestOn(accent);
+        int end = darker(accent);
+        if (contrast(end, on) >= 4.5f) return end;
+        int lighter = blend(accent, 0xFFFFFFFF, 0.14f);
+        if (contrast(lighter, on) >= 4.5f) return lighter;
+        return accent;
+    }
+
+    private static float worstContrast(int color, int bg, int surface, int card) {
+        return Math.min(contrast(color, bg),
+                Math.min(contrast(color, surface), contrast(color, card)));
+    }
+
+    /**
+     * 把强调色沿黑/白方向混合到对 bg/surface/card 至少 4.5:1。
+     * 强调色在这些页面上大量作为链接/标题/图标前景使用，不能只看按钮上的 onAccent。
+     */
+    static int ensureReadableAccent(int color, int bg, int surface, int card) {
+        if (worstContrast(color, bg, surface, card) >= 4.5f) return color;
+        int black = 0xFF000000;
+        int white = 0xFFFFFFFF;
+        float blackWorst = worstContrast(black, bg, surface, card);
+        float whiteWorst = worstContrast(white, bg, surface, card);
+        int target = blackWorst >= whiteWorst ? black : white;
+        for (int i = 1; i <= 40; i++) {
+            int candidate = blend(color, target, i / 40f);
+            if (worstContrast(candidate, bg, surface, card) >= 4.5f) return candidate;
+        }
+        return target;
     }
 
     public static int withAlpha(int color, int alpha) {
@@ -340,9 +382,24 @@ public final class ThemeSpec {
         }
 
         public ThemeSpec build() {
+            int a = accent;
+            int oa = onAccent;
+            int ac = accentContainer;
+            int oac = onAccentContainer;
+            int readable = ensureReadableAccent(a, bg, surface, card);
+            if (readable != a) {
+                a = readable;
+                oa = bestOn(a);
+                ac = blend(card, a, dark ? 0.26f : 0.14f);
+                oac = contrast(textPrimary, ac) >= 4.5f ? textPrimary : bestOn(ac);
+            }
+            if (contrast(oa, a) < 4.5f) oa = bestOn(a);
+            if (contrast(oac, ac) < 4.5f) {
+                oac = contrast(textPrimary, ac) >= 4.5f ? textPrimary : bestOn(ac);
+            }
             return new ThemeSpec(id, dark, bg, surface, surfaceVariant, card, input, section,
-                    sectionText, textPrimary, textSecondary, textDisabled, accent, onAccent,
-                    accentContainer, onAccentContainer, divider, outline, error, onError,
+                    sectionText, textPrimary, textSecondary, textDisabled, a, oa,
+                    ac, oac, divider, outline, error, onError,
                     errorContainer, success, warning, borderWidthDp, borderColor, cornerDp,
                     font, bevelButtons);
         }

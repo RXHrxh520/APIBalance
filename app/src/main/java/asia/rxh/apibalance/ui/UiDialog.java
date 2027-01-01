@@ -28,6 +28,16 @@ public final class UiDialog {
 
     /** 全局唯一弹窗：新弹窗出现前先关掉旧的，避免层层堆叠导致界面点不动。 */
     private static android.app.Dialog activeDialog;
+    /** 弹窗高度限制的布局监听清理器，避免页面销毁后监听器泄漏。 */
+    private static final java.util.WeakHashMap<Dialog, Runnable> CAP_CLEANUP =
+            new java.util.WeakHashMap<>();
+
+    private static void runCapCleanup(Dialog d) {
+        try {
+            Runnable r = CAP_CLEANUP.remove(d);
+            if (r != null) r.run();
+        } catch (Throwable diagErr) { Diag.w("UiDialog", diagErr); }
+    }
 
     private static void dismissActive() {
         try {
@@ -576,7 +586,12 @@ public final class UiDialog {
             android.app.Activity owner = TvFocus.findActivity(d.getContext());
             final View previousFocus = owner == null ? null : owner.getCurrentFocus();
             remember(d);
-            d.setOnDismissListener(dialog -> TvFocus.restoreFocus(previousFocus));
+            d.setOnDismissListener(dialog -> {
+                if (activeDialog == dialog) activeDialog = null;
+                TvFocus.restoreFocus(previousFocus);
+                runCapCleanup(dialog instanceof android.app.Dialog
+                        ? (android.app.Dialog) dialog : d);
+            });
             d.show();
             centerWindow(d);
             capBodyToScreen(d);
@@ -594,28 +609,23 @@ public final class UiDialog {
      */
     private static void capBodyToScreen(final Dialog d) {
         final View body = d.findViewById(R.id.dialog_body_scroll);
-        if (body == null) return;
-        // 两个坑都在“什么时候量、拿什么当上限”上：
-        // 1) show() 后第一次布局是异步的，直接 body.post 常在测量之前就跑，getHeight() 还是 0；
-        // 2) 用 DisplayMetrics.heightPixels 当上限会把状态栏/导航栏也算进去，
-        //    算出来的高度比弹窗窗口实际可用高度多出两条系统栏，按钮照样被顶出屏幕。
-        // 现在改成等根布局量完，用根布局的真实高度减去标题/按钮/内外边距来夹。
-        body.post(new Runnable() {
-            private int tries;
+        final View root = d.findViewById(R.id.dialog_root);
+        if (body == null || root == null) return;
 
+        final int[] tries = {0};
+        final Runnable applyCap = new Runnable() {
             @Override
             public void run() {
-                View root = d.findViewById(R.id.dialog_root);
-                if (body.getHeight() <= 0 || root == null || root.getHeight() <= 0) {
-                    if (d.isShowing() && tries++ < 60) body.postDelayed(this, 32);
+                if (!d.isShowing()) return;
+                if (body.getHeight() <= 0 || root.getHeight() <= 0) {
+                    if (tries[0]++ < 60) body.postDelayed(this, 32);
                     return;
                 }
+                tries[0] = 0;
                 try {
                     Context ctx = d.getContext();
                     View title = d.findViewById(R.id.dialog_title);
                     View buttons = d.findViewById(R.id.dialog_buttons);
-                    // 正文把空间占满时，按钮行拿到的是 AT_MOST(0)，getHeight() 会是 0；
-                    // 直接拿它当固定开销会把上限算大，所以 0 时先按内容量一次自然高度。
                     int buttonsH = buttons == null ? 0 : buttons.getHeight();
                     if (buttons != null && buttonsH <= 0) {
                         int wSpec = View.MeasureSpec.makeMeasureSpec(
@@ -627,9 +637,9 @@ public final class UiDialog {
                     int fixed = root.getPaddingTop() + root.getPaddingBottom()
                             + (title == null ? 0 : title.getHeight())
                             + buttonsH
-                            + dp(ctx, 16); // 按钮行与正文的间距
-                    // 窗口高度是 WRAP_CONTENT 时，根布局被量出来的高度可能比屏幕还高（底部溢出被裁掉），
-                    // 所以要再跟屏幕可用高度（扣掉状态栏/导航栏/刘海）取较小值。
+                            + dp(ctx, 16);
+                    // 可用高度同时扣掉系统栏/刘海和输入法；键盘弹出或旋转后重新算，
+                    // 不能把之前算好的固定高度继续留着，否则底部按钮会被顶出窗口。
                     int screen = ctx.getResources().getDisplayMetrics().heightPixels;
                     int usable = screen;
                     try {
@@ -638,33 +648,58 @@ public final class UiDialog {
                             android.graphics.Insets bars = wi.getInsets(
                                     android.view.WindowInsets.Type.systemBars()
                                             | android.view.WindowInsets.Type.displayCutout());
-                            usable = screen - bars.top - bars.bottom;
+                            int imeBottom = wi.getInsets(android.view.WindowInsets.Type.ime()).bottom;
+                            usable = screen - bars.top - Math.max(bars.bottom, imeBottom);
                         }
                     } catch (Throwable diagErr) { Diag.w("UiDialog", diagErr); }
                     int limit = Math.min(root.getHeight(), usable);
-                    int max = limit - fixed;
-                    int floor = dp(ctx, 140);
-                    if (max < floor) max = floor;
-                    if (body.getHeight() > max) {
-                        ViewGroup.LayoutParams lp = body.getLayoutParams();
-                        lp.height = max;
+                    // 以前这里有一个 140dp 下限，横屏/键盘弹出时会把上限反向撑大，
+                    // 根布局比屏幕还高、按钮直接被裁；现在只保证非负，不再反向撑大。
+                    int max = Math.max(dp(ctx, 1), limit - fixed);
+                    ViewGroup.LayoutParams lp = body.getLayoutParams();
+                    if (lp == null) return;
+                    // 内容本来就放得下时保持 wrap_content，不能把短弹窗拉成整屏空白滚动区。
+                    int desired = body.getHeight() > max
+                            ? max : ViewGroup.LayoutParams.WRAP_CONTENT;
+                    if (lp.height != desired) {
+                        lp.height = desired;
                         body.setLayoutParams(lp);
                     }
                 } catch (Throwable diagErr) { Diag.w("UiDialog", diagErr); }
             }
+        };
+
+        final android.view.ViewTreeObserver.OnGlobalLayoutListener global =
+                () -> body.post(applyCap);
+        root.getViewTreeObserver().addOnGlobalLayoutListener(global);
+        final View.OnLayoutChangeListener layout = (v, l, t, r, b, ol, ot, or, ob) -> {
+            if ((b - t) != (ob - ot) || (r - l) != (or - ol)) body.post(applyCap);
+        };
+        root.addOnLayoutChangeListener(layout);
+        CAP_CLEANUP.put(d, () -> {
+            try {
+                root.getViewTreeObserver().removeOnGlobalLayoutListener(global);
+                root.removeOnLayoutChangeListener(layout);
+            } catch (Throwable diagErr) { Diag.w("UiDialog", diagErr); }
         });
+        body.post(applyCap);
     }
 
-    /** 弹窗宽度：手机接近满宽，平板封顶，避免固定 320dp 在大屏上变成一条窄缝。 */
+    /** 弹窗宽度：手机接近满宽，平板封顶；小屏/手表/窄分屏绝不超出可用宽度。 */
     public static int dialogWidth(Context ctx) {
         try {
             android.util.DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
-            // 按 dp 计算：短边 92%，下限 300dp，上限 520dp。
-            int screenDp = (int) (Math.min(dm.widthPixels, dm.heightPixels) / dm.density);
-            int targetDp = (int) (screenDp * 0.92f);
-            if (targetDp < 300) targetDp = 300;
-            if (targetDp > 520) targetDp = 520;
-            return dp(ctx, targetDp);
+            android.content.res.Configuration cfg = ctx.getResources().getConfiguration();
+            // 多窗口/分屏/折叠屏下 Configuration 的宽高才是当前窗口尺寸，DisplayMetrics 可能还是整块屏幕。
+            int widthDp = cfg.screenWidthDp > 0 ? cfg.screenWidthDp
+                    : (int) (dm.widthPixels / dm.density);
+            int heightDp = cfg.screenHeightDp > 0 ? cfg.screenHeightDp
+                    : (int) (dm.heightPixels / dm.density);
+            int shortDp = Math.min(widthDp, heightDp);
+            int targetDp = Math.min(520, (int) (shortDp * 0.92f));
+            targetDp = Math.min(targetDp, (int) (widthDp * 0.92f));
+            if (targetDp < 1) targetDp = 1;
+            return Math.round(targetDp * dm.density);
         } catch (Throwable t) {
             return dp(ctx, 320);
         }

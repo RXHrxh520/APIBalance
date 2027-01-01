@@ -46,18 +46,30 @@ public final class ThemeManager {
         }
     }
 
+    /** 主题组合缓存：id × 明暗 × 强调色索引(-1..7) × MD3；色板对象不可变，可安全复用。 */
+    private static final ThemeSpec[] SPEC_CACHE =
+            new ThemeSpec[ThemeCatalog.COUNT * 2 * 9 * 2];
+
     /** 当前完整色板（强调色已按用户手选覆盖）。 */
     public static ThemeSpec spec(Context c) {
         int id = themeId(c);
-        ThemeSpec base = ThemeCatalog.spec(id, isNight(c));
+        boolean night = isNight(c);
         int ci = ThemePrefs.getColorIndex(c);
-        if (ci >= 0) {
-            int[] colors = ThemeCatalog.accents();
-            if (ci < colors.length) base = base.withAccent(colors[ci]);
+        int[] colors = ThemeCatalog.accents();
+        if (ci < 0 || ci >= colors.length) ci = -1;
+        boolean md3 = AppPrefs.isExperimentalMd3(c);
+        int idx = -1;
+        if (id >= 0 && id < ThemeCatalog.COUNT) {
+            idx = (((id * 2 + (night ? 1 : 0)) * 9 + (ci + 1)) * 2 + (md3 ? 1 : 0));
+            ThemeSpec cached = SPEC_CACHE[idx];
+            if (cached != null) return cached;
         }
-        if (AppPrefs.isExperimentalMd3(c) && !base.bevelButtons) {
+        ThemeSpec base = ThemeCatalog.spec(id, night);
+        if (ci >= 0) base = base.withAccent(colors[ci]);
+        if (md3 && !base.bevelButtons) {
             base = base.withMd3();
         }
+        if (idx >= 0) SPEC_CACHE[idx] = base;
         return base;
     }
 

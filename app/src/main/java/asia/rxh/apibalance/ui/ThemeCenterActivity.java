@@ -78,6 +78,9 @@ public class ThemeCenterActivity extends Activity {
         body = findViewById(R.id.tc_body);
         build();
         ThemeUtils.applySystemBars(this);
+        if (pendingScroll < 0 && savedInstanceState != null) {
+            pendingScroll = savedInstanceState.getInt(STATE_SCROLL, -1);
+        }
         if (pendingScroll >= 0 && body != null) {
             final int y = pendingScroll;
             pendingScroll = -1;
@@ -216,15 +219,26 @@ public class ThemeCenterActivity extends Activity {
         return card;
     }
 
+    private int gridColumns() {
+        int widthDp = getResources().getConfiguration().screenWidthDp;
+        if (widthDp < 280) return 1;
+        if (widthDp < 600) return 2;
+        if (widthDp < 900) return 3;
+        return 4;
+    }
+
     private View themeGrid() {
         LinearLayout grid = new LinearLayout(this);
         grid.setOrientation(LinearLayout.VERTICAL);
         int[] ids = visibleThemes();
         int current = ThemeManager.themeId(this);
+        int cols = gridColumns();
+        int gap = dp(8);
 
         LinearLayout line = null;
         for (int i = 0; i < ids.length; i++) {
-            if (i % 2 == 0) {
+            int col = i % cols;
+            if (col == 0) {
                 line = new LinearLayout(this);
                 line.setOrientation(LinearLayout.HORIZONTAL);
                 grid.addView(line, new LinearLayout.LayoutParams(
@@ -234,17 +248,17 @@ public class ThemeCenterActivity extends Activity {
             View cell = themeCell(id, current == id);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            lp.topMargin = dp(i < 2 ? 4 : 8);
-            lp.rightMargin = (i % 2 == 0) ? dp(4) : 0;
-            lp.leftMargin = (i % 2 == 0) ? 0 : dp(4);
+            lp.topMargin = dp(i < cols ? 4 : 8);
+            if (col > 0) lp.leftMargin = gap;
             line.addView(cell, lp);
-        }
-        if (ids.length % 2 == 1) {
-            View spacer = new View(this);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            lp.leftMargin = dp(4);
-            line.addView(spacer, lp);
+            if (col == cols - 1 || i == ids.length - 1) {
+                for (int c = col + 1; c < cols; c++) {
+                    View spacer = new View(this);
+                    LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(0, 1, 1f);
+                    sp.leftMargin = gap;
+                    line.addView(spacer, sp);
+                }
+            }
         }
         return grid;
     }
@@ -657,11 +671,25 @@ public class ThemeCenterActivity extends Activity {
         setResult(RESULT_OK);
     }
 
+    private static final String STATE_SCROLL = "tc_scroll";
+
+    private int currentScrollY() {
+        View p = body == null ? null : (View) body.getParent();
+        return p instanceof ScrollView ? ((ScrollView) p).getScrollY() : -1;
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        int y = pendingScroll >= 0 ? pendingScroll : currentScrollY();
+        if (y >= 0) outState.putInt(STATE_SCROLL, y);
+    }
+
     private void restart() {
         // 通知宿主 MainActivity：主题/配色/图标/背景已变化，返回时整页重建，
         // 避免只刷新主题中心、主界面仍停留在旧配色。
-        View p = body == null ? null : (View) body.getParent();
-        if (p instanceof ScrollView) pendingScroll = ((ScrollView) p).getScrollY();
+        int y = currentScrollY();
+        if (y >= 0) pendingScroll = y;
         setResult(RESULT_OK);
         recreate();
     }

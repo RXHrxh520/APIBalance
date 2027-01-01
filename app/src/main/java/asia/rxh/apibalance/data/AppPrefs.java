@@ -44,11 +44,34 @@ public final class AppPrefs {
     private AppPrefs() {
     }
 
-    /** 按用户选择的语言包一层 Configuration，给各 Activity 的 attachBaseContext 用。 */
+    /**
+     * 应用内字号与系统辅助功能字号的叠加值。
+     * 默认档（1.0）直接沿用系统字号；放大/缩小档也乘上系统字号，避免用户开了系统大字体后在 App 里失效。
+     */
+    public static float getEffectiveFontScale(Context c) {
+        float systemScale = 1f;
+        try {
+            systemScale = android.content.res.Resources.getSystem()
+                    .getConfiguration().fontScale;
+        } catch (Throwable ignored) {
+            systemScale = 1f;
+        }
+        if (systemScale <= 0f) systemScale = 1f;
+        float appScale = getFontScale(c);
+        if (Math.abs(appScale - 1f) < 0.001f) return systemScale;
+        float scale = appScale * systemScale;
+        if (scale < 0.85f) scale = 0.85f;
+        if (scale > 2.0f) scale = 2.0f;
+        return scale;
+    }
+
+    /** 按用户选择的语言与字号包一层 Configuration，给各 Activity 的 attachBaseContext 用。 */
     public static Context wrapLocale(Context base) {
         try {
             int lang = getLanguage(base);
-            if (lang < 1 || lang > 5) return base;
+            float appScale = getFontScale(base);
+            boolean applyFont = Math.abs(appScale - 1f) > 0.001f;
+            if ((lang < 1 || lang > 5) && !applyFont) return base;
             android.content.res.Configuration cfg =
                     new android.content.res.Configuration(base.getResources().getConfiguration());
             if (lang == 2) {
@@ -60,8 +83,11 @@ public final class AppPrefs {
                 cfg.setLocale(java.util.Locale.forLanguageTag("zh-MEOW"));
             } else if (lang == 5) {
                 cfg.setLocale(new java.util.Locale("eo"));
-            } else {
+            } else if (lang == 1) {
                 cfg.setLocale(new java.util.Locale("zh"));
+            }
+            if (applyFont) {
+                cfg.fontScale = getEffectiveFontScale(base);
             }
             return base.createConfigurationContext(cfg);
         } catch (Throwable t) {

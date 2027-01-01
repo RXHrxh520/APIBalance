@@ -54,6 +54,50 @@ public class ThemeContrastTest {
     }
 
     @Test
+    public void accentAndContainersStayReadableAcrossEveryThemeAndAccent() {
+        for (int id = 0; id < ThemeCatalog.COUNT; id++) {
+            for (boolean night : new boolean[]{false, true}) {
+                if (id != ThemeCatalog.T_MATERIAL_YOU && night) continue;
+                ThemeSpec base = ThemeCatalog.spec(id, night);
+                ThemeSpec md3 = base.withMd3();
+                for (int accent : ThemeCatalog.accents()) {
+                    String name = "theme " + id + (night ? " dark" : "") + " accent "
+                            + Integer.toHexString(accent);
+                    for (ThemeSpec s : new ThemeSpec[]{base.withAccent(accent),
+                            md3.withAccent(accent)}) {
+                        assertTrue(name + " accent/bg",
+                                ThemeSpec.contrast(s.accent, s.bg) >= BODY);
+                        assertTrue(name + " accent/surface",
+                                ThemeSpec.contrast(s.accent, s.surface) >= BODY);
+                        assertTrue(name + " accent/card",
+                                ThemeSpec.contrast(s.accent, s.card) >= BODY);
+                        assertTrue(name + " textPrimary/card",
+                                ThemeSpec.contrast(s.textPrimary, s.card) >= BODY);
+                        assertTrue(name + " onAccent/accent",
+                                ThemeSpec.contrast(s.onAccent, s.accent) >= BODY);
+                        assertTrue(name + " onAccentContainer/accentContainer",
+                                ThemeSpec.contrast(s.onAccentContainer, s.accentContainer) >= BODY);
+                        int end = ThemeSpec.gradientEnd(s.accent);
+                        assertTrue(name + " gradient/onAccent",
+                                ThemeSpec.contrast(end, s.onAccent) >= BODY);
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    public void floatingBallPaletteKeepsGradientTextReadable() {
+        for (int accent : ThemeCatalog.accents()) {
+            int end = ThemeSpec.gradientEnd(accent);
+            int on = ThemeSpec.bestOn(accent);
+            String name = "palette " + Integer.toHexString(accent);
+            assertTrue(name + " gradient/on",
+                    ThemeSpec.contrast(end, on) >= BODY);
+        }
+    }
+
+    @Test
     public void semanticColorsAreRecognised() {
         assertEquals(ThemeColorMap.PRIMARY,
                 ThemeColorMap.backgroundRole(0xFF6750A4));

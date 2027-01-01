@@ -65,6 +65,11 @@ public class DevPanelActivity extends Activity {
     private ThemeSpec spec;
 
     @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(AppPrefs.wrapLocale(base));
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         if (!DevGate.isEnabled(this)) {
             super.onCreate(savedInstanceState);

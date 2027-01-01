@@ -217,7 +217,7 @@ public final class FloatStyleDialog {
         GradientDrawable doneBg = new GradientDrawable();
         doneBg.setColor(ThemeUtils.accent(act));
         doneBg.setCornerRadius(dp(16));
-        done.setTextColor(0xFFFFFFFF);
+        done.setTextColor(ThemeUtils.spec(act).onAccent);
         done.setBackground(doneBg);
         done.setClickable(true);
         done.setOnClickListener(v -> dialog.dismiss());
@@ -341,9 +341,9 @@ public final class FloatStyleDialog {
             textColor = colorPref <= 0 ? spec.accent : accent;
         } else {
             bg.setOrientation(GradientDrawable.Orientation.TL_BR);
-            bg.setColors(new int[]{accent, ThemeSpec.darker(accent)});
+            bg.setColors(new int[]{accent, ThemeSpec.gradientEnd(accent)});
             bg.setCornerRadius(style == 2 ? dp(base / 4) : dp(h / 2));
-            textColor = 0xFFFFFFFF;
+            textColor = ThemeSpec.bestOn(accent);
         }
         preview.setBackground(bg);
         preview.setTextColor(textColor);

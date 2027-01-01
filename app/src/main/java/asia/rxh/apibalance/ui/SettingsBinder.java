@@ -9,6 +9,7 @@ import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.data.PrivacyPrefs;
 import asia.rxh.apibalance.data.ThemePrefs;
+import asia.rxh.apibalance.util.ThemeManager;
 import asia.rxh.apibalance.data.TokenUsageStore;
 import asia.rxh.apibalance.model.ProviderConfig;
 import asia.rxh.apibalance.net.FxRateFetcher;
@@ -501,13 +502,12 @@ final class SettingsBinder {
             final MainActivity act0 = (MainActivity) host.getActivity();
             if (act0 != null) {
                 int tm0 = act0.getThemeMode();
-                int style0 = ThemePrefs.getStyle(act0);
                 int col0 = ThemePrefs.getColorIndex(act0);
-                String[] stn = ThemePrefs.styleNames(act0);
                 String[] cln = ThemePrefs.colorNames(act0);
                 String colorLabel = (col0 >= 0 && col0 < cln.length)
                         ? cln[col0] : host.getString(R.string.tc_color_default);
-                tvThemeMode.setText(stn[style0 % stn.length]
+                // 设置页摘要必须走 ThemeManager，旧 style 数组只有 4 项，会把 KitKat/Oreo 等显示成“默认”
+                tvThemeMode.setText(ThemeManager.name(act0, ThemeManager.themeId(act0))
                         + " · " + colorLabel
                         + " · " + (tm0 == 2 ? host.getString(R.string.j_021) : tm0 == 1 ? host.getString(R.string.j_022) : host.getString(R.string.str_026)));
             }

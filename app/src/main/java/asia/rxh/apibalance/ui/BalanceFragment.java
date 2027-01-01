@@ -67,6 +67,13 @@ public class BalanceFragment extends Fragment {
         return frag;
     }
 
+    /** 统一入口：设置主余额后按卡片可用宽度收缩字号，避免 7 位以上大额数字撑出卡片。 */
+    private void setBalanceText(CharSequence text) {
+        if (tvTotalBalance == null) return;
+        tvTotalBalance.setText(text);
+        TextFit.fitBalance(tvTotalBalance);
+    }
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -358,12 +365,13 @@ public class BalanceFragment extends Fragment {
                 activity.animateCardEntrance(cardTopped, 350);
             }
             if (PrivacyPrefs.isHideBalance(getActivity())) {
-                tvTotalBalance.setText("****");
+                setBalanceText("****");
             } else if (lastTotal < 0) {
-                tvTotalBalance.setText(BalanceFormatting.formatBalance(getContext(), lastTotal));
+                setBalanceText(BalanceFormatting.formatBalance(getContext(), lastTotal));
             } else {
                 activity.animateNumberCount(tvTotalBalance, 0, lastTotal, "", "");
             }
+            TextFit.fitBalance(tvTotalBalance);
         }
         tvGrantedBalance.setText(BalanceFormatting.formatBalance(getContext(), lastGranted));
         tvToppedUpBalance.setText(BalanceFormatting.formatBalance(getContext(), lastTopped));
@@ -494,14 +502,15 @@ public class BalanceFragment extends Fragment {
         }
 
         if (PrivacyPrefs.isHideBalance(getActivity())) {
-            tvTotalBalance.setText("****");
+            setBalanceText("****");
         } else if (newTotal < 0) {
-            tvTotalBalance.setText(BalanceFormatting.formatBalance(getContext(), newTotal));
+            setBalanceText(BalanceFormatting.formatBalance(getContext(), newTotal));
         } else if (Math.abs(newTotal - lastTotal) > 0.001) {
             MainActivity activity = (MainActivity) getActivity();
             if (activity != null) activity.animateNumberCount(tvTotalBalance, lastTotal, newTotal, "", "");
+            TextFit.fitBalance(tvTotalBalance);
         } else {
-            tvTotalBalance.setText(BalanceFormatting.formatBalance(getContext(), newTotal));
+            setBalanceText(BalanceFormatting.formatBalance(getContext(), newTotal));
         }
         lastTotal = newTotal;
 
@@ -519,7 +528,7 @@ public class BalanceFragment extends Fragment {
         tvProviderTitle.setTextColor(ThemePrefs.getColor(getActivity()));
         tvProviderTitle.setText(provider.name + " · " + provider.modeLabel);
         tvTotalLabel.setText(result.mainLabel == null ? getString(R.string.quota_left_label) : result.mainLabel);
-        tvTotalBalance.setText(result.mainValue == null ? "—" : result.mainValue);
+        setBalanceText(result.mainValue == null ? "—" : result.mainValue);
         tvCurrencySymbol.setVisibility(View.GONE);
         updateQuotaProgress(result.mainValue, result.mainPercent);
         tvCurrency.setText(result.footer == null || result.footer.isEmpty()
@@ -562,7 +571,7 @@ public class BalanceFragment extends Fragment {
         tvProviderTitle.setTextColor(ThemePrefs.getColor(getActivity()));
         tvProviderTitle.setText(provider.name + " · " + provider.modeLabel);
         tvTotalLabel.setText(result.mainLabel == null ? getString(R.string.credit_available) : result.mainLabel);
-        tvTotalBalance.setText(PrivacyPrefs.isHideBalance(getActivity())
+        setBalanceText(PrivacyPrefs.isHideBalance(getActivity())
                 ? "****" : BalanceFormatting.formatBalance(getContext(), result.totalBalance));
         tvCurrencySymbol.setVisibility(View.GONE);
         if (quotaProgress != null) quotaProgress.setVisibility(View.GONE);

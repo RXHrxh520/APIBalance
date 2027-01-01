@@ -53,6 +53,16 @@ public class OnboardingActivity extends Activity {
     private static final String KEY_AUTO_LOGIN = "auto_login";
     private static final String KEY_API_KEY = "api_key";
     private static final int REQ_PROVIDER_CENTER = 3103;
+    private static final String STATE_STEP = "ob_step";
+    private static final String STATE_PROVIDER = "ob_provider";
+    private static final String STATE_API_KEY = "ob_api_key";
+    private static final String STATE_KEY_DRAFT = "ob_key_draft";
+    private static final String STATE_LANG = "ob_lang";
+    private static final String STATE_THEME = "ob_theme";
+    private static final String STATE_PRO_MODE = "ob_pro_mode";
+    private static final String STATE_LEGACY_UI = "ob_legacy_ui";
+    private static final String STATE_TEST_STATE = "ob_test_state";
+    private static final String STATE_TEST_ERROR = "ob_test_error";
 
     private ViewGroup content;
     private TextView btnSkip, btnNext;
@@ -67,9 +77,10 @@ public class OnboardingActivity extends Activity {
     private String apiKey = "";
 
     // 个性化选择
-    private int langChoice = 1;   // 0=跟随 1=中文 2=English 3=繁體 4=萌语
-    private int themeChoice = AndroidThemeManager.THEME_MATERIAL_YOU;
+    private int langChoice = 0;   // 0=跟随 1=中文 2=English 3=繁體 4=萌语 5=世界语
+    private int themeChoice = 0;  // 完整主题 id（含 Material You / 年代主题 / 界面风格）
     private boolean proMode = false;
+    private String keyDraft = "";
 
     // 测试连接状态：0 未测 1 测中 2 成功 3 失败
     private int testState = 0;
@@ -130,13 +141,55 @@ public class OnboardingActivity extends Activity {
         stepBar = findViewById(R.id.onboarding_steps);
         railSteps = findViewById(R.id.onboarding_rail_steps);
 
-        wideLayout = getResources().getConfiguration().smallestScreenWidthDp >= 600;
+        int windowWidthDp = getResources().getConfiguration().screenWidthDp;
+        if (windowWidthDp <= 0) {
+            windowWidthDp = Math.round(getResources().getDisplayMetrics().widthPixels
+                    / getResources().getDisplayMetrics().density);
+        }
+        wideLayout = windowWidthDp >= 600;
         tvLayout = isTelevision();
         watchLayout = Adaptive.isWatch(this);
+        float density = getResources().getDisplayMetrics().density;
+        int rootSideDp = Math.round(onboardingRoot.getPaddingLeft() / density);
+        if (watchLayout) {
+            // 192dp 圆屏：左右 20dp 留白太奢侈，收窄到 10dp 给内容腾位置。
+            onboardingRoot.setPadding(dp(10), dp(8), dp(10), dp(8));
+            rootSideDp = 10;
+            LinearLayout.LayoutParams nlp = (LinearLayout.LayoutParams) btnNext.getLayoutParams();
+            nlp.width = dp(100);
+            btnNext.setLayoutParams(nlp);
+            btnNext.setTextSize(13);
+            btnNext.setSingleLine(true);
+            btnSkip.setMinWidth(0);
+            btnSkip.setPadding(dp(6), 0, dp(6), 0);
+            btnSkip.setTextSize(13);
+            btnSkip.setSingleLine(true);
+        }
         if (railSteps != null) {
             // 平板：左侧步骤轨取代顶部圆点，两处同时显示会重复。
+            // 如果设备宽度够但当前处于窄分屏/小窗，sw840dp 仍可能被加载，必须隐藏左轨让正文占满。
+            if (windowWidthDp < 600) {
+                View railCol = findViewById(R.id.onboarding_rail_col);
+                if (railCol != null) railCol.setVisibility(View.GONE);
+                View divider = findViewById(R.id.onboarding_divider);
+                if (divider != null) divider.setVisibility(View.GONE);
+            }
             buildRail();
             if (stepBar != null) stepBar.setVisibility(View.GONE);
+        } else {
+            // sw600dp 的底部控制栏以前写死 560dp，窗口只有 600dp 时连 padding 一起超出；
+            // 现在按当前窗口宽度收紧，同时兼容大屏居中与窄分屏。
+            View bottom = findViewById(R.id.onboard_bottom);
+            if (bottom != null) {
+                int availDp = Math.max(0, windowWidthDp - rootSideDp * 2);
+                int targetDp = Math.min(560, availDp);
+                if (targetDp > 0 && bottom.getLayoutParams() instanceof LinearLayout.LayoutParams) {
+                    LinearLayout.LayoutParams blp = (LinearLayout.LayoutParams) bottom.getLayoutParams();
+                    blp.width = dp(targetDp);
+                    blp.gravity = Gravity.CENTER_HORIZONTAL;
+                    bottom.setLayoutParams(blp);
+                }
+            }
         }
         if (tvLayout) {
             View hint = findViewById(R.id.tv_onboard_tv_hint);
@@ -146,16 +199,65 @@ public class OnboardingActivity extends Activity {
 
         btnSkip.setOnClickListener(v -> skip());
         btnNext.setOnClickListener(v -> next());
-        // 从设置重新引导时清空临时进度，从第一步开始。
-        boolean fromStart = getIntent() != null && getIntent().getBooleanExtra("from_start", false);
-        if (fromStart) {
-            getSharedPreferences("onboarding_tmp", MODE_PRIVATE).edit().clear().apply();
-            step = 0;
-            providerId = ProviderConfig.PROVIDER_DEEPSEEK;
+
+        boolean restoring = savedInstanceState != null;
+        if (restoring) {
+            step = savedInstanceState.getInt(STATE_STEP, 0);
+            providerId = savedInstanceState.getInt(STATE_PROVIDER, ProviderConfig.PROVIDER_DEEPSEEK);
+            apiKey = savedInstanceState.getString(STATE_API_KEY, "");
+            keyDraft = savedInstanceState.getString(STATE_KEY_DRAFT, "");
+            langChoice = savedInstanceState.getInt(STATE_LANG, AppPrefs.getLanguage(this));
+            themeChoice = savedInstanceState.getInt(STATE_THEME, ThemeManager.themeId(this));
+            proMode = savedInstanceState.getBoolean(STATE_PRO_MODE, proMode);
+            legacyUi = savedInstanceState.getBoolean(STATE_LEGACY_UI, legacyUi);
+            testState = savedInstanceState.getInt(STATE_TEST_STATE, 0);
+            testError = savedInstanceState.getString(STATE_TEST_ERROR, "");
+        } else {
+            langChoice = AppPrefs.getLanguage(this);
+            themeChoice = ThemeManager.themeId(this);
+            if (rerunFromSettings) {
+                // 从设置重新引导时清空临时进度，从第一步开始。
+                getSharedPreferences("onboarding_tmp", MODE_PRIVATE).edit().clear().apply();
+                step = 0;
+                providerId = ProviderConfig.PROVIDER_DEEPSEEK;
+                apiKey = "";
+                keyDraft = "";
+                testState = 0;
+                testError = "";
+            } else {
+                step = getSharedPreferences("onboarding_tmp", MODE_PRIVATE).getInt("step", 0);
+            }
         }
-        int resumeStep = fromStart ? 0
-                : getSharedPreferences("onboarding_tmp", MODE_PRIVATE).getInt("step", 0);
-        showStep(resumeStep);
+        if (step < 0 || step > 6) step = 0;
+        // 没有 Key 不允许停在测试/完成阶段（例如上次进程被杀在测试页），退回输入页。
+        if (step >= 3 && step <= 6 && (apiKey == null || apiKey.trim().isEmpty())) {
+            step = 2;
+            testState = 0;
+            testError = "";
+        }
+        showStep(step);
+        // 重建/旋转时测试任务已被取消：未测或测中状态要重新发起，否则用户会卡在第 3 步。
+        if (step == 3 && (testState == 0 || testState == 1)) {
+            startTest();
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        if (step == 2 && etKey != null) keyDraft = etKey.getText().toString();
+        if (swPro != null) proMode = swPro.isChecked();
+        if (swLegacy != null) legacyUi = swLegacy.isChecked();
+        outState.putInt(STATE_STEP, step);
+        outState.putInt(STATE_PROVIDER, providerId);
+        outState.putString(STATE_API_KEY, apiKey);
+        outState.putString(STATE_KEY_DRAFT, keyDraft);
+        outState.putInt(STATE_LANG, langChoice);
+        outState.putInt(STATE_THEME, themeChoice);
+        outState.putBoolean(STATE_PRO_MODE, proMode);
+        outState.putBoolean(STATE_LEGACY_UI, legacyUi);
+        outState.putInt(STATE_TEST_STATE, testState);
+        outState.putString(STATE_TEST_ERROR, testError);
+        super.onSaveInstanceState(outState);
     }
 
     private void applyThemeBeforeSuper() {
@@ -210,6 +312,8 @@ public class OnboardingActivity extends Activity {
         try {
             readPersonalize();
             // 跳过时专业模式已在开关那一步通过免责声明确认，这里只保存状态。
+            AppPrefs.setLanguage(this, langChoice);
+            ThemeManager.setTheme(this, themeChoice);
             AppPrefs.setProMode(this, proMode);
             AppPrefs.setLegacyUi(this, legacyUi);
         } catch (Throwable diagErr) {
@@ -266,6 +370,9 @@ public class OnboardingActivity extends Activity {
         syncStepBar(s);
         if (content instanceof ScrollView) ((ScrollView) content).scrollTo(0, 0);
         if (tvLayout) requestTvFocus();
+        try {
+            getSharedPreferences("onboarding_tmp", MODE_PRIVATE).edit().putInt("step", s).apply();
+        } catch (Throwable diagErr) { Diag.w("OnboardingActivity", diagErr); }
 
         // 引导全程允许跳过：设置密钥不是使用 App 的前置条件，用户可以先看看再回来填。
         boolean canSkip = s < 6;
@@ -399,13 +506,13 @@ public class OnboardingActivity extends Activity {
             boolean done = i < current;
             TextView dot = new TextView(this);
             dot.setText(done ? "✓" : String.valueOf(i + 1));
-            dot.setTextSize(11);
+            dot.setTextSize(watchLayout ? 8 : 11);
             dot.setTypeface(null, android.graphics.Typeface.BOLD);
             dot.setGravity(Gravity.CENTER);
-            int size = dp(active ? 28 : 24);
+            int size = dp(watchLayout ? (active ? 20 : 18) : (active ? 28 : 24));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
-            lp.leftMargin = dp(3);
-            lp.rightMargin = dp(3);
+            lp.leftMargin = dp(watchLayout ? 1 : 3);
+            lp.rightMargin = dp(watchLayout ? 1 : 3);
             dot.setLayoutParams(lp);
             android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
             bg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
@@ -561,14 +668,15 @@ public class OnboardingActivity extends Activity {
         tv.setTextSize(15);
         tv.setTextColor(ThemeUtils.textPrimary(this));
         tv.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        tv.setPadding(dp(16), 0, dp(16), 0);
+        tv.setPadding(dp(16), dp(12), dp(16), dp(12));
+        tv.setMinHeight(dp(52));
         ThemeUtils.inputField(tv);
         android.graphics.drawable.Drawable chev = getDrawable(R.drawable.ic_chevron_down);
         if (chev != null) chev.setTint(ThemeUtils.textSecondary(this));
         tv.setCompoundDrawablesWithIntrinsicBounds(null, null, chev, null);
         tv.setCompoundDrawablePadding(dp(8));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(52));
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         lp.topMargin = dp(12);
         root.addView(tv, lp);
         return tv;
@@ -680,9 +788,13 @@ public class OnboardingActivity extends Activity {
         etKey.setTextColor(ThemeUtils.textPrimary(this));
         etKey.setHintTextColor(ThemeUtils.textSecondary(this));
         ThemeUtils.tintEditCursor(etKey, ThemeUtils.accent(this));
-        etKey.setPadding(dp(14), 0, dp(14), 0);
+        etKey.setPadding(dp(14), dp(12), dp(14), dp(12));
+        etKey.setMinHeight(dp(52));
+        if (keyDraft == null) keyDraft = "";
+        etKey.setText(keyDraft);
+        etKey.setSelection(keyDraft.length());
         LinearLayout.LayoutParams klp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(52));
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         root.addView(etKey, klp);
 
         return root;
@@ -695,6 +807,7 @@ public class OnboardingActivity extends Activity {
             toast(getString(R.string.h_054));
             return false;
         }
+        keyDraft = key;
         apiKey = key;
         return true;
     }
@@ -866,14 +979,18 @@ public class OnboardingActivity extends Activity {
     private void addLanguagePicker(LinearLayout root) {
         root.addView(label(getString(R.string.h_057)));
         final String[] langs = new String[]{getString(R.string.h_058), getString(R.string.h_059),
-                "English", getString(R.string.h_060), getString(R.string.h_061)};
-        final TextView tvLang = pickRow(root, langs, langChoice);
+                "English", getString(R.string.h_060), getString(R.string.h_061),
+                getString(R.string.lang_eo)};
+        final int[] current = {langChoice >= 0 && langChoice < langs.length ? langChoice : 0};
+        final TextView tvLang = pickRow(root, langs, current[0]);
         tvLang.setOnClickListener(v -> UiDialog.showPicker(this, getString(R.string.h_057),
-                langs, langChoice, pos -> {
+                langs, current[0], pos -> {
+                    if (pos < 0 || pos >= langs.length) return;
                     langChoice = pos;
+                    current[0] = pos;
                     tvLang.setText(langs[pos]);
                     AppPrefs.setLanguage(OnboardingActivity.this, pos);
-                    // 重建自己让新语言立刻生效；记下当前步，重建后回到原处
+                    // 重建自己让新语言立刻生效；记下当前步，重建后回到原处（其他状态由 saved state 保留）。
                     getSharedPreferences("onboarding_tmp", MODE_PRIVATE).edit()
                             .putInt("step", step).apply();
                     recreate();
@@ -882,11 +999,21 @@ public class OnboardingActivity extends Activity {
 
     private void addThemePicker(LinearLayout root) {
         root.addView(label(getString(R.string.h_062)));
-        final String[] themes = AndroidThemeManager.names(this);
-        final TextView tvTheme = pickRow(root, themes, themeChoice);
+        final int[] ids = ThemeManager.visibleThemes();
+        final String[] themes = new String[ids.length];
+        int selected = 0;
+        for (int i = 0; i < ids.length; i++) {
+            themes[i] = ThemeManager.name(this, ids[i]);
+            if (ids[i] == themeChoice) selected = i;
+        }
+        if (ids.length > 0) themeChoice = ids[selected];
+        final int[] current = {selected};
+        final TextView tvTheme = pickRow(root, themes, selected);
         tvTheme.setOnClickListener(v -> UiDialog.showPicker(this, getString(R.string.h_062),
-                themes, themeChoice, pos -> {
-                    themeChoice = pos;
+                themes, current[0], pos -> {
+                    if (pos < 0 || pos >= ids.length) return;
+                    current[0] = pos;
+                    themeChoice = ids[pos];
                     tvTheme.setText(themes[pos]);
                 }));
     }
@@ -960,8 +1087,14 @@ public class OnboardingActivity extends Activity {
         // langChoice / themeChoice 已由下拉弹窗回调直接更新
         if (swPro != null) proMode = swPro.isChecked();
         if (swLegacy != null) legacyUi = swLegacy.isChecked();
-        if (themeChoice < AndroidThemeManager.THEME_KITKAT) themeChoice = AndroidThemeManager.THEME_MATERIAL_YOU;
-        if (themeChoice > AndroidThemeManager.THEME_MATERIAL_YOU) themeChoice = AndroidThemeManager.THEME_MATERIAL_YOU;
+        boolean validTheme = false;
+        for (int id : ThemeManager.visibleThemes()) {
+            if (id == themeChoice) {
+                validTheme = true;
+                break;
+            }
+        }
+        if (!validTheme) themeChoice = ThemeManager.themeId(this);
     }
 
     private View buildDone() {
@@ -991,7 +1124,7 @@ public class OnboardingActivity extends Activity {
 
         // 保存个性化
         AppPrefs.setLanguage(this, langChoice);
-        AndroidThemeManager.set(this, themeChoice);
+        ThemeManager.setTheme(this, themeChoice);
         // 开关阶段已弹出免责声明确认，这里只保存状态。
         AppPrefs.setProMode(this, proMode);
         AppPrefs.setLegacyUi(this, legacyUi);

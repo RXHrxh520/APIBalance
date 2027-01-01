@@ -56,6 +56,7 @@ final class AppearanceWatcher {
                 + ThemeManager.themeId(activity) + "|"
                 + ThemePrefs.getColorIndex(activity) + "|"
                 + AppPrefs.isExperimentalMd3(activity) + "|"
+                + AppPrefs.getFontSize(activity) + "|"
                 + AppPrefs.getCustomQuip(activity) + "|"
                 + fileStamp(activity, "custom_app_icon.png") + "|"
                 + fileStamp(activity, "custom_bg.png") + "|"

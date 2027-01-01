@@ -37,17 +37,26 @@ public final class ThemeCatalog {
         return ACCENTS.clone();
     }
 
+    private static final ThemeSpec[][] CACHE = new ThemeSpec[COUNT][2];
+
     public static ThemeSpec spec(int id, boolean night) {
-        switch (id) {
-            case T_KITKAT: return kitkat();
-            case T_LOLLIPOP: return lollipop();
-            case T_OREO: return oreo();
-            case T_Y2K: return y2k();
-            case T_CODE: return code();
-            case T_PINK: return pink();
-            case T_HORROR: return horror();
-            default: return night ? materialYouDark() : materialYouLight();
+        int cacheId = (id >= 0 && id < COUNT) ? id : T_MATERIAL_YOU;
+        int nightIdx = night ? 1 : 0;
+        ThemeSpec cached = CACHE[cacheId][nightIdx];
+        if (cached != null) return cached;
+        ThemeSpec built;
+        switch (cacheId) {
+            case T_KITKAT: built = kitkat(); break;
+            case T_LOLLIPOP: built = lollipop(); break;
+            case T_OREO: built = oreo(); break;
+            case T_Y2K: built = y2k(); break;
+            case T_CODE: built = code(); break;
+            case T_PINK: built = pink(); break;
+            case T_HORROR: built = horror(); break;
+            default: built = night ? materialYouDark() : materialYouLight(); break;
         }
+        CACHE[cacheId][nightIdx] = built;
+        return built;
     }
 
     public static boolean isDark(int id, boolean night) {

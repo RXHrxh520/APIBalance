@@ -87,6 +87,8 @@ public class MainActivity extends Activity {
         // 只有带 dev_key 启动才打开隐藏的 Dev 入口，平时完全不可见
         DevGate.tryEnable(this, getIntent());
         DevGate.refresh(this);
+        final boolean sameProcessRestore = processActive;
+        processActive = true;
         applyNightMode();
         setTheme(ThemeManager.themeRes(this));
 
@@ -133,7 +135,7 @@ public class MainActivity extends Activity {
             DevicePreflight.showKeyboardTipOnce(this);
             return;
         }
-        routeToStart(savedInstanceState);
+        routeToStart(savedInstanceState, sameProcessRestore);
         if (!isFinishing()) {
             DevicePreflight.showTvReportOnce(this);
             DevicePreflight.showKeyboardTipOnce(this);
@@ -314,7 +316,7 @@ public class MainActivity extends Activity {
     }
 
     /** 按引导状态、锁屏状态与深链参数决定落到哪个页面。 */
-    private void routeToStart(Bundle savedInstanceState) {
+    private void routeToStart(Bundle savedInstanceState, boolean sameProcessRestore) {
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         currentProviderId = prefs.getInt(KEY_PROVIDER, ProviderConfig.PROVIDER_DEEPSEEK);
 
@@ -337,17 +339,17 @@ public class MainActivity extends Activity {
             if (autoLogin && savedKey != null && !savedKey.isEmpty()) {
                 currentApiKey = savedKey;
             }
-            showLockFragment();
+            android.app.Fragment current = getFragmentManager().findFragmentById(R.id.container);
+            if (!(current instanceof LockFragment)) {
+                showLockFragment();
+            } else {
+                View nav = findViewById(R.id.bottom_nav);
+                if (nav != null) nav.setVisibility(View.GONE);
+            }
             return;
         }
 
         // 新旧设置切换重建：不先铺余额/登录页再覆盖，直接清空旧栈落到目标设置页。
-        if (pendingUiModeSwitch) {
-            pendingUiModeSwitch = false;
-            openSettingsAfterUiModeSwitch();
-            return;
-        }
-        // 新旧设置切换重建：不先铺余额/登录页再覆盖，清空旧栈后直接落到目标设置页。
         if (pendingUiModeSwitch) {
             if ((currentApiKey == null || currentApiKey.isEmpty())
                     && autoLogin && savedKey != null && !savedKey.isEmpty()) {
@@ -356,6 +358,28 @@ public class MainActivity extends Activity {
             pendingUiModeSwitch = false;
             openSettingsAfterUiModeSwitch();
             return;
+        }
+        // 同进程旋转/折叠/分屏/主动重建：FragmentManager 已经恢复了页面与返回栈，
+        // 不能再调用 showBalanceFragment/switchTab(0) 把“趋势/设置分类”重置回余额页。
+        android.app.Fragment existing = getFragmentManager().findFragmentById(R.id.container);
+        if (savedInstanceState != null && sameProcessRestore && existing != null) {
+            if ((currentApiKey == null || currentApiKey.isEmpty())
+                    && sessionApiKey != null && !sessionApiKey.isEmpty()) {
+                currentApiKey = sessionApiKey;
+            }
+            boolean keyReady = currentApiKey != null && !currentApiKey.isEmpty();
+            boolean canKeep = !(existing instanceof LockFragment)
+                    && (!(existing instanceof BalanceFragment) || keyReady);
+            if (canKeep) {
+                currentTab = savedInstanceState.getInt(STATE_CURRENT_TAB, currentTab);
+                updateBottomNavVisibility();
+                try {
+                    highlightTab((android.widget.LinearLayout) findViewById(R.id.bottom_nav), currentTab);
+                } catch (Throwable diagErr) {
+                    Diag.w("MainActivity", diagErr);
+                }
+                return;
+            }
         }
         boolean hasSessionKey = currentApiKey != null && !currentApiKey.isEmpty();
         if ((autoLogin && savedKey != null && !savedKey.isEmpty()) || hasSessionKey) {
@@ -384,6 +408,7 @@ public class MainActivity extends Activity {
         super.onSaveInstanceState(outState);
         try {
             outState.putBoolean(STATE_UI_MODE_SWITCH, pendingUiModeSwitch);
+            outState.putInt(STATE_CURRENT_TAB, currentTab);
             android.app.Fragment f = getFragmentManager().findFragmentById(R.id.container);
             if (f instanceof SettingsHomeFragment) {
                 outState.putString(STATE_SETTINGS_ROUTE, "home");
@@ -622,6 +647,7 @@ public class MainActivity extends Activity {
     private boolean pendingUiModeSwitch;
     private static final String STATE_SETTINGS_ROUTE = "settings_route";
     private static final String STATE_UI_MODE_SWITCH = "ui_mode_switch";
+    private static final String STATE_CURRENT_TAB = "current_tab";
     /** 已解码的自定义背景：只在路径变化或首次进入时解码一次，避免每次 onResume 都在主线程重解码。 */
     /** 背景图解码与缓存，见 {@link BgSurface}。 */
     private BgSurface bgSurface;
@@ -631,6 +657,8 @@ public class MainActivity extends Activity {
     private static boolean sessionUnlocked = false;
     /** 仅进程内保留的当前会话 Key：主题/新旧界面重建时不能把已登录状态弄丢。 */
     private static String sessionApiKey;
+    /** 进程内是否已有 MainActivity 存活：用来区分“旋转/主动重建”和“进程被杀后恢复”。 */
+    private static boolean processActive;
     private boolean unlocked = true;
 
     /** 新旧设置切换：重建后清掉旧返回栈，直接落到目标模式的设置页，不再叠一层残留页面。 */
@@ -920,6 +948,7 @@ public class MainActivity extends Activity {
         if (Double.isNaN(from) || Double.isInfinite(from)
                 || Double.isNaN(to) || Double.isInfinite(to)) {
             tv.setText(formatCount(prefix, to, suffix));
+            fitTotalIfNeeded(tv);
             return;
         }
         ValueAnimator anim = ValueAnimator.ofFloat(0f, 1f);
@@ -930,14 +959,20 @@ public class MainActivity extends Activity {
             double t = Math.max(0d, Math.min(1d, (double) fraction));
             double val = from * (1d - t) + to * t;
             tv.setText(formatCount(prefix, val, suffix));
+            fitTotalIfNeeded(tv);
         });
         anim.addListener(new android.animation.AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(android.animation.Animator animation) {
                 tv.setText(formatCount(prefix, to, suffix));
+                fitTotalIfNeeded(tv);
             }
         });
         anim.start();
+    }
+
+    private void fitTotalIfNeeded(android.widget.TextView tv) {
+        if (tv != null && tv.getId() == R.id.tv_total_balance) TextFit.fitBalance(tv);
     }
 
     private static String formatCount(String prefix, double value, String suffix) {
@@ -989,6 +1024,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (isFinishing()) processActive = false;
         cancelActiveBalanceFetch();
         if (storageWait != null) storageWait.stop();
         if (android.os.Build.VERSION.SDK_INT >= 33 && backCallback != null) {

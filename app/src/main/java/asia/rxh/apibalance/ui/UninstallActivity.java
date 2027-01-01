@@ -5,7 +5,6 @@ import asia.rxh.apibalance.util.Diag;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.util.ThemeManager;
 import asia.rxh.apibalance.util.ThemeUtils;
-import asia.rxh.apibalance.util.WindowInsetsUtil;
 
 /*
  * Copyright (c) 2026, 软小寒
@@ -42,8 +41,9 @@ public class UninstallActivity extends Activity {
         } catch (Throwable diagErr) {
             Diag.w("UninstallActivity", diagErr);
         }
+        // 独立页面统一补系统栏/刘海/键盘安全区，横屏和小屏才不会被导航条/刘海挡住。
+        ThemeUtils.applySystemBars(this);
         View back = findViewById(R.id.un_back);
-        WindowInsetsUtil.applyTopInset(back);
         if (back != null) back.setOnClickListener(v -> finish());
         View keep = findViewById(R.id.un_keep);
         if (keep != null) keep.setOnClickListener(v -> finish());

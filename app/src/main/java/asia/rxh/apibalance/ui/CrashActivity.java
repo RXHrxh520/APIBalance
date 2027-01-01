@@ -225,6 +225,9 @@ public class CrashActivity extends Activity {
             ThemeUtils.apply(scrollView);
         } catch (Throwable diagErr) { Diag.w("CrashActivity", diagErr); }
         setContentView(scrollView);
+        try {
+            ThemeUtils.applySystemBars(this);
+        } catch (Throwable diagErr) { Diag.w("CrashActivity", diagErr); }
 
         // 入场动画
         iconCircle.setAlpha(0f);

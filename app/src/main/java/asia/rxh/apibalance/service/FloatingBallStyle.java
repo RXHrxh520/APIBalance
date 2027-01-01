@@ -1,5 +1,7 @@
 package asia.rxh.apibalance.service;
 
+import asia.rxh.apibalance.model.ThemeSpec;
+
 /*
  * Copyright (c) 2026, 软小寒
  * SPDX-License-Identifier: BSD-3-Clause
@@ -44,7 +46,8 @@ final class FloatingBallStyle {
 
     static int textColor(int style, int colorPref, int accent, int themeAccent) {
         if (style == 3) return colorPref <= 0 ? themeAccent : accent;
-        return 0xFFFFFFFF;
+        // 渐变球以前固定白字，在黄/橙/浅色强调色上几乎看不见；按实际球色取黑/白。
+        return ThemeSpec.bestOn(accent);
     }
 
     static float textSizeSp(int style, int sizeIdx) {

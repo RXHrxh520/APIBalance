@@ -85,8 +85,35 @@ public class LockFragment extends Fragment {
         styleKeypad(view);
         if (tvFinger != null) tvFinger.setTextColor(ThemeUtils.accent(getActivity()));
         if (tvForgot != null) tvForgot.setTextColor(ThemeUtils.textSecondary(getActivity()));
-        if (tvError != null) tvError.setTextColor(0xFFEF4444);
+        if (tvError != null) tvError.setTextColor(ThemeUtils.spec(getActivity()).error);
+        final View lockContent = view.findViewById(R.id.lock_content);
+        if (keypad != null && lockContent != null) {
+            final Runnable fit = () -> fitKeypadWidth(view, lockContent, keypad);
+            view.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                if ((r - l) != (or - ol) && (r - l) > 0) fit.run();
+            });
+            view.post(fit);
+        }
         return view;
+    }
+
+    /** 小屏/手表/窄分屏上键盘不能固定 300dp，否则左右两列会被裁掉。 */
+    private void fitKeypadWidth(View root, View content, View pad) {
+        int width = root.getWidth();
+        if (width <= 0) return;
+        boolean watch = Adaptive.isWatch(getActivity());
+        int side = dp(watch ? 10 : 24);
+        if (content.getPaddingLeft() != side || content.getPaddingRight() != side) {
+            content.setPadding(side, content.getPaddingTop(), side, content.getPaddingBottom());
+        }
+        int avail = Math.max(0, width - side * 2);
+        int target = Math.min(dp(300), avail);
+        if (target <= 0) return;
+        android.view.ViewGroup.LayoutParams lp = pad.getLayoutParams();
+        if (lp != null && lp.width != target) {
+            lp.width = target;
+            pad.setLayoutParams(lp);
+        }
     }
 
     @Override
@@ -117,6 +144,12 @@ public class LockFragment extends Fragment {
                     ThemeUtils.spec(getActivity()).outline);
             key.setBackground(bg);
             key.setElevation(dp(1));
+            android.view.ViewGroup.LayoutParams klp = key.getLayoutParams();
+            if (klp != null && klp.height != android.view.ViewGroup.LayoutParams.WRAP_CONTENT) {
+                klp.height = android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
+                key.setMinimumHeight(dp(56));
+                key.setLayoutParams(klp);
+            }
             if (key instanceof TextView) {
                 ((TextView) key).setTextColor(ok
                         ? ThemeUtils.spec(getActivity()).onAccent

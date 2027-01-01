@@ -43,6 +43,7 @@ public class ProviderCenterActivity extends Activity {
     private static final int REQ_CUSTOM = 3101;
 
     private int currentProviderId = ProviderConfig.PROVIDER_DEEPSEEK;
+    private static final String STATE_FILTER_TYPE = "filter_type";
     private int filterType = -1;
     private LinearLayout body;
     private ThemeSpec spec;
@@ -62,6 +63,9 @@ public class ProviderCenterActivity extends Activity {
 
         currentProviderId = getIntent() == null ? ProviderConfig.PROVIDER_DEEPSEEK
                 : getIntent().getIntExtra(EXTRA_CURRENT, ProviderConfig.PROVIDER_DEEPSEEK);
+        if (savedInstanceState != null) {
+            filterType = savedInstanceState.getInt(STATE_FILTER_TYPE, -1);
+        }
 
         View root = findViewById(R.id.pc_root);
         if (root != null) root.setBackgroundColor(spec.bg);
@@ -84,6 +88,12 @@ public class ProviderCenterActivity extends Activity {
         body = findViewById(R.id.pc_body);
         build();
         ThemeUtils.applySystemBars(this);
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(STATE_FILTER_TYPE, filterType);
     }
 
     @Override
@@ -161,8 +171,11 @@ public class ProviderCenterActivity extends Activity {
         return card;
     }
 
-    /** 服务商分类：按查询形态过滤，避免所有服务商混在同一个网格里。 */
+    /** 服务商分类：按查询形态过滤；横向可滚动，小屏/大字体/英文长标签不再挤成多行或被裁。 */
     private View typeFilterRow() {
+        android.widget.HorizontalScrollView scroller = new android.widget.HorizontalScrollView(this);
+        scroller.setHorizontalScrollBarEnabled(false);
+        scroller.setFillViewport(true);
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setPadding(0, 0, 0, dp(10));
@@ -175,20 +188,32 @@ public class ProviderCenterActivity extends Activity {
             boolean selected = filterType == type;
             TextView chip = label(getString(labels[i]), 11,
                     selected ? spec.onAccent : spec.textSecondary, selected);
+            chip.setSingleLine(true);
             chip.setGravity(Gravity.CENTER);
-            chip.setPadding(dp(9), dp(7), dp(9), dp(7));
+            chip.setPadding(dp(12), dp(7), dp(12), dp(7));
             chip.setBackground(shape(selected ? spec.accent : spec.surfaceVariant,
                     selected ? 0 : spec.outline, selected ? 0 : 1, 10));
             chip.setOnClickListener(v -> {
                 filterType = type;
                 build();
             });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
-                    ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             if (i > 0) lp.leftMargin = dp(6);
             row.addView(chip, lp);
         }
-        return row;
+        scroller.addView(row, new android.widget.HorizontalScrollView.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        return scroller;
+    }
+
+    /** 网格列数随窗口变化：手表/极窄分屏 1 列，手机 2 列，平板 3–4 列。 */
+    private int gridColumns() {
+        int widthDp = getResources().getConfiguration().screenWidthDp;
+        if (widthDp < 280) return 1;
+        if (widthDp < 600) return 2;
+        if (widthDp < 900) return 3;
+        return 4;
     }
 
     private View providerGrid() {
@@ -208,9 +233,12 @@ public class ProviderCenterActivity extends Activity {
             grid.addView(empty);
             return grid;
         }
+        int cols = gridColumns();
+        int gap = dp(8);
         LinearLayout line = null;
         for (int i = 0; i < ids.length; i++) {
-            if (i % 2 == 0) {
+            int col = i % cols;
+            if (col == 0) {
                 line = new LinearLayout(this);
                 line.setOrientation(LinearLayout.HORIZONTAL);
                 grid.addView(line, new LinearLayout.LayoutParams(
@@ -220,17 +248,18 @@ public class ProviderCenterActivity extends Activity {
             View cell = providerCell(pid);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            lp.topMargin = dp(i < 2 ? 4 : 8);
-            lp.rightMargin = (i % 2 == 0) ? dp(4) : 0;
-            lp.leftMargin = (i % 2 == 0) ? 0 : dp(4);
+            lp.topMargin = dp(i < cols ? 4 : 8);
+            if (col > 0) lp.leftMargin = gap;
             line.addView(cell, lp);
-        }
-        if (ids.length % 2 == 1) {
-            View spacer = new View(this);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            lp.leftMargin = dp(4);
-            line.addView(spacer, lp);
+            boolean rowEnd = col == cols - 1 || i == ids.length - 1;
+            if (rowEnd) {
+                for (int c = col + 1; c < cols; c++) {
+                    View spacer = new View(this);
+                    LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(0, 1, 1f);
+                    sp.leftMargin = gap;
+                    line.addView(spacer, sp);
+                }
+            }
         }
         return grid;
     }
