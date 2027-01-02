@@ -1366,5 +1366,4 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="local_net_message">You configured a local proxy, custom provider, exchange-rate URL, or DoH. Android 17 requires the Nearby devices permission to reach local addresses. It is used only for the local address you entered; the app does not scan your network.</string>
     <string name="local_net_allow">Allow</string>
     <string name="local_net_denied">Local network permission was not granted. Local addresses may fail; you can enable Nearby devices for this app in system settings.</string>
-    <string name="update_store_managed">Updates are managed by the app store in this build</string>
 </resources>

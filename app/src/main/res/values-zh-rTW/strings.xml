@@ -1351,5 +1351,4 @@
     <string name="local_net_message">你設定了本機代理、自訂服務商、匯率網址或 DoH。Android 17 存取本機位址需要「鄰近裝置」權限，僅用於連線你填寫的本機位址，不會掃描區域網路。</string>
     <string name="local_net_allow">允許</string>
     <string name="local_net_denied">未授予本機網路權限，存取本機位址可能失敗；可在系統設定中為本應用程式開啟「鄰近裝置」權限。</string>
-    <string name="update_store_managed">此版本透過應用程式商店更新</string>
 </resources>
