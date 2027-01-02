@@ -61,13 +61,28 @@ def display_density():
 
 
 def set_display(w=None, h=None, density=None):
-    """重置后设置逻辑分辨率/密度；传 None 表示恢复默认。"""
+    """重置后设置逻辑分辨率/密度；传 None 表示恢复默认。等配置真正稳定再继续。"""
     shell("wm size reset")
     shell("wm density reset")
     if w and h:
         shell("wm size %dx%d" % (w, h))
     if density:
         shell("wm density %d" % density)
+    time.sleep(2.0)
+    # 改分辨率/密度时系统 Launcher 可能自己崩或卡死；先清掉它并隐藏系统错误弹窗，
+    # 否则 "Pixel Launcher keeps stopping" 会盖在应用上方挡住 uiautomator。
+    shell("settings put global hide_error_dialogs 1")
+    shell("am force-stop com.google.android.apps.nexuslauncher")
+    collapse_shade()
+    time.sleep(2.0)
+
+
+def set_rotation(rot):
+    sdk = int((shell("getprop ro.build.version.sdk").strip() or "30").split(".")[0])
+    if sdk >= 30:
+        shell("wm user-rotation lock %d" % rot)
+    shell("settings put system accelerometer_rotation 0")
+    shell("settings put system user_rotation %d" % rot)
     time.sleep(1.5)
 
 
@@ -126,6 +141,14 @@ def collapse_shade():
     """收掉可能被 monkey/系统拉下的通知栏，避免遮挡页面导致找不到应用节点。"""
     shell("cmd statusbar collapse")
     time.sleep(0.25)
+
+
+def swipe_up_screen(top_frac=0.70, bottom_frac=0.32, ms=220):
+    w, h = screen_bounds()
+    x = w // 2
+    shell("input swipe %d %d %d %d %d" % (
+        x, int(h * top_frac), x, int(h * bottom_frac), ms))
+    time.sleep(0.8)
 
 
 def launch(screen, extra=None, wait=2.2):
@@ -202,6 +225,8 @@ def small_screen_checks():
 
     launch("balance", [], wait=2.5)
     check_front("小屏余额夹具-前台", "ScreenshotActivity")
+    # 320x640 上总额卡片可能有一部分落在首屏滚动区下方，先上滑把大数字滚进视口再校验。
+    swipe_up_screen(0.62, 0.36)
     check_node("小屏余额-总额数字", rid="tv_total_balance")
     check_node("小屏余额-总额卡片", rid="card_total")
 
@@ -262,9 +287,7 @@ def large_screen_checks():
 
 def rotation_restore_check():
     set_display()  # 恢复模拟器原生分辨率
-    shell("settings put system accelerometer_rotation 0")
-    shell("settings put system user_rotation 0")
-    time.sleep(1)
+    set_rotation(0)
 
     launch("settings_detail", ["--es", "open_group", "appearance"], wait=3.0)
     check_front("旋转前设置页-前台", "MainActivity")
@@ -272,8 +295,8 @@ def rotation_restore_check():
     record("旋转前设置页-主题行", before is not None,
            "bounds=%s" % (before["box"] if before else "无"), shot("rotate-before"))
 
-    shell("settings put system user_rotation 1")
-    time.sleep(4.0)
+    set_rotation(1)
+    time.sleep(2.0)
     orient = shell("dumpsys input | grep -m1 SurfaceOrientation")
     check_front("旋转后设置页-前台", "MainActivity")
     after = find_node(rid="btn_theme", timeout=8)
@@ -294,8 +317,8 @@ def rotation_restore_check():
     else:
         record("旋转后设置页-确实发生旋转", False, "旋转后页面不在设置页", "")
 
-    shell("settings put system user_rotation 0")
-    time.sleep(2.5)
+    set_rotation(0)
+    time.sleep(1.5)
 
 
 def font_scale_check():
@@ -380,10 +403,10 @@ def scan_logs():
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    shell("settings put global hide_error_dialogs 1")
     collapse_shade()
     shell("settings put system font_scale 1.0")
-    shell("settings put system accelerometer_rotation 0")
-    shell("settings put system user_rotation 0")
+    set_rotation(0)
     shell("appops set %s SYSTEM_ALERT_WINDOW allow" % PKG)
     adb("logcat", "-c", timeout=30)
     adb("logcat", "-b", "crash", "-c", timeout=30)
@@ -401,7 +424,7 @@ def main():
     try:
         set_display()
         shell("settings put system font_scale 1.0")
-        shell("settings put system user_rotation 0")
+        set_rotation(0)
     except Exception:
         pass
 

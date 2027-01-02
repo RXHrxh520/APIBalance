@@ -284,10 +284,20 @@ def step_update_notice():
     if n is None or "What's new" not in visible_texts(30):
         return True, "无更新公告弹窗", shot("03b-notice-none")
     img = shot("03b-update-notice")
-    tap_node(n)
-    time.sleep(1.8)
+    closed = False
+    for _ in range(3):
+        if "What's new" not in visible_texts(30):
+            closed = True
+            break
+        n = find(text=("Got it", "知道了", "Cancel", "取消"), timeout=3)
+        if n is not None:
+            tap_node(n)
+        time.sleep(1.8)
+        closed = "What's new" not in visible_texts(30)
+        if closed:
+            break
     img2 = shot("03b-update-notice-closed")
-    return ("What's new" not in visible_texts(30)), "公告弹窗已关闭", img2
+    return closed, "公告弹窗已关闭" if closed else "公告弹窗仍在", img2
 
 
 def step_login_validation():
@@ -561,6 +571,93 @@ def step_device_matrix():
         return False, "多屏矩阵执行异常：%r" % (e,), ""
 
 
+def step_extra_api24():
+    """在 API 31 任务里额外启动一台 API 24(Android 7.0) 模拟器，覆盖最低支持版本。
+
+    已有 workflow 的 api_level 下拉只到 31/34/35/37，不能直接传 24；这里用同一台
+    GitHub 机器上已开启的 KVM 再起一台 5556 端口模拟器，安装同一个 debug APK 并
+    递归执行本走查脚本，报告写入 smoke/api24/report.md。
+    """
+    if os.environ.get("SMOKE_SKIP_API24") == "1":
+        return True, "跳过嵌套 API 24", ""
+    sdk = shell("getprop ro.build.version.sdk").strip()
+    if sdk != "31":
+        return True, "当前 API %s，不嵌套 API 24" % (sdk or "未知"), ""
+    sdk_root = (os.environ.get("ANDROID_HOME")
+                or os.environ.get("ANDROID_SDK_ROOT")
+                or "/usr/local/lib/android/sdk")
+    image = "system-images;android-24;google_apis;x86_64"
+    sdkmanager = os.path.join(sdk_root, "cmdline-tools", "latest", "bin", "sdkmanager")
+    avdmanager = os.path.join(sdk_root, "cmdline-tools", "latest", "bin", "avdmanager")
+    emulator = os.path.join(sdk_root, "emulator", "emulator")
+    if not os.path.exists(sdkmanager):
+        sdkmanager, avdmanager = "sdkmanager", "avdmanager"
+    serial = "emulator-5556"
+    avd_name = "matrix_api24"
+    log_path = os.path.join(OUT, "api24-emulator.log")
+    proc = None
+    try:
+        with open(log_path, "wb") as log:
+            subprocess.run([sdkmanager, "--install", image], input=b"y\n",
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=300)
+            subprocess.run([avdmanager, "create", "avd", "--force", "--name", avd_name,
+                            "--package", image, "--device", "pixel_5"],
+                           input=b"no\n", stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, timeout=120)
+            proc = subprocess.Popen([
+                emulator, "-avd", avd_name, "-port", "5556",
+                "-no-window", "-gpu", "swiftshader_indirect", "-no-snapshot",
+                "-noaudio", "-no-boot-anim", "-camera-back", "none"],
+                stdout=log, stderr=subprocess.STDOUT)
+        booted = False
+        deadline = time.time() + 240
+        while time.time() < deadline:
+            out = subprocess.run(["adb", "-s", serial, "shell", "getprop",
+                                  "sys.boot_completed"], stdout=subprocess.PIPE,
+                                 stderr=subprocess.STDOUT, timeout=15)
+            if out.stdout.decode("utf-8", "replace").strip() == "1":
+                booted = True
+                break
+            if proc.poll() is not None:
+                break
+            time.sleep(3)
+        if not booted:
+            return False, "API 24 模拟器未启动，见 smoke/api24-emulator.log", ""
+        subprocess.run(["adb", "-s", serial, "shell", "settings", "put",
+                        "system", "screen_off_timeout", "1800000"],
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=30)
+        apk = os.path.abspath(os.path.join("app", "build", "outputs", "apk",
+                                           "debug", "app-debug.apk"))
+        ins = subprocess.run(["adb", "-s", serial, "install", "-r", apk],
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
+        if ins.returncode != 0:
+            return False, "API 24 安装 APK 失败：%s" % ins.stdout.decode("utf-8", "replace")[-300:], ""
+        env = dict(os.environ)
+        env["ANDROID_SERIAL"] = serial
+        env["SMOKE_OUT"] = os.path.join(OUT, "api24")
+        env["SMOKE_SKIP_API24"] = "1"
+        p = subprocess.run([sys.executable, os.path.abspath(__file__)], env=env,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=1500)
+        tail = p.stdout.decode("utf-8", "replace")[-1200:]
+        with open(os.path.join(OUT, "api24-console.log"), "w") as f:
+            f.write(p.stdout.decode("utf-8", "replace"))
+        ok = p.returncode == 0
+        return ok, ("API 24 走查通过" if ok else "API 24 走查有失败项") + "（smoke/api24/report.md）\n" + tail, ""
+    except Exception as e:
+        return False, "API 24 嵌套走查异常：%r" % (e,), ""
+    finally:
+        try:
+            subprocess.run(["adb", "-s", serial, "emu", "kill"], stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, timeout=20)
+        except Exception:
+            pass
+        if proc is not None and proc.poll() is None:
+            try:
+                proc.terminate()
+            except Exception:
+                pass
+
+
 FIXTURES = [
     ("fixture-balance", "balance", []),
     ("fixture-trend", "trend", []),
@@ -632,6 +729,7 @@ def main():
     step("monkey %d 次" % MONKEY_EVENTS, step_monkey)
     step("截图夹具", step_fixtures)
     step("多屏/旋转/字体/主题矩阵", step_device_matrix)
+    step("额外 API 24（Android 7.0）走查", step_extra_api24)
     hits = scan_logs()
     record("logcat 崩溃/ANR 扫描", not hits, "命中 %d 条" % len(hits), "")
 
