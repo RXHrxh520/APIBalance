@@ -10,7 +10,7 @@ on:
         required: false
         default: '37'
         type: choice
-        options: ['31', '34', '35', '37']
+        options: ['24', '31', '34', '35', '37']
 
 permissions:
   contents: read
@@ -69,6 +69,9 @@ jobs:
 
       - name: 模拟器全量走查
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        env:
+          # 现在工作流可直接选 API 24，API 31 任务不再嵌套启动第二台 Android 7 模拟器
+          SMOKE_SKIP_API24: '1'
         with:
           api-level: ${{ steps.api.outputs.sdk_api }}
           system-image-api-level: ${{ steps.api.outputs.system_image }}
