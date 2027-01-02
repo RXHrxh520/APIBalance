@@ -46,6 +46,12 @@ def shot(name):
 
 
 def screen_bounds():
+    # 优先用 WindowManager 当前显示尺寸：部分系统（如 API 37）在 wm size 覆盖后
+    # screencap / 布局坐标会按旋转后的方向走，而 wm size 仍报未旋转的覆盖值。
+    cur = shell("dumpsys window displays | grep -m1 -E 'cur=[0-9]+x[0-9]+'")
+    m = re.search(r"cur=(\d+)x(\d+)", cur)
+    if m:
+        return int(m.group(1)), int(m.group(2))
     out = shell("wm size")
     m = (re.search(r"Override size:\s*(\d+)x(\d+)", out)
          or re.search(r"Physical size:\s*(\d+)x(\d+)", out))
@@ -74,7 +80,11 @@ def set_display(w=None, h=None, density=None):
     shell("settings put global hide_error_dialogs 1")
     shell("am force-stop com.google.android.apps.nexuslauncher")
     collapse_shade()
-    time.sleep(2.0)
+    time.sleep(1.5)
+    # 覆盖尺寸后必须再锁一次方向：API 37 等系统会把横向形状的覆盖尺寸
+    # 自动旋转 90°，导致后续“大屏竖屏/中屏”实际按横屏布局，尺寸断言全部错位。
+    set_rotation(0)
+    time.sleep(1.0)
 
 
 def set_rotation(rot):

@@ -279,25 +279,32 @@ def step_onboarding():
 
 
 def step_update_notice():
-    """首次进主界面会弹「What's new」更新公告：应能正常关闭，且关掉后不崩。"""
-    n = find(text=("Got it", "知道了", "Cancel", "取消"), timeout=4)
-    if n is None or "What's new" not in visible_texts(30):
+    """首次进主界面会弹「What's new」更新公告：应能点“知道了/Got it”关闭，且关掉后不崩。"""
+    title = find(text=("What's new", "更新内容", "更新了啥"), timeout=2)
+    if title is None:
         return True, "无更新公告弹窗", shot("03b-notice-none")
     img = shot("03b-update-notice")
     closed = False
+    last_box = None
     for _ in range(3):
-        if "What's new" not in visible_texts(30):
+        if title["text"] not in visible_texts(30) and "What's new" not in " ".join(visible_texts(30)):
             closed = True
             break
-        n = find(text=("Got it", "知道了", "Cancel", "取消"), timeout=3)
+        # 必须点正向按钮 dialog_positive；不能用文字元组扫，否则会先匹配到排在前面的 Cancel，
+        # Cancel 不会写入 shown_version，下一次冷启动又会弹。
+        n = find(rid="dialog_positive", timeout=1.5)
+        if n is None:
+            n = find(text=("Got it", "知道了"), timeout=1.5)
         if n is not None:
+            last_box = n["box"]
             tap_node(n)
         time.sleep(1.8)
-        closed = "What's new" not in visible_texts(30)
+        texts = " ".join(visible_texts(30))
+        closed = "What's new" not in texts and "更新内容" not in texts and "更新了啥" not in texts
         if closed:
             break
     img2 = shot("03b-update-notice-closed")
-    return closed, "公告弹窗已关闭" if closed else "公告弹窗仍在", img2
+    return closed, ("公告弹窗已关闭" if closed else "公告弹窗仍在（最后点击按钮=%s）" % (last_box,)), img2
 
 
 def step_login_validation():
