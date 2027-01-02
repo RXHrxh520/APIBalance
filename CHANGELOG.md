@@ -12,7 +12,6 @@
 - 版本号统一提升到 `1.6.0`（versionCode 17，尚未发版）
 - 最低系统要求提升至 Android 7.0（API 24）：网络安全配置自 API 24 起生效，同时移除 Android 6 专用的兼容分支（GradientCompat、通知 AppOps 回退等）
 - 适配 Android 17 本地网络权限：清单声明 `ACCESS_LOCAL_NETWORK`，仅当用户配置本地代理、自定义服务商、汇率地址或 DoH 时按需说明并申请，公共官方接口不弹窗
-- 新增 Google Play 渠道构建类型 `play`：关闭应用内自更新并移除 `REQUEST_INSTALL_PACKAGES` 权限，原有 `debug` / `release` 渠道保持不变
 - ModelScope 域名配置按域关闭证书透明度（CT），避免 Android 17 默认开启 CT 后自定义根证书链握手失败，不影响其他域名
 
 ### 修复

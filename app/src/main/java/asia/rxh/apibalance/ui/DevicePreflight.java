@@ -171,23 +171,20 @@ public final class DevicePreflight {
             Diag.w("DevicePreflight.storage", t);
         }
 
-        boolean canInstall = true;
-        if (BuildConfig.ENABLE_SELF_UPDATE) {
-            canInstall = false;
-            try {
-                // Android 8 才有「安装未知应用」分应用授权；6/7 上直接看全局未知来源开关，没有就放行尝试
-                if (Build.VERSION.SDK_INT >= 26) {
-                    canInstall = pm != null && pm.canRequestPackageInstalls();
-                } else {
-                    canInstall = pm == null || pm.checkPermission(
-                            android.Manifest.permission.REQUEST_INSTALL_PACKAGES, app.getPackageName())
-                            == android.content.pm.PackageManager.PERMISSION_GRANTED
-                            || android.provider.Settings.Secure.getInt(app.getContentResolver(),
-                            android.provider.Settings.Secure.INSTALL_NON_MARKET_APPS, 1) == 1;
-                }
-            } catch (Throwable t) {
-                Diag.w("DevicePreflight.install", t);
+        boolean canInstall = false;
+        try {
+            // Android 8 才有「安装未知应用」分应用授权；6/7 上直接看全局未知来源开关，没有就放行尝试
+            if (Build.VERSION.SDK_INT >= 26) {
+                canInstall = pm != null && pm.canRequestPackageInstalls();
+            } else {
+                canInstall = pm == null || pm.checkPermission(
+                        android.Manifest.permission.REQUEST_INSTALL_PACKAGES, app.getPackageName())
+                        == android.content.pm.PackageManager.PERMISSION_GRANTED
+                        || android.provider.Settings.Secure.getInt(app.getContentResolver(),
+                        android.provider.Settings.Secure.INSTALL_NON_MARKET_APPS, 1) == 1;
             }
+        } catch (Throwable t) {
+            Diag.w("DevicePreflight.install", t);
         }
 
         Report report = new Report(tv, touch, dpad, network, keystore, inputMethod,

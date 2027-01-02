@@ -1386,5 +1386,4 @@
     <string name="local_net_message">你配置了本地代理、自定义服务商、汇率地址或 DoH。Android 17 访问本地地址需要「附近设备」权限，仅用于连接你填写的本地地址，不会扫描局域网。</string>
     <string name="local_net_allow">允许</string>
     <string name="local_net_denied">未授予本地网络权限，访问本地地址可能失败；可在系统设置中为本应用开启「附近设备」权限。</string>
-    <string name="update_store_managed">此版本通过应用商店更新</string>
 </resources>

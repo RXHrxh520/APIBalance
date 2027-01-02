@@ -76,8 +76,6 @@ android {
         buildConfigField "int", "COMPILE_SDK", "${rxhCompileSdk}"
         buildConfigField "String", "OKHTTP_VERSION", "\"" + rxhOkHttpVersion + "\""
         buildConfigField "String", "GSON_VERSION", "\"" + rxhGsonVersion + "\""
-        // 默认 GitHub/Gitee 直发渠道启用应用内更新；play 构建类型会覆盖为 false。
-        buildConfigField "boolean", "ENABLE_SELF_UPDATE", "true"
     }
 
     buildFeatures {
@@ -116,12 +114,6 @@ android {
             // 使用 AGP 自动生成的 debug keystore，不再复用 release 证书；
             // 这样没有发布密钥的人也能直接 assembleDebug。
         }
-        play {
-            // Google Play 渠道：不允许绕过 Play 自更新，且清单移除安装未知应用权限；
-            // 其余签名/混淆配置沿用 release，避免维护两套构建逻辑。
-            initWith release
-            buildConfigField "boolean", "ENABLE_SELF_UPDATE", "false"
-        }
     }
 
     packaging {
@@ -153,7 +145,7 @@ android {
 gradle.taskGraph.whenReady { graph ->
     if (!rxhSigningReady) {
         def releaseTasks = graph.allTasks.findAll { t ->
-            t.name in ['assembleRelease', 'bundleRelease', 'packageRelease', 'installRelease', 'assemblePlay', 'bundlePlay', 'packagePlay', 'installPlay']
+            t.name in ['assembleRelease', 'bundleRelease', 'packageRelease', 'installRelease']
         }
         if (!releaseTasks.isEmpty()) {
             throw new GradleException(rxhSigningHint)
