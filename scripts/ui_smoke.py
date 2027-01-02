@@ -53,6 +53,23 @@ def shell(cmd, timeout=90):
     return adb("shell", cmd, timeout=timeout)
 
 
+def screen_bounds():
+    """当前逻辑屏幕宽高：优先 wm size 的 Override，适配小屏/大屏矩阵。"""
+    out = shell("wm size")
+    m = (re.search(r"Override size:\s*(\d+)x(\d+)", out)
+         or re.search(r"Physical size:\s*(\d+)x(\d+)", out))
+    if not m:
+        return 1080, 2340
+    return int(m.group(1)), int(m.group(2))
+
+
+def swipe_up(top_frac=0.77, bottom_frac=0.30, ms=220):
+    w, h = screen_bounds()
+    x = w // 2
+    shell("input swipe %d %d %d %d %d" % (
+        x, int(h * top_frac), x, int(h * bottom_frac), ms))
+
+
 def shot(name):
     path = os.path.join(SHOTS, name + ".png")
     data = adb("exec-out", "screencap", "-p", timeout=60, binary=True)
@@ -221,7 +238,7 @@ def step_agreement():
         if tap(text=AGREE, timeout=1.2) or tap(rid="dialog_positive", timeout=1.2):
             time.sleep(1.8)
             continue
-        shell("input swipe 540 1800 540 700 220")
+        swipe_up(0.77, 0.30, 220)
         time.sleep(0.9)
     gone = find(text=("Terms of Service", "用户协议", "服務協議"), timeout=1.0) is None
     return gone, "已同意协议" if gone else "协议弹窗仍在", shot("03-agreement")
@@ -262,15 +279,32 @@ def step_onboarding():
 
 
 def step_update_notice():
-    """首次进主界面会弹「What's new」更新公告：应能正常关闭，且关掉后不崩。"""
-    n = find(text=("Got it", "知道了", "Cancel", "取消"), timeout=4)
-    if n is None or "What's new" not in visible_texts(30):
+    """首次进主界面会弹「What's new」更新公告：应能点“知道了/Got it”关闭，且关掉后不崩。"""
+    title = find(text=("What's new", "更新内容", "更新了啥"), timeout=2)
+    if title is None:
         return True, "无更新公告弹窗", shot("03b-notice-none")
     img = shot("03b-update-notice")
-    tap_node(n)
-    time.sleep(1.8)
+    closed = False
+    last_box = None
+    for _ in range(3):
+        if title["text"] not in visible_texts(30) and "What's new" not in " ".join(visible_texts(30)):
+            closed = True
+            break
+        # 必须点正向按钮 dialog_positive；不能用文字元组扫，否则会先匹配到排在前面的 Cancel，
+        # Cancel 不会写入 shown_version，下一次冷启动又会弹。
+        n = find(rid="dialog_positive", timeout=1.5)
+        if n is None:
+            n = find(text=("Got it", "知道了"), timeout=1.5)
+        if n is not None:
+            last_box = n["box"]
+            tap_node(n)
+        time.sleep(1.8)
+        texts = " ".join(visible_texts(30))
+        closed = "What's new" not in texts and "更新内容" not in texts and "更新了啥" not in texts
+        if closed:
+            break
     img2 = shot("03b-update-notice-closed")
-    return ("What's new" not in visible_texts(30)), "公告弹窗已关闭", img2
+    return closed, ("公告弹窗已关闭" if closed else "公告弹窗仍在（最后点击按钮=%s）" % (last_box,)), img2
 
 
 def step_login_validation():
@@ -372,14 +406,26 @@ def step_auto_dark_dialog():
     time.sleep(1.3)
     img = shot("09-before-auto-dark")
     if not tap(text=AUTO_DARK, timeout=4):
+        # 专业模式默认关闭，定时自动深色行按设计隐藏；改用 debug 夹具验证同一个时间选择器。
+        shell("am force-stop " + PKG)
+        time.sleep(0.8)
+        shell("am start -W -n %s/.ScreenshotActivity --es screen time_dialog" % PKG, timeout=55)
+        time.sleep(2.0)
+        shot("09-auto-dark-dialog")
+        dialog_ok = (find(text=("取消", "Cancel"), timeout=3) is not None
+                     or "20:00" in visible_texts(30))
         shell("input keyevent 4")
-        return False, "找不到定时自动深色", img
+        time.sleep(0.8)
+        shell("input keyevent 4")
+        time.sleep(1.0)
+        return dialog_ok, ("专业模式关闭时用夹具验证时间选择器" if dialog_ok
+                           else "时间选择器夹具未弹出"), img
     time.sleep(1.5)
     shot("09-auto-dark-dialog")
     shell("input keyevent 4")
     time.sleep(1.0)
     shell("input keyevent 4")
-    time.sleep(1.0)
+    time.sleep(1.5)
     shell("input keyevent 4")
     time.sleep(1.2)
     ok = PKG in current_package()
@@ -411,7 +457,7 @@ def step_float_style():
     # 样式入口可能需要滚动
     row = find(text=("悬浮球样式", "Floating ball style"), timeout=4)
     if row is None:
-        shell("input swipe 540 1700 540 700 260")
+        swipe_up(0.73, 0.30, 260)
         time.sleep(1.0)
         row = find(text=("悬浮球样式", "Floating ball style"), timeout=4)
     if row is None:
@@ -448,7 +494,7 @@ def step_debug_result():
     row = find(text=("Version & contact", "版本信息与联系方式", "版本資訊與聯絡方式"), timeout=5)
     if row is None:
         for _ in range(4):
-            shell("input swipe 540 1700 540 700 240")
+            swipe_up(0.73, 0.30, 240)
             time.sleep(0.8)
             row = find(text=("Version & contact", "版本信息与联系方式", "版本資訊與聯絡方式"), timeout=2)
             if row is not None:
@@ -473,7 +519,7 @@ def step_debug_result():
         target = find(rid="btn_provider_info", timeout=1.5)
         if target is not None:
             break
-        shell("input swipe 540 1800 540 600 220")
+        swipe_up(0.77, 0.256, 220)
         time.sleep(0.7)
     if target is None:
         return False, "找不到供应商配置按钮", shot("12-debug-no-btn")
@@ -491,7 +537,8 @@ def step_debug_result():
         return False, "结果卡片没有出现在可见区域", img
     has_text = ("Provider configuration" in tv["text"] or "供应商配置" in tv["text"]
                 or "Agordo" in tv["text"])
-    on_screen = tv["box"][3] <= 2400 and tv["box"][1] >= 0
+    _sw, sh = screen_bounds()
+    on_screen = tv["box"][3] <= sh and tv["box"][1] >= 0
     below = exp is None or tv["box"][1] >= exp["box"][3] - 8
     ok = has_text and on_screen and below
     return ok, "结果可见=%s 在最后一个按钮下方=%s 自动滚到底=%s" % (has_text, below, on_screen), img
@@ -508,6 +555,114 @@ def step_monkey():
     shell("am force-stop " + PKG)
     time.sleep(1)
     return (not aborted), "事件 %s 次%s" % (injected, "，输出含 CRASH/ANR" if aborted else ""), img
+
+
+def step_device_matrix():
+    """多屏/旋转/大字体/主题组合专项走查，产物写入 smoke/matrix/report.md。"""
+    if os.environ.get("SMOKE_SKIP_MATRIX") == "1":
+        return True, "已跳过设备矩阵", ""
+    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "device_matrix_check.py")
+    if not os.path.exists(script):
+        return False, "缺少 device_matrix_check.py", ""
+    env = dict(os.environ)
+    env["MATRIX_OUT"] = os.path.join(OUT, "matrix")
+    try:
+        p = subprocess.run([sys.executable, script], env=env,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=600)
+        tail = p.stdout.decode("utf-8", "replace")[-1500:]
+        with open(os.path.join(OUT, "matrix-console.log"), "w") as f:
+            f.write(p.stdout.decode("utf-8", "replace"))
+        ok = p.returncode == 0
+        return ok, ("多屏矩阵通过" if ok else "多屏矩阵有失败项") + "（smoke/matrix/report.md）\n" + tail, ""
+    except Exception as e:
+        return False, "多屏矩阵执行异常：%r" % (e,), ""
+
+
+def step_extra_api24():
+    """在 API 31 任务里额外启动一台 API 24(Android 7.0) 模拟器，覆盖最低支持版本。
+
+    已有 workflow 的 api_level 下拉只到 31/34/35/37，不能直接传 24；这里用同一台
+    GitHub 机器上已开启的 KVM 再起一台 5556 端口模拟器，安装同一个 debug APK 并
+    递归执行本走查脚本，报告写入 smoke/api24/report.md。
+    """
+    if os.environ.get("SMOKE_SKIP_API24") == "1":
+        return True, "跳过嵌套 API 24", ""
+    sdk = shell("getprop ro.build.version.sdk").strip()
+    if sdk != "31":
+        return True, "当前 API %s，不嵌套 API 24" % (sdk or "未知"), ""
+    sdk_root = (os.environ.get("ANDROID_HOME")
+                or os.environ.get("ANDROID_SDK_ROOT")
+                or "/usr/local/lib/android/sdk")
+    image = "system-images;android-24;google_apis;x86_64"
+    sdkmanager = os.path.join(sdk_root, "cmdline-tools", "latest", "bin", "sdkmanager")
+    avdmanager = os.path.join(sdk_root, "cmdline-tools", "latest", "bin", "avdmanager")
+    emulator = os.path.join(sdk_root, "emulator", "emulator")
+    if not os.path.exists(sdkmanager):
+        sdkmanager, avdmanager = "sdkmanager", "avdmanager"
+    serial = "emulator-5556"
+    avd_name = "matrix_api24"
+    log_path = os.path.join(OUT, "api24-emulator.log")
+    proc = None
+    try:
+        with open(log_path, "wb") as log:
+            subprocess.run([sdkmanager, "--install", image], input=b"y\n",
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=300)
+            subprocess.run([avdmanager, "create", "avd", "--force", "--name", avd_name,
+                            "--package", image, "--device", "pixel_5"],
+                           input=b"no\n", stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, timeout=120)
+            proc = subprocess.Popen([
+                emulator, "-avd", avd_name, "-port", "5556",
+                "-no-window", "-gpu", "swiftshader_indirect", "-no-snapshot",
+                "-noaudio", "-no-boot-anim", "-camera-back", "none"],
+                stdout=log, stderr=subprocess.STDOUT)
+        booted = False
+        deadline = time.time() + 240
+        while time.time() < deadline:
+            out = subprocess.run(["adb", "-s", serial, "shell", "getprop",
+                                  "sys.boot_completed"], stdout=subprocess.PIPE,
+                                 stderr=subprocess.STDOUT, timeout=15)
+            if out.stdout.decode("utf-8", "replace").strip() == "1":
+                booted = True
+                break
+            if proc.poll() is not None:
+                break
+            time.sleep(3)
+        if not booted:
+            return False, "API 24 模拟器未启动，见 smoke/api24-emulator.log", ""
+        subprocess.run(["adb", "-s", serial, "shell", "settings", "put",
+                        "system", "screen_off_timeout", "1800000"],
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=30)
+        apk = os.path.abspath(os.path.join("app", "build", "outputs", "apk",
+                                           "debug", "app-debug.apk"))
+        ins = subprocess.run(["adb", "-s", serial, "install", "-r", apk],
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
+        if ins.returncode != 0:
+            return False, "API 24 安装 APK 失败：%s" % ins.stdout.decode("utf-8", "replace")[-300:], ""
+        env = dict(os.environ)
+        env["ANDROID_SERIAL"] = serial
+        env["SMOKE_OUT"] = os.path.join(OUT, "api24")
+        env["SMOKE_SKIP_API24"] = "1"
+        p = subprocess.run([sys.executable, os.path.abspath(__file__)], env=env,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=1500)
+        tail = p.stdout.decode("utf-8", "replace")[-1200:]
+        with open(os.path.join(OUT, "api24-console.log"), "w") as f:
+            f.write(p.stdout.decode("utf-8", "replace"))
+        ok = p.returncode == 0
+        return ok, ("API 24 走查通过" if ok else "API 24 走查有失败项") + "（smoke/api24/report.md）\n" + tail, ""
+    except Exception as e:
+        return False, "API 24 嵌套走查异常：%r" % (e,), ""
+    finally:
+        try:
+            subprocess.run(["adb", "-s", serial, "emu", "kill"], stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, timeout=20)
+        except Exception:
+            pass
+        if proc is not None and proc.poll() is None:
+            try:
+                proc.terminate()
+            except Exception:
+                pass
 
 
 FIXTURES = [
@@ -548,10 +703,12 @@ def scan_logs():
     full = adb("logcat", "-d", "-v", "brief", timeout=60)
     hits = []
     if crash.strip():
-        hits.append("crash buffer：\n" + crash.strip()[:4000])
+        # 只统计本应用的崩溃；系统 Launcher/SystemUI 的崩溃不能算到应用头上。
+        for section in crash.split("--------- beginning of crash"):
+            if PKG in section:
+                hits.append("crash buffer（本应用）：\n" + section.strip()[:3000])
     for line in full.splitlines():
-        if ("FATAL EXCEPTION" in line or "ANR in " + PKG in line
-                or ("Process: " + PKG) in line):
+        if "ANR in " + PKG in line or ("Process: " + PKG) in line:
             hits.append(line.strip())
     seen, uniq = set(), []
     for h in hits:
@@ -578,6 +735,8 @@ def main():
     step("调试页结果卡片", step_debug_result)
     step("monkey %d 次" % MONKEY_EVENTS, step_monkey)
     step("截图夹具", step_fixtures)
+    step("多屏/旋转/字体/主题矩阵", step_device_matrix)
+    step("额外 API 24（Android 7.0）走查", step_extra_api24)
     hits = scan_logs()
     record("logcat 崩溃/ANR 扫描", not hits, "命中 %d 条" % len(hits), "")
 

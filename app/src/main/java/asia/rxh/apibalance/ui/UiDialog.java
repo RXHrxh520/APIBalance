@@ -658,8 +658,15 @@ public final class UiDialog {
                     int max = Math.max(dp(ctx, 1), limit - fixed);
                     ViewGroup.LayoutParams lp = body.getLayoutParams();
                     if (lp == null) return;
-                    // 内容本来就放得下时保持 wrap_content，不能把短弹窗拉成整屏空白滚动区。
-                    int desired = body.getHeight() > max
+                    // 用 ScrollView 内部内容的自然高度判断，不能拿 ScrollView 自身当前高度判断：
+                    // 夹高后 body.getHeight()==max，再按“是否大于 max”会翻回 wrap_content，
+                    // 下一帧又超限翻成 max，导致弹窗高度来回抖动、底部按钮被顶出屏幕。
+                    int contentH = body.getHeight();
+                    if (body instanceof android.widget.ScrollView) {
+                        View child = ((android.widget.ScrollView) body).getChildAt(0);
+                        if (child != null && child.getHeight() > 0) contentH = child.getHeight();
+                    }
+                    int desired = contentH > max
                             ? max : ViewGroup.LayoutParams.WRAP_CONTENT;
                     if (lp.height != desired) {
                         lp.height = desired;
