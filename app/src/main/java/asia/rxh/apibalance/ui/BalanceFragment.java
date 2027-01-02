@@ -54,6 +54,7 @@ public class BalanceFragment extends Fragment {
     private View blockCost;
     private CostBarsView costBars;
     private TextView tvCostSummary;
+    private android.widget.ScrollView balanceScroll;
     private boolean isFirstLoad = true;
     private String lastCurrency = "";
     private double lastTotal = 0, lastGranted = 0, lastTopped = 0;
@@ -72,6 +73,28 @@ public class BalanceFragment extends Fragment {
         if (tvTotalBalance == null) return;
         tvTotalBalance.setText(text);
         TextFit.fitBalance(tvTotalBalance);
+        ensureTotalCardVisible();
+    }
+
+    /**
+     * 矮屏/小屏首屏里总额卡片可能有一部分落在滚动视口下方，被固定底部区域裁掉。
+     * 只在卡片底边确实超出视口时向下滚到刚好完整露出，不打扰已经滚动查看其他内容的用户。
+     */
+    private void ensureTotalCardVisible() {
+        if (balanceScroll == null || cardTotal == null) return;
+        balanceScroll.post(() -> {
+            if (getView() == null || cardTotal.getVisibility() != View.VISIBLE) return;
+            View child = balanceScroll.getChildAt(0);
+            int viewport = balanceScroll.getHeight();
+            if (child == null || viewport <= 0) return;
+            int margin = Math.round(12 * getResources().getDisplayMetrics().density);
+            int target = cardTotal.getBottom() + margin - viewport;
+            int max = Math.max(0, child.getHeight() - viewport);
+            target = Math.max(0, Math.min(target, max));
+            if (target > balanceScroll.getScrollY()) {
+                balanceScroll.smoothScrollTo(0, target);
+            }
+        });
     }
 
     @Override
@@ -107,6 +130,7 @@ public class BalanceFragment extends Fragment {
         tvBalanceError = view.findViewById(R.id.tv_balance_error);
         layoutLoading = view.findViewById(R.id.layout_loading);
         cardTotal = view.findViewById(R.id.card_total);
+        balanceScroll = view.findViewById(R.id.balance_scroll);
         blockCost = view.findViewById(R.id.block_cost);
         costBars = view.findViewById(R.id.cost_bars);
         tvCostSummary = view.findViewById(R.id.tv_cost_summary);
@@ -230,6 +254,7 @@ public class BalanceFragment extends Fragment {
         fetchBalanceData();
 
         ThemeUtils.apply(view);
+        ensureTotalCardVisible();
         return view;
     }
 

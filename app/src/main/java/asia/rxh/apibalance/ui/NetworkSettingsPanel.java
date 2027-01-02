@@ -2,6 +2,7 @@ package asia.rxh.apibalance.ui;
 
 import asia.rxh.apibalance.BuildConfig;
 import asia.rxh.apibalance.util.Diag;
+import asia.rxh.apibalance.util.LocalNetworkPermission;
 import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.net.NetworkClient;
@@ -156,6 +157,10 @@ public final class NetworkSettingsPanel {
                     AppPrefs.setDnsMode(ctx, NetworkDns.DNS_DOH);
                     refreshDns(ctx, value);
                     toast(ctx, R.string.net_saved);
+                    LocalNetworkPermission.onConfigChanged(ctx);
+                    if (ctx instanceof android.app.Activity) {
+                        LocalNetworkPermission.promptIfNeeded((android.app.Activity) ctx);
+                    }
                 });
     }
 

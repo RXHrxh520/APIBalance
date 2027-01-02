@@ -2,6 +2,7 @@ package asia.rxh.apibalance.ui;
 
 import asia.rxh.apibalance.BuildConfig;
 import asia.rxh.apibalance.util.Diag;
+import asia.rxh.apibalance.util.LocalNetworkPermission;
 import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.data.PrivacyPrefs;
@@ -467,6 +468,11 @@ public class MainActivity extends Activity {
             return;
         }
         if (isChangingConfigurations()) return;
+        // Android 17+ 只有配置了本地代理/自定义地址时才申请本地网络权限。
+        if ((!PrivacyPrefs.isLockEnabled(this) || sessionUnlocked)
+                && AppPrefs.isOnboardingDone(this) && AppPrefs.isLegalAccepted(this)) {
+            LocalNetworkPermission.promptIfNeeded(this);
+        }
         // 语言、主题或自定义背景变化：重建自身让新样式立刻生效
         if (appearance.consumeRecreateRequest(this)) {
             recreate();
@@ -491,6 +497,12 @@ public class MainActivity extends Activity {
                 }
             }
         }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        LocalNetworkPermission.onRequestPermissionsResult(this, requestCode, grantResults);
     }
 
     /**

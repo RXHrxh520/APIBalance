@@ -9,13 +9,19 @@
 
 ### 变更
 
+- 版本号统一提升到 `1.6.0`（versionCode 17，尚未发版）
 - 最低系统要求提升至 Android 7.0（API 24）：网络安全配置自 API 24 起生效，同时移除 Android 6 专用的兼容分支（GradientCompat、通知 AppOps 回退等）
+- 适配 Android 17 本地网络权限：清单声明 `ACCESS_LOCAL_NETWORK`，仅当用户配置本地代理、自定义服务商、汇率地址或 DoH 时按需说明并申请，公共官方接口不弹窗
+- 新增 Google Play 渠道构建类型 `play`：关闭应用内自更新并移除 `REQUEST_INSTALL_PACKAGES` 权限，原有 `debug` / `release` 渠道保持不变
+- ModelScope 域名配置按域关闭证书透明度（CT），避免 Android 17 默认开启 CT 后自定义根证书链握手失败，不影响其他域名
 
 ### 修复
 
 - 修正火山方舟余额查询的签名 Region 为 `cn-beijing`，避免请求签名校验失败
 - 支持粘贴完整的 `Authorization: Bearer ...` 密钥，不会再重复拼接一次 Bearer
 - 关闭主题中心选择自定义图标时的输入流，避免文件描述符泄漏
+- 修复小屏/横屏余额页总额卡片低于滚动视口时被固定底栏裁切的问题：卡片加载后按需自动滚动到完整可见
+- 多设备矩阵脚本适配余额页自动滚动，移除会二次把卡片滑出视口的固定上滑步骤
 
 ## [1.5.9] - 2026-12-25
 
@@ -98,7 +104,8 @@
 - 支持 DeepSeek API 余额查询
 - 支持算术验证码防滥用
 
-[未发布]: https://github.com/RXHrxh520/APIBalance/compare/v1.5.9...HEAD
+[未发布]: https://github.com/RXHrxh520/APIBalance/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/RXHrxh520/APIBalance/compare/v1.5.9...v1.6.0
 [1.5.9]: https://github.com/RXHrxh520/APIBalance/compare/v1.5.8...v1.5.9
 [1.5.8]: https://github.com/RXHrxh520/APIBalance/compare/v1.5.7...v1.5.8
 [1.5.7]: https://github.com/RXHrxh520/APIBalance/compare/v1.5.6...v1.5.7

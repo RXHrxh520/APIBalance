@@ -22,6 +22,18 @@ permalink: /build.html
 ```
 产出：`app/build/outputs/apk/release/app-release.apk`
 
+### Google Play 渠道构建
+```bash
+./gradlew assemblePlay
+# 或上架用 AAB
+./gradlew bundlePlay
+```
+产出：`app/build/outputs/apk/play/app-play.apk` / `app/build/outputs/bundle/play/app-play.aab`。
+`play` 构建类型沿用 release 的签名与混淆配置，但会把 `ENABLE_SELF_UPDATE` 设为 `false`
+并在合并清单时移除 `REQUEST_INSTALL_PACKAGES`：应用内不再下载/安装 APK，更新交由 Google Play 管理；
+GitHub / Gitee / 群文件分发的 `debug`、`release` 渠道保持原有应用内更新能力。
+缺少 release 签名时，`assemblePlay` / `bundlePlay` 也会按 release 规则明确报错。
+
 仓库自带 Gradle Wrapper 与三套 release 入口脚本，效果等同于上面的命令：
 
 | 环境 | 命令 |
@@ -44,8 +56,8 @@ permalink: /build.html
 签名信息不保存在仓库中。构建时按 keystore.properties、环境变量、`-P` 参数的顺序读取
 RXH_STORE_FILE / RXH_STORE_PASS / RXH_KEY_ALIAS / RXH_KEY_PASS。只有这四项齐全且密钥库文件
 真实存在时，release 签名配置才会注册；缺签名时 `assembleDebug`、`tasks`、`clean` 仍可正常执行，
-而一旦任务图里出现 `assembleRelease` / `bundleRelease` / `packageRelease` / `installRelease`，
-Gradle 会明确报错终止，不会产出未签名或错误签名的包。开源分发时请使用你自己的密钥库。
+而一旦任务图里出现 `assembleRelease` / `bundleRelease` / `packageRelease` / `installRelease`
+或对应的 `*Play` 任务，Gradle 会明确报错终止，不会产出未签名或错误签名的包。开源分发时请使用你自己的密钥库。
 
 ## 用你自己的证书签名，怎么让应用认这个包
 
@@ -180,6 +192,7 @@ app/src/main/java/asia/rxh/apibalance/
 │   ├── Notifier.java                 # 余额提醒/刷新结果通知
 │   ├── AppExecutors.java             # 全局后台线程池
 │   ├── WindowInsetsUtil.java         # 弹窗根视图补系统栏内边距
+│   ├── LocalNetworkPermission.java   # Android 17+ 本地网络权限检测与按需申请
 │   ├── SystemAuth.java / LockToken.java # 系统锁屏认证与指纹绑定
 │   ├── ThemeUtils.java               # 语义色刷到视图树
 │   ├── ThemeDrawablePainter.java     # Drawable 拷贝与主题重绘

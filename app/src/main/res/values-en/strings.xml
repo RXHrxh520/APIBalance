@@ -1362,4 +1362,9 @@ For learning only. Author is not liable for API misuse.</string>
     <string name="float_bg_saved_pending">Background saved. It will take effect after the floating ball is enabled and overlay permission is granted.</string>
     <string name="float_bg_reset_done">Default background restored</string>
     <string name="label_value_fmt">%1$s: %2$s</string>
+    <string name="local_net_title">Local network permission needed</string>
+    <string name="local_net_message">You configured a local proxy, custom provider, exchange-rate URL, or DoH. Android 17 requires the Nearby devices permission to reach local addresses. It is used only for the local address you entered; the app does not scan your network.</string>
+    <string name="local_net_allow">Allow</string>
+    <string name="local_net_denied">Local network permission was not granted. Local addresses may fail; you can enable Nearby devices for this app in system settings.</string>
+    <string name="update_store_managed">Updates are managed by the app store in this build</string>
 </resources>

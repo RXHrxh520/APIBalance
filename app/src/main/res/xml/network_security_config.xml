@@ -12,6 +12,9 @@
          只为 modelscope.cn 追加该根证书，其他域名仍只信任系统证书。 -->
     <domain-config cleartextTrafficPermitted="false">
         <domain includeSubdomains="true">modelscope.cn</domain>
+        <!-- 该域名使用自定义根证书链（非公共 CT 日志链），Android 17 默认开启 CT
+             会对没有 SCT 的链握手失败，因此只对这一个域名关闭 CT；其他域名保持默认。 -->
+        <certificateTransparency enabled="false" />
         <trust-anchors>
             <certificates src="@raw/modelscope_r46" />
             <certificates src="system" />

@@ -48,6 +48,13 @@ public final class UpdateChecker {
     }
 
     public static void check(final Context ctx, final boolean manual) {
+        if (!BuildConfig.ENABLE_SELF_UPDATE) {
+            if (manual && ctx != null) {
+                android.widget.Toast.makeText(ctx.getApplicationContext(),
+                        R.string.update_store_managed, android.widget.Toast.LENGTH_SHORT).show();
+            }
+            return;
+        }
         // 用户主动点“检查更新”时不受屏蔽影响，自动检查才跳过
         if (!manual && asia.rxh.apibalance.data.AppPrefs.isUpdateMuted(ctx)) return;
         AppExecutors.io().execute(() -> {

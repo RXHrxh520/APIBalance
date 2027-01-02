@@ -1349,4 +1349,9 @@ Nur por lernado kaj interŝanĝo; la aŭtoro ne respondecas pri ajna risko kaŭz
     <string name="float_bg_saved_pending">Fono konservita. Ĝi efikos post ŝalto de la flosanta globo kaj dono de la permeso.</string>
     <string name="float_bg_reset_done">Defaŭta fono restarigita</string>
     <string name="label_value_fmt">%1$s: %2$s</string>
+    <string name="local_net_title">Bezona loka retpermeso</string>
+    <string name="local_net_message">Vi agordis lokan prokuron, propran provizanton, kurzan retadreson aŭ DoH. Android 17 postulas permeson pri proksimaj aparatoj por atingi lokajn adresojn. Ĝi estas uzata nur por la adreso, kiun vi enmetis; la aplikaĵo ne skanas vian reton.</string>
+    <string name="local_net_allow">Permesi</string>
+    <string name="local_net_denied">Loka retpermeso ne estis donita. Lokaj adresoj povas malsukcesi; vi povas ebligi Proksimajn aparatojn por ĉi tiu aplikaĵo en sistemaj agordoj.</string>
+    <string name="update_store_managed">Ĉi tiu verso estas ĝisdatigata per la aplikaĵa vendejo</string>
 </resources>

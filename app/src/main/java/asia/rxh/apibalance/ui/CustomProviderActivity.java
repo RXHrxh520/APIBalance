@@ -5,6 +5,7 @@ import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.model.CustomProviderStore;
 import asia.rxh.apibalance.model.ProviderConfig;
 import asia.rxh.apibalance.model.ThemeSpec;
+import asia.rxh.apibalance.util.LocalNetworkPermission;
 import asia.rxh.apibalance.util.ThemeManager;
 import asia.rxh.apibalance.util.ThemeUtils;
 import asia.rxh.apibalance.util.WindowInsetsUtil;
@@ -241,6 +242,7 @@ public class CustomProviderActivity extends Activity {
         android.widget.Toast.makeText(this,
                 getString(R.string.custom_saved) + name,
                 android.widget.Toast.LENGTH_SHORT).show();
+        LocalNetworkPermission.onConfigChanged(this);
         setResult(RESULT_OK, new Intent().putExtra(EXTRA_SAVED_ID, savedId));
         finish();
     }
