@@ -1338,4 +1338,9 @@
     <string name="float_bg_saved_pending">背景存好啦，开了悬浮球并给了悬浮窗权限才会出来喵</string>
     <string name="float_bg_reset_done">换回默认背景啦喵</string>
     <string name="label_value_fmt">%1$s：%2$s喵</string>
+    <string name="local_net_title">需要本地网络权限喵</string>
+    <string name="local_net_message">你配了本地代理、自定义服务商、汇率地址或 DoH 喵。Android 17 访问本地地址需要「附近设备」权限，只用来连你填的本地地址，不会扫描局域网喵。</string>
+    <string name="local_net_allow">允许喵</string>
+    <string name="local_net_denied">没给本地网络权限喵，访问本地地址可能失败；可以在系统设置里为本应用打开「附近设备」权限喵。</string>
+    <string name="update_store_managed">这个版本通过应用商店更新喵</string>
 </resources>
