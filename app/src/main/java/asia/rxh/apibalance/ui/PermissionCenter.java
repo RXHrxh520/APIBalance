@@ -16,6 +16,7 @@ import android.view.View;
 import java.util.ArrayList;
 import java.util.List;
 
+import asia.rxh.apibalance.BuildConfig;
 import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.util.Diag;
 
@@ -68,7 +69,7 @@ public final class PermissionCenter {
         }
         boolean overlayOk = Settings.canDrawOverlays(ctx);
         boolean installOk = true;
-        if (Build.VERSION.SDK_INT >= 26) {
+        if (BuildConfig.ENABLE_SELF_UPDATE && Build.VERSION.SDK_INT >= 26) {
             installOk = ctx.getPackageManager().canRequestPackageInstalls();
         }
 

@@ -235,8 +235,8 @@ def small_screen_checks():
 
     launch("balance", [], wait=2.5)
     check_front("小屏余额夹具-前台", "ScreenshotActivity")
-    # 320x640 上总额卡片可能有一部分落在首屏滚动区下方，先上滑把大数字滚进视口再校验。
-    swipe_up_screen(0.68, 0.38)
+    # 余额页会在矮屏首屏把总额卡片自动滚到完整可见；等滚动动画结束后直接校验，避免多余上滑把卡片滚出视口。
+    time.sleep(0.8)
     check_node("小屏余额-总额数字", rid="tv_total_balance")
     check_node("小屏余额-总额卡片", rid="card_total")
 
@@ -247,8 +247,8 @@ def small_screen_checks():
     set_display(640, 320, 160)
     launch("balance", [], wait=2.5)
     check_front("小屏横屏余额-前台", "ScreenshotActivity")
-    # 640x320 高度只有 320px，总额卡片首屏下半截被滚动视口裁掉，上滑后再校验横向不越界。
-    swipe_up_screen(0.70, 0.40)
+    # 640x320 高度只有 320px，余额页自动把总额卡片滚到完整可见；等动画结束后校验横向不越界。
+    time.sleep(0.8)
     check_node("小屏横屏余额-总额数字", rid="tv_total_balance")
     check_node("小屏横屏余额-总额卡片", rid="card_total")
     launch("settings_detail", ["--es", "open_group", "appearance"], wait=2.8)

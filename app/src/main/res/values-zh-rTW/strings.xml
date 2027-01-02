@@ -1347,4 +1347,9 @@
     <string name="float_bg_saved_pending">背景已儲存，開啟懸浮球並授予懸浮窗權限後生效</string>
     <string name="float_bg_reset_done">已恢復預設背景</string>
     <string name="label_value_fmt">%1$s：%2$s</string>
+    <string name="local_net_title">需要本機網路權限</string>
+    <string name="local_net_message">你設定了本機代理、自訂服務商、匯率網址或 DoH。Android 17 存取本機位址需要「鄰近裝置」權限，僅用於連線你填寫的本機位址，不會掃描區域網路。</string>
+    <string name="local_net_allow">允許</string>
+    <string name="local_net_denied">未授予本機網路權限，存取本機位址可能失敗；可在系統設定中為本應用程式開啟「鄰近裝置」權限。</string>
+    <string name="update_store_managed">此版本透過應用程式商店更新</string>
 </resources>

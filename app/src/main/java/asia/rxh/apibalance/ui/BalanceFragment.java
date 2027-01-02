@@ -54,6 +54,7 @@ public class BalanceFragment extends Fragment {
     private View blockCost;
     private CostBarsView costBars;
     private TextView tvCostSummary;
+    private android.widget.ScrollView balanceScroll;
     private boolean isFirstLoad = true;
     private String lastCurrency = "";
     private double lastTotal = 0, lastGranted = 0, lastTopped = 0;
@@ -72,6 +73,12 @@ public class BalanceFragment extends Fragment {
         if (tvTotalBalance == null) return;
         tvTotalBalance.setText(text);
         TextFit.fitBalance(tvTotalBalance);
+        ensureTotalCardVisible();
+    }
+
+    /** 矮屏首屏里总额卡片可能被固定底栏遮住，布局完成后按需滚到完整可见。 */
+    private void ensureTotalCardVisible() {
+        BalanceCardReveal.ensureVisible(balanceScroll, cardTotal);
     }
 
     @Override
@@ -107,6 +114,7 @@ public class BalanceFragment extends Fragment {
         tvBalanceError = view.findViewById(R.id.tv_balance_error);
         layoutLoading = view.findViewById(R.id.layout_loading);
         cardTotal = view.findViewById(R.id.card_total);
+        balanceScroll = view.findViewById(R.id.balance_scroll);
         blockCost = view.findViewById(R.id.block_cost);
         costBars = view.findViewById(R.id.cost_bars);
         tvCostSummary = view.findViewById(R.id.tv_cost_summary);
@@ -230,6 +238,7 @@ public class BalanceFragment extends Fragment {
         fetchBalanceData();
 
         ThemeUtils.apply(view);
+        ensureTotalCardVisible();
         return view;
     }
 

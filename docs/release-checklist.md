@@ -17,7 +17,7 @@ permalink: /release-checklist.html
 | 位置 | 改什么 |
 |---|---|
 | `app/build.gradle` | `versionCode` 加 1（只增不减，回退版本会导致系统拒装） |
-| `app/build.gradle` | `versionName` 改成对外版本号，如 `1.5.9` |
+| `app/build.gradle` | `versionName` 改成对外版本号，如 `1.6.0` |
 | `app/src/main/res/values/strings.xml` | 版本号展示用的字符串（如有独立条目） |
 
 改完先本地编译一次，确认能出包再往下走——后面所有页面都要引用这个版本号。
@@ -50,7 +50,7 @@ python3 scripts/check-i18n.py
 
 | 内容 | 说明 |
 |---|---|
-| 源码徽章 | `img.shields.io/badge/源码-v1.5.9-blue` 由 `bump-version` 自动更新 |
+| 源码徽章 | `img.shields.io/badge/源码-v1.6.0-blue` 由 `bump-version` 自动更新 |
 | 版本徽章 | Release 徽章走 shields 动态接口，不需要手改 |
 | 下载链接 | Release 页地址不变，但文案里的版本号要同步 |
 | 功能列表 | 本次新增/删除的功能条目 |

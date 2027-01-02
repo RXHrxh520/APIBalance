@@ -13,6 +13,7 @@ import asia.rxh.apibalance.R;
 import asia.rxh.apibalance.data.AppPrefs;
 import asia.rxh.apibalance.net.FxRateFetcher;
 import asia.rxh.apibalance.util.AppExecutors;
+import asia.rxh.apibalance.util.LocalNetworkPermission;
 
 /**
  * 设置页的网络与汇率分区绑定：超时重试、显示币种、代理、高级网络和网络诊断。
@@ -86,6 +87,8 @@ final class NetworkSettingsBinder {
                                 return;
                             }
                             AppPrefs.setRateUrl(act, url.trim());
+                            LocalNetworkPermission.onConfigChanged(act);
+                            LocalNetworkPermission.promptIfNeeded(act);
                             android.widget.Toast.makeText(act, host.getString(R.string.rate_fetching), android.widget.Toast.LENGTH_SHORT).show();
                             AppExecutors.io().execute(() -> {
                                 final double rate = FxRateFetcher.fetch(act);
@@ -141,6 +144,11 @@ final class NetworkSettingsBinder {
             swProxy.setOnCheckedChangeListener((b, isChecked) -> {
                 AppPrefs.setProxyEnabled(host.getActivity(), isChecked);
                 if (tvProxyDesc != null) tvProxyDesc.setText(SettingsSummaries.proxy(host.requireCtx()));
+                if (isChecked && host.getActivity() instanceof MainActivity) {
+                    MainActivity act = (MainActivity) host.getActivity();
+                    LocalNetworkPermission.onConfigChanged(act);
+                    LocalNetworkPermission.promptIfNeeded(act);
+                }
             });
             btnProxy.setOnClickListener(v -> {
                 MainActivity act = (MainActivity) host.getActivity();
@@ -156,6 +164,8 @@ final class NetworkSettingsBinder {
                             AppPrefs.setProxyPass(act, pass);
                             AppPrefs.setProxyType(act, type);
                             if (tvProxyDesc != null) tvProxyDesc.setText(SettingsSummaries.proxy(host.requireCtx()));
+                            LocalNetworkPermission.onConfigChanged(act);
+                            LocalNetworkPermission.promptIfNeeded(act);
                         });
             });
         }

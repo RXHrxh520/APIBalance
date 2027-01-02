@@ -8,6 +8,8 @@
 
     <!-- 核心：向 DeepSeek / Kimi / 智谱 / Anthropic 等官方接口发起 HTTPS 请求 -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 17+ 访问局域网/本地代理需要；仅在用户配置了本地地址时动态申请 -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
     <!-- 查询前判断网络状态，避免把「没网」误报成「Key 错误」 -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />

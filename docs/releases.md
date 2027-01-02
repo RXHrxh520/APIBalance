@@ -16,7 +16,7 @@ permalink: /releases.html
 
 下表每个格子都是拆包、解压、读 `build.gradle` 得出来的，不是照抄文件名。
 
-> 当前源码版本：v1.5.9（versionCode 16，2026-12-25 发布）；下表只对账已公开的 Release，最新公开版为 v1.5.9。
+> 当前源码版本：v1.6.0（versionCode 17，开发中，尚未发布）；下表只对账已公开的 Release，最新公开版为 v1.5.9。
 
 ## 逐个版本
 
