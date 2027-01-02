@@ -2,6 +2,7 @@
 <resources>
     <!-- 换肤时保存原始状态，保证反复切换不会越刷越偏 -->
     <item name="tag_theme_orig_bg" type="id" />
+    <item name="tag_balance_reveal" type="id" />
     <item name="tag_theme_orig_text" type="id" />
     <item name="tag_theme_orig_hint" type="id" />
     <item name="tag_theme_orig_tint" type="id" />

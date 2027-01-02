@@ -55,7 +55,6 @@ public class BalanceFragment extends Fragment {
     private CostBarsView costBars;
     private TextView tvCostSummary;
     private android.widget.ScrollView balanceScroll;
-    private View.OnLayoutChangeListener revealListener;
     private boolean isFirstLoad = true;
     private String lastCurrency = "";
     private double lastTotal = 0, lastGranted = 0, lastTopped = 0;
@@ -77,45 +76,9 @@ public class BalanceFragment extends Fragment {
         ensureTotalCardVisible();
     }
 
-    /**
-     * 矮屏/小屏首屏里总额卡片可能有一部分落在滚动视口下方，被固定底部区域裁掉。
-     * 只在卡片底边确实超出视口时向下滚到刚好完整露出，不打扰已经滚动查看其他内容的用户。
-     */
+    /** 矮屏首屏里总额卡片可能被固定底栏遮住，布局完成后按需滚到完整可见。 */
     private void ensureTotalCardVisible() {
-        if (balanceScroll == null || cardTotal == null) return;
-        if (balanceScroll.getHeight() > 0 && cardTotal.getHeight() > 0) {
-            balanceScroll.post(this::scrollTotalCardIntoView);
-            return;
-        }
-        // setBalanceText 可能在首次 layout 之前就调用，此时 ScrollView 高度还是 0；
-        // 等真正完成一次布局再计算滚动位置，否则会直接 return 导致矮屏仍然裁切。
-        if (revealListener != null) return;
-        revealListener = new View.OnLayoutChangeListener() {
-            @Override
-            public void onLayoutChange(View v, int left, int top, int right, int bottom,
-                                       int oldLeft, int oldTop, int oldRight, int oldBottom) {
-                if (balanceScroll == null || balanceScroll.getHeight() <= 0) return;
-                balanceScroll.removeOnLayoutChangeListener(this);
-                revealListener = null;
-                balanceScroll.post(BalanceFragment.this::scrollTotalCardIntoView);
-            }
-        };
-        balanceScroll.addOnLayoutChangeListener(revealListener);
-    }
-
-    private void scrollTotalCardIntoView() {
-        if (balanceScroll == null || cardTotal == null || getView() == null) return;
-        if (cardTotal.getVisibility() != View.VISIBLE) return;
-        View child = balanceScroll.getChildAt(0);
-        int viewport = balanceScroll.getHeight();
-        if (child == null || viewport <= 0) return;
-        int margin = Math.round(12 * getResources().getDisplayMetrics().density);
-        int target = cardTotal.getBottom() + margin - viewport;
-        int max = Math.max(0, child.getHeight() - viewport);
-        target = Math.max(0, Math.min(target, max));
-        if (target > balanceScroll.getScrollY()) {
-            balanceScroll.smoothScrollTo(0, target);
-        }
+        BalanceCardReveal.ensureVisible(balanceScroll, cardTotal);
     }
 
     @Override

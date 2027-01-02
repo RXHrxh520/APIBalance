@@ -18,6 +18,7 @@ import asia.rxh.apibalance.ui.ProviderCenterActivity;
 import asia.rxh.apibalance.ui.SecurityCenterActivity;
 import asia.rxh.apibalance.ui.SettingsFragment;
 import asia.rxh.apibalance.ui.SettingsHomeFragment;
+import asia.rxh.apibalance.ui.BalanceCardReveal;
 import asia.rxh.apibalance.ui.ThemeCenterActivity;
 import asia.rxh.apibalance.ui.UiDialog;
 import asia.rxh.apibalance.ui.view.TrendBarChartView;
@@ -376,6 +377,9 @@ public class ScreenshotActivity extends Activity {
         content.findViewById(R.id.layout_loading).setVisibility(View.GONE);
         content.findViewById(R.id.tv_balance_error).setVisibility(View.GONE);
         content.findViewById(R.id.tv_app_notice).setVisibility(View.GONE);
+        // 与真实余额页共用同一套小屏自动露出逻辑，避免截图夹具和线上布局表现不一致。
+        BalanceCardReveal.ensureVisible(
+                content.findViewById(R.id.balance_scroll), content.findViewById(R.id.card_total));
         highlight(0);
     }
 
